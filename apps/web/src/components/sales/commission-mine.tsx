@@ -16,12 +16,18 @@ const t = commissionsCs.statement;
  * invoice only before the invoice is recorded, afterwards the same amount labelled as invoiced and
  * the payout day as a plan. Separately, today's count of hotels from the existing portfolio — not
  * the statement's. Never another person, a hotel's invoice or a payment; there is no "Vyplaceno".
+ *
+ * `ownId`: the caller's own user id from the server session, passed only for `sales:manage` —
+ * the portfolio without `salesperson` would return everyone's (and the company's) hotels to a
+ * manager. A plain salesperson sends no parameter: the API scopes them to themselves and refuses
+ * `salesperson` for that role.
  */
-export async function CommissionMine({ month }: { month: string }) {
+export async function CommissionMine({ month, ownId }: { month: string; ownId?: string }) {
   const now = pragueMonth();
+  const own: Record<string, string> = ownId ? { salesperson: ownId } : {};
   const [mine, portfolio] = await Promise.all([
     apiGetResult('admin/finance/commissions/mine', commissionMineSchema, { month, mode: 'TEST' }),
-    apiGetPanel('admin/sales/portfolio', portfolioSchema, { month: now }),
+    apiGetPanel('admin/sales/portfolio', portfolioSchema, { month: now, ...own }),
   ]);
   const label = monthCs(month);
 
@@ -123,7 +129,7 @@ export async function CommissionMine({ month }: { month: string }) {
           <p className="text-xs text-stone-500">{t.portfolioNote(label)}</p>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
             <Link
-              href={`/sales/commissions?tab=portfolio&month=${now}`}
+              href={`/sales/commissions?${new URLSearchParams({ tab: 'portfolio', month: now, ...own })}`}
               className="text-stone-700 underline underline-offset-2 hover:text-stone-900"
               data-testid="mine-portfolio-link"
             >

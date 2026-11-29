@@ -201,7 +201,8 @@ export default async function SalesCommissionsPage({
   if (tab === 'closing') {
     body = <CommissionClosing month={closedMonth} mode={q.mode === 'LIVE' ? 'LIVE' : 'TEST'} />;
   } else if (tab === 'statement') {
-    body = <CommissionMine month={closedMonth} />;
+    // A manager's portfolio is everyone's without a filter: "my hotels" names their own id.
+    body = <CommissionMine month={closedMonth} ownId={portfolioManage ? me.user.id : undefined} />;
   } else if (tab === 'portfolio') {
     const month = q.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.month) ? q.month : currentMonth();
     const people = manage
@@ -209,6 +210,9 @@ export default async function SalesCommissionsPage({
           (p) => p.salesperson,
         )
       : [];
+    // The own-hotels link of "Moje provize" names the manager themself, who may have no terms.
+    if (portfolioManage && q.salesperson === me.user.id && !people.some((p) => p.id === me.user.id))
+      people.push({ id: me.user.id, name: me.user.displayName });
     body = (
       <CommissionPortfolio
         month={month}

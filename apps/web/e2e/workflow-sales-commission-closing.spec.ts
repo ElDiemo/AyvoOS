@@ -50,9 +50,11 @@ const payout = (() => {
 const row = (page: Page, who: 'a' | 'b' | 'c' | 'd') => page.getByTestId(`row-${ids[who]}-CZK`);
 
 let customerId = '';
+let adminId = '';
 let siteId = '';
 const hotels: Record<string, { code: string; agreement: string }> = {};
 
+/** `owner`: a salesperson's id, 'COMPANY' = attributed to the company (no salesperson), null = none. */
 async function newHotel(request: APIRequestContext, key: string, owner: string | null) {
   const hotel = await json<{ code: string }>(
     await request.post('/api/admin/hotels', {
@@ -71,13 +73,13 @@ async function newHotel(request: APIRequestContext, key: string, owner: string |
       },
     }),
   );
-  if (owner)
+  if (owner !== null)
     await json(
       await request.post(`/api/admin/hotels/${hotel.code}/sales-attribution`, {
         data: {
           requestId: crypto.randomUUID(),
           expectedRevision: 0,
-          salespersonId: owner,
+          salespersonId: owner === 'COMPANY' ? null : owner,
           source: 'MANUAL',
           commissionStart: '2026-01',
           confirmCommissionStart: true,
@@ -200,8 +202,11 @@ test.beforeAll(async ({ browser }) => {
   }
   // No terms for B: his hotel is flagged "Chybí podmínky provize" and blocks his approval.
   for (const id of [ids.a, ids.c, ids.d]) await terms(request, id);
-  const me = await json<{ sites: { id: string }[] }>(await request.get('/api/auth/me'));
+  const me = await json<{ user: { id: string }; sites: { id: string }[] }>(
+    await request.get('/api/auth/me'),
+  );
   siteId = me.sites[0]!.id;
+  adminId = me.user.id;
   customerId = (
     await json<{ id: string }>(
       await request.post('/api/admin/finance/billing/customers', {
@@ -229,6 +234,9 @@ test.beforeAll(async ({ browser }) => {
   await newHotel(request, 'B1', ids.b);
   await newHotel(request, 'D1', ids.d);
   await newHotel(request, 'X', null);
+  // The admin's own hotel and a company hotel (no invoice): "Moje provize" counts only the own.
+  await newHotel(request, 'Z', adminId);
+  await newHotel(request, 'F', 'COMPANY');
   const many = Array.from({ length: MANY }, (_, i) => `C${i + 1}`);
   for (const k of many) await newHotel(request, k, ids.c);
   // A summary invoice of two of A's hotels, one of B's, one nobody owns, 22 of C's; D in M-1.
@@ -423,6 +431,12 @@ test('a salesperson: own commission by default, one instruction, never the closi
   // Older links keep working; the closing and the settings are not reachable by URL, nor the API.
   await page.goto(`/sales/commissions?tab=statement&month=${M}`);
   await expect(page.getByTestId('mine-state')).toHaveText('Faktura přijata');
+  // A salesperson's link names no one: the API scopes it to them (and refuses `salesperson`).
+  await expect(page.getByTestId('mine-portfolio-link')).not.toHaveAttribute('href', /salesperson=/);
+  await page.getByTestId('mine-portfolio-link').click();
+  await expect(page.getByTestId('portfolio-rows')).toContainText(hotels.A1!.code);
+  await expect(page.getByTestId('portfolio-rows')).not.toContainText(hotels.Z!.code);
+  await expect(page.getByTestId('portfolio-rows')).not.toContainText(hotels.F!.code);
   await page.goto('/sales/commissions?tab=portfolio');
   await expect(page.getByTestId('portfolio-filter')).toBeVisible();
   await page.goto(`/sales/commissions?tab=closing&month=${M}`);
@@ -460,6 +474,40 @@ test('a salesperson: own commission by default, one instruction, never the closi
   await expect(b.getByTestId('mine-hotels-now')).toContainText('přiřazeno 1 hotel ');
   await expect(b.getByRole('main')).not.toContainText(A.name);
   await b.context().close();
+});
+
+test('a manager: "Moje provize" counts and links only their own hotels', async ({ browser }) => {
+  const page = await adminPage(browser);
+  const portfolio = async (query: string) =>
+    (
+      await json<{ rows: { hotel: { code: string } }[] }>(
+        await page.request.get(`/api/admin/sales/portfolio?month=${current}${query}`),
+      )
+    ).rows.map((r) => r.hotel.code);
+  const own = await portfolio(`&salesperson=${adminId}`);
+  const everyone = await portfolio('');
+  // Own, someone else's and the company's (no salesperson) hotels exist this month.
+  expect(own).toContain(hotels.Z!.code);
+  expect(own).not.toContain(hotels.A1!.code);
+  expect(own).not.toContain(hotels.F!.code);
+  expect(everyone).toEqual(
+    expect.arrayContaining([hotels.Z!.code, hotels.A1!.code, hotels.F!.code]),
+  );
+
+  await page.goto(`/sales/commissions?tab=statement&month=${M}`);
+  const n = own.length;
+  await expect(page.getByTestId('mine-hotels-now')).toContainText(
+    `Aktuálně máte přiřazeno ${n} ${n === 1 ? 'hotel' : n <= 4 ? 'hotely' : 'hotelů'} `,
+  );
+  const link = page.getByTestId('mine-portfolio-link');
+  await expect(link).toHaveAttribute('href', new RegExp(`salesperson=${adminId}`));
+  await link.click();
+  await expect(page.getByTestId('portfolio-salesperson')).toHaveValue(adminId);
+  const rows = page.getByTestId('portfolio-rows');
+  await expect(rows).toContainText(hotels.Z!.code);
+  await expect(rows).not.toContainText(hotels.A1!.code);
+  await expect(rows).not.toContainText(hotels.F!.code);
+  await page.context().close();
 });
 
 test('without a session the page asks to sign in', async ({ browser }) => {
