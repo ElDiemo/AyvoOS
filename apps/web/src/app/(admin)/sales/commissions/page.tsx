@@ -6,6 +6,10 @@ import {
 } from '@ayvo/types';
 import { cn } from '@ayvo/ui';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { CommissionClosing } from '@/components/sales/commission-closing';
+import { isMonth, pragueMonth, previousMonth } from '@/components/sales/commission-closing-format';
+import { CommissionMine } from '@/components/sales/commission-mine';
 import { CommissionPortfolio } from '@/components/sales/commission-portfolio';
 import { CommissionTermsForm } from '@/components/sales/commission-terms-form';
 import { SalesHeader } from '@/components/sales/sales-header';
@@ -92,6 +96,71 @@ function Valid({ terms }: { terms: CommissionTerms }) {
   );
 }
 
+type Tab = 'settings' | 'portfolio' | 'closing' | 'statement' | 'mine';
+
+/**
+ * One main view per role (the admin's monthly overview, a salesperson's own commission) and the
+ * rest as secondary links: rate settings, the portfolio, one's own commission and terms.
+ */
+function CommissionsNav({
+  tab,
+  main,
+  manage,
+  closing,
+}: {
+  tab: Tab;
+  main: Tab;
+  manage: boolean;
+  closing: boolean;
+}) {
+  const href = (k: Tab) => (k === main ? '/sales/commissions' : `/sales/commissions?tab=${k}`);
+  const all: Tab[] = [
+    ...(closing ? (['closing'] as const) : []),
+    'statement',
+    ...(manage ? (['settings'] as const) : []),
+    'portfolio',
+    'mine',
+  ];
+  const secondary = all.filter((k) => k !== main);
+  const testId = (k: Tab) => (k === 'closing' || k === 'statement' ? `tab-${k}` : undefined);
+  return (
+    <nav
+      aria-label={t.title}
+      className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2"
+      data-testid="commissions-nav"
+    >
+      <Link
+        href={href(main)}
+        aria-current={tab === main ? 'page' : undefined}
+        className={cn(
+          'rounded-md px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none',
+          tab === main
+            ? 'bg-stone-900 text-white'
+            : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50',
+        )}
+        data-testid={testId(main)}
+      >
+        {t.tabs[main]}
+      </Link>
+      <span className="text-xs text-stone-500">{t.tabs.more}</span>
+      {secondary.map((k) => (
+        <Link
+          key={k}
+          href={href(k)}
+          aria-current={tab === k ? 'page' : undefined}
+          className={cn(
+            'text-sm underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none',
+            tab === k ? 'font-semibold text-stone-900 underline' : 'text-stone-600',
+          )}
+          data-testid={testId(k)}
+        >
+          {t.tabs[k]}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /**
  * Obchod → Provize (doc 068 §2, PR 1a/1b). Portfolio: the hotels of a month (own for a
  * salesperson, everyone for `sales:manage`). Terms: a salesperson reads their own; the admin
@@ -101,30 +170,49 @@ function Valid({ terms }: { terms: CommissionTerms }) {
 export default async function SalesCommissionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; salesperson?: string; month?: string }>;
+  searchParams: Promise<{ tab?: string; salesperson?: string; month?: string; mode?: string }>;
 }) {
   const me = await requirePermission('sales:work');
   const manage = hasPermission(me, 'sales:commission_terms_manage');
   const q = await searchParams;
   const portfolioManage = hasPermission(me, 'sales:manage');
+  // PR 2e: the monthly closing (finance:commissions_manage, ADMIN) and the own statement.
+  const closing = hasPermission(me, 'finance:commissions_manage');
+  if (q.tab === 'closing' && !closing) redirect('/forbidden');
+  if (q.tab === 'settings' && !manage) redirect('/forbidden');
+  // The default view: the admin's monthly overview, a salesperson's own commission. The rate
+  // settings have their own explicit route (?tab=settings); an older `?salesperson=` link of the
+  // settings (no tab) still opens them for the admin.
+  const fallback = closing ? 'closing' : manage ? 'settings' : 'statement';
   const tab =
-    q.tab === 'portfolio' ? 'portfolio' : manage && q.tab !== 'mine' ? 'settings' : 'mine';
-  const tabClass = (on: boolean) =>
-    cn(
-      'rounded-md px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none',
-      on
-        ? 'bg-stone-900 text-white'
-        : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50',
-    );
+    q.tab === 'portfolio' ||
+    q.tab === 'closing' ||
+    q.tab === 'statement' ||
+    q.tab === 'mine' ||
+    q.tab === 'settings'
+      ? q.tab
+      : manage && q.salesperson
+        ? 'settings'
+        : fallback;
+  // The last closed month by default (a month closes on the 1st of the next one, O12).
+  const closedMonth = isMonth(q.month) ? q.month : previousMonth(pragueMonth());
 
   let body: React.ReactNode;
-  if (tab === 'portfolio') {
+  if (tab === 'closing') {
+    body = <CommissionClosing month={closedMonth} mode={q.mode === 'LIVE' ? 'LIVE' : 'TEST'} />;
+  } else if (tab === 'statement') {
+    // A manager's portfolio is everyone's without a filter: "my hotels" names their own id.
+    body = <CommissionMine month={closedMonth} ownId={portfolioManage ? me.user.id : undefined} />;
+  } else if (tab === 'portfolio') {
     const month = q.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.month) ? q.month : currentMonth();
     const people = manage
       ? (await apiGet('admin/sales/commission-terms', commissionTermsOverviewSchema)).map(
           (p) => p.salesperson,
         )
       : [];
+    // The own-hotels link of "Moje provize" names the manager themself, who may have no terms.
+    if (portfolioManage && q.salesperson === me.user.id && !people.some((p) => p.id === me.user.id))
+      people.push({ id: me.user.id, name: me.user.displayName });
     body = (
       <CommissionPortfolio
         month={month}
@@ -166,7 +254,7 @@ export default async function SalesCommissionsPage({
               {people.map((p) => (
                 <li key={p.salesperson.id}>
                   <Link
-                    href={`/sales/commissions?salesperson=${p.salesperson.id}`}
+                    href={`/sales/commissions?tab=settings&salesperson=${p.salesperson.id}`}
                     aria-current={p.salesperson.id === selectedId ? 'page' : undefined}
                     className={cn(
                       'block rounded-md px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none',
@@ -206,31 +294,12 @@ export default async function SalesCommissionsPage({
   return (
     <>
       <SalesHeader active="commissions" title={t.title} subtitle={t.subtitle} />
-      <nav aria-label={t.title} className="mb-4 flex flex-wrap gap-2">
-        {manage && (
-          <Link
-            href="/sales/commissions"
-            aria-current={tab === 'settings' ? 'page' : undefined}
-            className={tabClass(tab === 'settings')}
-          >
-            {t.tabs.settings}
-          </Link>
-        )}
-        <Link
-          href="/sales/commissions?tab=portfolio"
-          aria-current={tab === 'portfolio' ? 'page' : undefined}
-          className={tabClass(tab === 'portfolio')}
-        >
-          {t.tabs.portfolio}
-        </Link>
-        <Link
-          href="/sales/commissions?tab=mine"
-          aria-current={tab === 'mine' ? 'page' : undefined}
-          className={tabClass(tab === 'mine')}
-        >
-          {t.tabs.mine}
-        </Link>
-      </nav>
+      <CommissionsNav
+        tab={tab}
+        main={closing ? 'closing' : manage ? 'settings' : 'statement'}
+        manage={manage}
+        closing={closing}
+      />
       {body}
     </>
   );
