@@ -22,6 +22,12 @@
 //     verification could not cover Finance's own inputs (revenue, commissions, prices, rates),
 //     so there is no common Finance + core moment to claim (re-review 2026-11-20).
 //
+// A single hotel larger than one page (> maxRowsPerPage circulations) is never split and never
+// sent truncated: the core answers TOO_LARGE for it without rows, Finance shows it PARTIAL
+// (TOO_LARGE) without money and does not retry it (review 2026-11-29 P2). Returns that belong to
+// no hotel (a CONTAINER without a cycle, a crate without a provable hotel) are their OWN source,
+// read once per month — never copied onto each hotel page.
+//
 // The fingerprint covers every value that changes money (hotel, crate cycle, kind, days,
 // quantities, units, item and state), not only keys and counts: the same keys and counts with a
 // changed quantity are a different fingerprint.
@@ -85,29 +91,35 @@ export function fingerprintOf(h) {
 }
 
 /**
- * Reads `hotelIds` for `month`. Per hotel:
+ * Reads `hotelIds` for `month`, then the month's unassigned returns as their own source
+ * (`fetchUnassigned`, optional; without it that source is PARTIAL NOT_READ). Per hotel:
  *   COMPLETE      read whole in one call; counts and the value fingerprint agree — valid as of
  *                 its own readAt (core part only; Finance's inputs carry their own read moment)
- *   PARTIAL       not read: NOT_READ, DEADLINE, SOURCE_UNAVAILABLE — never computed
+ *   PARTIAL       not read: NOT_READ, DEADLINE, SOURCE_UNAVAILABLE, TOO_LARGE (one hotel over
+ *                 the page limit — not retried), NO_PROGRESS (a cursor that does not advance) —
+ *                 never computed
  *   UNRECONCILED  read but does not add up: COUNT_MISMATCH, CRATE_COUNT_MISMATCH, FOREIGN_CRATE,
- *                 FINGERPRINT_MISMATCH, DUPLICATE_HOTEL — never computed
+ *                 FINGERPRINT_MISMATCH, DUPLICATE_HOTEL, FOREIGN_RETURN — never computed
  * There is no sum over hotels in v1 (`aggregate` says so explicitly).
  * `fetchPage(request, timeoutMs)` may throw SourceTimeout; `clock` is injected ({ now(): ms }).
  */
-export function readActivity(fetchPage, { month, hotelIds, clock, limits = DEFAULT_LIMITS }) {
+export function readActivity(
+  fetchPage,
+  { month, hotelIds, clock, limits = DEFAULT_LIMITS, fetchUnassigned = null },
+) {
   const start = clock.now();
   const left = () => limits.deadlineMs - (clock.now() - start);
   const tries = [];
 
   /** One request under the hard budget: every try gets at most the remaining budget. */
-  const call = (request) => {
+  const call = (request, fetch = fetchPage) => {
     for (let attempt = 0; attempt <= limits.retriesPerPage; attempt++) {
       const budget = left();
       if (budget <= 0) return { failed: 'DEADLINE' };
       const timeoutMs = Math.min(limits.callTimeoutMs, budget);
       tries.push({ request, timeoutMs });
       try {
-        return { value: fetchPage(request, timeoutMs) };
+        return { value: fetch(request, timeoutMs) };
       } catch (e) {
         if (!(e instanceof SourceTimeout)) throw e;
       }
@@ -137,6 +149,19 @@ export function readActivity(fetchPage, { month, hotelIds, clock, limits = DEFAU
           continue;
         }
         seen.add(h.hotelId);
+        // One hotel over the page limit: never split, never a truncated success, never retried.
+        if (
+          h.tooLarge ||
+          h.circulations.length > limits.maxRowsPerPage ||
+          h.totals.circulations > limits.maxRowsPerPage
+        ) {
+          hotels[h.hotelId] = {
+            state: 'PARTIAL',
+            reasons: ['TOO_LARGE'],
+            circulations: h.tooLarge?.circulations ?? h.totals.circulations,
+          };
+          continue;
+        }
         const mismatch = reconcile(h);
         hotels[h.hotelId] = mismatch.length
           ? { state: 'UNRECONCILED', reasons: mismatch }
@@ -149,11 +174,29 @@ export function readActivity(fetchPage, { month, hotelIds, clock, limits = DEFAU
             };
       }
       if (page.nextCursor === null) break;
+      // A cursor that does not advance would loop for ever: stop, the rest stays PARTIAL.
+      if (page.nextCursor === cursor) {
+        for (const id of chunk)
+          if (hotels[id].reasons[0] === 'NOT_READ')
+            hotels[id] = { state: 'PARTIAL', reasons: ['NO_PROGRESS'] };
+        break;
+      }
       cursor = page.nextCursor;
     }
   }
+  // The month's unassigned returns: one source of their own, read once (doc 071 §3.5).
+  let unassigned = { state: 'PARTIAL', reasons: ['NOT_READ'] };
+  if (fetchUnassigned) {
+    const r = call({ month, unassigned: true }, fetchUnassigned);
+    if (r.failed) unassigned = { state: 'PARTIAL', reasons: [r.failed] };
+    else if (r.value.rows.length !== r.value.total)
+      unassigned = { state: 'UNRECONCILED', reasons: ['COUNT_MISMATCH'] };
+    else
+      unassigned = { state: 'COMPLETE', reasons: [], readAt: r.value.readAt, rows: r.value.rows };
+  }
   return {
     hotels,
+    unassigned,
     // v1: no sum over hotels — no common moment of Finance and the core is claimed (ADR 0049 §4).
     aggregate: { offered: false, reason: 'NOT_IN_V1' },
     tries,
@@ -177,6 +220,8 @@ function reconcile(h) {
   }
   for (const d of h.dispatches)
     if (perCrate.get(d.crateCycleId) !== d.bottleCount) out.push('CRATE_COUNT_MISMATCH');
+  // A hotel page carries only that hotel's returns; unassigned ones are their own source.
+  if (h.returns.some((r) => r.hotelId !== h.hotelId)) out.push('FOREIGN_RETURN');
   if (fingerprintOf(h) !== h.fingerprint) out.push('FINGERPRINT_MISMATCH');
   return [...new Set(out)];
 }

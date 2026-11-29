@@ -3,6 +3,10 @@
 Status: **proposal for the owner's approval** (owner brief 2026-11-19). Nothing here is implemented,
 migrated or switched on. Finance code waits for the approval of the boundary (ADR 0049 §2). Every
 point is marked **[OWNER]** (an explicit owner decision of 2026-11-19) or **[PROPOSAL]**.
+Revised 2026-11-29 after the architecture review of #205 (against `main` bf0133c): the commission
+comes from the authoritative closing per invoice line (§3.4), `priceAsOf` is not a source snapshot
+(§4), one oversized hotel is `TOO_LARGE` (§3.6), unassigned returns are their own source (§3.5) and
+a refill never prices a washed pump (§3.1). Proposed final decisions: §8a.
 Reproducible calculation on fictional data: `docs/prototypes/071-hotel-margin.mjs`, check with
 `node --test docs/prototypes/071-hotel-margin.test.mjs`; reading in batches (separate example):
 `docs/prototypes/071-margin-batches.mjs`, `node --test docs/prototypes/071-margin-batches.test.mjs`.
@@ -11,32 +15,32 @@ Reproducible calculation on fictional data: `docs/prototypes/071-hotel-margin.mj
 
 For one hotel and one month, what the hotel brought and what it cost:
 
-| Line                       | Source                                                                                             | Note                                                                                       |
-| -------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Výnos** (revenue)        | Finance `invoice_lines` of the hotel, billed month = M, not cancelled                              | [PROPOSAL] without VAT; DEV = TEST invoices, LIVE once doc 040 §5/§13 opens                |
-| **Materiál** (materials)   | core: actual consumption of the bottles dispatched to the hotel, priced by Finance standard prices | [OWNER] new bottle = packaging + fill per consumption, refill = fill only                  |
-| **Doprava tam** (outbound) | core: crates dispatched to the hotel × Finance rate per crate                                      | [OWNER] at dispatch                                                                        |
-| **Doprava zpět** (return)  | core: returned crates received from the hotel × Finance rate per crate                             | [OWNER] only at the receipt of that crate                                                  |
-| **Provize** (commission)   | Finance approved commission statement items of the hotel + the core attribution (#196 contract)    | [PROPOSAL] by the item's billed month; approved only; „bez provize“ ≠ „neschváleno“ (§3.4) |
-| **Marže před provizí**     | revenue − materials − outbound − return                                                            | [OWNER] shown separately                                                                   |
-| **Marže po provizi**       | margin before − commission                                                                         | [OWNER] shown separately                                                                   |
+| Line                       | Source                                                                                             | Note                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Výnos** (revenue)        | Finance `invoice_lines` of the hotel, billed month = M, not cancelled                              | [PROPOSAL] without VAT; DEV = TEST invoices, LIVE once doc 040 §5/§13 opens       |
+| **Materiál** (materials)   | core: actual consumption of the bottles dispatched to the hotel, priced by Finance standard prices | [OWNER] new bottle = packaging + fill per consumption, refill = fill only         |
+| **Doprava tam** (outbound) | core: crates dispatched to the hotel × Finance rate per crate                                      | [OWNER] at dispatch                                                               |
+| **Doprava zpět** (return)  | core: returned crates received from the hotel × Finance rate per crate                             | [OWNER] only at the receipt of that crate                                         |
+| **Provize** (commission)   | the authoritative Finance closing per invoice line of the hotel (approved items + what is open)    | [PROPOSAL] by the line's billed month, any statement period; approved only (§3.4) |
+| **Marže před provizí**     | revenue − materials − outbound − return                                                            | [OWNER] shown separately                                                          |
+| **Marže po provizi**       | margin before − commission                                                                         | [OWNER] shown separately                                                          |
 
 [OWNER] A hotel's margin is its **contribution**. It is not the company result: rent, the
 accountant, wages and other overheads are never allocated to a hotel (§6).
 
 ## 2. Map of today's sources (summary)
 
-Details: the map of 19. 11. 2026.
+Details: the map of 19. 11. 2026, checked against `main` bf0133c on 29. 11. 2026.
 
-| Input               | Today                                                                                         | Gap                                                                              |
-| ------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Revenue             | Finance `invoice_lines` (hotel × month, rooms × price)                                        | TEST only                                                                        |
-| Prices              | core procurement per receipt line (`goods_receipt_lines`, `goods_receipt_line_costs`)         | **not used** [OWNER]: standard prices in Finance instead                         |
-| Consumption         | core `inventory_movements` (LABEL_APPLICATION, FILL, …) linked to bottle events and BOM lines | quantities only, which is all that is needed                                     |
-| First use vs refill | on `main` a refill is impossible                                                              | R3a `bottle_fill_circulations` (anchor LABEL_APPLIED vs REUSE_READY), not merged |
-| Crate out           | orders → allocations → crate cycles DISPATCHED, shipments/parcels                             | no transport cost anywhere                                                       |
-| Crate back          | `return_receipts` (+ lines with the returned cycle)                                           | no return-transport cost anywhere                                                |
-| Commission          | Finance statements (#198–#201, under review)                                                  | per hotel through items                                                          |
+| Input               | Today                                                                                               | Gap                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Revenue             | Finance `invoice_lines` (hotel × month, rooms × price)                                              | TEST only                                                                              |
+| Prices              | core procurement per receipt line (`goods_receipt_lines`, `goods_receipt_line_costs`)               | **not used** [OWNER]: standard prices in Finance instead                               |
+| Consumption         | core `inventory_movements` (LABEL_APPLICATION, FILL, …) linked to bottle events and BOM lines       | quantities only, which is all that is needed                                           |
+| First use vs refill | `bottle_fill_circulations` (anchor LABEL_APPLIED vs REUSE_READY, R3a #152) and refilling (R3b #154) | none: the refill's FILL skips the recipe's PUMP lines; the washed pump has no movement |
+| Crate out           | orders → allocations → crate cycles DISPATCHED, shipments/parcels                                   | no transport cost anywhere                                                             |
+| Crate back          | `return_receipts` (+ lines with the returned cycle)                                                 | no return-transport cost anywhere                                                      |
+| Commission          | Finance closing `computeClosing` + approved statements (#196–#202, #224)                            | per invoice line; a late line is due after the latest statement (§3.4)                 |
 
 ## 3. Boundary and contract [PROPOSAL]
 
@@ -55,7 +59,11 @@ hotels per call, like the commission contract). It returns **events and quantiti
   - `consumed[]`: `movementId` (the core inventory movement), `item` (inventory item code),
     `itemKind` (BOTTLE_BODY | LABEL | PUMP | LIQUID | OTHER), `unit`, `qty` (exact decimal
     string), `on` (day of the movement).
-- `returns[]`: one per return receipt line actually scanned.
+- `replacementIssues[]` (per circulation, **not on `main` today**): a part really issued from stock
+  to replace a broken one, as its own core event and movement. Never a washed pump (§ Rules).
+- `returns[]`: one per return receipt line actually scanned whose cycle's dispatch names a hotel
+  of the call. Returns without a proven cycle or hotel are **not** in the hotel pages: they are
+  the month's own source `unassignedReturns` (§3.5).
   - `returnLineId` (core `return_receipt_lines.id`), `kind` (`CRATE` = the crate's QR scanned |
     `CONTAINER` = a box without a crate QR).
   - `crateCycleId`: the returned cycle (unique per line in the DB), null for a CONTAINER.
@@ -65,11 +73,15 @@ hotels per call, like the commission contract). It returns **events and quantiti
 
 Rules:
 
-- The core reports **only actual consumption**. For a refill that is the fill: R3a consumes the
-  FILL BOM without PUMP lines, and the washed pump comes from the pool without a stock record.
-- If the core ever reported a bottle body or a label on a refill, Finance refuses it as a data
-  error (`REFILL_CARRIES_PACKAGING`). It is never priced.
-- A new pump really issued on a refill would be actual consumption and priced (question Q3).
+- The core reports **only actual consumption**. For a refill that is the fill: on `main` the
+  refill consumes the FILL lines without PUMP lines (`filling.service.ts`), and the washed pump
+  comes from the pool without a stock record.
+- If the core ever reported a bottle body, a label **or a pump** on a refill, Finance refuses it
+  as a data error (`REFILL_CARRIES_PACKAGING`). The old body, label and washed pump are never
+  priced again, and a washed pump never gets a cost invented for it.
+- A replacement really issued from stock is a **different event** (`replacementIssues`). Until the
+  owner confirms its rule (Q3) it is listed, never priced, and makes the month NEÚPLNÉ
+  (`REPLACEMENT_RULE_OPEN`). `main` has no such event today.
 - Core down for a single hotel's detail = Finance 503. A many-hotel overview is read over several
   calls (§3.6); a hotel that was not read whole is shown as PARTIAL, never computed from part of
   its rows.
@@ -110,7 +122,7 @@ consumption), so it moves no cost and adds none.
 | Material   | `MATERIAL:<inventory_movements.id>`                                         |
 | Outbound   | `OUTBOUND:<crate_cycles.id>` (one cycle = one circulation, dispatched once) |
 | Return     | `RETURN:<return_receipt_lines.id>` (and each returned cycle at most once)   |
-| Commission | `COMMISSION:<statement item id>`                                            |
+| Commission | `COMMISSION:<statement item id>` (and one closing answer per invoice line)  |
 
 - The keys are checked over the **whole input**, not only the hotel × month, so a movement can
   never land in two hotels or two months.
@@ -119,25 +131,47 @@ consumption), so it moves no cost and adds none.
 - The overview's detail lists every line with its key, so the admin can trace each koruna to its
   source.
 
-### 3.4 Commission: without commission ≠ not yet approved [PROPOSAL]
+### 3.4 Commission from the authoritative closing, per invoice line [PROPOSAL]
 
-The state comes from the core attribution for M (the #196 contract) and Finance's own
-statements:
+**Why not "the salesperson's statement for M is approved"** (review 2026-11-29, P1): an approved
+statement of M without an item for the hotel proves nothing. `computeClosing`
+(`apps/api/src/finance/commission-closing.ts`, doc 069 §5a) makes a line due in its billed month
+or, if the salesperson's latest statement is already that late, in the month **after** it. So:
 
-| State                | When                                                                      | Commission                                              | Month       |
-| -------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- | ----------- |
-| `NONE_COMPANY_HOTEL` | attribution in force, `recipient: null` — **Firemní hotel – bez provize** | 0.00 (explicit)                                         | complete    |
-| `NONE_BEFORE_START`  | attribution in force, M before its commission start                       | 0.00 (explicit)                                         | complete    |
-| `APPROVED`           | the recipient's statement for M is approved                               | Σ its items (0.00 if none; corrections may be negative) | complete    |
-| `NOT_YET_APPROVED`   | the recipient's statement for M is missing or not approved                | not counted                                             | **NEÚPLNÉ** |
-| `UNASSIGNED`         | no attribution in force for M                                             | not counted                                             | **NEÚPLNÉ** |
+- an invoice for October issued after October was approved is due in November's statement;
+- a correction (`CANCELLED`, `REATTRIBUTED:<revision>`) of an approved item is due after the latest
+  statement too, also when the new recipient is the Firemní hotel (a reversal only).
 
-- „Bez provize“ is shown only from an explicit source (Firemní hotel, start not reached, an
-  approved statement without an item for the hotel). It is **never inferred** from a missing
-  statement.
-- An item of the hotel × month still in an unapproved statement (a later correction, O4/O15 of
-  doc 069) makes the month incomplete (`CORRECTION_NOT_YET_APPROVED`), also for a Firemní hotel
-  that gets only a reversal.
+**Rule.** The commission of hotel × M is read **per Finance invoice line** of that hotel with billed
+month M (also a cancelled line that was booked), from the closing's own result, never from a second
+rate calculation:
+
+- `approvedItems`: every REGULAR / CORRECTION item of the line in an **approved** statement,
+  **whatever the statement's period**. They count in M, the line's billed month, exactly once
+  (key `COMMISSION:<item id>`).
+- `open`: what the closing still has for the line, evaluated without the cut-off of one month:
+  - `PENDING` an item not approved yet, with its `dueMonth` (may be later than M);
+  - `FLAG` a blocking flag (`TERMS_MISSING`, `CURRENCY_UNSUPPORTED`, `BEFORE_COMMISSION_START`,
+    `EARLIER_PERIOD_OPEN`);
+  - `UNRESOLVED` a line nobody gets (`UNASSIGNED`, `BEFORE_COMMISSION_START`);
+  - nothing.
+
+Implementation note (after the ADR approval, not now): the per-line part of `computeClosing` is
+extracted into one pure function that both the closing and the margin call, with the same tests;
+no rate, binding or due rule is duplicated.
+
+| State of hotel × M   | When                                                                                | Commission                           | Month       |
+| -------------------- | ----------------------------------------------------------------------------------- | ------------------------------------ | ----------- |
+| `NONE_COMPANY_HOTEL` | every line settled, Firemní hotel (`recipient: null`), no item                      | 0.00 (explicit)                      | complete    |
+| `NONE_BEFORE_START`  | every line is the closing's `UNRESOLVED BEFORE_COMMISSION_START` (Q14)              | 0.00 (explicit)                      | complete    |
+| `APPROVED`           | every line settled                                                                  | Σ approved items (a reversal → 0.00) | complete    |
+| `NOT_YET_APPROVED`   | an item is `PENDING` (any due month), or a valid revenue line has no closing answer | approved items only, listed apart    | **NEÚPLNÉ** |
+| `BLOCKED`            | a closing `FLAG` on a line                                                          | approved items only                  | **NEÚPLNÉ** |
+| `UNASSIGNED`         | a line `UNRESOLVED UNASSIGNED`                                                      | approved items only                  | **NEÚPLNÉ** |
+
+- „Bez provize“ is shown only from an explicit answer of the closing. It is **never inferred** from
+  a missing or an approved statement.
+- The detail shows each open line with its due month, so the admin sees where it will be approved.
 - A preview estimate is never used as a commission cost (Q7).
 - „Bez provize“ is no shortcut for the rest: a missing standard price still makes a Firemní
   hotel's month incomplete (§5).
@@ -154,6 +188,10 @@ statements:
   separate decision (not in v1).
 - Unassigned costs are real costs of the company: they appear in the company view (§6), never in
   a hotel's contribution.
+- **Their own source** (review 2026-11-29): the core returns them in one separate read per month
+  (`unassignedReturns`, with its own count and `readAt`), including a CONTAINER without a
+  `hotelId`. They are never copied onto each hotel page; a hotel page carrying a return of
+  another or of no hotel is `UNRECONCILED` (`FOREIGN_RETURN`). Not read = PARTIAL, never "none".
 - The same default holds for a repacked bottle (§3.3): costed **once**, at the hotel of the
   actual dispatch.
 
@@ -190,6 +228,12 @@ exporting transaction open for the whole read, so it is rejected.
 
 - Each call returns **whole hotels only**, ≤ 200 hotels and ≤ 1 000 circulations, and never
   splits a hotel.
+- **One hotel over the page limit** (more than 1 000 circulations in M): the core answers
+  `TOO_LARGE` for it with its count and no rows. Finance shows that hotel PARTIAL (`TOO_LARGE`),
+  without money, and does not retry it; a hotel that arrives with more rows than the limit, or
+  with fewer rows than its own total, is refused the same way — never a truncated success. A
+  bigger limit or Variant S is a later decision, measured on real volume.
+- A cursor that does not advance stops the chunk (`NO_PROGRESS`): never an endless retry.
 - Each call is read in **one short read-only REPEATABLE READ transaction**, so every hotel is
   internally consistent as of that call's `readAt`.
 - **What it does not promise:** two hotels may describe two different moments. Each hotel row
@@ -231,11 +275,11 @@ exporting transaction open for the whole read, so it is rejected.
 
 **States of a hotel's source:**
 
-| State          | When                                                                                                                           | Shown                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `COMPLETE`     | read whole in one call; counts and fingerprint agree                                                                           | the hotel × month (§1, §5) with its `readAt`               |
-| `PARTIAL`      | not read: `NOT_READ`, `DEADLINE`, `SOURCE_UNAVAILABLE`                                                                         | **„Zdroj nenačten celý“**, no costs, no margin, retry      |
-| `UNRECONCILED` | read but does not add up: `COUNT_MISMATCH`, `CRATE_COUNT_MISMATCH`, `FOREIGN_CRATE`, `FINGERPRINT_MISMATCH`, `DUPLICATE_HOTEL` | **„Zdroj nesjednocený“**, no costs, no margin, the reasons |
+| State          | When                                                                                                                                             | Shown                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `COMPLETE`     | read whole in one call; counts and fingerprint agree                                                                                             | the hotel × month (§1, §5) with its `readAt`               |
+| `PARTIAL`      | not read: `NOT_READ`, `DEADLINE`, `SOURCE_UNAVAILABLE`, `NO_PROGRESS`; `TOO_LARGE` (not retried)                                                 | **„Zdroj nenačten celý“**, no costs, no margin, retry      |
+| `UNRECONCILED` | read but does not add up: `COUNT_MISMATCH`, `CRATE_COUNT_MISMATCH`, `FOREIGN_CRATE`, `FOREIGN_RETURN`, `FINGERPRINT_MISMATCH`, `DUPLICATE_HOTEL` | **„Zdroj nesjednocený“**, no costs, no margin, the reasons |
 
 **The aggregate** has its own state: a consistent sum with `asOf`, or none, because the source is
 incomplete, it changed during the read, the deadline came, or the scope is too large.
@@ -248,15 +292,22 @@ incomplete, it changed during the read, the deadline came, or the scope is too l
 
 - The version in force on the **day of the cost event**:
   - the greatest `effective_from` ≤ that day;
-  - among versions with that same `effective_from`, the latest `recorded_at` as of the
-    computation.
+  - among versions with that same `effective_from`, the latest `recorded_at` ≤ `priceAsOf`
+    (by default the moment of the computation).
 - Day of each cost event:
   - material: the day of the consumption movement;
   - outbound: the dispatch day (the hand-over to the carrier, cycle `DISPATCHED`);
   - return: the day **that crate was scanned** on the return receipt (§3.5, §10.1).
 - Days are Europe/Prague. A version is never edited. A correction for the same effective day is a
-  new version with a reason. An overview computed before the correction is reproducible with
-  `asOf`.
+  new version with a reason.
+- **`priceAsOf` is not a snapshot of the sources** (review 2026-11-29). It reproduces the choice of
+  price and rate versions for the **same inputs**, nothing more. A late invoice, a recipient
+  correction, a commission item or a return that arrives later changes the result of the same
+  `priceAsOf`. v1 therefore shows three moments and promises nothing else:
+  - the core part as of `readAt` (per hotel, §3.6);
+  - Finance's inputs as of `financeReadAt`;
+  - the price versions as of `priceAsOf`.
+    Reproducing a whole earlier report needs an explicit snapshot of all sources (Q8), not in v1.
 - Prices are CZK without VAT; anything else is refused. The unit must equal the consumption's
   unit, and nothing is converted.
 - Month of each cost:
@@ -274,8 +325,10 @@ A hotel × month is **NEÚPLNÉ** when any of these is missing:
 - a standard price for a consumed item on its day (or a different unit);
 - a transport rate on the dispatch or receipt day;
 - a valid invoice line for the month;
-- the commission is `NOT_YET_APPROVED`, `UNASSIGNED` or has a correction not yet approved
-  (§3.4) — a Firemní hotel or a month before the commission start is complete with 0.00.
+- the commission of a line is open in the closing (`NOT_YET_APPROVED` with its due month,
+  `BLOCKED`, `UNASSIGNED`, no closing answer — §3.4); a Firemní hotel or a month before the
+  commission start is complete with 0.00;
+- a replacement issued from stock waits for its rule (`REPLACEMENT_RULE_OPEN`, Q3).
 
 Then:
 
@@ -331,16 +384,31 @@ Fictional hotel _Hotel Smyšlený_, one crate of 40 bottles.
 Further cases from the same test:
 
 - **The correction:** November recomputed after the 128.00 correction gives materials
-  1 689.60 and margin before 2 635.40. Computed with `asOf` 15. 11. it stays 2 609.00.
+  1 689.60 and margin before 2 635.40. Computed with `priceAsOf` 15. 11. it stays 2 609.00.
+- **Price change vs source change:** with the same `priceAsOf` 15. 11., a return scan of an older
+  crate on 10. 11. that arrives later raises November's return transport to 160.00. `priceAsOf`
+  keeps the price versions, not the sources.
+- **Late invoice of an approved month (P1):** S1's October was approved without hotel H2. An
+  October invoice for H2 arrives later; the closing makes it due in November. Until November is
+  approved, H2's October is NEÚPLNÉ (`NOT_YET_APPROVED`, due 2026-11), with no early zero. After
+  the approval, the item (statement period 2026-11) counts in H2's **October**, once, and not in
+  November.
+- **Correction and re-attribution:** a correction due in December leaves November NEÚPLNÉ with
+  only the approved 900.00 counted; a re-attribution of H to the Firemní hotel reverses S1's
+  October item in November, and after its approval October nets to 0.00, complete.
+- **Washed pump and replacement:** a refill reporting a PUMP is refused
+  (`REFILL_CARRIES_PACKAGING`); a replacement pump issued from stock leaves November at 1 716.00
+  materials and NEÚPLNÉ (`REPLACEMENT_RULE_OPEN`), never priced.
 - **December is incomplete.** Two replacement bottles use a new label variant without a price,
   and the commission is not approved. The margin is not shown, the reasons are listed, and the
   known costs so far are 313.48.
 - **Firemní hotel (zero commission fixture):** a second fictional hotel with `recipient: null`,
   revenue 3 000.00, one crate of 40 new bottles in October: materials 2 764.00, outbound 95.00,
   commission **0.00 explicitly** (`NONE_COMPANY_HOTEL`), complete, margin before = after =
-  **141.00**. The same hotel with a salesperson whose October statement is not approved is
-  NEÚPLNÉ; with an approved statement and no item it is complete with 0.00; with no attribution it
-  is NEÚPLNÉ (`UNASSIGNED`). Without the pump price it is NEÚPLNÉ despite no commission.
+  **141.00**. The same line pending in the closing is NEÚPLNÉ; flagged (`TERMS_MISSING`) it is
+  BLOCKED; the closing's `BEFORE_COMMISSION_START` gives 0.00 (Q14); nobody's (`UNASSIGNED`) or
+  without any closing answer it is NEÚPLNÉ. Without the pump price it is NEÚPLNÉ despite no
+  commission.
 - **Repack:** a bottle filled on 10. 11. in crate CC-7 (cancelled) and repacked into CC-8,
   dispatched to the Firemní hotel on 12. 11., costs that hotel 72.40 once, under the four
   movement keys of 10. 11.; Hotel Smyšlený's November is unchanged. Reporting the same movements
@@ -369,6 +437,9 @@ whole hotels.
 | hotel 007 sends 39 of 40 bottles                                                                                                                        | normal                                                              | 007 UNRECONCILED (counts, crate count, fingerprint)                                                                         |
 | **a value changes, keys and counts stay** (8 cases: quantity, unit, item, consumption day, circulation kind, dispatch day, dispatch hotel, crate state) | normal                                                              | 007 UNRECONCILED (`FINGERPRINT_MISMATCH`), 449 COMPLETE; a keys-and-counts fingerprint would not have seen it               |
 | **late commit** of one transaction for hotels 007 (call 1) and 030 (call 2), after call 1                                                               | normal                                                              | 007 whole before it (40 bottles, `readAt` 1 s), 030 whole after it (80, `readAt` 2 s); a sum would mix two moments, so none |
+| **one hotel with 1 001 circulations** (or sent anyway, whole or truncated)                                                                              | normal, no extra try                                                | 007 PARTIAL (`TOO_LARGE`, 1 001), no money; 449 COMPLETE                                                                    |
+| a cursor that does not advance                                                                                                                          | 2 calls                                                             | PARTIAL (`NO_PROGRESS`), no endless retry                                                                                   |
+| **unassigned returns** (a CONTAINER without hotel, a crate without a provable hotel)                                                                    | 1 own call after the hotels                                         | own source COMPLETE with 2 rows; a hotel page carrying one → `FOREIGN_RETURN`; out of budget → PARTIAL (`DEADLINE`)         |
 | **why not a watermark / seq cursor** (fake DB, one late transaction)                                                                                    | page 1, the late commit, page 2                                     | watermark: r4 without r2 (half a transaction); seq: r2, r4 lost; snapshot visibility (Variant S): exactly page 1's state    |
 
 ## 8. Questions for the owner (not decided)
@@ -377,8 +448,9 @@ whole hotels.
    lines are per hotel).
 2. The month of material costs: the dispatch month (proposal), the fill month or the delivery
    month?
-3. A new pump really issued on a refill (a broken one replaced): count it as actual consumption
-   (proposal), or never?
+3. A replacement really issued from stock on a refill (a broken pump replaced): it is a separate
+   core event (none exists on `main`). Priced as actual consumption once the event exists and the
+   owner confirms it, or never? Until then NEÚPLNÉ, never priced; the washed pump is never priced.
 4. Is a liquid lost in production (not in a dispatched bottle) a cost of no hotel (proposal) or
    shared?
 5. A crate that never comes back: no return cost (proposal). Should a bottle loss carry a cost
@@ -395,10 +467,35 @@ whole hotels.
 11. **Recommended DEV default, to confirm:** a repacked bottle is costed once, at the hotel of the
     actual dispatch (§3.3), also when that hotel differs from its original order.
 12. The limits of §3.6 (200 hotels, 1 000 rows, 10 s per try within a hard 60 s budget, one
-    retry): proposal values, to be measured on DEV volume before
-    LIVE.
+    retry): proposal values, to be measured on real DEV volume before LIVE — never derived from
+    the number of customers (no year's or production volume is estimated from it).
 13. v1 with Variant H (per-hotel moments, no sum over hotels; recommended, Codex 2026-11-20 concurs) — or Variant S at once (a core
     migration adding `created_xid` to the source tables)?
+
+14. **Recommended DEV default, to confirm:** a line the closing leaves `UNRESOLVED
+BEFORE_COMMISSION_START` (no revision in force before the first paid month) is an explicit
+    0.00 „před začátkem provize“; a `FLAG BEFORE_COMMISSION_START` (attribution in force, k < 1)
+    blocks like any closing flag.
+
+## 8a. Proposed final decisions for the owner (DEV v1, to confirm)
+
+Recommended together (Codex review 2026-11-29 concurs); each is a default for the first TEST
+version on DEV, never LIVE:
+
+1. **Hotel × month**, no sum over hotels and no company view (Variant H, Q13).
+2. **Materials by the actual dispatch:** costed to the hotel and the month of the crate's
+   dispatch (Q2, Q11), each consumption priced on **its own day**.
+3. **Return transport on the day of the crate's scan**; returns without a proven cycle or hotel
+   are an explicit unassigned source for the admin, never assigned automatically (Q10).
+4. **Commission from the authoritative closing per line**, approved items only (Q7); an open line
+   makes the month NEÚPLNÉ (§3.4); before the start 0.00 (Q14).
+5. **CZK without VAT only**; overheads (rent, accountant, wages, washing, labour) never in a
+   hotel (Q6); computed on read, no frozen snapshot (Q8); TEST invoices only; **no payout**.
+6. **Refill = the fill only**; a replacement from stock stays NEÚPLNÉ until its rule (Q3).
+7. Limits of §3.6 as proposals, measured on DEV (Q12).
+
+After the approval of ADR 0049 §2 and these defaults (above all Q3, Q8, Q10–Q14): **one small
+read-only core contract** first (§3.1, tests on real rows), nothing else in parallel.
 
 ## 9. Not in this batch
 
@@ -426,18 +523,18 @@ whole hotels.
 Each criterion is met by a test on real rows (core contract, Finance) and by the overview UI;
 today the prototype shows the expected result.
 
-| #   | Criterion                                                                                                                               | Prototype case today                           |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| A1  | New bottle = body + label + pump + liquid as consumed; refill = fill only; packaging on a refill refused                                | circulation 1 / 2; `REFILL_CARRIES_PACKAGING`  |
-| A2  | Standard price in force on the day; a correction is a new version; `asOf` reproduces an earlier result                                  | validity                                       |
-| A3  | Only CZK without VAT; another currency refused                                                                                          | only CZK without VAT                           |
-| A4  | Outbound at the hand-over; return at the crate's scan, in the scan month                                                                | circulation 2 (RL-1 on 3. 11.)                 |
-| A5  | A missing price or rate: NEÚPLNÉ, reasons, „známé náklady zatím“, no margin, never 0                                                    | December; Firemní hotel without the pump price |
-| A6  | Bez provize (Firemní hotel, before start, approved without item) ≠ not yet approved / no attribution                                    | Firemní hotel; three states                    |
-| A7  | A repacked bottle costed once, at the actual dispatch's hotel                                                                           | repack                                         |
-| A8  | One unique key per amount over the whole input; duplicates refused                                                                      | unique key                                     |
-| A9  | A return without a proven cycle or hotel: unassigned cost for the admin, never auto-assigned                                            | unassigned return                              |
-| A10 | Whole hotels per call; value fingerprint; hard budget before every try; PARTIAL / UNRECONCILED never computed; no sum over hotels in v1 | `071-margin-batches.test.mjs`                  |
-| A11 | Hotel contribution ≠ company result; unassigned costs only in the company view                                                          | company contrast; unassigned return            |
-| A12 | ADMIN only (`finance:margin_read`, `finance:margin_prices_manage`); SALES and a hotel get 403; no session 401                           | — (needs the code; after #204 on DEV)          |
-| A13 | Phone 390 px and desktop without sideways scrolling; TEST data only on DEV                                                              | — (UI)                                         |
+| #   | Criterion                                                                                                                                                                                                                                            | Prototype case today                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| A1  | New bottle = body + label + pump + liquid as consumed; refill = fill only; body / label / pump on a refill refused; a replacement from stock NEÚPLNÉ, never priced                                                                                   | circulation 1 / 2; `REFILL_CARRIES_PACKAGING`; replacement  |
+| A2  | Standard price in force on the day; a correction is a new version; `priceAsOf` keeps the price versions, not the sources                                                                                                                             | validity; price change vs source change                     |
+| A3  | Only CZK without VAT; another currency refused                                                                                                                                                                                                       | only CZK without VAT                                        |
+| A4  | Outbound at the hand-over; return at the crate's scan, in the scan month                                                                                                                                                                             | circulation 2 (RL-1 on 3. 11.)                              |
+| A5  | A missing price or rate: NEÚPLNÉ, reasons, „známé náklady zatím“, no margin, never 0                                                                                                                                                                 | December; Firemní hotel without the pump price              |
+| A6  | Commission per invoice line from the authoritative closing: a late line, a correction or a re-attribution after an approved month is NEÚPLNÉ until approved, then counted once in its billed month; bez provize only from an explicit closing answer | late invoice; correction and re-attribution; closing states |
+| A7  | A repacked bottle costed once, at the actual dispatch's hotel                                                                                                                                                                                        | repack                                                      |
+| A8  | One unique key per amount over the whole input; duplicates refused                                                                                                                                                                                   | unique key                                                  |
+| A9  | A return without a proven cycle or hotel: unassigned cost for the admin, never auto-assigned                                                                                                                                                         | unassigned return                                           |
+| A10 | Whole hotels per call; value fingerprint; hard budget before every try; one oversized hotel `TOO_LARGE`; no endless retry; unassigned returns their own source; PARTIAL / UNRECONCILED never computed; no sum over hotels in v1                      | `071-margin-batches.test.mjs`                               |
+| A11 | Hotel contribution ≠ company result; unassigned costs only in the company view                                                                                                                                                                       | company contrast; unassigned return                         |
+| A12 | ADMIN only (`finance:margin_read`, `finance:margin_prices_manage`); SALES and a hotel get 403; no session 401                                                                                                                                        | — (needs the code; after #204 on DEV)                       |
+| A13 | Phone 390 px and desktop without sideways scrolling; TEST data only on DEV                                                                                                                                                                           | — (UI)                                                      |

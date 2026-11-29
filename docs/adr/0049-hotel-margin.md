@@ -3,7 +3,7 @@
 - **Status:** Proposed — for the owner's approval and the independent review. Nothing is
   implemented, migrated or switched on. **No Finance code is written until the boundary (§2) is
   approved.**
-- **Date:** 2026-11-19
+- **Date:** 2026-11-19; revised 2026-11-29 after the architecture review of #205 (`main` bf0133c)
 - **Deciders:** the owner (business rules); independent review (boundary)
 - **Builds on:** ADR 0001 (modular monolith), 0006 (append-only), 0007 (billing apart from
   logistics), 0011 (reuse cycle), 0039 (Finance as its own unit, core contracts), 0046 (commissions)
@@ -21,13 +21,15 @@ today's sources (19. 11. 2026, `main` 09e82e7):
   valuation method, and Finance cannot read them.
 - **Consumption** exists in the core: inventory movements linked to bottle events. Quantities
   only, no money.
-- **First use vs refill:** a refill is not yet possible on `main`. The distinction comes with the
-  bottle-cycle R3a anchor (`bottle_fill_circulations`: LABEL_APPLIED vs REUSE_READY).
+- **First use vs refill:** on `main` since R3a/R3b (#152, #154): `bottle_fill_circulations`
+  (LABEL_APPLIED vs REUSE_READY). A refill consumes the FILL lines without PUMP lines; the washed
+  pump comes from the pool without a stock movement.
 - **Crates:**
   - dispatch: orders → allocations → crate cycles DISPATCHED → shipments and parcels;
   - return: `return_receipts`.
 - **Transport costs:** recorded nowhere.
-- **Commissions:** approved statements in Finance (#198–#201, under review).
+- **Commissions:** the Finance closing (`computeClosing`) and approved statements (#196–#202,
+  #224). A line is due in its billed month or after the salesperson's latest statement.
 
 ## Decision
 
@@ -41,7 +43,10 @@ today's sources (19. 11. 2026, `main` 09e82e7):
    - a **new bottle** carries its packaging and fill **per actual consumption**: body, label, pump
      and liquid as consumed;
    - a **refill** carries the fill;
-   - the bottle, the label and the reused pump are **never counted again**.
+   - the bottle, the label and the reused (washed) pump are **never counted again**; a body, label
+     or pump reported on a refill is a data error, and a washed pump never gets a cost. A
+     replacement really issued from stock is a separate event, unpriced until its rule (doc 071
+     Q3).
 4. **Transport per crate:**
    - **outbound** at the crate's **dispatch**;
    - the **return** rate only at the **receipt of that returned crate**.
@@ -74,8 +79,12 @@ today's sources (19. 11. 2026, `main` 09e82e7):
 - **Currency:** CZK without VAT.
 - **Validity of prices and rates:** the version in force on the day of the cost event:
   - the greatest effective-from date ≤ that day;
-  - among versions with the same effective-from date, the latest recorded one;
+  - among versions with the same effective-from date, the latest recorded ≤ `priceAsOf`;
   - corrections are new versions recorded with a reason, never edits.
+  - `priceAsOf` fixes the price versions only, **not the sources**: a later invoice, recipient
+    correction, commission or return changes the result. v1 shows `readAt` (core, per hotel),
+    `financeReadAt` and `priceAsOf`, and promises no reproduction of a whole earlier report
+    without an explicit snapshot of all sources (doc 071 §4, Q8).
 - **Day of each cost:**
   - a consumption is priced on its own day;
   - outbound transport on the dispatch day;
@@ -83,18 +92,24 @@ today's sources (19. 11. 2026, `main` 09e82e7):
 - **Month of each cost:**
   - materials in the month the crate was dispatched to the hotel;
   - return transport in the receipt month;
-  - commissions by the item's billed month, approved statements only.
+  - commissions by the invoice line's billed month, whatever the period of the approved statement
+    that holds the item.
 - **Recipient:** the hotel of the crate a bottle was **dispatched** in; a repack after filling
   moves no cost and consumes nothing (doc 071 §3.3).
 - **One unique key per amount** from its source row (invoice line, inventory movement, crate
   cycle, return receipt line, statement item), checked over the whole input; a duplicate is a
   data error, never counted twice (doc 071 §3.3).
-- **Without commission ≠ not yet approved:** an explicit 0.00 only from the core attribution
-  (Firemní hotel, `recipient: null`; before the commission start) or an approved statement; a
-  missing or unapproved statement, or no attribution, makes the month incomplete (doc 071 §3.4).
+- **Commission from the authoritative closing, per invoice line** (doc 071 §3.4): the approved
+  items of each line of the hotel × M in any statement, and what the closing still has open for
+  it (a pending item with its due month, a flag, an unresolved line). Any open line makes the
+  month incomplete; a late invoice or a correction after an approved month is never an early
+  zero. An explicit 0.00 only from the closing's own answer (Firemní hotel; before the commission
+  start, doc 071 Q14). The per-line part of `computeClosing` is shared, never re-implemented.
 - **Return day = the scan of that crate** on the return receipt; a return without a proven cycle
   or hotel is an **unassigned cost** for the admin, never assigned automatically, and counts only
   in the company view (recommended DEV default for the owner to confirm; doc 071 §3.5, §10.1).
+  Unassigned returns are their own source of the month (read once, own count and `readAt`, also
+  a CONTAINER without a hotel), never copied onto hotel pages.
 - **Large volume is read over several calls** (§4); a hotel whose source was not read whole
   (PARTIAL) or does not add up (UNRECONCILED) shows no costs and no margin (doc 071 §3.6).
 - **A missing price, rate, revenue or approval makes the hotel × month visibly incomplete.** The
@@ -117,6 +132,8 @@ today's sources (19. 11. 2026, `main` 09e82e7):
 - **Variant H (recommended for v1, no core schema change):**
   - each call returns whole hotels from one short REPEATABLE READ transaction, so each hotel is
     consistent as of its own `readAt`;
+  - one hotel over the page limit (> 1 000 circulations) is `TOO_LARGE`: PARTIAL, no money, not
+    retried, never split or truncated; a cursor that does not advance stops (`NO_PROGRESS`);
   - different hotels may be of different moments, and the overview says so;
   - the fingerprint covers every money-relevant value (hotel, crate cycle, days, quantities,
     units, item, kind and state), not only keys and counts, so a changed value with the same keys
@@ -130,22 +147,23 @@ today's sources (19. 11. 2026, `main` 09e82e7):
 - **Hard total deadline** (60 s, proposal): checked before every try, retries included. Each try
   gets `min(10 s, the remaining budget)`. After the budget, nothing is tried, and the overview
   never reads in the background.
-- The owner chooses H or S for v1 (doc 071 Q13).
+- The owner chooses H or S for v1 (doc 071 Q13); recommended: H, without a sum over hotels.
 
 ## Consequences
 
 - No margin needs procurement data, a valuation method or depreciation. These are left for later
   decisions, not hidden in v1.
-- **First use vs refill depends on R3a** (bottle cycle) being merged. Until then the core reports
-  only first uses.
+- **First use vs refill** comes from R3a/R3b, merged on `main`. A replacement issued from stock has
+  no core event yet; the margin waits for it and its rule (doc 071 Q3).
 - **The return rate is never estimated.** An unreturned crate costs nothing until it comes back.
 - **Not in v1:**
   - washing, labour, the washed-pump pool, bottle depreciation and losses;
   - any allocation of overheads;
   - live revenue (it opens with doc 040 §5/§13);
   - any accounting, VAT or payment logic.
-- **Order after approval:**
-  1. core contract (read-only, tests against real rows);
+- **Order after approval** of §2 and the business defaults (doc 071 §8a, above all Q3, Q8,
+  Q10–Q14):
+  1. one small read-only core contract (tests against real rows) — nothing else in parallel;
   2. Finance migration (prices, rates; append-only, DB checks);
   3. overview (read-only);
   4. UI.

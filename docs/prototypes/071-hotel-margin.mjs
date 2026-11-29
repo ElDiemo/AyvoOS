@@ -7,7 +7,7 @@
 //     from goods receipts;
 //   - the core supplies only actual consumption and events; Finance prices them;
 //   - a new bottle carries its packaging and fill per actual consumption; a refill carries the
-//     fill only — the bottle, the label and the reused pump are never counted again;
+//     fill only — the bottle, the label and the reused (washed) pump are never counted again;
 //   - outbound transport per crate at dispatch; the return rate only at the receipt of that
 //     returned crate;
 //   - the overview shows revenue, costs (incl. transport and commissions) and the margin
@@ -53,12 +53,14 @@ function lineCost(qtyText, priceText) {
 /**
  * The version in force for `item` on `date` (PROPOSAL, doc 071 §4):
  * the greatest `effectiveFrom` ≤ date; among versions with that same `effectiveFrom`, the latest
- * `recordedAt` that is ≤ `asOf` (a correction recorded later replaces it for recomputations made
- * after it, never silently for an earlier report). Only CZK without VAT.
+ * `recordedAt` that is ≤ `priceAsOf`. Only CZK without VAT.
+ * `priceAsOf` fixes the CHOICE OF PRICE VERSIONS only. It is not a snapshot of the sources: a late
+ * invoice, a recipient correction, a commission or a return that arrives later changes the result
+ * of the same `priceAsOf` (review 2026-11-29 P2; the test "price change vs source change").
  */
-export function priceAt(versions, item, date, asOf) {
+export function priceAt(versions, item, date, priceAsOf) {
   const candidates = versions.filter(
-    (v) => v.item === item && v.effectiveFrom <= date && v.recordedAt <= asOf,
+    (v) => v.item === item && v.effectiveFrom <= date && v.recordedAt <= priceAsOf,
   );
   if (candidates.length === 0) return null;
   for (const v of candidates)
@@ -74,8 +76,14 @@ export function priceAt(versions, item, date, asOf) {
 
 const monthOf = (day) => day.slice(0, 7);
 
-/** Item kinds a refill must never carry again (owner 2026-11-19). */
-const NEVER_ON_REFILL = new Set(['BOTTLE_BODY', 'LABEL']);
+/**
+ * Item kinds a refill must never carry (owner 2026-11-19; review 2026-11-29 P2): the old body, the
+ * old label and the washed pump are not consumed again. On `main` (bf0133c) the refill's FILL
+ * skips the recipe's PUMP lines and the washed pump comes from the pool without any movement
+ * (filling.service.ts), so a PUMP row on a refill is a data error, never a cost of a washed pump.
+ * A replacement really issued from stock is a different, explicit event (`replacementIssues`).
+ */
+const NEVER_ON_REFILL = new Set(['BOTTLE_BODY', 'LABEL', 'PUMP']);
 
 /**
  * Every amount has one unique key (PROPOSAL, doc 071 §3.3), so nothing is ever counted twice —
@@ -92,59 +100,112 @@ export function assertUniqueKeys(input) {
     seen.add(key);
   };
   for (const l of input.revenueLines) once(`REVENUE:${l.lineId}`);
-  for (const c of input.circulations) for (const u of c.consumed) once(`MATERIAL:${u.movementId}`);
+  for (const c of input.circulations)
+    for (const u of [...c.consumed, ...(c.replacementIssues ?? [])])
+      once(`MATERIAL:${u.movementId}`);
   for (const d of input.dispatches) once(`OUTBOUND:${d.crateCycleId}`);
   for (const r of input.returns) {
     once(`RETURN:${r.returnLineId}`);
     if (r.crateCycleId) once(`RETURNED_CYCLE:${r.crateCycleId}`);
   }
-  for (const i of input.commissionItems) once(`COMMISSION:${i.itemId}`);
+  for (const l of input.commissionLines) {
+    once(`COMMISSION_LINE:${l.lineId}`);
+    for (const i of l.approvedItems) once(`COMMISSION:${i.itemId}`);
+  }
 }
 
 /**
- * The commission of a hotel × month (PROPOSAL, doc 071 §3.4). Inputs mirror the commission
- * contract (#196) and the Finance statements (#198–#201):
- *   attributions     [{hotelId, month, attribution: null | {commissionStart,
- *                      recipient: null | {salespersonId}}}]  — recipient null = Firemní hotel
- *   statements       [{statementId, salespersonId, month, approved}]
- *   commissionItems  [{itemId, statementId, hotelId, serviceMonth, commission}]
- * States:
- *   NONE_COMPANY_HOTEL  explicitly without commission (Firemní hotel): 0.00, complete
- *   NONE_BEFORE_START   the attribution's commission starts later: 0.00, complete
- *   APPROVED            the recipient's statement for M is approved: the sum of its items (an
- *                       approved statement with no item for the hotel is an explicit 0.00)
- *   NOT_YET_APPROVED    the recipient's statement for M is missing or not approved: incomplete
- *   UNASSIGNED          no attribution in force for M: incomplete
- * An item of this hotel × month in a not yet approved statement (e.g. a later correction) also
- * makes the month incomplete. "Without commission" is never inferred from a missing statement.
+ * The closing's due-month rule (doc 069 §5a; `computeClosing` in
+ * apps/api/src/finance/commission-closing.ts): a line is due in its earliest month, or in the month
+ * after the salesperson's latest approved statement if that one is already that late. Only to
+ * show, in the tests, that the fixtures' due months are the closing's own — never a second
+ * calculation: the margin reads the closing's answer per line, it never computes a rate.
  */
-function commissionOf(input, hotelId, month) {
-  const missing = [];
-  const att = input.attributions.find((a) => a.hotelId === hotelId && a.month === month);
-  const statementOf = new Map(input.statements.map((s) => [s.statementId, s]));
-  const items = input.commissionItems.filter(
-    (i) => i.hotelId === hotelId && i.serviceMonth === month,
+export function closingDueMonth(earliest, latestStatementPeriod) {
+  if (!latestStatementPeriod || latestStatementPeriod < earliest) return earliest;
+  const [y, m] = latestStatementPeriod.split('-').map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+}
+
+/**
+ * The commission of a hotel × month (PROPOSAL, doc 071 §3.4; review 2026-11-29 P1) — read from
+ * the AUTHORITATIVE closing per source line, never from "the salesperson's statement for M exists".
+ * A line billed for M can be due in a later statement (a late invoice after M was approved, a
+ * correction, a re-attribution — `computeClosing` moves it to the month after the latest
+ * statement), so an approved statement of M without the hotel proves nothing.
+ *   commissionLines  one per Finance invoice line of the hotel and billed month (also a cancelled
+ *                    one that was booked), with the closing's answer for it:
+ *     {lineId, hotelId, billedMonth, companyHotel,
+ *      approvedItems: [{itemId, statementPeriod, amount}]  — every REGULAR / CORRECTION item of
+ *                     the line in an APPROVED statement, whatever the statement's period
+ *      open: null — the closing has nothing more for the line
+ *          | {state: 'PENDING', kind: 'REGULAR'|'CORRECTION', dueMonth}  — an item not approved yet
+ *          | {state: 'FLAG', code, dueMonth}  — TERMS_MISSING, CURRENCY_UNSUPPORTED,
+ *                     BEFORE_COMMISSION_START (attribution in force, k < 1), EARLIER_PERIOD_OPEN
+ *          | {state: 'UNRESOLVED', reason: 'UNASSIGNED'|'BEFORE_COMMISSION_START'}}
+ * States of the hotel × month:
+ *   NONE_COMPANY_HOTEL  every line settled, Firemní hotel, no item: 0.00 explicit, complete
+ *   NONE_BEFORE_START   every line is the closing's UNRESOLVED BEFORE_COMMISSION_START (no revision
+ *                       in force before the first paid month): 0.00, complete — recommended
+ *                       default for the owner (Q14)
+ *   APPROVED            every line settled: Σ of the approved items (a reversal may net to 0.00)
+ *   NOT_YET_APPROVED    an item still waits for approval (its due month may be later than M), or a
+ *                       valid revenue line has no answer of the closing: NEÚPLNÉ
+ *   BLOCKED             a closing flag on a line: NEÚPLNÉ
+ *   UNASSIGNED          a line nobody gets (no attribution): NEÚPLNÉ
+ */
+function commissionOf(input, hotelId, month, revenueRows) {
+  const rows = input.commissionLines.filter(
+    (l) => l.hotelId === hotelId && l.billedMonth === month,
   );
-  let state;
-  if (!att || att.attribution === null) state = 'UNASSIGNED';
-  else if (att.attribution.recipient === null) state = 'NONE_COMPANY_HOTEL';
-  else if (month < att.attribution.commissionStart) state = 'NONE_BEFORE_START';
-  else {
-    const own = input.statements.find(
-      (s) => s.salespersonId === att.attribution.recipient.salespersonId && s.month === month,
-    );
-    state = own?.approved ? 'APPROVED' : 'NOT_YET_APPROVED';
+  const missing = [];
+  let beforeStart = 0;
+  for (const l of rows) {
+    if (!l.open) continue;
+    if (l.open.state === 'UNRESOLVED' && l.open.reason === 'BEFORE_COMMISSION_START') {
+      beforeStart++;
+      continue;
+    }
+    missing.push({
+      kind: 'COMMISSION',
+      detail:
+        l.open.state === 'PENDING'
+          ? 'NOT_YET_APPROVED'
+          : l.open.state === 'FLAG'
+            ? l.open.code
+            : l.open.reason,
+      lineId: l.lineId,
+      dueMonth: l.open.dueMonth ?? null,
+    });
   }
-  if (state === 'UNASSIGNED' || state === 'NOT_YET_APPROVED')
-    missing.push({ kind: 'COMMISSION', detail: state });
-  else if (items.some((i) => !statementOf.get(i.statementId)?.approved))
-    missing.push({ kind: 'COMMISSION', detail: 'CORRECTION_NOT_YET_APPROVED' });
-  const approved = items.filter((i) => statementOf.get(i.statementId)?.approved);
+  for (const r of revenueRows)
+    if (!rows.some((l) => l.lineId === r.lineId))
+      missing.push({ kind: 'COMMISSION', detail: 'NO_CLOSING_ANSWER', lineId: r.lineId });
+  const items = rows.flatMap((l) => l.approvedItems);
+  const has = (d) => missing.some((m) => m.detail === d);
+  const flagged = missing.some(
+    (m) => !['NOT_YET_APPROVED', 'NO_CLOSING_ANSWER', 'UNASSIGNED'].includes(m.detail),
+  );
+  const state = has('UNASSIGNED')
+    ? 'UNASSIGNED'
+    : flagged
+      ? 'BLOCKED'
+      : missing.length
+        ? 'NOT_YET_APPROVED'
+        : items.length === 0 && rows.length > 0 && beforeStart === rows.length
+          ? 'NONE_BEFORE_START'
+          : items.length === 0 && rows.length > 0 && rows.every((l) => l.companyHotel)
+            ? 'NONE_COMPANY_HOTEL'
+            : 'APPROVED';
   return {
     state,
     missing,
-    amount: approved.reduce((s, i) => s + cents(i.commission), 0n),
-    lines: approved.map((i) => ({ key: `COMMISSION:${i.itemId}`, cost: cents(i.commission) })),
+    amount: items.reduce((s, i) => s + cents(i.amount), 0n),
+    lines: items.map((i) => ({
+      key: `COMMISSION:${i.itemId}`,
+      statementPeriod: i.statementPeriod,
+      cost: cents(i.amount),
+    })),
   };
 }
 
@@ -163,12 +224,12 @@ function commissionOf(input, hotelId, month) {
  *                  at the receipt (the DB allows it only for a delivered cycle held by its live
  *                  allocation); hotelId = the hotel of that cycle's dispatch, never the hotel
  *                  picked on the receipt; scannedOn = the Prague day of that scan
- *   attributions, statements, commissionItems   see commissionOf
+ *   commissionLines   the authoritative closing's answer per invoice line, see commissionOf
  *   prices         Finance standard prices [{item, unit, price, currency, vat, effectiveFrom,
  *                  recordedAt}]
  *   rates          Finance transport rates [{item: 'OUTBOUND_CRATE'|'RETURN_CRATE', …}]
  */
-export function hotelMonth(input, hotelId, month, asOf) {
+export function hotelMonth(input, hotelId, month, priceAsOf) {
   assertUniqueKeys(input);
   const missing = [];
   const lines = [];
@@ -190,10 +251,14 @@ export function hotelMonth(input, hotelId, month, asOf) {
     const d = dispatchOf.get(c.crateCycleId);
     if (!d) throw new MarginError('CIRCULATION_NOT_DISPATCHED', `${c.bottleId} ${c.crateCycleId}`);
     if (d.hotelId !== hotelId || monthOf(d.dispatchedOn) !== month) continue;
+    // A replacement really issued from stock (e.g. a broken pump replaced) is its own core event,
+    // never a washed pump. Its price waits for the owner's rule (Q3): NEÚPLNÉ, never priced, never 0.
+    for (const u of c.replacementIssues ?? [])
+      missing.push({ kind: 'REPLACEMENT_RULE_OPEN', item: u.item, on: u.on, bottleId: c.bottleId });
     for (const u of c.consumed) {
       if (c.kind === 'REFILL' && NEVER_ON_REFILL.has(u.itemKind))
         throw new MarginError('REFILL_CARRIES_PACKAGING', `${c.bottleId} ${u.item}`);
-      const p = priceAt(input.prices, u.item, u.on, asOf);
+      const p = priceAt(input.prices, u.item, u.on, priceAsOf);
       if (!p || p.unit !== u.unit) {
         missing.push({ kind: 'PRICE', item: u.item, on: u.on, bottleId: c.bottleId });
         continue;
@@ -215,7 +280,7 @@ export function hotelMonth(input, hotelId, month, asOf) {
   let outbound = 0n;
   for (const d of input.dispatches) {
     if (d.hotelId !== hotelId || monthOf(d.dispatchedOn) !== month) continue;
-    const r = priceAt(input.rates, 'OUTBOUND_CRATE', d.dispatchedOn, asOf);
+    const r = priceAt(input.rates, 'OUTBOUND_CRATE', d.dispatchedOn, priceAsOf);
     if (!r) missing.push({ kind: 'RATE', item: 'OUTBOUND_CRATE', on: d.dispatchedOn });
     else {
       const cost = lineCost('1', r.price);
@@ -229,7 +294,7 @@ export function hotelMonth(input, hotelId, month, asOf) {
   let returnTransport = 0n;
   for (const r of input.returns) {
     if (!returnAssigned(r) || r.hotelId !== hotelId || monthOf(r.scannedOn) !== month) continue;
-    const rate = priceAt(input.rates, 'RETURN_CRATE', r.scannedOn, asOf);
+    const rate = priceAt(input.rates, 'RETURN_CRATE', r.scannedOn, priceAsOf);
     if (!rate) missing.push({ kind: 'RATE', item: 'RETURN_CRATE', on: r.scannedOn });
     else {
       const cost = lineCost('1', rate.price);
@@ -239,7 +304,7 @@ export function hotelMonth(input, hotelId, month, asOf) {
   }
 
   // Commission: explicitly none ≠ not yet approved (commissionOf).
-  const commission = commissionOf(input, hotelId, month);
+  const commission = commissionOf(input, hotelId, month, revenueRows);
   missing.push(...commission.missing);
   for (const l of commission.lines) lines.push({ ...l, kind: 'COMMISSION' });
 
@@ -248,6 +313,8 @@ export function hotelMonth(input, hotelId, month, asOf) {
   return {
     hotelId,
     month,
+    // Only the choice of price versions; the sources are as read now (no source snapshot in v1).
+    priceAsOf,
     complete,
     missing,
     revenue: text(revenue),
@@ -276,14 +343,14 @@ const returnAssigned = (r) => r.kind === 'CRATE' && r.crateCycleId !== null && r
  * are shown to the admin as „nezařazený náklad“ with the reason, and never assigned to a hotel
  * automatically — not even to the hotel picked on the receipt (shown only as a hint).
  */
-export function unassignedCosts(input, month, asOf) {
+export function unassignedCosts(input, month, priceAsOf) {
   assertUniqueKeys(input);
   const rows = [];
   const missing = [];
   for (const r of input.returns) {
     if (returnAssigned(r) || monthOf(r.scannedOn) !== month) continue;
     const reason = r.kind !== 'CRATE' || r.crateCycleId === null ? 'NO_CYCLE' : 'NO_HOTEL';
-    const rate = priceAt(input.rates, 'RETURN_CRATE', r.scannedOn, asOf);
+    const rate = priceAt(input.rates, 'RETURN_CRATE', r.scannedOn, priceAsOf);
     if (!rate) {
       missing.push({ kind: 'RATE', item: 'RETURN_CRATE', on: r.scannedOn });
       continue;

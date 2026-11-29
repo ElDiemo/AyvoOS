@@ -29,16 +29,17 @@ function coreState() {
   for (const hotelId of hotelIds) state.set(hotelId, { crates: [`CC-${hotelId}-1`] });
   return state;
 }
+const bottlesOf = (s) => s.bottles ?? 40;
 function hotelRows(hotelId, s) {
   const dispatches = s.crates.map((crateCycleId) => ({
     crateCycleId,
     hotelId,
     dispatchedOn: '2026-11-05',
-    bottleCount: 40,
+    bottleCount: bottlesOf(s),
     status: 'DISPATCHED',
   }));
   const circulations = s.crates.flatMap((crateCycleId) =>
-    Array.from({ length: 40 }, (_, b) => ({
+    Array.from({ length: bottlesOf(s) }, (_, b) => ({
       crateCycleId,
       bottleId: `B${b + 1}`,
       kind: 'REFILL',
@@ -86,6 +87,11 @@ function fakeCore({ clock, slow = () => undefined, afterCall = () => {}, deliver
     let i = req.cursor ?? 0;
     for (; i < req.hotelIds.length; i++) {
       const h = hotelRows(req.hotelIds[i], state.get(req.hotelIds[i]));
+      // One hotel over a page: the core says so without rows (never split, never truncated).
+      if (h.circulations.length > DEFAULT_LIMITS.maxRowsPerPage) {
+        page.push({ hotelId: h.hotelId, tooLarge: { circulations: h.circulations.length } });
+        continue;
+      }
       if (page.length > 0 && rows + h.circulations.length > DEFAULT_LIMITS.maxRowsPerPage) break;
       page.push(deliver(h));
       rows += h.circulations.length;
@@ -101,8 +107,8 @@ function fakeCore({ clock, slow = () => undefined, afterCall = () => {}, deliver
   return { fetchPage, state, calls: () => n };
 }
 
-const read = (core, clock, limits) =>
-  readActivity(core.fetchPage, { month: MONTH, hotelIds, clock, limits });
+const read = (core, clock, limits, more = {}) =>
+  readActivity(core.fetchPage, { month: MONTH, hotelIds, clock, limits, ...more });
 
 test('450 hotels: 18 pages of whole hotels, each valid as of its readAt; no sum over hotels in v1', () => {
   const clock = fakeClock();
@@ -114,6 +120,115 @@ test('450 hotels: 18 pages of whole hotels, each valid as of its readAt; no sum 
   assert.equal(r.hotels['hotel-smysleny-001'].readAt, 1000);
   assert.equal(r.hotels['hotel-smysleny-450'].readAt, 18_000);
   assert.deepEqual(r.aggregate, { offered: false, reason: 'NOT_IN_V1' });
+  // Without its own read, the unassigned returns are not "none": they are not read.
+  assert.deepEqual(r.unassigned, { state: 'PARTIAL', reasons: ['NOT_READ'] });
+});
+
+test('one hotel with 1001 circulations: PARTIAL TOO_LARGE without money, not retried; the rest is read', () => {
+  const clock = fakeClock();
+  const core = fakeCore({ clock });
+  core.state.get('hotel-smysleny-007').bottles = 1001;
+  const r = read(core, clock);
+  assert.deepEqual(r.hotels['hotel-smysleny-007'], {
+    state: 'PARTIAL',
+    reasons: ['TOO_LARGE'],
+    circulations: 1001,
+  });
+  assert.equal(r.hotels['hotel-smysleny-007'].activity, undefined);
+  assert.equal(sourceSummary(r).COMPLETE, 449);
+  assert.equal(core.calls(), 18); // no extra try for the large hotel
+  // A core that sent it anyway (all rows, or a truncated page with the true totals) is refused too.
+  for (const keep of [1001, 1000]) {
+    const c2 = fakeClock();
+    const raw = fakeCore({ clock: c2 });
+    const big = hotelRows('hotel-smysleny-007', { crates: ['CC-big'], bottles: 1001 });
+    const sent = { ...big, circulations: big.circulations.slice(0, keep) };
+    const r2 = readActivity(
+      (req, t) => {
+        const page = raw.fetchPage(req, t);
+        return {
+          ...page,
+          hotels: page.hotels.map((h) => (h.hotelId === 'hotel-smysleny-007' ? sent : h)),
+        };
+      },
+      { month: MONTH, hotelIds, clock: c2 },
+    );
+    assert.deepEqual(r2.hotels['hotel-smysleny-007'].reasons, ['TOO_LARGE'], String(keep));
+  }
+});
+
+test('a cursor that does not advance stops the read: PARTIAL NO_PROGRESS, never an endless retry', () => {
+  const clock = fakeClock();
+  let n = 0;
+  const stuck = (req) => {
+    n++;
+    clock.advance(1000);
+    return { readAt: clock.now(), hotels: [], nextCursor: 0 };
+  };
+  const r = readActivity(stuck, { month: MONTH, hotelIds: hotelIds.slice(0, 10), clock });
+  assert.equal(n, 2); // the first page and the one whose cursor did not move
+  assert.deepEqual(r.hotels['hotel-smysleny-001'], { state: 'PARTIAL', reasons: ['NO_PROGRESS'] });
+});
+
+test('unassigned returns are their own non-empty source, read once — never copied onto hotel pages', () => {
+  const clock = fakeClock();
+  const core = fakeCore({ clock });
+  let reads = 0;
+  const rows = [
+    // A box without a crate QR: no cycle, no hotel (the receipt's hotel only as a hint).
+    {
+      returnLineId: 'RL-B1',
+      kind: 'CONTAINER',
+      crateCycleId: null,
+      hotelId: null,
+      receiptHotelId: 'hotel-smysleny-007',
+      scannedOn: '2026-11-07',
+    },
+    {
+      returnLineId: 'RL-B2',
+      kind: 'CRATE',
+      crateCycleId: 'CC-X',
+      hotelId: null,
+      scannedOn: '2026-11-08',
+    },
+  ];
+  const fetchUnassigned = () => {
+    reads++;
+    clock.advance(1000);
+    return { readAt: clock.now(), total: rows.length, rows };
+  };
+  const r = read(core, clock, undefined, { fetchUnassigned });
+  assert.equal(reads, 1);
+  assert.equal(r.unassigned.state, 'COMPLETE');
+  assert.deepEqual(
+    r.unassigned.rows.map((x) => [x.returnLineId, x.kind, x.hotelId]),
+    [
+      ['RL-B1', 'CONTAINER', null],
+      ['RL-B2', 'CRATE', null],
+    ],
+  );
+  assert.equal(sourceSummary(r).COMPLETE, 450);
+  // A hotel page that carried an unassigned return would be refused, not silently kept.
+  const c2 = fakeClock();
+  const leaky = fakeCore({
+    clock: c2,
+    deliver: (h) => {
+      if (h.hotelId !== 'hotel-smysleny-007') return h;
+      const out = { ...h, returns: [rows[0]], totals: { ...h.totals, returns: 1 } };
+      out.fingerprint = fingerprintOf(out);
+      return out;
+    },
+  });
+  assert.deepEqual(read(leaky, c2).hotels['hotel-smysleny-007'].reasons, ['FOREIGN_RETURN']);
+  // Out of budget: the unassigned source is PARTIAL (DEADLINE), never "none".
+  const c3 = fakeClock();
+  const r3 = read(
+    fakeCore({ clock: c3 }),
+    c3,
+    { ...DEFAULT_LIMITS, deadlineMs: 18_000 },
+    { fetchUnassigned },
+  );
+  assert.deepEqual(r3.unassigned, { state: 'PARTIAL', reasons: ['DEADLINE'] });
 });
 
 test('the deadline: what is in stays valid per hotel, the rest is PARTIAL', () => {

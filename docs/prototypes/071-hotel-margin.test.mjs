@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   MarginError,
+  closingDueMonth,
   companyView,
   hotelMonth,
   priceAt,
@@ -104,13 +105,22 @@ const crate = (cycle, kind, consumed) =>
     consumed: consumed(kind === 'FIRST_USE' ? '2026-10-05' : '2026-11-04'),
   }));
 
-// Salesperson S1 has hotel H; both monthly statements are approved.
-const attribution = (hotelId, month, recipient, commissionStart = '2026-10') => ({
+// The authoritative closing's answer per invoice line (doc 069 §5a–§5c, `computeClosing`): the
+// approved items of the line in any statement, and what is still open for it. Salesperson S1 has
+// hotel H; the October and November items are approved in their own months.
+const line = (lineId, hotelId, billedMonth, { items = [], open = null, company = false } = {}) => ({
+  lineId,
   hotelId,
-  month,
-  attribution: { commissionStart, recipient },
+  billedMonth,
+  companyHotel: company,
+  approvedItems: items.map(([itemId, statementPeriod, amount]) => ({
+    itemId,
+    statementPeriod,
+    amount,
+  })),
+  open,
 });
-const S1 = { salespersonId: 'S1' };
+const pending = (dueMonth, kind = 'REGULAR') => ({ state: 'PENDING', kind, dueMonth });
 
 const input = {
   revenueLines: [
@@ -136,26 +146,10 @@ const input = {
       scannedOn: '2026-11-03',
     },
   ],
-  attributions: [attribution(H, '2026-10', S1), attribution(H, '2026-11', S1)],
-  statements: [
-    { statementId: 'ST-10', salespersonId: 'S1', month: '2026-10', approved: true },
-    { statementId: 'ST-11', salespersonId: 'S1', month: '2026-11', approved: true },
-  ],
-  commissionItems: [
-    {
-      itemId: 'CI-1',
-      statementId: 'ST-10',
-      hotelId: H,
-      serviceMonth: '2026-10',
-      commission: '900.00',
-    },
-    {
-      itemId: 'CI-2',
-      statementId: 'ST-11',
-      hotelId: H,
-      serviceMonth: '2026-11',
-      commission: '900.00',
-    },
+  commissionLines: [
+    line('IL-1', H, '2026-10', { items: [['CI-1', '2026-10', '900.00']] }),
+    line('IL-2', H, '2026-11', { items: [['CI-2', '2026-11', '900.00']] }),
+    line('IL-3', H, '2026-11'), // cancelled before any approval: the closing has nothing for it
   ],
   prices,
   rates,
@@ -237,21 +231,10 @@ test('a missing price makes the month visibly incomplete — never a zero cost, 
         scannedOn: '2026-12-02',
       },
     ],
-    // S1's December statement exists but is not approved yet: not the same as "no commission".
-    attributions: [...input.attributions, attribution(H, '2026-12', S1)],
-    statements: [
-      ...input.statements,
-      { statementId: 'ST-12', salespersonId: 'S1', month: '2026-12', approved: false },
-    ],
-    commissionItems: [
-      ...input.commissionItems,
-      {
-        itemId: 'CI-3',
-        statementId: 'ST-12',
-        hotelId: H,
-        serviceMonth: '2026-12',
-        commission: '900.00',
-      },
+    // The closing has S1's December item, not approved yet: not the same as "no commission".
+    commissionLines: [
+      ...input.commissionLines,
+      line('IL-4', H, '2026-12', { open: pending('2026-12') }),
     ],
   };
   const r = hotelMonth(december, H, '2026-12', '2026-12-31');
@@ -262,6 +245,7 @@ test('a missing price makes the month visibly incomplete — never a zero cost, 
     r.missing.map((m) => `${m.kind}:${m.item ?? m.detail}`),
     ['PRICE:LABEL_HS_V2', 'PRICE:LABEL_HS_V2', 'COMMISSION:NOT_YET_APPROVED'],
   );
+  assert.equal(r.missing.at(-1).dueMonth, '2026-12');
   assert.equal(r.commissionState, 'NOT_YET_APPROVED');
   // The unapproved commission is never counted as a cost, not even as "known so far".
   assert.equal(r.costs.commission, '0.00');
@@ -270,15 +254,54 @@ test('a missing price makes the month visibly incomplete — never a zero cost, 
   assert.equal(r.knownCostsSoFar, '313.48');
 });
 
-test('a refill that reports the bottle or the label again is a data error, never priced', () => {
-  const bad = {
+test('a refill that reports the bottle, the label or the pump again is a data error, never priced', () => {
+  const again = (rows) => ({
     ...input,
-    circulations: [{ ...input.circulations[40], consumed: newBottle('2026-11-04') }],
-  };
+    circulations: [
+      ...input.circulations.slice(0, 40),
+      { ...input.circulations[40], consumed: rows },
+    ],
+  });
+  const isPackaging = (e) => e instanceof MarginError && e.code === 'REFILL_CARRIES_PACKAGING';
   assert.throws(
-    () => hotelMonth(bad, H, '2026-11', '2026-11-15'),
-    (e) => e instanceof MarginError && e.code === 'REFILL_CARRIES_PACKAGING',
+    () => hotelMonth(again(newBottle('2026-11-04')), H, '2026-11', '2026-11-15'),
+    isPackaging,
   );
+  // The washed pump has no movement on main: a PUMP row on a refill would be a fictional cost.
+  const washedPump = newBottle('2026-11-04').filter(
+    (u) => u.itemKind !== 'LABEL' && u.itemKind !== 'BOTTLE_BODY',
+  );
+  assert.throws(() => hotelMonth(again(washedPump), H, '2026-11', '2026-11-15'), isPackaging);
+});
+
+test('a replacement really issued from stock is its own event: NEÚPLNÉ until the rule (Q3), never priced', () => {
+  const replaced = {
+    ...input,
+    circulations: [
+      ...input.circulations.slice(0, 40),
+      {
+        ...input.circulations[40],
+        replacementIssues: [
+          {
+            movementId: 'MV-R1',
+            item: 'PUMP_STD',
+            itemKind: 'PUMP',
+            unit: 'ks',
+            qty: '1',
+            on: '2026-11-04',
+          },
+        ],
+      },
+      ...input.circulations.slice(41),
+    ],
+  };
+  const r = hotelMonth(replaced, H, '2026-11', '2026-11-15');
+  assert.equal(r.complete, false);
+  assert.deepEqual(r.missing, [
+    { kind: 'REPLACEMENT_RULE_OPEN', item: 'PUMP_STD', on: '2026-11-04', bottleId: 'B01' },
+  ]);
+  assert.equal(r.costs.materials, '1716.00'); // the fill only; the replacement is not priced
+  assert.equal(r.marginAfterCommission, null);
 });
 
 test('only CZK without VAT', () => {
@@ -326,8 +349,9 @@ const companyHotel = {
     ...input.dispatches,
     { hotelId: F, crateCycleId: 'CC-F1', dispatchedOn: '2026-10-08' },
   ],
-  // The core says: attribution in force, recipient null = Firemní hotel – bez provize.
-  attributions: [...input.attributions, attribution(F, '2026-10', null)],
+  // The closing: attribution in force with recipient null (Firemní hotel – bez provize), nothing
+  // booked and nothing open for the line.
+  commissionLines: [...input.commissionLines, line('IL-F1', F, '2026-10', { company: true })],
 };
 
 test('Firemní hotel: explicitly no commission is 0.00 and complete — not a missing approval', () => {
@@ -346,80 +370,189 @@ test('Firemní hotel: explicitly no commission is 0.00 and complete — not a mi
   assert.equal(hotelMonth(companyHotel, H, '2026-10', '2026-11-15').costs.materials, '2764.00');
 });
 
-test('no commission vs not yet approved vs no attribution are three different states', () => {
-  const withRecipient = (statements) => ({
+test('the states come from the closing per line: pending, flagged, before start, unassigned', () => {
+  const withF = (open, items = []) => ({
     ...companyHotel,
-    attributions: [...input.attributions, attribution(F, '2026-10', { salespersonId: 'S2' })],
-    statements: [...input.statements, ...statements],
+    commissionLines: [...input.commissionLines, line('IL-F1', F, '2026-10', { open, items })],
   });
-  // S2 has no statement for October yet: never read as "without commission".
-  const pending = hotelMonth(withRecipient([]), F, '2026-10', '2026-11-15');
-  assert.equal(pending.commissionState, 'NOT_YET_APPROVED');
-  assert.equal(pending.complete, false);
-  assert.equal(pending.marginAfterCommission, null);
-  // S2's October statement is approved and has no item of hotel F: an explicit 0.00.
-  const approvedNone = hotelMonth(
-    withRecipient([
-      { statementId: 'ST-S2-10', salespersonId: 'S2', month: '2026-10', approved: true },
-    ]),
+  // S2's item for the line is not approved yet: never read as "without commission".
+  const waiting = hotelMonth(withF(pending('2026-10')), F, '2026-10', '2026-11-15');
+  assert.equal(waiting.commissionState, 'NOT_YET_APPROVED');
+  assert.equal(waiting.complete, false);
+  assert.equal(waiting.marginAfterCommission, null);
+  // A closing flag (terms missing) blocks it.
+  const flagged = hotelMonth(
+    withF({ state: 'FLAG', code: 'TERMS_MISSING', dueMonth: null }),
     F,
     '2026-10',
     '2026-11-15',
   );
-  assert.equal(approvedNone.commissionState, 'APPROVED');
-  assert.equal(approvedNone.complete, true);
-  assert.equal(approvedNone.costs.commission, '0.00');
-  // The commission of the attribution starts later: explicitly none for October.
+  assert.equal(flagged.commissionState, 'BLOCKED');
+  assert.deepEqual(
+    flagged.missing.map((m) => m.detail),
+    ['TERMS_MISSING'],
+  );
+  // No revision in force before the first paid month: the closing's own answer, 0.00 (Q14).
   const later = hotelMonth(
-    {
-      ...companyHotel,
-      attributions: [
-        ...input.attributions,
-        attribution(F, '2026-10', { salespersonId: 'S2' }, '2026-11'),
-      ],
-    },
+    withF({ state: 'UNRESOLVED', reason: 'BEFORE_COMMISSION_START' }),
     F,
     '2026-10',
     '2026-11-15',
   );
   assert.equal(later.commissionState, 'NONE_BEFORE_START');
   assert.equal(later.complete, true);
-  // No attribution in force at all.
+  assert.equal(later.costs.commission, '0.00');
+  // Nobody gets the line.
   const unassigned = hotelMonth(
-    { ...companyHotel, attributions: input.attributions },
+    withF({ state: 'UNRESOLVED', reason: 'UNASSIGNED' }),
     F,
     '2026-10',
     '2026-11-15',
   );
   assert.equal(unassigned.commissionState, 'UNASSIGNED');
-  assert.deepEqual(unassigned.missing, [{ kind: 'COMMISSION', detail: 'UNASSIGNED' }]);
-  // An approved month with a later correction still waiting for approval is incomplete.
-  const correction = hotelMonth(
+  assert.deepEqual(unassigned.missing, [
+    { kind: 'COMMISSION', detail: 'UNASSIGNED', lineId: 'IL-F1', dueMonth: null },
+  ]);
+  // A valid revenue line the closing has no answer for is never a zero.
+  const silent = hotelMonth(
+    { ...companyHotel, commissionLines: input.commissionLines },
+    F,
+    '2026-10',
+    '2026-11-15',
+  );
+  assert.deepEqual(silent.missing, [
+    { kind: 'COMMISSION', detail: 'NO_CLOSING_ANSWER', lineId: 'IL-F1' },
+  ]);
+});
+
+// --- P1 (review 2026-11-29): a late line of an already approved month ---------------------------
+
+test('a late invoice for an approved October: NEÚPLNÉ until its item is approved later, then counted once', () => {
+  // S1's October statement was approved on 2 Nov without hotel H2. An invoice for H2's October
+  // comes later: the closing makes it due in November (the month after S1's latest statement).
+  const H2 = 'hotel-pozdni-smysleny';
+  const due = closingDueMonth('2026-10', '2026-10');
+  assert.equal(due, '2026-11');
+  const base = {
+    ...input,
+    revenueLines: [
+      ...input.revenueLines,
+      { lineId: 'IL-L', hotelId: H2, periodMonth: '2026-10', amount: '2000.00', cancelled: false },
+    ],
+  };
+  const before = hotelMonth(
     {
-      ...input,
-      commissionItems: [
-        ...input.commissionItems,
-        {
-          itemId: 'CI-K1',
-          statementId: 'ST-12',
-          hotelId: H,
-          serviceMonth: '2026-11',
-          commission: '-900.00',
-        },
-      ],
-      statements: [
-        ...input.statements,
-        { statementId: 'ST-12', salespersonId: 'S1', month: '2026-12', approved: false },
+      ...base,
+      commissionLines: [
+        ...input.commissionLines,
+        line('IL-L', H2, '2026-10', { open: pending(due) }),
       ],
     },
+    H2,
+    '2026-10',
+    '2026-11-15',
+  );
+  assert.equal(before.complete, false);
+  assert.equal(before.commissionState, 'NOT_YET_APPROVED');
+  assert.equal(before.missing.at(-1).dueMonth, '2026-11'); // later than the billed month
+  assert.equal(before.costs.commission, '0.00'); // never counted before its approval…
+  assert.equal(before.marginAfterCommission, null); // …and never an early zero margin
+  // November approved: the item (statement period 2026-11) belongs to H2's OCTOBER, once.
+  const after = {
+    ...base,
+    commissionLines: [
+      ...input.commissionLines,
+      line('IL-L', H2, '2026-10', { items: [['CI-L', '2026-11', '200.00']] }),
+    ],
+  };
+  const oct = hotelMonth(after, H2, '2026-10', '2026-11-15');
+  assert.equal(oct.commissionState, 'APPROVED');
+  assert.equal(oct.costs.commission, '200.00');
+  assert.deepEqual(
+    oct.lines.filter((l) => l.kind === 'COMMISSION').map((l) => [l.key, l.statementPeriod]),
+    [['COMMISSION:CI-L', '2026-11']],
+  );
+  assert.equal(hotelMonth(after, H2, '2026-11', '2026-11-15').costs.commission, '0.00');
+  assert.equal(hotelMonth(after, H, '2026-11', '2026-11-15').costs.commission, '900.00');
+});
+
+test('a correction and a re-attribution to the Firemní hotel: NEÚPLNÉ until approved, then netted once', () => {
+  // H's November: the approved item plus a correction the closing made due in December.
+  const corrected = (open, items) => ({
+    ...input,
+    commissionLines: [
+      line('IL-1', H, '2026-10', { items: [['CI-1', '2026-10', '900.00']] }),
+      line('IL-2', H, '2026-11', { open, items }),
+      line('IL-3', H, '2026-11'),
+    ],
+  });
+  const open = hotelMonth(
+    corrected(pending('2026-12', 'CORRECTION'), [['CI-2', '2026-11', '900.00']]),
     H,
     '2026-11',
     '2026-11-15',
   );
-  assert.deepEqual(correction.missing, [
-    { kind: 'COMMISSION', detail: 'CORRECTION_NOT_YET_APPROVED' },
-  ]);
-  assert.equal(correction.costs.commission, '900.00');
+  assert.equal(open.commissionState, 'NOT_YET_APPROVED');
+  assert.equal(open.costs.commission, '900.00'); // only what is approved, the rest is listed
+  // H is re-attributed to the company from October (Firemní hotel): S1's October item is reversed
+  // by a CORRECTION due in November; after its approval October nets to 0.00 — counted once each.
+  const reattributed = (open, items) => ({
+    ...input,
+    commissionLines: [
+      line('IL-1', H, '2026-10', { open, items, company: true }),
+      ...input.commissionLines.slice(1),
+    ],
+  });
+  const waiting = hotelMonth(
+    reattributed(pending('2026-11', 'CORRECTION'), [['CI-1', '2026-10', '900.00']]),
+    H,
+    '2026-10',
+    '2026-11-15',
+  );
+  assert.equal(waiting.complete, false);
+  const done = hotelMonth(
+    reattributed(null, [
+      ['CI-1', '2026-10', '900.00'],
+      ['CI-1R', '2026-11', '-900.00'],
+    ]),
+    H,
+    '2026-10',
+    '2026-11-15',
+  );
+  assert.equal(done.complete, true);
+  assert.equal(done.commissionState, 'APPROVED');
+  assert.equal(done.costs.commission, '0.00');
+  assert.equal(done.marginAfterCommission, done.marginBeforeCommission);
+});
+
+// --- P2 (review 2026-11-29): priceAsOf is not a snapshot of the sources -------------------------
+
+test('price change vs source change: priceAsOf keeps the price versions, never the sources', () => {
+  const nov = hotelMonth(input, H, '2026-11', '2026-11-15');
+  // A price correction recorded after priceAsOf does not change the result…
+  assert.equal(nov.priceAsOf, '2026-11-15');
+  assert.equal(nov.costs.materials, '1716.00');
+  // …but a source that arrives later does, with the same priceAsOf: a late return scan.
+  const lateReturn = {
+    ...input,
+    dispatches: [
+      ...input.dispatches,
+      { hotelId: H, crateCycleId: 'CC-0', dispatchedOn: '2026-09-20' },
+    ],
+    returns: [
+      ...input.returns,
+      {
+        returnLineId: 'RL-0',
+        kind: 'CRATE',
+        hotelId: H,
+        crateCycleId: 'CC-0',
+        scannedOn: '2026-11-10',
+      },
+    ],
+  };
+  const again = hotelMonth(lateReturn, H, '2026-11', '2026-11-15');
+  assert.equal(again.costs.returnTransport, '160.00');
+  assert.notEqual(again.marginAfterCommission, nov.marginAfterCommission);
 });
 
 test('a missing standard price still blocks the Firemní hotel (no commission is no shortcut)', () => {
@@ -441,7 +574,10 @@ test('a bottle filled in one crate and repacked into another is costed once, to 
       ...companyHotel.revenueLines,
       { lineId: 'IL-F2', hotelId: F, periodMonth: '2026-11', amount: '3000.00', cancelled: false },
     ],
-    attributions: [...companyHotel.attributions, attribution(F, '2026-11', null)],
+    commissionLines: [
+      ...companyHotel.commissionLines,
+      line('IL-F2', F, '2026-11', { company: true }),
+    ],
     // P1 was filled in CC-7 (cancelled, never dispatched) and repacked into CC-8 for hotel F.
     // A repack has no movement: the fill movements stay those of 10 Nov.
     circulations: [
@@ -518,7 +654,12 @@ test('every amount has one unique key: a crate dispatched or returned twice is r
     isDup,
   );
   assert.throws(
-    dup({ commissionItems: [...input.commissionItems, input.commissionItems[1]] }),
+    dup({
+      commissionLines: [
+        ...input.commissionLines,
+        line('IL-9', H, '2026-11', { items: [['CI-2', '2026-12', '900.00']] }),
+      ],
+    }),
     isDup,
   );
 });
