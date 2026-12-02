@@ -12,6 +12,16 @@ export const hotelsCs = {
     country: 'Země',
     site: 'Obsluhující provozovna',
   },
+  /** "Přidat akci" on a hotel's row: only what the detail itself offers (doc 028, doc 022). */
+  rowActions: {
+    newOrder: 'Nová objednávka',
+    plan: 'Plán zásobování',
+    orders: 'Objednávky hotelu',
+    detail: 'Otevřít detail',
+    otherSite: (site: string) =>
+      `Hotel obsluhuje provozovna ${site}. Objednávky a plán uvidíte po přepnutí na ni.`,
+    noOrders: 'K objednávkám a plánu zásobování nemáte oprávnění.',
+  },
   detail: {
     address: 'Doručovací adresa',
     contact: 'Kontaktní osoba',
