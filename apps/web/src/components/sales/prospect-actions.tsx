@@ -214,11 +214,14 @@ export function TaskDialog({
   contacts,
   open,
   onClose,
+  onSaved,
 }: {
   code: string;
   contacts: Contact[];
   open: boolean;
   onClose: () => void;
+  /** The confirmed write's prospect (e.g. the list's "saved" note). */
+  onSaved?: (detail: ProspectDetail) => void;
 }) {
   const id = useId();
   const blank = () => ({ title: '', dueOn: '', contactId: '', note: '' });
@@ -252,9 +255,10 @@ export function TaskDialog({
             assigneeId: null,
             note: v.note.trim() || null,
           },
-          () => {
+          (detail) => {
             setV(blank());
             close();
+            onSaved?.(detail);
           },
         );
       }}
