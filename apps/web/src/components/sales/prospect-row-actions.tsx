@@ -21,16 +21,23 @@ const d = salesCs.detail;
  * prospect archived meanwhile gets no dialog. A confirmed write refreshes the page data in place
  * (the URL — filters, page — and the scroll stay), so the row shows the new last contact / next
  * step; a refusal keeps the dialog filled with the error. An archived row offers no write.
+ *
+ * `layout="card"` (the phone card, a two-column grid): the button keeps its own column and width,
+ * and the confirmation / error and the next-step offer go below the card across both columns, so
+ * the name and the stage stay readable (Codex review #225).
  */
 export function ProspectRowActions({
   code,
   name,
   archived,
+  layout = 'cell',
 }: {
   code: string;
   name: string;
   archived: boolean;
+  layout?: 'cell' | 'card';
 }) {
+  const card = layout === 'card';
   const trigger = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState<Kind | null>(null);
@@ -74,60 +81,62 @@ export function ProspectRowActions({
   };
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <RowActions
-        record={name}
-        testId={testId}
-        triggerRef={trigger}
-        busy={loading}
-        note={archived ? r.archived : undefined}
-        actions={[
-          ...(archived
-            ? []
-            : [
-                { key: 'activity', label: r.activity, onSelect: () => void choose('activity') },
-                { key: 'task', label: r.task, onSelect: () => void choose('task') },
-                { key: 'visit', label: r.visit, onSelect: () => void choose('visit') },
-              ]),
-          { key: 'detail', label: r.detail, href: `/sales/prospects/${code}` },
-        ]}
-      />
-      {message && (
-        <div
-          role={message.tone === 'error' ? 'alert' : 'status'}
-          className={
-            message.tone === 'error'
-              ? 'max-w-64 text-right text-xs text-red-800'
-              : 'max-w-64 text-right text-xs text-emerald-800'
-          }
-          data-testid={`${testId}-message`}
-        >
-          {message.text}{' '}
+    <div className={card ? 'contents' : 'flex flex-col items-end gap-1'}>
+      <div className={card ? 'row-span-2 justify-self-end' : 'contents'}>
+        <RowActions
+          record={name}
+          testId={testId}
+          triggerRef={trigger}
+          busy={loading}
+          note={archived ? r.archived : undefined}
+          actions={[
+            ...(archived
+              ? []
+              : [
+                  { key: 'activity', label: r.activity, onSelect: () => void choose('activity') },
+                  { key: 'task', label: r.task, onSelect: () => void choose('task') },
+                  { key: 'visit', label: r.visit, onSelect: () => void choose('visit') },
+                ]),
+            { key: 'detail', label: r.detail, href: `/sales/prospects/${code}` },
+          ]}
+        />
+      </div>
+      <div className={card ? 'order-last col-span-2 flex flex-col items-start gap-1' : 'contents'}>
+        {message && (
+          <div
+            role={message.tone === 'error' ? 'alert' : 'status'}
+            className={`${card ? 'text-left' : 'max-w-64 text-right'} text-xs ${
+              message.tone === 'error' ? 'text-red-800' : 'text-emerald-800'
+            }`}
+            data-testid={`${testId}-message`}
+          >
+            {message.text}{' '}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                setMessage(null);
+                setOffer(false);
+              }}
+            >
+              {r.dismiss}
+            </button>
+          </div>
+        )}
+        {offer && (
           <button
             type="button"
-            className="underline"
+            className={`${buttonClass.secondary} px-3 py-1 text-xs`}
             onClick={() => {
-              setMessage(null);
               setOffer(false);
+              void choose('task');
             }}
+            data-testid={`${testId}-next-step`}
           >
-            {r.dismiss}
+            {d.nextStepPlan}
           </button>
-        </div>
-      )}
-      {offer && (
-        <button
-          type="button"
-          className={`${buttonClass.secondary} px-3 py-1 text-xs`}
-          onClick={() => {
-            setOffer(false);
-            void choose('task');
-          }}
-          data-testid={`${testId}-next-step`}
-        >
-          {d.nextStepPlan}
-        </button>
-      )}
+        )}
+      </div>
       {contacts && (
         <>
           <ActivityDialog

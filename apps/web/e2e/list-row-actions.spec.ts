@@ -237,6 +237,69 @@ test('phones: one readable row per prospect, the action without hover, no overfl
   await page.context().close();
 });
 
+test('phones at 320: after a save the message and the next step go below, the name and stage stay readable', async ({
+  browser,
+}) => {
+  const page = await signIn(browser, S.email);
+  // A long name in progress without an open task: a saved activity offers the next step.
+  const name = `Hotel a wellness resort U Staré přehrady s velmi dlouhým názvem ${tag}`;
+  const d = await json<{ code: string; revision: number }>(
+    await page.request.post('/api/admin/sales/prospects', {
+      data: prospect(name, { city: 'Olomouc' }),
+    }),
+  );
+  await json(
+    await page.request.post(`/api/admin/sales/prospects/${d.code}/stage`, {
+      data: {
+        requestId: crypto.randomUUID(),
+        revision: d.revision,
+        stage: 'CONTACTED',
+        reason: null,
+        lostReason: null,
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(`/sales/prospects?q=${encodeURIComponent(name)}`);
+  const url = page.url();
+  const card = page.getByTestId(`prospect-card-${d.code}`);
+  const open = card.getByRole('button', { name: `Přidat akci pro ${name}` });
+  const before = (await open.boundingBox())!;
+  await open.click();
+  await card.getByRole('button', { name: 'Zapsat aktivitu' }).click();
+  const activity = card.getByTestId('activity-dialog');
+  await activity.getByTestId('activity-content').fill('Telefonát z mobilu.');
+  await activity.getByTestId('activity-at').fill(`${pragueDay(0)}T00:01`);
+  await activity.getByTestId('activity-dialog-submit').click();
+  await expect(activity).not.toBeVisible();
+  expect(page.url()).toBe(url);
+  const message = card.getByTestId(`row-actions-${d.code}-message`);
+  const next = card.getByTestId(`row-actions-${d.code}-next-step`);
+  await expect(message).toContainText('Aktivita u zájemce');
+  await expect(next).toBeVisible();
+  await noOverflow(page);
+  await shot(page, 'row-actions-05-prospect-saved-320');
+  // The button column keeps the button's width; the name and the stage keep the rest of the row.
+  const after = (await open.boundingBox())!;
+  expect(Math.round(after.width)).toBe(Math.round(before.width));
+  const box = (await card.boundingBox())!;
+  const title = (await card.getByRole('link', { name }).boundingBox())!;
+  expect(title.width).toBeGreaterThan(box.width / 2);
+  await expect(card.getByText('Oslovený', { exact: true })).toBeVisible();
+  // Message and offer sit below the last contact, across the card.
+  const last = (await card.getByTestId('last-contact').boundingBox())!;
+  for (const b of [(await message.boundingBox())!, (await next.boundingBox())!]) {
+    expect(b.y).toBeGreaterThanOrEqual(last.y + last.height);
+    expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  }
+  // The next step still opens the task dialog of this prospect.
+  await next.click();
+  await expect(card.getByTestId('task-dialog')).toBeVisible();
+  await noOverflow(page);
+  await page.keyboard.press('Escape');
+  await page.context().close();
+});
+
 test('hotels: a new order, plan and orders at the serving site; elsewhere the menu says why', async ({
   browser,
 }) => {

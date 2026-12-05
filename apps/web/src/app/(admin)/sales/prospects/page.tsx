@@ -405,9 +405,7 @@ function CardRow({ p, today }: { p: ProspectSummary; today: string }) {
         </Link>
         <Stage p={p} />
       </div>
-      <div className="row-span-2 justify-self-end">
-        <ProspectRowActions code={p.code} name={p.name} archived={!!p.archivedAt} />
-      </div>
+      <ProspectRowActions code={p.code} name={p.name} archived={!!p.archivedAt} layout="card" />
       <p className="text-xs text-stone-500 wrap-anywhere">
         {place(p)}
         {p.priority && ` · ${p.priority}`} · {p.owner.name}
