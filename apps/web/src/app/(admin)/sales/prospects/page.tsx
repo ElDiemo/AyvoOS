@@ -9,9 +9,11 @@ import {
 import { cn } from '@ayvo/ui';
 import Link from 'next/link';
 import { z } from 'zod';
+import { ProspectRowActions } from '@/components/sales/prospect-row-actions';
 import { dueClass, dueLabel, salesDateTime, stageClass } from '@/components/sales/sales-format';
 import { SalesHeader } from '@/components/sales/sales-header';
 import { buttonClass, Card, EmptyState, inputClass } from '@/components/ui';
+import { rowActionsCs } from '@/i18n/cs/row-actions';
 import { salesCs } from '@/i18n/cs/sales';
 import { apiGet } from '@/lib/api';
 import { currentUser, hasPermission } from '@/lib/session';
@@ -24,7 +26,8 @@ type Params = Record<string, string | undefined>;
 /**
  * Akvizice (doc 034 §9): search (name, city, contacts), filters, pages of 25 with the total and a
  * stable order (next task, name, code). A table on a computer, cards on a phone. Filters are a
- * plain GET form: the URL keeps them for reload, back and sharing.
+ * plain GET form: the URL keeps them for reload, back and sharing. Every row ends with "Přidat
+ * akci" (the detail's activity / task / visit dialogs); a write refreshes the list in place.
  */
 export default async function ProspectsPage({ searchParams }: { searchParams: Promise<Params> }) {
   const raw = await searchParams;
@@ -255,11 +258,14 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
               >
                 <thead>
                   <tr className="border-b border-stone-200 text-left text-xs uppercase tracking-wide text-stone-500">
-                    <th className="w-[28%] py-2 pr-3 font-medium">{t.columns.name}</th>
-                    <th className="w-[10%] py-2 pr-3 font-medium">{t.columns.stage}</th>
-                    <th className="w-[14%] py-2 pr-3 font-medium">{t.columns.owner}</th>
-                    <th className="w-[14%] py-2 pr-3 font-medium">{t.columns.lastContact}</th>
-                    <th className="py-2 font-medium">{t.columns.next}</th>
+                    <th className="w-[26%] py-2 pr-3 font-medium">{t.columns.name}</th>
+                    <th className="w-[11%] py-2 pr-3 font-medium">{t.columns.stage}</th>
+                    <th className="w-[13%] py-2 pr-3 font-medium">{t.columns.owner}</th>
+                    <th className="w-[13%] py-2 pr-3 font-medium">{t.columns.lastContact}</th>
+                    <th className="py-2 pr-3 font-medium">{t.columns.next}</th>
+                    <th className="w-[9.5rem] py-2 text-right font-medium">
+                      {rowActionsCs.column}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -351,10 +357,10 @@ const place = (p: ProspectSummary) => [p.city, p.countryCode].filter(Boolean).jo
 function Row({ p, today }: { p: ProspectSummary; today: string }) {
   return (
     <tr
-      className="border-b border-stone-100 align-top last:border-0"
+      className="border-b border-stone-100 align-top last:border-0 focus-within:bg-stone-50"
       data-testid={`prospect-${p.code}`}
     >
-      <td className="py-3 pr-3">
+      <td className="py-2.5 pr-3">
         <Link
           href={`/sales/prospects/${p.code}`}
           className="font-medium underline-offset-2 hover:underline wrap-anywhere"
@@ -367,15 +373,18 @@ function Row({ p, today }: { p: ProspectSummary; today: string }) {
           {p.roomsEstimate && ` · ~${p.roomsEstimate} pok.`}
         </p>
       </td>
-      <td className="py-3 pr-3">
+      <td className="py-2.5 pr-3">
         <Stage p={p} />
       </td>
-      <td className="py-3 pr-3 wrap-anywhere">{p.owner.name}</td>
-      <td className="py-3 pr-3 text-stone-600">
+      <td className="py-2.5 pr-3 wrap-anywhere">{p.owner.name}</td>
+      <td className="py-2.5 pr-3 text-stone-600" data-testid="last-contact">
         {p.lastContactAt ? salesDateTime(p.lastContactAt) : t.noContact}
       </td>
-      <td className="py-3">
+      <td className="py-2.5 pr-3" data-testid="next-step">
         <Next p={p} today={today} />
+      </td>
+      <td className="py-2 text-right">
+        <ProspectRowActions code={p.code} name={p.name} archived={!!p.archivedAt} />
       </td>
     </tr>
   );
@@ -384,10 +393,10 @@ function Row({ p, today }: { p: ProspectSummary; today: string }) {
 function CardRow({ p, today }: { p: ProspectSummary; today: string }) {
   return (
     <li
-      className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
+      className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0"
       data-testid={`prospect-card-${p.code}`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex min-w-0 flex-col items-start gap-1">
         <Link
           href={`/sales/prospects/${p.code}`}
           className="min-w-0 font-medium underline-offset-2 hover:underline wrap-anywhere"
@@ -396,14 +405,15 @@ function CardRow({ p, today }: { p: ProspectSummary; today: string }) {
         </Link>
         <Stage p={p} />
       </div>
+      <ProspectRowActions code={p.code} name={p.name} archived={!!p.archivedAt} layout="card" />
       <p className="text-xs text-stone-500 wrap-anywhere">
         {place(p)}
         {p.priority && ` · ${p.priority}`} · {p.owner.name}
       </p>
-      <p className="text-sm">
+      <p className="col-span-2 text-sm" data-testid="next-step">
         <Next p={p} today={today} />
       </p>
-      <p className="text-xs text-stone-500">
+      <p className="col-span-2 text-xs text-stone-500" data-testid="last-contact">
         {t.columns.lastContact}: {p.lastContactAt ? salesDateTime(p.lastContactAt) : t.noContact}
       </p>
     </li>
