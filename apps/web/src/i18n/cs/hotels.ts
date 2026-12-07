@@ -104,7 +104,7 @@ export const hotelsCs = {
   form: {
     title: 'Nový hotel',
     subtitle:
-      'Jedna doručovací adresa a kontakt. Hotel se zakládá jen tady; fakturační podmínky a fakturaci k němu vede Finance. Přístup hotelu do portálu se řeší až po založení: detail hotelu → Přístup do portálu ukazuje přiřazené účty, pozvánku a přiřazení vydává plátce ve Financích (Finance → Plátci → Přístup do portálu).',
+      'Jedna doručovací adresa a kontakt. Hotel se zakládá jen tady; fakturační podmínky a fakturaci k němu vede Finance. Po založení hotelu najdete přístup v detailu v části Přístup do portálu. Pozvánky spravujete u plátce ve Financích.',
     name: 'Název hotelu',
     addressLine1: 'Ulice a číslo',
     addressLine2: 'Doplněk adresy (nepovinné)',

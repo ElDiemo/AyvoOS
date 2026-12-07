@@ -227,7 +227,9 @@ test('Hotely: Nový hotel describes portal access; the portal accounts are "Úč
 }) => {
   await page.goto('/hotels/new');
   await expect(page.getByText('Přihlašování hotelu zatím není')).toHaveCount(0);
-  await expect(page.getByText(/detail hotelu → Přístup do portálu/)).toBeVisible();
+  await expect(
+    page.getByText(/najdete přístup v detailu v části Přístup do portálu/),
+  ).toBeVisible();
   await page.goto('/hotels');
   const accounts = page.getByRole('link', { name: 'Účty portálu' }).first();
   await expect(accounts).toHaveAttribute('href', '/hotels/users');
