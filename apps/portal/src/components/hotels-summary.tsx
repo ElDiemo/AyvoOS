@@ -39,7 +39,8 @@ export function HotelsSummary({
       Number(b.current.state === 'IN_TRANSIT') - Number(a.current.state === 'IN_TRANSIT') ||
       a.current.shipDate.localeCompare(b.current.shipDate),
   );
-  const without = hotels.length - unavailable.length - withOrder.length;
+  const read = hotels.length - unavailable.length;
+  const without = read - withOrder.length;
   return (
     <section
       className={`flex flex-col gap-4 p-5 sm:p-6 ${surface}`}
@@ -54,50 +55,53 @@ export function HotelsSummary({
           {t.count(hotels.length)}
         </span>
       </div>
-      <div className="flex flex-col gap-2">
-        <span className={label}>{t.orders}</span>
-        {withOrder.length === 0 ? (
-          <p className="text-sm text-stone-500" data-testid="home-summary-none">
-            {t.noOrders}
-          </p>
-        ) : (
-          <ul className="divide-y divide-stone-100" data-testid="home-summary-orders">
-            {withOrder.slice(0, SHOWN).map(({ hotel, current }) => (
-              <li
-                key={hotel.id}
-                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-              >
-                <div className="flex min-w-0 flex-col gap-1">
-                  <span className="font-medium break-words text-stone-900">{hotel.name}</span>
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                    <StatePill state={current.state} />
-                    <OrderWhen d={current} today={today} />
-                  </span>
-                </div>
-                <Link
-                  href={`/hotels/${hotel.id}/deliveries`}
-                  className="inline-flex h-10 shrink-0 items-center self-start rounded-lg px-2 text-sm font-medium text-emerald-800 underline-offset-4 hover:text-emerald-950 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:self-auto"
-                  aria-label={`${t.open}: ${hotel.name}`}
+      {/* Nothing read: only the unavailability below, never "no order". */}
+      {read > 0 && (
+        <div className="flex flex-col gap-2">
+          <span className={label}>{t.orders}</span>
+          {withOrder.length === 0 ? (
+            <p className="text-sm text-stone-500" data-testid="home-summary-none">
+              {unavailable.length > 0 ? t.noOrdersOfRead(read) : t.noOrders}
+            </p>
+          ) : (
+            <ul className="divide-y divide-stone-100" data-testid="home-summary-orders">
+              {withOrder.slice(0, SHOWN).map(({ hotel, current }) => (
+                <li
+                  key={hotel.id}
+                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                 >
-                  {t.open}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {withOrder.length > SHOWN && (
-          <p className="text-xs text-stone-500">{t.moreHotels(withOrder.length - SHOWN)}</p>
-        )}
-        <p className="text-xs text-stone-500">
-          {withOrder.length > 0 && t.ordersNote}
-          {without > 0 && (
-            <span data-testid="home-summary-without">
-              {withOrder.length > 0 && ' '}
-              {t.withoutOrder(without)}.
-            </span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="font-medium break-words text-stone-900">{hotel.name}</span>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                      <StatePill state={current.state} />
+                      <OrderWhen d={current} today={today} />
+                    </span>
+                  </div>
+                  <Link
+                    href={`/hotels/${hotel.id}/deliveries`}
+                    className="inline-flex h-10 shrink-0 items-center self-start rounded-lg px-2 text-sm font-medium text-emerald-800 underline-offset-4 hover:text-emerald-950 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:self-auto"
+                    aria-label={`${t.open}: ${hotel.name}`}
+                  >
+                    {t.open}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
-        </p>
-      </div>
+          {withOrder.length > SHOWN && (
+            <p className="text-xs text-stone-500">{t.moreHotels(withOrder.length - SHOWN)}</p>
+          )}
+          <p className="text-xs text-stone-500">
+            {withOrder.length > 0 && t.ordersNote}
+            {without > 0 && withOrder.length > 0 && (
+              <span data-testid="home-summary-without">
+                {withOrder.length > 0 && ' '}
+                {t.withoutOrder(without)}.
+              </span>
+            )}
+          </p>
+        </div>
+      )}
       {unavailable.length > 0 && (
         <p
           className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900"

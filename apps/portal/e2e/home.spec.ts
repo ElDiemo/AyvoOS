@@ -39,7 +39,12 @@ async function signIn(page: Page) {
  */
 test.describe('hotel portal: Moje hotely', () => {
   test.afterEach(async ({ page }) => {
-    await control(page, { deliveriesMode: 'ok', fleet: false, fleetDown: false });
+    await control(page, {
+      deliveriesMode: 'ok',
+      fleet: false,
+      fleetDown: false,
+      fleetEmpty: false,
+    });
   });
 
   test('three hotels as on DEV: the current order, the plan day apart, the ways on', async ({
@@ -111,6 +116,38 @@ test.describe('hotel portal: Moje hotely', () => {
     await expect(summary.getByTestId('home-summary-without')).toHaveCount(0);
     await noSideways(page);
     await shot(page, 'home-summary-unavailable');
+  });
+
+  test('no order anywhere: said only of the hotels whose deliveries were read (review of d3a7339)', async ({
+    page,
+  }) => {
+    await control(page, { fleet: true, fleetEmpty: true });
+    await signIn(page);
+    const summary = page.getByTestId('home-summary');
+    // Everything read, no order: the plain sentence.
+    await expect(summary.getByTestId('home-summary-none')).toHaveText(
+      'Žádný z hotelů teď nemá aktuální objednávku.',
+    );
+    await expect(summary.getByTestId('home-summary-unavailable')).toHaveCount(0);
+    // One hotel not read: the sentence names only the two read ones, the third as unavailable.
+    await control(page, { fleetDown: true });
+    await page.reload();
+    await expect(summary.getByTestId('home-summary-none')).toHaveText(
+      'Žádný z 2 hotelů s načtenými dodávkami teď nemá aktuální objednávku.',
+    );
+    await expect(summary.getByTestId('home-summary-unavailable')).toContainText(
+      'Penzion U Lípy (syntetický)',
+    );
+    // Nothing read: only the unavailability, never "no order".
+    await control(page, { fleetDown: 'all' });
+    await page.reload();
+    await expect(summary.getByTestId('home-summary-count')).toHaveText('3 hotely');
+    await expect(summary.getByTestId('home-summary-none')).toHaveCount(0);
+    await expect(summary).not.toContainText('objednávku');
+    await expect(summary.getByTestId('home-summary-unavailable')).toContainText(
+      'U 3 hotelů se dodávky teď nepodařilo načíst',
+    );
+    await noSideways(page);
   });
 
   test('one hotel: no summary, the card as before', async ({ page }) => {

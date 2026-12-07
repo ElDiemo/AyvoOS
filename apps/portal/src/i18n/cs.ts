@@ -80,6 +80,11 @@ export const cs = {
     orders: 'Nejbližší objednávky',
     ordersNote: 'Plánované odeslání podle skutečných objednávek, ne příjezd.',
     noOrders: 'Žádný z hotelů teď nemá aktuální objednávku.',
+    /** Some hotels' deliveries could not be read: the sentence covers only the read ones. */
+    noOrdersOfRead: (n: number) =>
+      n === 1
+        ? 'Hotel s načtenými dodávkami teď nemá aktuální objednávku.'
+        : `Žádný z ${n} hotelů s načtenými dodávkami teď nemá aktuální objednávku.`,
     withoutOrder: (n: number) =>
       n === 1
         ? '1 hotel bez aktuální objednávky'
