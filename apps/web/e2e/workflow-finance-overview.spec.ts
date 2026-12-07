@@ -231,7 +231,7 @@ test.describe('Přehled Financí', () => {
 
     // Invoice → its payment (by the allocation's payment code) → back to the invoice.
     await page.getByTestId('overview-open-CZK').click();
-    await expect(page).toHaveURL(/\/finance\/invoices$/);
+    await expect(page).toHaveURL(/\/finance\/invoices\?state=open&currency=CZK$/);
     await page.getByTestId(`invoice-row-${invoice.number}`).getByRole('link').click();
     await expect(page.getByTestId('invoice-payment-state')).toHaveText('Částečně uhrazeno');
     const paymentLink = page.getByTestId('invoice-allocations').getByRole('link');

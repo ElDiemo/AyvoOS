@@ -9,6 +9,7 @@ import {
 import { cn } from '@ayvo/ui';
 import Link from 'next/link';
 import { z } from 'zod';
+import { ProspectFiltersToggle } from '@/components/sales/prospect-filters-toggle';
 import { ProspectRowActions } from '@/components/sales/prospect-row-actions';
 import { dueClass, dueLabel, salesDateTime, stageClass } from '@/components/sales/sales-format';
 import { SalesHeader } from '@/components/sales/sales-header';
@@ -68,6 +69,10 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
     q.phase ||
     archivedView
   );
+  // The advanced filters behind "Filtry" on a phone (search and the phase stay outside).
+  const advancedActive = [q.owner, q.stage, q.priority, q.country, q.next, archivedView].filter(
+    Boolean,
+  ).length;
   const exportQuery = new URLSearchParams(
     Object.entries({
       q: q.q,
@@ -181,7 +186,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
                 data-testid="prospect-search"
               />
             </label>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <ProspectFiltersToggle active={advancedActive}>
               {canManage &&
                 select('owner', t.owner, q.owner, [
                   ['me', t.ownerMe],
@@ -223,7 +228,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
                   <option value="archived">{t.archivedOptions.archived}</option>
                 </select>
               </label>
-            </div>
+            </ProspectFiltersToggle>
             <div className="flex flex-wrap items-center gap-2">
               <button type="submit" className={buttonClass.secondary} data-testid="apply-filters">
                 {t.filter}
