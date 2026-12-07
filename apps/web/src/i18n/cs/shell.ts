@@ -105,7 +105,7 @@ export const shellCs = {
     hotels: {
       label: 'Hotely',
       description: 'Hotely, jejich doručovací adresa, kontakt a obsluhující provozovna.',
-      pages: { list: 'Hotely', new: 'Nový hotel', users: 'Uživatelé' },
+      pages: { list: 'Hotely', new: 'Nový hotel', users: 'Účty portálu' },
     },
     dispatch: {
       label: 'Expedice',

@@ -122,7 +122,8 @@ export default async function SalesCalendarPage({
       <SalesHeader active="calendar" title={t.title} subtitle={t.subtitle} />
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2" data-testid="calendar-nav">
+          {/* Wraps on a narrow phone (320 px) instead of widening the page. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2" data-testid="calendar-nav">
             <Link
               href={href({ month: shift(month, -1) })}
               className={pill(false)}
@@ -131,7 +132,7 @@ export default async function SalesCalendarPage({
               <span aria-hidden="true">←</span>
             </Link>
             <h2
-              className="min-w-36 text-center text-lg font-semibold capitalize"
+              className="min-w-0 flex-1 text-center text-lg font-semibold capitalize sm:min-w-36 sm:flex-none"
               aria-live="polite"
             >
               {title}

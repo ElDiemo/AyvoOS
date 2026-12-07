@@ -98,6 +98,9 @@ export const salesCs = {
     },
     filter: 'Filtrovat',
     reset: 'Zrušit filtry',
+    filtersToggle: 'Filtry',
+    filtersActive: (n: number) =>
+      n === 1 ? '1 aktivní' : n <= 4 ? `${n} aktivní` : `${n} aktivních`,
     total: (n: number) =>
       n === 1 ? '1 zájemce' : n >= 2 && n <= 4 ? `${n} zájemci` : `${n} zájemců`,
     columns: {

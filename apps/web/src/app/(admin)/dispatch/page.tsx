@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { DispatchHeader } from '@/components/dispatch/dispatch-header';
 import { OrderRows } from '@/components/dispatch/order-rows';
 import { Pager } from '@/components/dispatch/pager';
-import { buttonClass, Card, EmptyState } from '@/components/ui';
+import { OrdersEmpty } from '@/components/dispatch/orders-empty';
+import { buttonClass, Card } from '@/components/ui';
 import { formatDateCs } from '@/i18n/cs/format';
 import { ordersCs as t } from '@/i18n/cs/orders';
 import { apiGet } from '@/lib/api';
@@ -68,7 +69,7 @@ export default async function OrdersPage({
       </p>
       <Card>
         {list.items.length === 0 ? (
-          <EmptyState>{t.empty[view]}</EmptyState>
+          <OrdersEmpty view={view} overdue={list.counts.overdue} />
         ) : (
           <OrderRows orders={list.items} today={list.today} />
         )}
