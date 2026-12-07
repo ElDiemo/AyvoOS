@@ -73,6 +73,27 @@ export const cs = {
     confirm: 'Změnit heslo',
     noToken: 'Odkaz neobsahuje údaj pro obnovu. Otevřete odkaz z e-mailu znovu.',
   },
+  /** The summary above the cards for an account with several hotels (only its granted ones). */
+  summary: {
+    title: 'Přehled hotelů',
+    count: (n: number) => (n === 1 ? '1 hotel' : n < 5 ? `${n} hotely` : `${n} hotelů`),
+    orders: 'Nejbližší objednávky',
+    ordersNote: 'Plánované odeslání podle skutečných objednávek, ne příjezd.',
+    noOrders: 'Žádný z hotelů teď nemá aktuální objednávku.',
+    withoutOrder: (n: number) =>
+      n === 1
+        ? '1 hotel bez aktuální objednávky'
+        : `${n} ${n < 5 ? 'hotely' : 'hotelů'} bez aktuální objednávky`,
+    moreHotels: (n: number) =>
+      n === 1
+        ? 'a 1 další hotel s objednávkou níže'
+        : `a ${n} ${n < 5 ? 'další hotely' : 'dalších hotelů'} s objednávkou níže`,
+    unavailable: (n: number) =>
+      n === 1
+        ? 'U 1 hotelu se dodávky teď nepodařilo načíst:'
+        : `U ${n} hotelů se dodávky teď nepodařilo načíst:`,
+    open: 'Zobrazit dodávky',
+  },
   hotels: {
     title: 'Moje hotely',
     intro: 'Hotely, ke kterým vám AYVO dalo přístup.',

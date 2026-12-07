@@ -645,6 +645,8 @@ describe.skipIf(!enabled)(
       const home = await html(b, '/');
       expect(home.text).toContain(d.H3.name);
       expect(home.text).not.toContain(d.H1.name);
+      // One hotel: no summary of several hotels.
+      expect(home.text).not.toContain('Přehled hotelů');
       const list = await html(b, '/invoices');
       expect(list.text).toContain(d.B1.number);
       // B's package of Aug–Sep: B1 only, never A's invoices of the same months.
@@ -693,7 +695,12 @@ describe.skipIf(!enabled)(
         303,
         '/invoices?balicek=INVALID_PERIOD&from=2026-09&to=2026-08', // relative: never the listener
       ]);
-      expect((await html(a, '/')).text).toContain(d.H2.name);
+      // Two hotels of payer A: the summary counts exactly them, never B's H3.
+      const home = (await html(a, '/')).text;
+      expect(home).toContain(d.H2.name);
+      expect(home).toContain('Přehled hotelů');
+      expect(home).toContain('2 hotely');
+      expect(home).not.toContain(d.H3.name);
       expect((await a.get(`/invoices/${d.A2.id}/pdf`)).status).toBe(200);
       await shoot('a-invoices-after-replace', a.session, '/invoices');
       // Two hotels now: both on Moje hotely, the switcher on a hotel's pages; all deliveries and
