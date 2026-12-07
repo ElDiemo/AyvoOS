@@ -45,7 +45,10 @@ const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 const T_DEC = '2026-11-30T23:30:00.000Z';
 const T_NOV = '2026-11-30T22:30:00.000Z';
 const T_DEC_2 = '2026-12-01T10:00:00.000Z';
-const ALL: EsgWindow['window'] = { from: new Date('2000-01-01T00:00:00Z'), to: new Date('2100-01-01T00:00:00Z') };
+const ALL: EsgWindow['window'] = {
+  from: new Date('2000-01-01T00:00:00Z'),
+  to: new Date('2100-01-01T00:00:00Z'),
+};
 
 describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
   let t: TestApp;
