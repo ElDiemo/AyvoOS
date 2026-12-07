@@ -231,6 +231,10 @@ const state = {
   secondHotel: false,
   /** The account manages the three hotels of the DEV preview (FLEET). */
   fleet: false,
+  /** With `fleet`: true = the third hotel's deliveries are unavailable; 'all' = every hotel's. */
+  fleetDown: false,
+  /** With `fleet`: no hotel has an order or a plan day. */
+  fleetEmpty: false,
 };
 
 const send = (res, status, body, schema) => {
@@ -361,8 +365,23 @@ async function core(req, res, path) {
   if (fleetDetail && fleetOf(fleetDetail[1]))
     return send(res, 200, fleetOf(fleetDetail[1]), portalHotelSchema);
   const deliveriesMatch = path.match(/^hotels\/([^/]+)\/deliveries$/);
-  if (deliveriesMatch && fleetOf(deliveriesMatch[1]))
-    return send(res, 200, FLEET_DELIVERIES[deliveriesMatch[1]], portalDeliveriesSchema);
+  if (deliveriesMatch && fleetOf(deliveriesMatch[1])) {
+    // `fleetDown`: the guest house's deliveries do not answer (one part of the account).
+    if (
+      (state.fleetDown === true && deliveriesMatch[1] === FLEET[2].id) ||
+      state.fleetDown === 'all'
+    ) {
+      req.socket.destroy();
+      return;
+    }
+    const none = { planned: [], inProgress: [], delivered: [], upcoming: [] };
+    return send(
+      res,
+      200,
+      state.fleetEmpty ? none : FLEET_DELIVERIES[deliveriesMatch[1]],
+      portalDeliveriesSchema,
+    );
+  }
   if (deliveriesMatch) {
     if (deliveriesMatch[1] !== hotel.id || !state.profileGrant)
       return refuse(res, 404, 'HOTEL_NOT_FOUND');

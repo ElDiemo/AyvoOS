@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { pragueToday } from '@/components/delivery-summary';
 import { HotelCard } from '@/components/hotel-card';
+import { HotelsSummary } from '@/components/hotels-summary';
 import { Shell } from '@/components/shell';
 import { cs } from '@/i18n/cs';
 import { portalEnv } from '@/lib/env';
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: 'Moje hotely' };
 
 /**
  * "Moje hotely": the hotels of the session's active grants, each with its current order and its
- * next plan day at a glance, and the ways to its deliveries and profile (owner 2026-11-11).
+ * next plan day at a glance, and the ways to its deliveries and profile (owner 2026-11-11). With
+ * several hotels a summary above them, from the same answers (no other read).
  */
 export default async function HotelsPage() {
   const { token, view } = await portalSession();
@@ -34,16 +36,19 @@ export default async function HotelsPage() {
           <p className="mt-1 text-sm text-stone-600">{cs.hotels.noneHelp}</p>
         </div>
       ) : (
-        <ul
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          data-testid="portal-hotels"
-        >
-          {hotels.map((h) => (
-            <li key={h.id}>
-              <HotelCard hotel={h} deliveries={deliveries.get(h.id) ?? null} today={today} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <HotelsSummary hotels={hotels} deliveries={deliveries} today={today} />
+          <ul
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            data-testid="portal-hotels"
+          >
+            {hotels.map((h) => (
+              <li key={h.id}>
+                <HotelCard hotel={h} deliveries={deliveries.get(h.id) ?? null} today={today} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </Shell>
   );
