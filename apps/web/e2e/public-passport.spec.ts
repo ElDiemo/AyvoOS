@@ -56,7 +56,7 @@ const EN = {
   cycles: 'Completed reuse cycles',
   unavailable: 'Not available yet',
   invite: 'You’re part of this bottle’s reuse journey.',
-  co2: 'Impact to be quantified with pilot data',
+  co2: 'To be measured in the pilot',
   method: 'How we calculate impact',
 };
 const CS = {
@@ -64,7 +64,7 @@ const CS = {
   cycles: 'Dokončené cykly použití',
   unavailable: 'Zatím nedostupné',
   invite: 'I váš pobyt je součástí příběhu téhle lahve.',
-  co2: 'Dopad vyčíslíme s daty z pilotu',
+  co2: 'Změříme v pilotu',
   method: 'Jak počítáme dopad',
 };
 

@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BottlePassport } from './bottle-passport';
 import { METHOD_SOURCES, passportLanguageFrom, passportTexts } from './passport-texts';
+import { productVisual } from './product-visuals';
 
 describe('passport language from Accept-Language', () => {
   it.each([
@@ -38,6 +39,7 @@ describe('BottlePassport', () => {
         initialLanguage,
         wordmarkSrc: '/_next/static/media/ayvo-wordmark.0000.svg',
         bottleSrc: '/_next/static/media/ayvo-bottle-illustration.0000.svg',
+        photoSrcs: { 'hair-body-wash': '/_next/static/media/ayvo-hair-body-wash.0000.webp' },
       }),
     );
 
@@ -84,6 +86,7 @@ describe('BottlePassport', () => {
         initialLanguage: 'en',
         wordmarkSrc: '/_next/static/a.svg',
         bottleSrc: '/_next/static/b.svg',
+        photoSrcs: { 'hair-body-wash': '/_next/static/p.webp' },
       }),
     );
     /** The visible text of one fact row. */
@@ -96,7 +99,7 @@ describe('BottlePassport', () => {
     expect(row('fact-status')).toBe('Last confirmed statusNot available yet');
     expect(row('fact-place')).toBe('Last confirmed hotelNot available yet');
     const co2 = row('fact-co2e');
-    expect(co2.startsWith('CO₂e comparisonImpact to be quantified with pilot data')).toBe(true);
+    expect(co2.startsWith('CO₂e comparisonTo be measured in the pilot')).toBe(true);
     expect(co2).toContain('How we calculate impact');
     // No figure anywhere in the row (entities decoded first).
     expect(co2.replace(/&#x27;/g, "'")).not.toMatch(/\d/);
@@ -122,6 +125,30 @@ describe('BottlePassport', () => {
       .map((t) => `${t.inviteLead} ${t.inviteText}`)
       .join(' ');
     expect(words).not.toMatch(/\d|save|saving|úspor|every stay|each stay|každém pobytu/i);
+  });
+
+  it.each([
+    ['AYVO® Hair & Body Wash', true],
+    ['AYVO Hair &  Body Wash', true],
+    ['hair & body wash', true],
+    ['AYVO® Body Wash', false],
+    ['Hair & Body Wash 330 ml', false],
+    ['AYVO® Liquid Hand Soap', false],
+    ['Tekuté mýdlo 330 ml', false],
+    [null, false],
+  ])('the approved photo only for an approved name: %s → %s', (name, photo) => {
+    expect(productVisual(name)).toEqual(photo ? { key: 'hair-body-wash', volume: '330 ml' } : null);
+    const html = render(3, 'en', name);
+    expect(html).toContain('data-testid="bottle-frame"');
+    if (photo) {
+      expect(html).toContain('src="/_next/static/media/ayvo-hair-body-wash.0000.webp"');
+      expect(html).toContain('data-testid="bottle-volume">330 ml</figcaption>');
+    } else {
+      // Another or unknown product: the illustration, no photo of another variant, no volume.
+      expect(html).toContain('src="/_next/static/media/ayvo-bottle-illustration.0000.svg"');
+      expect(html).not.toContain('hair-body-wash');
+      expect(html).not.toContain('bottle-volume');
+    }
   });
 
   it('the product: its catalogue name from the contract; nothing for a bottle without one', () => {

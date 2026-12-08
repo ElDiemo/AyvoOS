@@ -8,6 +8,7 @@ import {
   type PassportLanguage,
   passportTexts,
 } from './passport-texts';
+import { productVisual, type ProductVisualKey } from './product-visuals';
 
 /** The marketing site's system serif (apps/marketing/site/assets/site.css `--serif`): no font file. */
 const SERIF =
@@ -67,6 +68,7 @@ export function BottlePassport({
   initialLanguage,
   wordmarkSrc,
   bottleSrc,
+  photoSrcs,
 }: {
   passport: PublicBottlePassport;
   initialLanguage: PassportLanguage;
@@ -74,9 +76,13 @@ export function BottlePassport({
   wordmarkSrc: string;
   /** The generic bottle illustration (no product claimed), also under /_next/static. */
   bottleSrc: string;
+  /** The approved product photos (product-visuals.ts), also under /_next/static. */
+  photoSrcs: Readonly<Record<ProductVisualKey, string>>;
 }) {
   const [language, setLanguage] = useState<PassportLanguage>(initialLanguage);
   const t = passportTexts[language];
+  // A photo only for an approved product name; anything else keeps the illustration.
+  const visual = productVisual(passport.productName);
   return (
     <main
       lang={language}
@@ -112,19 +118,32 @@ export function BottlePassport({
         </header>
 
         <section className="mt-8 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 sm:mt-12 sm:gap-8">
-          <figure className="text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG illustration */}
+          {/* The bottle in a thin gold frame on a warm light background (= /demo/). */}
+          <figure
+            className="rounded-[14px] border border-[#b08d57] bg-[#f7f2e8] px-3.5 pt-2.5 pb-2 text-center"
+            data-testid="bottle-frame"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static image */}
             <img
-              src={bottleSrc}
-              alt={t.visualAlt}
-              width={120}
-              height={260}
-              className="mx-auto block h-32 w-auto sm:h-40"
+              src={visual ? photoSrcs[visual.key] : bottleSrc}
+              alt={visual ? t.photoAlt(passport.productName!, visual.volume) : t.visualAlt}
+              width={visual ? 220 : 120}
+              height={visual ? 612 : 260}
+              className="mx-auto block h-[150px] w-auto sm:h-[190px]"
               data-testid="bottle-visual"
             />
-            <figcaption className="mt-1.5 text-[11px] leading-4 tracking-[0.12em] text-[#6a6a6a] uppercase">
-              {t.visualCaption}
-            </figcaption>
+            {visual ? (
+              <figcaption
+                className="mt-1.5 text-xs leading-4 font-semibold tracking-[0.04em] text-[#111]"
+                data-testid="bottle-volume"
+              >
+                {visual.volume}
+              </figcaption>
+            ) : (
+              <figcaption className="mt-1.5 text-[11px] leading-4 tracking-[0.12em] text-[#6a6a6a] uppercase">
+                {t.visualCaption}
+              </figcaption>
+            )}
           </figure>
           <div>
             <p
