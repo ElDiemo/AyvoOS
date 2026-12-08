@@ -55,11 +55,15 @@ const EN = {
   headline: 'Made to come back. Again and again.',
   cycles: 'Completed reuse cycles',
   unavailable: 'Not available yet',
+  co2: 'Impact to be quantified with pilot data',
+  method: 'How we calculate impact',
 };
 const CS = {
   headline: 'Vyrobená, aby se vracela. Znovu a znovu.',
   cycles: 'Dokončené cykly použití',
   unavailable: 'Zatím nedostupné',
+  co2: 'Dopad vyčíslíme s daty z pilotu',
+  method: 'Jak počítáme dopad',
 };
 
 async function expectLanguage(page: Page, texts: typeof EN, lang: 'en' | 'cs') {
@@ -67,8 +71,11 @@ async function expectLanguage(page: Page, texts: typeof EN, lang: 'en' | 'cs') {
   await expect(page.getByTestId('bottle-passport')).toHaveAttribute('lang', lang);
   await expect(page.getByText(texts.cycles)).toBeVisible();
   // Status, hotel and CO2e are not in the public contract: "not available yet", never guessed.
-  for (const id of ['fact-status', 'fact-place', 'fact-co2e'])
+  for (const id of ['fact-status', 'fact-place'])
     await expect(page.getByTestId(id).locator('dd')).toHaveText(texts.unavailable);
+  // CO2e: no figure — "to be quantified", with the method closed until opened.
+  await expect(page.getByTestId('fact-co2e').locator('dd').first()).toHaveText(texts.co2);
+  await expect(page.getByTestId('impact-method').locator('summary')).toHaveText(texts.method);
 }
 
 for (const width of [320, 390, 1440] as const) {
@@ -93,19 +100,33 @@ for (const width of [320, 390, 1440] as const) {
         await expect(page.getByTestId('bottle-code')).toHaveText(dto.bottleCode);
         await expect(page.getByTestId('reuse-cycles')).toHaveText(String(dto.reuseCycles));
         await expect(page.getByRole('img', { name: 'AYVO', exact: true })).toBeVisible();
-        await expect(page.getByRole('link')).toHaveCount(0);
+        // Links: only the two method sources, inside the closed "How we calculate impact".
+        await expect(page.locator('a')).toHaveCount(2);
+        await expect(page.getByRole('link')).toHaveCount(0); // closed: not visible yet
         await expect(page.locator('body')).not.toContainText(
           /Illustrative|demo|fictitious|qr\.ayvo\.co|mydlo1|BC-\d/i,
         );
         // Small gold text in the darker, AA-compliant gold (#7d5f30), not the marketing #b08d57.
         await expect(page.getByTestId('passport-kicker')).toHaveCSS('color', 'rgb(125, 95, 48)');
-        await expect(page.getByTestId('fact-co2e').locator('dd span')).toHaveCSS(
+        await expect(page.getByTestId('fact-status').locator('dd span')).toHaveCSS(
+          'color',
+          'rgb(106, 106, 106)',
+        );
+        await expect(page.getByTestId('fact-co2e').locator('dd').first()).toHaveCSS(
           'color',
           'rgb(106, 106, 106)',
         );
         await expect(page.getByTestId('bottle-visual')).toBeVisible();
         await noOverflow(page);
         await page.screenshot({ path: `${SHOTS}/passport-${width}-${lang}.png`, fullPage: true });
+        // Opened in place: the two sources, no navigation, no request.
+        await page.getByTestId('impact-method').locator('summary').click();
+        await expect(page.getByTestId('impact-method').getByRole('link')).toHaveCount(2);
+        if (width === 390)
+          await page.screenshot({
+            path: `${SHOTS}/passport-${width}-${lang}-method.png`,
+            fullPage: true,
+          });
         const origin = new URL(urls[0]!).origin;
         expect(seen.filter((u) => !u.startsWith(`${origin}/`))).toEqual([]);
         // Besides the page, only what the public QR edge passes: /_next/static/* and /icon.svg.

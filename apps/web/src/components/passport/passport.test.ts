@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BottlePassport } from './bottle-passport';
-import { passportLanguageFrom, passportTexts } from './passport-texts';
+import { METHOD_SOURCES, passportLanguageFrom, passportTexts } from './passport-texts';
 
 describe('passport language from Accept-Language', () => {
   it.each([
@@ -56,19 +56,28 @@ describe('BottlePassport', () => {
     expect(html).toContain(`aria-pressed="true"`);
   });
 
-  it('uses the static wordmark only — no remote resources, links, forms or demo data', () => {
+  it('static resources only; the only links are the two method sources; no forms or demo data', () => {
     const html = render(0, 'en');
     expect(html).toContain('src="/_next/static/media/ayvo-wordmark.0000.svg"');
     expect(html).toContain('alt="AYVO"');
     expect(html).toContain('src="/_next/static/media/ayvo-bottle-illustration.0000.svg"');
-    expect(html).not.toMatch(/https?:\/\/|<a\b|<form\b|<script\b|\/_next\/image/);
-    // Every referenced resource is a static file of the page (what the public QR edge passes).
-    for (const [, url] of html.matchAll(/(?:src|href)="([^"]*)"/g))
+    expect(html).not.toMatch(/<form\b|<script\b|\/_next\/image/);
+    // Every loaded resource is a static file of the page (what the public QR edge passes).
+    for (const [, url] of html.matchAll(/src="([^"]*)"/g))
       expect(url).toMatch(/^\/_next\/static\//);
+    // Links: exactly the method sources under "How we calculate impact" (navigation, not loads).
+    // (React's own image preloads point to /_next/static as well.)
+    const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!);
+    for (const url of hrefs.filter((u) => !/^https?:/.test(u)))
+      expect(url).toMatch(/^\/_next\/static\//);
+    expect(hrefs.filter((u) => /^https?:/.test(u))).toEqual([
+      METHOD_SOURCES.wri,
+      METHOD_SOURCES.study,
+    ]);
     expect(html).not.toMatch(/illustrative|demo|fictitious|qr\.ayvo\.co/i);
   });
 
-  it('status, hotel and CO2e are "not available yet" — never a number or a guessed value', () => {
+  it('status and hotel "not available yet"; CO2e "to be quantified" with its method — never a number', () => {
     const html = renderToStaticMarkup(
       createElement(BottlePassport, {
         passport: { bottleCode: 'AYV-B-000042', reuseCycles: 5, productName: null },
@@ -86,8 +95,14 @@ describe('BottlePassport', () => {
         .replace(/<[^>]*>/g, '');
     expect(row('fact-status')).toBe('Last confirmed statusNot available yet');
     expect(row('fact-place')).toBe('Last confirmed hotelNot available yet');
-    expect(row('fact-co2e')).toBe('CO₂e comparisonNot available yet');
-    expect(row('fact-co2e')).not.toMatch(/\d/);
+    const co2 = row('fact-co2e');
+    expect(co2.startsWith('CO₂e comparisonImpact to be quantified with pilot data')).toBe(true);
+    expect(co2).toContain('How we calculate impact');
+    // No figure anywhere in the row (entities decoded first).
+    expect(co2.replace(/&#x27;/g, "'")).not.toMatch(/\d/);
+    // The method is closed by default.
+    expect(html).toMatch(/<details class="[^"]*" data-testid="impact-method">/);
+    expect(html).not.toMatch(/<details[^>]*\sopen/);
   });
 
   it('the product: its catalogue name from the contract; nothing for a bottle without one', () => {
@@ -132,6 +147,7 @@ describe('BottlePassport', () => {
       'fact-status',
       'fact-place',
       'fact-co2e',
+      'impact-method',
       'fact-code',
     ];
     const PASSPORT_LABELS = {

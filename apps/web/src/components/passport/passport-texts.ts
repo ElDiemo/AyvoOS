@@ -21,9 +21,25 @@ export interface PassportTexts {
   placeLabel: string;
   co2Label: string;
   codeLabel: string;
-  /** A value the public contract does not provide (yet): status, hotel, CO2e. */
+  /** A value the public contract does not provide (yet): status, hotel. */
   unavailable: string;
+  /** CO2e: no figure until measured pilot data and an approved calculation exist. */
+  co2Pending: string;
+  methodTitle: string;
+  methodText: string;
+  methodBasis: string;
+  methodWri: string;
+  methodContext: string;
+  methodStudy: string;
+  methodStudyNote: string;
+  methodPilot: string;
 }
+
+/** The method sources (plain links; the same as on the marketing example /demo/). */
+export const METHOD_SOURCES = {
+  wri: 'https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products',
+  study: 'https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf',
+} as const;
 
 /*
  * The same labels, order and "not available" handling as the illustrative demo of the marketing
@@ -72,6 +88,17 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
     co2Label: 'CO₂e comparison',
     codeLabel: 'Bottle code',
     unavailable: 'Not available yet',
+    co2Pending: 'Impact to be quantified with pilot data',
+    methodTitle: 'How we calculate impact',
+    methodText:
+      "We compare the emissions of the hotel's original amenity system with AYVO's for the same amount of delivered product. For AYVO we count the production of the bottle and pump once, washing, refill packaging, transport to the hotel and back, and end of life.",
+    methodBasis: 'Method basis:',
+    methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
+    methodContext: 'Research context:',
+    methodStudy: 'Obersteiner et al. – a study from Lisbon and Ponta Delgada',
+    methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
+    methodPilot:
+      'No figure is shown until AYVO has measured pilot data and an approved calculation.',
   },
   cs: {
     languageSwitch: 'Jazyk',
@@ -90,6 +117,17 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
     co2Label: 'Srovnání emisí CO₂e',
     codeLabel: 'Kód lahve',
     unavailable: 'Zatím nedostupné',
+    co2Pending: 'Dopad vyčíslíme s daty z pilotu',
+    methodTitle: 'Jak počítáme dopad',
+    methodText:
+      'Porovnáváme emise původního systému kosmetiky v hotelu s emisemi AYVO pro stejné množství dodaného produktu. U AYVO započítáváme výrobu lahve a pumpičky jednou, mytí, obaly náplní, dopravu do hotelu a zpět a konec životnosti.',
+    methodBasis: 'Základ metodiky:',
+    methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
+    methodContext: 'Výzkumný kontext:',
+    methodStudy: 'Obersteiner a kol. – studie z Lisabonu a Ponta Delgady',
+    methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
+    methodPilot:
+      'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
   },
 };
 

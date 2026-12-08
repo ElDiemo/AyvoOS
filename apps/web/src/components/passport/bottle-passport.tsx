@@ -2,7 +2,12 @@
 
 import type { PublicBottlePassport } from '@ayvo/types';
 import { useState } from 'react';
-import { PASSPORT_LANGUAGES, type PassportLanguage, passportTexts } from './passport-texts';
+import {
+  METHOD_SOURCES,
+  PASSPORT_LANGUAGES,
+  type PassportLanguage,
+  passportTexts,
+} from './passport-texts';
 
 /** The marketing site's system serif (apps/marketing/site/assets/site.css `--serif`): no font file. */
 const SERIF =
@@ -171,7 +176,44 @@ export function BottlePassport({
               value={null}
               unavailable={t.unavailable}
             />
-            <Fact testId="fact-co2e" label={t.co2Label} value={null} unavailable={t.unavailable} />
+            <div className="border-t border-[#e4e4e4] py-3.5" data-testid="fact-co2e">
+              <dt className="text-sm font-medium text-[#6a6a6a]">{t.co2Label}</dt>
+              <dd className="mt-0.5 text-base font-normal text-[#6a6a6a]">{t.co2Pending}</dd>
+              <dd className="mt-2">
+                {/* Closed by default; the method only — never a figure (doc 011). */}
+                <details
+                  className="text-sm leading-[1.55] font-normal text-[#2a2a2a]"
+                  data-testid="impact-method"
+                >
+                  <summary className="min-h-8 cursor-pointer font-semibold text-[#7d5f30]">
+                    {t.methodTitle}
+                  </summary>
+                  <p className="mt-2">{t.methodText}</p>
+                  <p className="mt-2">
+                    {t.methodBasis}{' '}
+                    <a
+                      href={METHOD_SOURCES.wri}
+                      rel="noopener noreferrer"
+                      className="text-[#111] underline underline-offset-2"
+                    >
+                      {t.methodWri}
+                    </a>
+                  </p>
+                  <p className="mt-2">
+                    {t.methodContext}{' '}
+                    <a
+                      href={METHOD_SOURCES.study}
+                      rel="noopener noreferrer"
+                      className="text-[#111] underline underline-offset-2"
+                    >
+                      {t.methodStudy}
+                    </a>{' '}
+                    {t.methodStudyNote}
+                  </p>
+                  <p className="mt-2">{t.methodPilot}</p>
+                </details>
+              </dd>
+            </div>
             <Fact
               testId="fact-code"
               label={t.codeLabel}
