@@ -26,7 +26,10 @@ const LANGS = [
   {
     locale: 'en-GB',
     lang: 'en',
-    title: 'This bottle has a story.',
+    title: 'Three journeys. One bottle.',
+    tagline: 'Refillable body wash for hotels',
+    co2: 'Impact to be quantified with pilot data',
+    method: 'How we calculate impact',
     flag: 'Illustrative demo data',
     statusLabel: 'Last confirmed status',
     status: 'In a hotel',
@@ -35,7 +38,10 @@ const LANGS = [
   {
     locale: 'cs-CZ',
     lang: 'cs',
-    title: 'Tahle lahev má svůj příběh.',
+    title: 'Tři oběhy. Pořád stejná lahev.',
+    tagline: 'Sprchový gel ve vratné lahvi pro hotely',
+    co2: 'Dopad vyčíslíme s daty z pilotu',
+    method: 'Jak počítáme dopad',
     flag: 'Ilustrativní ukázková data',
     statusLabel: 'Poslední potvrzený stav',
     status: 'V hotelu',
@@ -62,7 +68,13 @@ for (const width of [1440, 390, 320]) {
         await expect(page.getByTestId('fact-place').locator('dd')).toContainText(
           'Hotel Aurora Demo',
         );
-        await expect(page.getByTestId('fact-co2e').locator('dd')).toHaveText(l.unavailable);
+        await expect(page.getByTestId('product-name')).toHaveText('AYVO® Body Wash');
+        await expect(page.locator('.pp-tagline')).toHaveText(l.tagline);
+        await expect(page.getByTestId('fact-co2e').locator('.pp-unavailable')).toHaveText(l.co2);
+        // "How we calculate impact": closed at first, opens in place with both sources.
+        const method = page.getByTestId('impact-method');
+        await expect(method.locator('summary')).toHaveText(l.method);
+        await expect(method.getByRole('link').first()).toBeHidden();
         await expect(page.getByTestId('bottle-code')).toHaveText('AYV-B-DEMO');
         // Status, hotel and code each carry a visible demo / fictitious chip; CO2e none.
         await expect(page.locator('.pp-demo-chip')).toHaveCount(3);
@@ -97,6 +109,14 @@ for (const width of [1440, 390, 320]) {
           path: resolve(SHOTS, `demo-${l.lang}-${width}.png`),
           fullPage: true,
         });
+        await method.locator('summary').click();
+        await expect(method.getByRole('link')).toHaveCount(2);
+        await expect(method.getByRole('link').first()).toBeVisible();
+        if (width === 390)
+          await page.screenshot({
+            path: resolve(SHOTS, `demo-${l.lang}-${width}-method.png`),
+            fullPage: true,
+          });
       });
     });
   }
@@ -115,16 +135,16 @@ test.describe('language fallback and switch', () => {
     const { res } = await open(page);
     expect(res.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('h1')).toHaveText('This bottle has a story.');
+    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
     await page.getByRole('button', { name: 'CZ' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
-    await expect(page.locator('h1')).toHaveText('Tahle lahev má svůj příběh.');
+    await expect(page.locator('h1')).toHaveText('Tři oběhy. Pořád stejná lahev.');
     await expect(page.getByRole('button', { name: 'CZ' })).toHaveAttribute('aria-pressed', 'true');
     expect(page.url()).toMatch(/\/demo\/$/); // no redirect, no query string
     expect(await page.context().cookies()).toEqual([]);
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
     await page.getByRole('button', { name: 'EN' }).click();
-    await expect(page.locator('h1')).toHaveText('This bottle has a story.');
+    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
   });
 });
 
@@ -133,7 +153,7 @@ test.describe('without JavaScript', () => {
   test('the page is complete in English, with the demo marking', async ({ page }) => {
     const res = await page.goto('/demo/');
     expect(res.status()).toBe(200);
-    await expect(page.locator('h1')).toHaveText('This bottle has a story.');
+    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
     await expect(page.getByTestId('demo-flag')).toHaveText('Illustrative demo data');
     await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
   });

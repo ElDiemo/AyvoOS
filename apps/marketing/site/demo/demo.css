@@ -189,8 +189,24 @@ figure {
   text-transform: uppercase;
 }
 
+.pp-product {
+  margin-top: 6px;
+  color: var(--pp-ink);
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.pp-tagline {
+  margin-top: 2px;
+  color: var(--pp-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
 .pp-h1 {
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--pp-black);
   font-family: var(--pp-serif);
   font-size: 30px;
@@ -264,6 +280,36 @@ figure {
   font-weight: 400;
 }
 
+/* "How we calculate impact": closed by default, works without JavaScript. */
+.pp-method {
+  display: block;
+  margin-top: 8px;
+}
+
+.pp-details {
+  color: var(--pp-text);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.pp-details summary {
+  min-height: 32px;
+  color: var(--pp-gold-text); /* 5.47:1 on the card */
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pp-details p {
+  margin-top: 8px;
+}
+
+.pp-details a {
+  color: var(--pp-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @media (min-width: 640px) {
   .pp-wrap {
     padding: 40px 24px 56px; /* sm:pt-10 sm:px-6 sm:pb-14 */
@@ -280,6 +326,10 @@ figure {
 
   .pp-h1 {
     font-size: 44px;
+  }
+
+  .pp-product {
+    font-size: 26px;
   }
 
   .pp-card {

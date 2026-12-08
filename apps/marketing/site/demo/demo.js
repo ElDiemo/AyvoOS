@@ -9,15 +9,27 @@
       // The labels are the real passport's (apps/web components/passport/passport-texts.ts).
       language: 'Language',
       eyebrow: 'Reusable AYVO bottle',
-      title: 'This bottle has a story.',
+      title: 'Three journeys. One bottle.',
+      tagline: 'Refillable body wash for hotels',
       visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
       visualCaption: 'Illustration',
       counter: 'Completed reuse cycles',
       statusLabel: 'Last confirmed status',
       placeLabel: 'Last confirmed hotel',
-      co2Label: 'Estimated CO₂e saving',
+      co2Label: 'CO₂e comparison',
       codeLabel: 'Bottle code',
       unavailable: 'Not available yet',
+      co2Pending: 'Impact to be quantified with pilot data',
+      methodTitle: 'How we calculate impact',
+      methodText:
+        "We compare the emissions of the hotel's original amenity system with AYVO's for the same amount of delivered product. For AYVO we count the production of the bottle and pump once, washing, refill packaging, transport to the hotel and back, and end of life.",
+      methodBasis: 'Method basis:',
+      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
+      methodContext: 'Research context:',
+      methodStudy: 'Obersteiner et al. – a study from Lisbon and Ponta Delgada',
+      methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
+      methodPilot:
+        'No figure is shown until AYVO has measured pilot data and an approved calculation.',
       // Demo only: the flag, the marked illustrative values.
       flag: 'Illustrative demo data',
       statusValue: 'In a hotel',
@@ -27,15 +39,27 @@
     cs: {
       language: 'Jazyk',
       eyebrow: 'Vratná lahev AYVO',
-      title: 'Tahle lahev má svůj příběh.',
+      title: 'Tři oběhy. Pořád stejná lahev.',
+      tagline: 'Sprchový gel ve vratné lahvi pro hotely',
       visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
       visualCaption: 'Ilustrace',
       counter: 'Dokončené cykly použití',
       statusLabel: 'Poslední potvrzený stav',
       placeLabel: 'Poslední potvrzený hotel',
-      co2Label: 'Odhad úspory CO₂e',
+      co2Label: 'Srovnání emisí CO₂e',
       codeLabel: 'Kód lahve',
       unavailable: 'Zatím nedostupné',
+      co2Pending: 'Dopad vyčíslíme s daty z pilotu',
+      methodTitle: 'Jak počítáme dopad',
+      methodText:
+        'Porovnáváme emise původního systému kosmetiky v hotelu s emisemi AYVO pro stejné množství dodaného produktu. U AYVO započítáváme výrobu lahve a pumpičky jednou, mytí, obaly náplní, dopravu do hotelu a zpět a konec životnosti.',
+      methodBasis: 'Základ metodiky:',
+      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
+      methodContext: 'Výzkumný kontext:',
+      methodStudy: 'Obersteiner a kol. – studie z Lisabonu a Ponta Delgady',
+      methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
+      methodPilot:
+        'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
       flag: 'Ilustrativní ukázková data',
       statusValue: 'V hotelu',
       demoChip: 'Ukázka',
@@ -73,8 +97,8 @@
       b.setAttribute('aria-pressed', String(b.dataset.setLang === document.documentElement.lang));
     document.title =
       document.documentElement.lang === 'cs'
-        ? 'AYVO – Tahle lahev má svůj příběh (ilustrativní ukázka)'
-        : 'AYVO – This bottle has a story (illustrative demo)';
+        ? 'AYVO Body Wash – digitální pas lahve (ilustrativní ukázka)'
+        : 'AYVO Body Wash – digital bottle passport (illustrative demo)';
   };
 
   for (const b of document.querySelectorAll('[data-set-lang]'))

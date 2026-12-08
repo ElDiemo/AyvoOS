@@ -32,21 +32,19 @@ const PASSPORT_STRUCTURE = [
 const PASSPORT_LABELS = {
   en: {
     eyebrow: 'Reusable AYVO bottle',
-    title: 'This bottle has a story.',
     counter: 'Completed reuse cycles',
     statusLabel: 'Last confirmed status',
     placeLabel: 'Last confirmed hotel',
-    co2Label: 'Estimated CO₂e saving',
+    co2Label: 'CO₂e comparison',
     codeLabel: 'Bottle code',
     unavailable: 'Not available yet',
   },
   cs: {
     eyebrow: 'Vratná lahev AYVO',
-    title: 'Tahle lahev má svůj příběh.',
     counter: 'Dokončené cykly použití',
     statusLabel: 'Poslední potvrzený stav',
     placeLabel: 'Poslední potvrzený hotel',
-    co2Label: 'Odhad úspory CO₂e',
+    co2Label: 'Srovnání emisí CO₂e',
     codeLabel: 'Kód lahve',
     unavailable: 'Zatím nedostupné',
   },
@@ -102,16 +100,53 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     );
   });
 
-  it('CO2e shows the unavailable state of real data, never a number', () => {
-    const co2 = html.slice(
-      html.indexOf('<dt data-i18n="co2Label">'),
-      html.indexOf('<div class="pp-fact" data-testid="fact-code">'),
+  it('the approved short story for 3 cycles, the product name from the label and its tagline', () => {
+    const t = dictionary();
+    assert.equal(t.en.title, 'Three journeys. One bottle.');
+    assert.equal(t.cs.title, 'Tři oběhy. Pořád stejná lahev.');
+    assert.match(html, /<h1 class="pp-h1" data-i18n="title">Three journeys\. One bottle\.<\/h1>/);
+    assert.match(html, /<p class="pp-product" data-testid="product-name">AYVO® Body Wash<\/p>/);
+    assert.equal(t.en.tagline, 'Refillable body wash for hotels');
+    // No volume, scent, INCI, allergens or composition claims without the variant's documents.
+    assert.doesNotMatch(
+      `${html}\n${js}`,
+      /\d+\s?ml\b|INCI|ingredient|složení|allergen|alergen|parfum|fragrance|vůně|scent/i,
     );
-    assert.match(
-      co2,
-      /class="pp-value pp-unavailable" data-i18n="unavailable"\s*>Not available yet</,
+  });
+
+  it('CO2e: "to be quantified with pilot data" — never a number; the method opens on request', () => {
+    const t = dictionary();
+    assert.equal(t.en.co2Pending, 'Impact to be quantified with pilot data');
+    assert.equal(t.cs.co2Pending, 'Dopad vyčíslíme s daty z pilotu');
+    const value = html.slice(
+      html.indexOf('data-i18n="co2Pending"'),
+      html.indexOf('<dd class="pp-method">'),
     );
-    assert.doesNotMatch(co2.replace(/<[^>]*>/g, ''), /\d/); // visible text only
+    assert.doesNotMatch(value.replace(/<[^>]*>/g, '').replace(/^[^>]*>/, ''), /\d/);
+    // A closed <details> (no JavaScript needed) with the method and its sources.
+    assert.match(html, /<details class="pp-details" data-testid="impact-method">/);
+    assert.doesNotMatch(html, /<details[^>]*\sopen/);
+    assert.equal(t.en.methodTitle, 'How we calculate impact');
+    assert.equal(t.cs.methodTitle, 'Jak počítáme dopad');
+    assert.match(t.en.methodText, /original amenity system with AYVO's for the same amount/);
+    for (const part of [
+      'bottle and pump once',
+      'washing',
+      'refill packaging',
+      'and back',
+      'end of life',
+    ])
+      assert.ok(t.en.methodText.includes(part), part);
+    assert.ok(
+      html.includes(
+        'href="https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products"',
+      ),
+    );
+    assert.ok(
+      html.includes('href="https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf"'),
+    );
+    assert.match(t.en.methodStudyNote, /values are not transferred to AYVO/);
+    assert.match(t.cs.methodStudyNote, /nepřenášíme/);
   });
 
   it('one generic bottle visual, no product photo pair, no SKU; no QR panel, history or steps', () => {
@@ -120,7 +155,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.match(html, /not a specific product/);
     const svg = readFileSync(join(site, 'demo', 'ayvo-bottle-illustration.svg'), 'utf8');
     assert.doesNotMatch(svg, /<text|<image|href=/); // a drawing only: no label text, no photo
-    assert.doesNotMatch(html, /ayvo-bottles|\.webp|Shampoo|Body Wash|Hand Soap/);
+    assert.doesNotMatch(html, /ayvo-bottles|\.webp|Shampoo|Hand Soap/);
     assert.doesNotMatch(html, /ayvo-demo-qr|pp-history|pp-event|pp-step|Cycle 1/);
   });
 
@@ -135,7 +170,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       text,
       /AYV-[BC]-\d|HT-\d|\/q\/|qr\.ayvo\.co|(?<![\w-])[A-Za-z0-9_-]{22}(?![\w-])/,
     );
-    assert.doesNotMatch(text, /carbon|uhlík|waste saved|ušetř|\d+\s?ml\b|partner/i);
+    assert.doesNotMatch(text, /carbon|uhlík|waste saved|ušetř|\d+\s?ml\b|partner|radisson/i);
     assert.doesNotMatch(text, /\d+(?:[.,]\d+)?\s?(?:k?g|t)\s?CO/i);
   });
 

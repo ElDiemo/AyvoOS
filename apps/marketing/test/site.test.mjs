@@ -50,6 +50,15 @@ function webpSize(buf) {
 /** A site path ("/", "/cz/", "/assets/x.css") → the file it serves. */
 const fileOf = (path) => join(site, path.endsWith('/') ? `${path}index.html` : path);
 
+/**
+ * The only external links of the site: the method sources cited by /demo/ under "How we calculate
+ * impact" (owner 2026-12-08) — plain links (navigation), never loaded resources.
+ */
+const DEMO_METHOD_SOURCES = new Set([
+  'https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products',
+  'https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf',
+]);
+
 describe('pages', () => {
   for (const page of PAGES) {
     const html = read(page.file);
@@ -153,8 +162,10 @@ describe('links and assets', () => {
     for (const f of htmlFiles) {
       const html = readFileSync(f, 'utf8');
       const own = new Set(ids(html));
+      const sources = f.endsWith(join('demo', 'index.html')) ? DEMO_METHOD_SOURCES : new Set();
       for (const ref of [...attrs(html, 'href'), ...attrs(html, 'src')]) {
         if (/^(https:\/\/ayvo\.co\/|mailto:)/.test(ref)) continue;
+        if (sources.has(ref) && attrs(html, 'src').every((s) => s !== ref)) continue;
         assert.ok(!/^[a-z]+:/i.test(ref) && !ref.startsWith('//'), `${f}: external ${ref}`);
         if (ref.startsWith('#')) {
           assert.ok(own.has(ref.slice(1)), `${f}: missing anchor ${ref}`);
