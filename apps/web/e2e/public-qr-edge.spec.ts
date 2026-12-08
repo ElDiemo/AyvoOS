@@ -175,12 +175,19 @@ for (const width of [390, 1440] as const) {
         await expect(page.getByTestId('reuse-cycles')).toHaveText('0');
         await expect(page.getByTestId('bottle-code')).toHaveText(/^AYV-B-\d{6}$/);
         // The wordmark is loaded through the edge (/_next/static/media/…).
-        const logo = page.getByRole('img', { name: 'AYVO' });
+        const logo = page.getByRole('img', { name: 'AYVO', exact: true });
         await expect(logo).toBeVisible();
         expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
         const src = await logo.getAttribute('src');
         expect(src).toMatch(/^\/_next\/static\/media\/.+\.svg$/);
         expect(responses.find((r) => r.url === `${ORIGIN}${src}`)?.status).toBe(200);
+        // So is the generic bottle illustration.
+        const visual = page.getByTestId('bottle-visual');
+        await expect(visual).toBeVisible();
+        await expect
+          .poll(() => visual.evaluate((img: HTMLImageElement) => img.naturalWidth))
+          .toBeGreaterThan(0);
+        expect(await visual.getAttribute('src')).toMatch(/^\/_next\/static\/media\/.+\.svg$/);
         // Everything the page loaded came from the QR host and succeeded.
         for (const r of responses) {
           expect(r.url.startsWith(`${ORIGIN}/`), r.url).toBe(true);

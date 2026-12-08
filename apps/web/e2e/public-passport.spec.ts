@@ -54,19 +54,21 @@ function watchRequests(page: Page) {
 const EN = {
   headline: 'This bottle has a story.',
   cycles: 'Completed reuse cycles',
-  steps: ['Filled', 'Delivered to the hotel', 'Returned & identified', 'Washed & refilled'],
+  unavailable: 'Not available yet',
 };
 const CS = {
   headline: 'Tahle lahev má svůj příběh.',
   cycles: 'Dokončené cykly použití',
-  steps: ['Naplněna', 'Doručena do hotelu', 'Vrácena a identifikována', 'Umyta a znovu naplněna'],
+  unavailable: 'Zatím nedostupné',
 };
 
 async function expectLanguage(page: Page, texts: typeof EN, lang: 'en' | 'cs') {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.headline);
   await expect(page.getByTestId('bottle-passport')).toHaveAttribute('lang', lang);
   await expect(page.getByText(texts.cycles)).toBeVisible();
-  await expect(page.getByTestId('circulation').locator('li')).toContainText(texts.steps);
+  // Status, hotel and CO2e are not in the public contract: "not available yet", never guessed.
+  for (const id of ['fact-status', 'fact-place', 'fact-co2e'])
+    await expect(page.getByTestId(id).locator('dd')).toHaveText(texts.unavailable);
 }
 
 for (const width of [320, 390, 1440] as const) {
@@ -90,16 +92,18 @@ for (const width of [320, 390, 1440] as const) {
         await expectLanguage(page, texts, lang);
         await expect(page.getByTestId('bottle-code')).toHaveText(dto.bottleCode);
         await expect(page.getByTestId('reuse-cycles')).toHaveText(String(dto.reuseCycles));
-        await expect(page.getByRole('img', { name: 'AYVO' })).toBeVisible();
+        await expect(page.getByRole('img', { name: 'AYVO', exact: true })).toBeVisible();
         await expect(page.getByRole('link')).toHaveCount(0);
         await expect(page.locator('body')).not.toContainText(
-          /Illustrative|demo|CO2|CO₂|qr\.ayvo\.co|mydlo1|BC-\d/i,
+          /Illustrative|demo|fictitious|qr\.ayvo\.co|mydlo1|BC-\d/i,
         );
         // Small gold text in the darker, AA-compliant gold (#7d5f30), not the marketing #b08d57.
         await expect(page.getByTestId('passport-kicker')).toHaveCSS('color', 'rgb(125, 95, 48)');
-        await expect(
-          page.getByTestId('circulation').locator('li span[aria-hidden="true"]').first(),
-        ).toHaveCSS('color', 'rgb(125, 95, 48)');
+        await expect(page.getByTestId('fact-co2e').locator('dd span')).toHaveCSS(
+          'color',
+          'rgb(106, 106, 106)',
+        );
+        await expect(page.getByTestId('bottle-visual')).toBeVisible();
         await noOverflow(page);
         await page.screenshot({ path: `${SHOTS}/passport-${width}-${lang}.png`, fullPage: true });
         const origin = new URL(urls[0]!).origin;

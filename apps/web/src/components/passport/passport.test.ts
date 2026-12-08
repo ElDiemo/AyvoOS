@@ -33,21 +33,22 @@ describe('BottlePassport', () => {
         passport: { bottleCode: 'AYV-B-000042', reuseCycles },
         initialLanguage,
         wordmarkSrc: '/_next/static/media/ayvo-wordmark.0000.svg',
+        bottleSrc: '/_next/static/media/ayvo-bottle-illustration.0000.svg',
       }),
     );
 
   it.each([0, 1, 7])('shows exactly the DTO: code and %i completed reuse cycles', (cycles) => {
     const html = render(cycles, 'en');
     expect(html).toContain(`data-testid="reuse-cycles">${cycles}</p>`);
-    expect(html).toContain('data-testid="bottle-code">AYV-B-000042</p>');
+    expect(html).toContain('data-testid="bottle-code">AYV-B-000042</span>');
   });
 
   it.each(['en', 'cs'] as const)('renders the %s texts with the matching lang', (language) => {
     const html = render(3, language);
     const t = passportTexts[language];
     expect(html).toContain(`<main lang="${language}"`);
-    for (const text of [t.headline, t.cyclesLabel, t.codeLabel, ...t.steps])
-      expect(html).toContain(text.replace('&', '&amp;'));
+    for (const text of [t.headline, t.cyclesLabel, t.codeLabel, t.co2Label, t.unavailable])
+      expect(html).toContain(text);
     expect(html).toContain(`aria-pressed="true"`);
   });
 
@@ -55,17 +56,106 @@ describe('BottlePassport', () => {
     const html = render(0, 'en');
     expect(html).toContain('src="/_next/static/media/ayvo-wordmark.0000.svg"');
     expect(html).toContain('alt="AYVO"');
+    expect(html).toContain('src="/_next/static/media/ayvo-bottle-illustration.0000.svg"');
     expect(html).not.toMatch(/https?:\/\/|<a\b|<form\b|<script\b|\/_next\/image/);
     // Every referenced resource is a static file of the page (what the public QR edge passes).
     for (const [, url] of html.matchAll(/(?:src|href)="([^"]*)"/g))
       expect(url).toMatch(/^\/_next\/static\//);
-    expect(html).not.toMatch(/illustrative|demo|CO2|CO₂|qr\.ayvo\.co/i);
+    expect(html).not.toMatch(/illustrative|demo|fictitious|qr\.ayvo\.co/i);
+  });
+
+  it('status, hotel and CO2e are "not available yet" — never a number or a guessed value', () => {
+    const html = renderToStaticMarkup(
+      createElement(BottlePassport, {
+        passport: { bottleCode: 'AYV-B-000042', reuseCycles: 5 },
+        initialLanguage: 'en',
+        wordmarkSrc: '/_next/static/a.svg',
+        bottleSrc: '/_next/static/b.svg',
+      }),
+    );
+    /** The visible text of one fact row. */
+    const row = (id: string) =>
+      html
+        .slice(html.indexOf(`data-testid="${id}"`))
+        .split('</div>')[0]!
+        .replace(/^[^>]*>/, '')
+        .replace(/<[^>]*>/g, '');
+    expect(row('fact-status')).toBe('Last confirmed statusNot available yet');
+    expect(row('fact-place')).toBe('Last confirmed hotelNot available yet');
+    expect(row('fact-co2e')).toBe('Estimated CO₂e savingNot available yet');
+    expect(row('fact-co2e')).not.toMatch(/\d/);
+  });
+
+  /**
+   * One passport design: the same structure and labels as the illustrative demo of the marketing
+   * site (apps/marketing/test/demo.test.mjs holds the same two constants).
+   */
+  it('has the structure and labels of the demo (one design, only the values differ)', () => {
+    const PASSPORT_STRUCTURE = [
+      'language-switch',
+      'bottle-visual',
+      'passport-kicker',
+      'reuse-cycles',
+      'fact-status',
+      'fact-place',
+      'fact-co2e',
+      'fact-code',
+    ];
+    const PASSPORT_LABELS = {
+      en: {
+        eyebrow: 'Reusable AYVO bottle',
+        title: 'This bottle has a story.',
+        counter: 'Completed reuse cycles',
+        statusLabel: 'Last confirmed status',
+        placeLabel: 'Last confirmed hotel',
+        co2Label: 'Estimated CO₂e saving',
+        codeLabel: 'Bottle code',
+        unavailable: 'Not available yet',
+      },
+      cs: {
+        eyebrow: 'Vratná lahev AYVO',
+        title: 'Tahle lahev má svůj příběh.',
+        counter: 'Dokončené cykly použití',
+        statusLabel: 'Poslední potvrzený stav',
+        placeLabel: 'Poslední potvrzený hotel',
+        co2Label: 'Odhad úspory CO₂e',
+        codeLabel: 'Kód lahve',
+        unavailable: 'Zatím nedostupné',
+      },
+    };
+    const html = render(3, 'en');
+    const ids = [...html.matchAll(/data-testid="([^"]+)"/g)]
+      .map((m) => m[1]!)
+      .filter((id) => PASSPORT_STRUCTURE.includes(id));
+    expect(ids).toEqual(PASSPORT_STRUCTURE);
+    for (const lang of ['en', 'cs'] as const) {
+      const t = passportTexts[lang];
+      const l = PASSPORT_LABELS[lang];
+      expect([
+        t.eyebrow,
+        t.headline,
+        t.cyclesLabel,
+        t.statusLabel,
+        t.placeLabel,
+        t.co2Label,
+        t.codeLabel,
+        t.unavailable,
+      ]).toEqual([
+        l.eyebrow,
+        l.title,
+        l.counter,
+        l.statusLabel,
+        l.placeLabel,
+        l.co2Label,
+        l.codeLabel,
+        l.unavailable,
+      ]);
+    }
   });
 
   it('the two languages say the same things', () => {
     const keys = Object.keys(passportTexts.en).sort();
     expect(Object.keys(passportTexts.cs).sort()).toEqual(keys);
-    expect(passportTexts.cs.steps).toHaveLength(4);
     expect(passportTexts.en.headline).toBe('This bottle has a story.');
     expect(passportTexts.cs.headline).toBe('Tahle lahev má svůj příběh.');
     expect(passportTexts.en.cyclesLabel).toBe('Completed reuse cycles');

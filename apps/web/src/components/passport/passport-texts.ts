@@ -2,7 +2,7 @@
  * Texts of the public bottle passport (`/q/<token>`, publicly `https://<QR host>/<token>`). English
  * is the default; Czech is chosen from the browser's Accept-Language or by the visitor's switch.
  * The page shows only the public DTO (bottle code, completed reuse cycles — ADR 0011): no product,
- * hotel, history or CO2e statement (doc 011).
+ * hotel, history or CO2e value (doc 011) — those rows say "not available yet".
  */
 export const PASSPORT_LANGUAGES = ['en', 'cs'] as const;
 export type PassportLanguage = (typeof PASSPORT_LANGUAGES)[number];
@@ -12,43 +12,49 @@ export interface PassportTexts {
   languageSwitch: string;
   eyebrow: string;
   headline: string;
-  intro: string;
+  /** Alt text and caption of the generic bottle illustration (no product / SKU is claimed). */
+  visualAlt: string;
+  visualCaption: string;
   cyclesLabel: string;
+  statusLabel: string;
+  placeLabel: string;
+  co2Label: string;
   codeLabel: string;
-  circulationTitle: string;
-  steps: readonly [string, string, string, string];
-  countingTitle: string;
-  counting: string;
+  /** A value the public contract does not provide (yet): status, hotel, CO2e. */
+  unavailable: string;
 }
 
+/*
+ * The same labels, order and "not available" handling as the illustrative demo of the marketing
+ * site (apps/marketing/site/demo/): one passport design. Status, hotel and CO2e are not in the
+ * public contract (doc 011; CO2e needs an approved methodology), so they show `unavailable`.
+ */
 export const passportTexts: Record<PassportLanguage, PassportTexts> = {
   en: {
     languageSwitch: 'Language',
     eyebrow: 'Reusable AYVO bottle',
     headline: 'This bottle has a story.',
-    intro:
-      'It is not made for a single use. It circulates: filled, delivered to a hotel, returned, washed and refilled.',
+    visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
+    visualCaption: 'Illustration',
     cyclesLabel: 'Completed reuse cycles',
+    statusLabel: 'Last confirmed status',
+    placeLabel: 'Last confirmed hotel',
+    co2Label: 'Estimated CO₂e saving',
     codeLabel: 'Bottle code',
-    circulationTitle: 'The circulation',
-    steps: ['Filled', 'Delivered to the hotel', 'Returned & identified', 'Washed & refilled'],
-    countingTitle: 'How a cycle is counted',
-    counting:
-      'A cycle counts only when the bottle has come back and AYVO has identified it individually. Filling or delivery alone does not count.',
+    unavailable: 'Not available yet',
   },
   cs: {
     languageSwitch: 'Jazyk',
     eyebrow: 'Vratná lahev AYVO',
     headline: 'Tahle lahev má svůj příběh.',
-    intro:
-      'Není určená k jedinému použití. Koluje: naplní se, doručí do hotelu, vrátí se, umyje a znovu naplní.',
+    visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
+    visualCaption: 'Ilustrace',
     cyclesLabel: 'Dokončené cykly použití',
+    statusLabel: 'Poslední potvrzený stav',
+    placeLabel: 'Poslední potvrzený hotel',
+    co2Label: 'Odhad úspory CO₂e',
     codeLabel: 'Kód lahve',
-    circulationTitle: 'Oběh lahve',
-    steps: ['Naplněna', 'Doručena do hotelu', 'Vrácena a identifikována', 'Umyta a znovu naplněna'],
-    countingTitle: 'Jak se cyklus počítá',
-    counting:
-      'Cyklus se započítá, až když se lahev vrátí a AYVO ji jednotlivě identifikuje. Samotné naplnění nebo doručení se nepočítá.',
+    unavailable: 'Zatím nedostupné',
   },
 };
 

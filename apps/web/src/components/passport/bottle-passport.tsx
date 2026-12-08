@@ -11,23 +11,64 @@ const SERIF =
 /*
  * Colours: small gold text uses the darker #7d5f30 (5.91:1 on white, 5.47:1 on the #f6f6f6 card —
  * WCAG AA for normal text); the marketing gold #b08d57 (3.09:1 on white) is kept only for
- * non-text accents (step ring, focus outline — the 3:1 of WCAG 1.4.11).
+ * non-text accents (the focus outline — the 3:1 of WCAG 1.4.11).
+ *
+ * One passport design: the illustrative demo (apps/marketing/site/demo/, static CSS) reproduces
+ * this screen value for value — order, labels, sizes, colours, the "not available" look.
  */
 
+/** One row of the bottle's facts; `null` is a value the public contract does not provide. */
+function Fact({
+  testId,
+  label,
+  value,
+  unavailable,
+  mono = false,
+}: {
+  testId: string;
+  label: string;
+  value: string | null;
+  unavailable: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="border-t border-[#e4e4e4] py-3.5 last:pb-0" data-testid={testId}>
+      <dt className="text-sm font-medium text-[#6a6a6a]">{label}</dt>
+      <dd className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base font-medium text-[#111]">
+        {value === null ? (
+          <span className="font-normal text-[#6a6a6a]">{unavailable}</span>
+        ) : (
+          <span
+            className={mono ? 'font-mono font-normal' : undefined}
+            data-testid={mono ? 'bottle-code' : undefined}
+          >
+            {value}
+          </span>
+        )}
+      </dd>
+    </div>
+  );
+}
+
 /**
- * The public bottle passport in the marketing site's look (ink, gold, soft grey; system fonts).
- * Shows only the public DTO. The language switch changes the text in place — no query string,
- * cookie or navigation (the public QR edge passes neither; ADR 0035).
+ * The public bottle passport: one compact screen in the marketing site's look (ink, gold, soft
+ * grey; system fonts). Shows only the public DTO — code and completed reuse cycles; the last
+ * status, hotel and CO2e are not part of the public contract and show "not available yet". The
+ * language switch changes the text in place — no query string, cookie or navigation (the public
+ * QR edge passes neither; ADR 0035).
  */
 export function BottlePassport({
   passport,
   initialLanguage,
   wordmarkSrc,
+  bottleSrc,
 }: {
   passport: PublicBottlePassport;
   initialLanguage: PassportLanguage;
   /** The owner's wordmark, served under /_next/static (the only static path of the QR edge). */
   wordmarkSrc: string;
+  /** The generic bottle illustration (no product claimed), also under /_next/static. */
+  bottleSrc: string;
 }) {
   const [language, setLanguage] = useState<PassportLanguage>(initialLanguage);
   const t = passportTexts[language];
@@ -37,7 +78,7 @@ export function BottlePassport({
       className="min-h-screen bg-white text-[#2a2a2a]"
       data-testid="bottle-passport"
     >
-      <div className="mx-auto flex w-full max-w-xl flex-col px-4 pt-6 pb-14 sm:px-6 sm:pt-10">
+      <div className="mx-auto w-full max-w-xl px-4 pt-6 pb-10 sm:px-6 sm:pt-10 sm:pb-14">
         <header className="flex items-center justify-between gap-4">
           {/* The owner's wordmark, with its own ® (no font approximation, no added mark). */}
           {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG wordmark */}
@@ -65,23 +106,38 @@ export function BottlePassport({
           </div>
         </header>
 
-        <section className="mt-12 sm:mt-16">
-          <p
-            className="text-xs font-semibold tracking-[0.18em] text-[#7d5f30] uppercase"
-            data-testid="passport-kicker"
-          >
-            {t.eyebrow}
-          </p>
-          <h1
-            className={`${SERIF} mt-3 text-[2.25rem] leading-[1.1] font-normal text-[#0f0f0f] sm:text-5xl`}
-          >
-            {t.headline}
-          </h1>
-          <p className="mt-5 text-base leading-relaxed text-[#6a6a6a]">{t.intro}</p>
+        <section className="mt-8 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 sm:mt-12 sm:gap-8">
+          <figure className="text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG illustration */}
+            <img
+              src={bottleSrc}
+              alt={t.visualAlt}
+              width={120}
+              height={260}
+              className="mx-auto block h-32 w-auto sm:h-40"
+              data-testid="bottle-visual"
+            />
+            <figcaption className="mt-1.5 text-[11px] leading-4 tracking-[0.12em] text-[#6a6a6a] uppercase">
+              {t.visualCaption}
+            </figcaption>
+          </figure>
+          <div>
+            <p
+              className="text-xs font-semibold tracking-[0.18em] text-[#7d5f30] uppercase"
+              data-testid="passport-kicker"
+            >
+              {t.eyebrow}
+            </p>
+            <h1
+              className={`${SERIF} mt-2 text-[1.875rem] leading-[1.1] font-normal text-[#0f0f0f] sm:text-[2.75rem]`}
+            >
+              {t.headline}
+            </h1>
+          </div>
         </section>
 
         <section
-          className="mt-10 rounded-2xl bg-[#f6f6f6] px-5 py-6 sm:px-8 sm:py-8"
+          className="mt-8 rounded-2xl bg-[#f6f6f6] px-5 py-6 sm:px-8 sm:py-8"
           aria-labelledby="passport-cycles"
         >
           <p id="passport-cycles" className="text-sm font-medium text-[#6a6a6a]">
@@ -93,48 +149,28 @@ export function BottlePassport({
           >
             {passport.reuseCycles}
           </p>
-          <div className="mt-6 border-t border-[#e4e4e4] pt-4">
-            <p className="text-xs font-medium tracking-[0.12em] text-[#6a6a6a] uppercase">
-              {t.codeLabel}
-            </p>
-            <p className="mt-1 font-mono text-base text-[#111]" data-testid="bottle-code">
-              {passport.bottleCode}
-            </p>
-          </div>
-        </section>
-
-        <section className="mt-12" aria-labelledby="passport-circulation">
-          <h2
-            id="passport-circulation"
-            className="text-xs font-semibold tracking-[0.18em] text-[#111] uppercase"
-          >
-            {t.circulationTitle}
-          </h2>
-          <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-4" data-testid="circulation">
-            {t.steps.map((step, index) => (
-              <li
-                key={index}
-                className="flex items-center gap-3 rounded-xl border border-[#ededed] px-4 py-3 sm:flex-col sm:items-start sm:gap-2 sm:py-4"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#b08d57] text-xs font-semibold text-[#7d5f30] tabular-nums"
-                >
-                  {index + 1}
-                </span>
-                <span className="text-sm leading-snug text-[#111]">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="mt-12 border-t border-[#eee] pt-6" aria-labelledby="passport-counting">
-          <h2 id="passport-counting" className="text-sm font-semibold text-[#111]">
-            {t.countingTitle}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#6a6a6a]" data-testid="counting">
-            {t.counting}
-          </p>
+          <dl className="mt-6">
+            <Fact
+              testId="fact-status"
+              label={t.statusLabel}
+              value={null}
+              unavailable={t.unavailable}
+            />
+            <Fact
+              testId="fact-place"
+              label={t.placeLabel}
+              value={null}
+              unavailable={t.unavailable}
+            />
+            <Fact testId="fact-co2e" label={t.co2Label} value={null} unavailable={t.unavailable} />
+            <Fact
+              testId="fact-code"
+              label={t.codeLabel}
+              value={passport.bottleCode}
+              unavailable={t.unavailable}
+              mono
+            />
+          </dl>
         </section>
       </div>
     </main>
