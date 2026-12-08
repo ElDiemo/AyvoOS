@@ -49,7 +49,7 @@ describe.skipIf(!hasDatabase)('public bottle passport', () => {
     expect(text).not.toMatch(/batch|template|serial|status|created|co2|hotel|operator/i);
   });
 
-  it('an unknown or DEV token reads nothing else and writes nothing', async () => {
+  it('a repeated, unknown or DEV token reads nothing else and writes nothing', async () => {
     const tables = [
       'bottles',
       'bottle_events',
@@ -67,6 +67,11 @@ describe.skipIf(!hasDatabase)('public bottle passport', () => {
         }),
       );
     const before = await counts();
+    // A known bottle, read again and again (each QR scan): the same answer, nothing written.
+    for (let i = 0; i < 3; i++) {
+      const res = await http().get(`/api/public/bottles/${bottle.publicToken}`).expect(200);
+      expect(res.body).toEqual({ bottleCode: bottle.code, reuseCycles: 0 });
+    }
     for (const token of [
       randomBytes(16).toString('base64url'),
       randomBytes(16).toString('base64url'),

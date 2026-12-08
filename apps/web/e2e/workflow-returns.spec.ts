@@ -267,6 +267,40 @@ for (const width of [390, 1440] as const) {
   });
 }
 
+test('the public passport of a returned, identified bottle shows its real completed cycle', async ({
+  browser,
+}) => {
+  const all = crates.flatMap((c) => c.bottles);
+  const rows = await e2eRows<{ token: string; sorted: number }>(
+    `SELECT b."public_token" AS "token",
+            (SELECT count(*)::int FROM "bottle_events" e WHERE e."bottle_id" = b."id" AND e."type" = 'SORTED') AS "sorted"
+       FROM "bottles" b WHERE b."public_token" IN (${all.map((u) => `'${u.split('/').pop()}'`).join(',')})`,
+  );
+  const identified = rows.find((r) => r.sorted >= 1);
+  expect(identified, 'a bottle identified by the intake').toBeDefined();
+  const url = all.find((u) => u.endsWith(`/${identified!.token}`))!;
+  // An anonymous visitor (no session), as after a QR scan.
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    await expect(page.getByTestId('reuse-cycles')).toHaveText(String(identified!.sorted));
+    const dto = await json<{ reuseCycles: number }>(
+      await context.request.get(`/api/public/bottles/${identified!.token}`),
+    );
+    expect(dto.reuseCycles).toBe(identified!.sorted);
+    if (process.env.PASSPORT_SHOTS) {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.screenshot({
+        path: `${process.env.PASSPORT_SHOTS}/passport-390-en-returned.png`,
+        fullPage: true,
+      });
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test('an R1 crate answer replayed after the upgrade (no `freed`): a neutral confirmation and the next step, never "uvolněna … undefined"; freed 0 still says freed', async ({
   page,
 }) => {

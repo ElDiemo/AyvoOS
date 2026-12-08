@@ -4,8 +4,13 @@ import {
   publicWorkstationSchema,
 } from '@ayvo/types';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { BottlePassport } from '@/components/passport/bottle-passport';
+import { passportLanguageFrom } from '@/components/passport/passport-texts';
 import { apiGetPublic } from '@/lib/api';
+// A static import: served under /_next/static, the only static path the public QR edge passes.
+import wordmark from '../../../../public/brand/ayvo-wordmark.svg';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +21,9 @@ export const metadata: Metadata = { title: 'AYVO' };
  * ids, no operator, warehouse or hotel data, no CO2e — doc 011). A crate token shows only that
  * this is a returnable AYVO crate (doc 020 §3.4): no code, site, hotel, contents or history. A
  * workstation token shows only "Internal AYVO mark" (doc 026).
+ *
+ * The bottle passport is English by default and Czech for a browser that prefers Czech
+ * (Accept-Language — the QR edge passes no query string or cookie), with an in-page switch.
  */
 export default async function PublicQrPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -29,6 +37,12 @@ export default async function PublicQrPage({ params }: { params: Promise<{ token
       ? null
       : await apiGetPublic(`public/workstations/${path}`, publicWorkstationSchema);
   if (!passport && !crate && !station) notFound();
+  if (passport) {
+    const language = passportLanguageFrom((await headers()).get('accept-language'));
+    return (
+      <BottlePassport passport={passport} initialLanguage={language} wordmarkSrc={wordmark.src} />
+    );
+  }
   return (
     <main
       lang="en"
@@ -36,18 +50,7 @@ export default async function PublicQrPage({ params }: { params: Promise<{ token
     >
       <div className="w-full max-w-sm rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-stone-200">
         <p className="text-2xl font-semibold tracking-[0.35em] text-stone-900">AYVO</p>
-        {passport ? (
-          <>
-            <h1 className="mt-10 font-mono text-lg">Bottle {passport.bottleCode}</h1>
-            <p className="mt-2 text-sm text-stone-600">Registered reusable AYVO bottle</p>
-            <div className="mt-10 border-t border-stone-100 pt-6">
-              <p className="text-xs uppercase tracking-wide text-stone-500">Reuse cycles</p>
-              <p className="mt-1 text-3xl font-semibold tabular-nums" data-testid="reuse-cycles">
-                {passport.reuseCycles}
-              </p>
-            </div>
-          </>
-        ) : station ? (
+        {station ? (
           <h1 className="mt-10 text-lg font-medium" data-testid="public-internal">
             Internal AYVO mark
           </h1>
