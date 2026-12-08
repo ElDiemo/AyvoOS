@@ -23,14 +23,14 @@ function dictionary() {
 const PASSPORT_STRUCTURE = [
   'language-switch',
   'bottle-visual',
-  'passport-kicker',
+  'product-name',
   'passport-invite',
   'reuse-cycles',
   'fact-status',
   'fact-place',
   'fact-co2e',
-  'impact-method',
   'fact-code',
+  'impact-method',
 ];
 const PASSPORT_LABELS = {
   en: {
@@ -94,7 +94,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     // One quiet label says the data are illustrative.
     assert.match(
       html,
-      /<p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example – illustrative data<\/p>/,
+      /<p class="pp-band" data-testid="demo-flag" data-i18n="flag">Example – illustrative data<\/p>/,
     );
     assert.equal(t.en.flag, 'Example – illustrative data');
     assert.equal(t.cs.flag, 'Ukázková data');
@@ -113,10 +113,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.match(t.en.exampleHotel, /\(example\)$/);
     assert.match(t.cs.exampleHotel, /\(ukázka\)$/);
     assert.doesNotMatch(`${html}\n${js}`, /radisson|hilton|marriott|accor|ihg|hyatt|wyndham/i);
-    assert.match(
-      html,
-      /<span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO<\/span>/,
-    );
+    assert.match(html, /<dd class="pp-code" data-testid="bottle-code">AYV-B-DEMO<\/dd>/);
     assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Fictitious|Refillable/);
   });
 
@@ -199,9 +196,13 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.equal(html.match(/<img\b/g).length, 2); // wordmark + the one bottle photo
     assert.match(
       html,
-      /<figure class="pp-visual pp-visual-photo" data-testid="bottle-frame">[^]*?src="\/demo\/ayvo-hair-body-wash\.webp"/,
+      /<figure class="pp-photo" data-testid="bottle-frame">[^]*?src="\/demo\/ayvo-hair-body-wash\.webp"/,
     );
-    assert.match(html, /data-testid="bottle-volume">330 ml<\/figcaption>/);
+    assert.match(html, /<p class="pp-volume" data-testid="bottle-volume">330 ml<\/p>/);
+    // The whole passport in a thin gold line on cream, with the gold top band.
+    const css = readFileSync(join(site, 'demo', 'demo.css'), 'utf8');
+    assert.match(css, /\.pp-passport \{[^}]*border: 1px solid var\(--pp-line\)/);
+    assert.match(css, /\.pp-band \{[^}]*background: var\(--pp-band\)/);
     // Cropped 1:1 from /assets/img/ayvo-hero-products.webp (the right bottle) — no new artwork.
     const photo = readFileSync(join(site, 'demo', 'ayvo-hair-body-wash.webp'));
     assert.equal(

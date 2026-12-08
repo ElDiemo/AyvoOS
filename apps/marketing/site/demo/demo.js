@@ -21,6 +21,7 @@
       codeLabel: 'Bottle code',
       unavailable: 'Not available yet',
       co2Pending: 'To be measured in the pilot',
+      co2Scope: 'Packaging · Washing · Transport',
       methodTitle: 'How we calculate impact',
       methodText:
         "We compare the emissions of the hotel's original amenity system with AYVO's for the same amount of delivered product. For AYVO we count the production of the bottle and pump once, washing, refill packaging, transport to the hotel and back, and end of life.",
@@ -51,6 +52,7 @@
       codeLabel: 'Kód lahve',
       unavailable: 'Zatím nedostupné',
       co2Pending: 'Změříme v pilotu',
+      co2Scope: 'Obaly · Mytí · Doprava',
       methodTitle: 'Jak počítáme dopad',
       methodText:
         'Porovnáváme emise původního systému kosmetiky v hotelu s emisemi AYVO pro stejné množství dodaného produktu. U AYVO započítáváme výrobu lahve a pumpičky jednou, mytí, obaly náplní, dopravu do hotelu a zpět a konec životnosti.',

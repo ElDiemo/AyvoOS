@@ -70,17 +70,16 @@ for (const width of [1440, 390, 320]) {
         await expect(page.getByTestId('fact-status').locator('dt')).toHaveText(l.statusLabel);
         // The same rows as a real passport, with an example status and a fictitious hotel.
         await expect(page.getByTestId('fact-status').locator('dd')).toHaveText(l.status);
+        await expect(page.getByTestId('fact-co2e').locator('.pp-sub')).toBeVisible();
         await expect(page.getByTestId('fact-place').locator('dd')).toHaveText(l.hotel);
         await expect(page.getByTestId('product-name')).toHaveText('AYVO® Hair & Body Wash');
         await expect(page.getByTestId('bottle-volume')).toHaveText('330 ml');
-        // The thin gold frame on the warm light background.
-        expect(
-          await page.$eval(
-            '[data-testid="bottle-frame"]',
-            (e) => getComputedStyle(e).borderTopColor,
-          ),
-        ).toBe('rgb(176, 141, 87)');
-        await expect(page.getByTestId('fact-co2e').locator('.pp-unavailable')).toHaveText(l.co2);
+        // The approved design: the whole passport in a thin gold line on cream, a gold band.
+        const style = (sel, prop) => page.$eval(sel, (e, p) => getComputedStyle(e)[p], prop);
+        expect(await style('.pp-passport', 'borderTopColor')).toBe('rgb(220, 203, 176)');
+        expect(await style('.pp-passport', 'backgroundColor')).toBe('rgb(252, 249, 244)');
+        expect(await style('.pp-band', 'backgroundColor')).toBe('rgb(205, 182, 142)');
+        await expect(page.getByTestId('fact-co2e').locator('.pp-value')).toHaveText(l.co2);
         // "How we calculate impact": closed at first, opens in place with both sources.
         const method = page.getByTestId('impact-method');
         await expect(method.locator('summary')).toHaveText(l.method);
@@ -104,12 +103,16 @@ for (const width of [1440, 390, 320]) {
         }
         // Colours of the real passport (and dark text on the demo gold).
         const colour = (sel) => page.$eval(sel, (e) => getComputedStyle(e).color);
-        expect(await colour('.pp-kicker')).toBe('rgb(125, 95, 48)');
-        expect(await colour('.pp-unavailable')).toBe('rgb(106, 106, 106)');
-        expect(await colour('.pp-example')).toBe('rgb(106, 106, 106)');
+        expect(await colour('.pp-product')).toBe('rgb(125, 95, 48)');
+        expect(await colour('.pp-band')).toBe('rgb(17, 17, 17)');
         expect(await page.$eval('.pp-card', (e) => getComputedStyle(e).backgroundColor)).toBe(
-          'rgb(246, 246, 246)',
+          'rgb(245, 239, 230)',
         );
+        // The photo and the method link are never cut off.
+        const photoBox = await page.getByTestId('bottle-visual').boundingBox();
+        expect(photoBox.x).toBeGreaterThanOrEqual(0);
+        expect(photoBox.x + photoBox.width).toBeLessThanOrEqual(width);
+        await expect(page.getByTestId('impact-method').locator('summary')).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
