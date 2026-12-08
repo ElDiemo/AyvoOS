@@ -1,6 +1,7 @@
 // The illustrative digital bottle passport demo (/demo/): static checks of its files.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
@@ -147,18 +148,22 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.equal(t.en.title, 'Three journeys. One bottle.');
     assert.equal(t.cs.title, 'Tři oběhy. Pořád stejná lahev.');
     assert.match(html, /<h1 class="pp-h1" data-i18n="title">Three journeys\. One bottle\.<\/h1>/);
-    assert.match(html, /<p class="pp-product" data-testid="product-name">AYVO® Body Wash<\/p>/);
+    assert.match(
+      html,
+      /<p class="pp-product" data-testid="product-name">AYVO® Hair &amp; Body Wash<\/p>/,
+    );
     // No volume, scent, INCI, allergens or composition claims without the variant's documents.
+    // The only volume is the verified "330 ml" of this variant's label (owner 2026-12-08).
     assert.doesNotMatch(
-      `${html}\n${js}`,
+      `${html}\n${js}`.replaceAll('330 ml', ''),
       /\d+\s?ml\b|INCI|ingredient|složení|allergen|alergen|parfum|fragrance|vůně|scent/i,
     );
   });
 
   it('CO2e: "to be quantified with pilot data" — never a number; the method opens on request', () => {
     const t = dictionary();
-    assert.equal(t.en.co2Pending, 'Impact to be quantified with pilot data');
-    assert.equal(t.cs.co2Pending, 'Dopad vyčíslíme s daty z pilotu');
+    assert.equal(t.en.co2Pending, 'To be measured in the pilot');
+    assert.equal(t.cs.co2Pending, 'Změříme v pilotu');
     const value = html.slice(
       html.indexOf('data-i18n="co2Pending"'),
       html.indexOf('<dd class="pp-method">'),
@@ -190,13 +195,22 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.match(t.cs.methodStudyNote, /nepřenášíme/);
   });
 
-  it('one generic bottle visual, no product photo pair, no SKU; no QR panel, history or steps', () => {
-    assert.equal(html.match(/<img\b/g).length, 2); // wordmark + the one bottle visual
-    assert.match(html, /src="\/demo\/ayvo-bottle-illustration\.svg"/);
-    assert.match(html, /not a specific product/);
-    const svg = readFileSync(join(site, 'demo', 'ayvo-bottle-illustration.svg'), 'utf8');
-    assert.doesNotMatch(svg, /<text|<image|href=/); // a drawing only: no label text, no photo
-    assert.doesNotMatch(html, /ayvo-bottles|\.webp|Shampoo|Hand Soap/);
+  it('one product photo from the site asset in a thin gold frame, 330 ml; no pair, no QR panel', () => {
+    assert.equal(html.match(/<img\b/g).length, 2); // wordmark + the one bottle photo
+    assert.match(
+      html,
+      /<figure class="pp-visual pp-visual-photo" data-testid="bottle-frame">[^]*?src="\/demo\/ayvo-hair-body-wash\.webp"/,
+    );
+    assert.match(html, /data-testid="bottle-volume">330 ml<\/figcaption>/);
+    // Cropped 1:1 from /assets/img/ayvo-hero-products.webp (the right bottle) — no new artwork.
+    const photo = readFileSync(join(site, 'demo', 'ayvo-hair-body-wash.webp'));
+    assert.equal(
+      createHash('sha256').update(photo).digest('hex'),
+      '51d61cc3a3074ec2a34e63630928962043ec1febef88cb9364951da41c6ebfdc',
+    );
+    assert.ok(photo.length < 40_000);
+    assert.ok(statSync(join(site, 'assets', 'img', 'ayvo-hero-products.webp')).size > 0);
+    assert.doesNotMatch(html, /ayvo-bottles|ayvo-bottle-illustration|Shampoo|Hand Soap/);
     assert.doesNotMatch(html, /ayvo-demo-qr|pp-history|pp-event|pp-step|Cycle 1/);
   });
 
@@ -206,7 +220,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
   });
 
   it('no real identifiers, tokens, people, partners or unbacked claims', () => {
-    const text = `${html}\n${js}`;
+    const text = `${html}\n${js}`.replaceAll('330 ml', ''); // the verified label volume
     assert.doesNotMatch(
       text,
       /AYV-[BC]-\d|HT-\d|\/q\/|qr\.ayvo\.co|(?<![\w-])[A-Za-z0-9_-]{22}(?![\w-])/,

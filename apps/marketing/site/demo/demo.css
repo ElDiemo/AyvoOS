@@ -150,20 +150,28 @@ figure {
   text-align: center;
 }
 
+/* The verified product photo: a thin gold frame on a warm light background. */
+.pp-visual-photo {
+  padding: 10px 14px 8px;
+  border: 1px solid var(--pp-gold);
+  border-radius: 14px;
+  background: #f7f2e8;
+}
+
 .pp-visual-img {
   display: block;
   width: auto;
-  height: 128px; /* h-32 */
+  height: 150px;
   margin: 0 auto;
 }
 
 .pp-visual-caption {
   margin-top: 6px;
-  color: var(--pp-muted);
-  font-size: 11px;
+  color: var(--pp-ink);
+  font-size: 12px;
   line-height: 16px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .pp-kicker {
@@ -319,7 +327,7 @@ figure {
   }
 
   .pp-visual-img {
-    height: 160px; /* sm:h-40 */
+    height: 190px;
   }
 
   .pp-h1 {

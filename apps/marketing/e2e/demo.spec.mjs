@@ -27,7 +27,7 @@ const LANGS = [
     locale: 'en-GB',
     lang: 'en',
     title: 'Three journeys. One bottle.',
-    co2: 'Impact to be quantified with pilot data',
+    co2: 'To be measured in the pilot',
     method: 'How we calculate impact',
     flag: 'Example – illustrative data',
     invite: 'You’re part of this bottle’s reuse journey.',
@@ -40,7 +40,7 @@ const LANGS = [
     locale: 'cs-CZ',
     lang: 'cs',
     title: 'Tři oběhy. Pořád stejná lahev.',
-    co2: 'Dopad vyčíslíme s daty z pilotu',
+    co2: 'Změříme v pilotu',
     method: 'Jak počítáme dopad',
     flag: 'Ukázková data',
     invite: 'I váš pobyt je součástí příběhu téhle lahve.',
@@ -71,7 +71,15 @@ for (const width of [1440, 390, 320]) {
         // The same rows as a real passport, with an example status and a fictitious hotel.
         await expect(page.getByTestId('fact-status').locator('dd')).toHaveText(l.status);
         await expect(page.getByTestId('fact-place').locator('dd')).toHaveText(l.hotel);
-        await expect(page.getByTestId('product-name')).toHaveText('AYVO® Body Wash');
+        await expect(page.getByTestId('product-name')).toHaveText('AYVO® Hair & Body Wash');
+        await expect(page.getByTestId('bottle-volume')).toHaveText('330 ml');
+        // The thin gold frame on the warm light background.
+        expect(
+          await page.$eval(
+            '[data-testid="bottle-frame"]',
+            (e) => getComputedStyle(e).borderTopColor,
+          ),
+        ).toBe('rgb(176, 141, 87)');
         await expect(page.getByTestId('fact-co2e').locator('.pp-unavailable')).toHaveText(l.co2);
         // "How we calculate impact": closed at first, opens in place with both sources.
         const method = page.getByTestId('impact-method');
