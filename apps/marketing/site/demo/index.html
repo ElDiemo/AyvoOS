@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AYVO – This bottle has a story (illustrative demo)</title>
+    <meta
+      name="description"
+      content="An illustrative demo of the AYVO digital bottle passport: how one reusable AYVO bottle is filled, delivered, returned, identified, washed and refilled. Illustrative demo data only."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://ayvo.co/demo/" />
+    <link rel="icon" href="/assets/icons/ayvo-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/icons/ayvo-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/icons/ayvo-180.png" />
+    <link rel="stylesheet" href="/demo/demo.css" />
+    <script src="/demo/demo.js" defer></script>
+  </head>
+  <body class="pp">
+    <p class="pp-demo-flag" data-i18n="flag">Illustrative demo data</p>
+    <header class="pp-header">
+      <a class="pp-brand" href="/" aria-label="AYVO">
+        <img
+          class="pp-wordmark"
+          src="/assets/img/ayvo-wordmark.svg"
+          alt="AYVO®"
+          width="3386"
+          height="985"
+        />
+      </a>
+      <div class="pp-langs" role="group" aria-label="Language" data-i18n-label="language">
+        <button type="button" class="pp-lang" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="pp-lang" data-set-lang="cs" aria-pressed="false">CZ</button>
+      </div>
+    </header>
+
+    <main class="pp-main">
+      <section class="pp-hero" aria-labelledby="pp-title">
+        <div class="pp-photo">
+          <img
+            class="pp-photo-img"
+            src="/assets/img/ayvo-bottles.png"
+            alt="AYVO Body Wash bottle in a wall holder"
+            data-i18n-alt="photoAlt"
+            width="1563"
+            height="1563"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <p class="pp-kicker" data-i18n="kicker">Digital bottle passport</p>
+        <h1 id="pp-title" class="pp-h1" data-i18n="title">This bottle has a story.</h1>
+        <p class="pp-product">AYVO <span class="pp-product-name">Body Wash</span></p>
+        <p class="pp-lead" data-i18n="lead">
+          This bottle is not thrown away. After use it travels back to AYVO, is identified, washed
+          and filled again for its next stay.
+        </p>
+      </section>
+
+      <section class="pp-counter" aria-labelledby="pp-counter-label">
+        <p class="pp-count" aria-describedby="pp-counter-note">3</p>
+        <div>
+          <h2 id="pp-counter-label" class="pp-counter-label" data-i18n="counter">
+            Completed reuse cycles
+          </h2>
+          <p id="pp-counter-note" class="pp-note" data-i18n="counterNote">
+            A cycle counts only when the returned bottle has been individually identified by AYVO.
+          </p>
+        </div>
+      </section>
+
+      <section class="pp-section" aria-labelledby="pp-steps-title">
+        <h2 id="pp-steps-title" class="pp-h2" data-i18n="stepsTitle">One cycle, four steps</h2>
+        <ol class="pp-steps">
+          <li class="pp-step">
+            <span class="pp-step-n" aria-hidden="true">1</span>
+            <span data-i18n="step1">Filled</span>
+          </li>
+          <li class="pp-step">
+            <span class="pp-step-n" aria-hidden="true">2</span>
+            <span data-i18n="step2">Delivered to the hotel</span>
+          </li>
+          <li class="pp-step">
+            <span class="pp-step-n" aria-hidden="true">3</span>
+            <span data-i18n="step3">Returned &amp; identified</span>
+          </li>
+          <li class="pp-step">
+            <span class="pp-step-n" aria-hidden="true">4</span>
+            <span data-i18n="step4">Washed &amp; refilled</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pp-section" aria-labelledby="pp-history-title">
+        <h2 id="pp-history-title" class="pp-h2" data-i18n="historyTitle">This bottle's history</h2>
+        <p class="pp-note" data-i18n="historyNote">
+          Illustrative demo data, based on a synthetic test run — not a real bottle.
+        </p>
+        <ol class="pp-history">
+          <li class="pp-event" data-i18n="evStart">Labelled and placed into a crate</li>
+          <li class="pp-cycle">
+            <h3 class="pp-cycle-title" data-i18n="cycle1">Cycle 1</h3>
+            <ol class="pp-cycle-events">
+              <li class="pp-event" data-i18n="evFilled">Filled</li>
+              <li class="pp-event" data-i18n="evDelivered">Delivered to the hotel</li>
+              <li class="pp-event pp-event-count" data-i18n="evReturned">
+                Returned &amp; identified — cycle completed
+              </li>
+              <li class="pp-event" data-i18n="evWashed">Washed and placed into a crate again</li>
+            </ol>
+          </li>
+          <li class="pp-cycle">
+            <h3 class="pp-cycle-title" data-i18n="cycle2">Cycle 2</h3>
+            <ol class="pp-cycle-events">
+              <li class="pp-event" data-i18n="evFilled">Filled</li>
+              <li class="pp-event" data-i18n="evDelivered">Delivered to the hotel</li>
+              <li class="pp-event pp-event-count" data-i18n="evReturned">
+                Returned &amp; identified — cycle completed
+              </li>
+              <li class="pp-event" data-i18n="evWashed">Washed and placed into a crate again</li>
+            </ol>
+          </li>
+          <li class="pp-cycle">
+            <h3 class="pp-cycle-title" data-i18n="cycle3">Cycle 3</h3>
+            <ol class="pp-cycle-events">
+              <li class="pp-event" data-i18n="evFilled">Filled</li>
+              <li class="pp-event" data-i18n="evDelivered">Delivered to the hotel</li>
+              <li class="pp-event pp-event-count" data-i18n="evReturned">
+                Returned &amp; identified — cycle completed
+              </li>
+              <li class="pp-event pp-event-next" data-i18n="evNext">Waiting to be washed</li>
+            </ol>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pp-section pp-about" aria-labelledby="pp-about-title">
+        <h2 id="pp-about-title" class="pp-h2" data-i18n="aboutTitle">About this demo</h2>
+        <p data-i18n="about">
+          Every real AYVO bottle has its own QR code that opens its own passport. This page only
+          shows how a passport looks. Its data are illustrative and belong to no real bottle, hotel
+          or guest.
+        </p>
+      </section>
+    </main>
+
+    <footer class="pp-footer">
+      <a href="/" data-i18n="home">ayvo.co</a>
+    </footer>
+  </body>
+</html>
