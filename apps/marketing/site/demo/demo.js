@@ -10,15 +10,18 @@
       language: 'Language',
       eyebrow: 'Reusable AYVO bottle',
       title: 'Three journeys. One bottle.',
-      visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
-      visualCaption: 'Illustration',
+      photoAlt: 'AYVO Hair & Body Wash bottle, 330 ml',
+      inviteLead: 'You’re part of this bottle’s reuse journey.',
+      inviteText:
+        'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
       counter: 'Completed reuse cycles',
       statusLabel: 'Last confirmed status',
       placeLabel: 'Last confirmed hotel',
       co2Label: 'CO₂e comparison',
       codeLabel: 'Bottle code',
       unavailable: 'Not available yet',
-      co2Pending: 'Impact to be quantified with pilot data',
+      co2Pending: 'To be measured in the pilot',
+      co2Scope: 'Packaging · Washing · Transport',
       methodTitle: 'How we calculate impact',
       methodText:
         "We compare the emissions of the hotel's original amenity system with AYVO's for the same amount of delivered product. For AYVO we count the production of the bottle and pump once, washing, refill packaging, transport to the hotel and back, and end of life.",
@@ -29,22 +32,27 @@
       methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
       methodPilot:
         'No figure is shown until AYVO has measured pilot data and an approved calculation.',
-      // Demo only: the small example label.
-      flag: 'Example',
+      // Demo only: the small example label and the example status / hotel.
+      flag: 'Example – illustrative data',
+      exampleStatus: 'In a hotel',
+      exampleHotel: 'Hotel Aurora (example)',
     },
     cs: {
       language: 'Jazyk',
       eyebrow: 'Vratná lahev AYVO',
       title: 'Tři oběhy. Pořád stejná lahev.',
-      visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
-      visualCaption: 'Ilustrace',
+      photoAlt: 'Lahev AYVO Hair & Body Wash, 330 ml',
+      inviteLead: 'I váš pobyt je součástí příběhu téhle lahve.',
+      inviteText:
+        'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
       counter: 'Dokončené cykly použití',
       statusLabel: 'Poslední potvrzený stav',
       placeLabel: 'Poslední potvrzený hotel',
       co2Label: 'Srovnání emisí CO₂e',
       codeLabel: 'Kód lahve',
       unavailable: 'Zatím nedostupné',
-      co2Pending: 'Dopad vyčíslíme s daty z pilotu',
+      co2Pending: 'Změříme v pilotu',
+      co2Scope: 'Obaly · Mytí · Doprava',
       methodTitle: 'Jak počítáme dopad',
       methodText:
         'Porovnáváme emise původního systému kosmetiky v hotelu s emisemi AYVO pro stejné množství dodaného produktu. U AYVO započítáváme výrobu lahve a pumpičky jednou, mytí, obaly náplní, dopravu do hotelu a zpět a konec životnosti.',
@@ -55,7 +63,9 @@
       methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
       methodPilot:
         'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
-      flag: 'Ukázka',
+      flag: 'Ukázková data',
+      exampleStatus: 'V hotelu',
+      exampleHotel: 'Hotel Aurora (ukázka)',
     },
   };
 
@@ -89,8 +99,8 @@
       b.setAttribute('aria-pressed', String(b.dataset.setLang === document.documentElement.lang));
     document.title =
       document.documentElement.lang === 'cs'
-        ? 'AYVO Body Wash – digitální pas lahve (ilustrativní ukázka)'
-        : 'AYVO Body Wash – digital bottle passport (illustrative demo)';
+        ? 'AYVO Hair & Body Wash – digitální pas lahve (ilustrativní ukázka)'
+        : 'AYVO Hair & Body Wash – digital bottle passport (illustrative demo)';
   };
 
   for (const b of document.querySelectorAll('[data-set-lang]'))

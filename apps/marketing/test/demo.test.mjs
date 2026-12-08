@@ -1,6 +1,7 @@
 // The illustrative digital bottle passport demo (/demo/): static checks of its files.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
@@ -22,13 +23,14 @@ function dictionary() {
 const PASSPORT_STRUCTURE = [
   'language-switch',
   'bottle-visual',
-  'passport-kicker',
+  'product-name',
+  'passport-invite',
   'reuse-cycles',
   'fact-status',
   'fact-place',
   'fact-co2e',
-  'impact-method',
   'fact-code',
+  'impact-method',
 ];
 const PASSPORT_LABELS = {
   en: {
@@ -87,27 +89,55 @@ describe('/demo/ — illustrative digital bottle passport', () => {
         assert.equal(t[lang][key], label, `${lang}.${key}`);
   });
 
-  it('exactly the real passport: only a small "Example" label and the code AYV-B-DEMO differ', () => {
+  it('the real passport screen with example values, each recognisable as an example (EN + CZ)', () => {
     const t = dictionary();
+    // One quiet label says the data are illustrative.
     assert.match(
       html,
-      /<p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example<\/p>/,
+      /<p class="pp-band" data-testid="demo-flag" data-i18n="flag">Example – illustrative data<\/p>/,
     );
-    assert.equal(t.cs.flag, 'Ukázka');
+    assert.equal(t.en.flag, 'Example – illustrative data');
+    assert.equal(t.cs.flag, 'Ukázková data');
     assert.match(html, /<p class="pp-count" data-testid="reuse-cycles">3<\/p>/);
-    // Status and hotel: "not available" exactly as on a real passport — no invented value.
-    for (const id of ['fact-status', 'fact-place']) {
-      const row = html.slice(html.indexOf(`data-testid="${id}"`));
-      assert.match(
-        row,
-        /^[^]*?class="pp-value pp-unavailable" data-i18n="unavailable"\s*>\s*Not available yet/,
-      );
-    }
+    // An example status and a clearly fictitious hotel, in the same rows as on a real passport.
+    assert.match(html, /data-testid="fact-status">[^]*?data-i18n="exampleStatus">In a hotel</);
     assert.match(
       html,
-      /<span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO<\/span>/,
+      /data-testid="fact-place">[^]*?data-i18n="exampleHotel">Hotel Aurora \(example\)</,
     );
-    assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Aurora|Fictitious|In a hotel|Refillable/);
+    assert.equal(t.en.exampleStatus, 'In a hotel');
+    assert.equal(t.cs.exampleStatus, 'V hotelu');
+    assert.equal(t.en.exampleHotel, 'Hotel Aurora (example)');
+    assert.equal(t.cs.exampleHotel, 'Hotel Aurora (ukázka)');
+    // The fictitious hotel always says it is an example; no real name or brand.
+    assert.match(t.en.exampleHotel, /\(example\)$/);
+    assert.match(t.cs.exampleHotel, /\(ukázka\)$/);
+    assert.doesNotMatch(`${html}\n${js}`, /radisson|hilton|marriott|accor|ihg|hyatt|wyndham/i);
+    assert.match(html, /<dd class="pp-code" data-testid="bottle-code">AYV-B-DEMO<\/dd>/);
+    assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Fictitious|Refillable/);
+  });
+
+  it('the invitation under the title line, word for word (EN + CZ), with no claim', () => {
+    const t = dictionary();
+    assert.equal(t.en.inviteLead, 'You’re part of this bottle’s reuse journey.');
+    assert.equal(
+      t.en.inviteText,
+      'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
+    );
+    assert.equal(t.cs.inviteLead, 'I váš pobyt je součástí příběhu téhle lahve.');
+    assert.equal(
+      t.cs.inviteText,
+      'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
+    );
+    // Plain text under the title: no card, no button or link of its own.
+    const invite = html.slice(
+      html.indexOf('data-testid="passport-invite"'),
+      html.indexOf('<section class="pp-card"'),
+    );
+    assert.doesNotMatch(invite, /<a\b|<button|pp-card/);
+    // No savings figure and no "after every stay".
+    const words = `${t.en.inviteLead} ${t.en.inviteText} ${t.cs.inviteLead} ${t.cs.inviteText}`;
+    assert.doesNotMatch(words, /\d|save|saving|úspor|every stay|each stay|každém pobytu/i);
   });
 
   it('the approved short story for 3 cycles and the product name from the label', () => {
@@ -115,18 +145,22 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.equal(t.en.title, 'Three journeys. One bottle.');
     assert.equal(t.cs.title, 'Tři oběhy. Pořád stejná lahev.');
     assert.match(html, /<h1 class="pp-h1" data-i18n="title">Three journeys\. One bottle\.<\/h1>/);
-    assert.match(html, /<p class="pp-product" data-testid="product-name">AYVO® Body Wash<\/p>/);
+    assert.match(
+      html,
+      /<p class="pp-product" data-testid="product-name">AYVO® Hair &amp; Body Wash<\/p>/,
+    );
     // No volume, scent, INCI, allergens or composition claims without the variant's documents.
+    // The only volume is the verified "330 ml" of this variant's label (owner 2026-12-08).
     assert.doesNotMatch(
-      `${html}\n${js}`,
+      `${html}\n${js}`.replaceAll('330 ml', ''),
       /\d+\s?ml\b|INCI|ingredient|složení|allergen|alergen|parfum|fragrance|vůně|scent/i,
     );
   });
 
   it('CO2e: "to be quantified with pilot data" — never a number; the method opens on request', () => {
     const t = dictionary();
-    assert.equal(t.en.co2Pending, 'Impact to be quantified with pilot data');
-    assert.equal(t.cs.co2Pending, 'Dopad vyčíslíme s daty z pilotu');
+    assert.equal(t.en.co2Pending, 'To be measured in the pilot');
+    assert.equal(t.cs.co2Pending, 'Změříme v pilotu');
     const value = html.slice(
       html.indexOf('data-i18n="co2Pending"'),
       html.indexOf('<dd class="pp-method">'),
@@ -158,13 +192,26 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.match(t.cs.methodStudyNote, /nepřenášíme/);
   });
 
-  it('one generic bottle visual, no product photo pair, no SKU; no QR panel, history or steps', () => {
-    assert.equal(html.match(/<img\b/g).length, 2); // wordmark + the one bottle visual
-    assert.match(html, /src="\/demo\/ayvo-bottle-illustration\.svg"/);
-    assert.match(html, /not a specific product/);
-    const svg = readFileSync(join(site, 'demo', 'ayvo-bottle-illustration.svg'), 'utf8');
-    assert.doesNotMatch(svg, /<text|<image|href=/); // a drawing only: no label text, no photo
-    assert.doesNotMatch(html, /ayvo-bottles|\.webp|Shampoo|Hand Soap/);
+  it('one product photo from the site asset in a thin gold frame, 330 ml; no pair, no QR panel', () => {
+    assert.equal(html.match(/<img\b/g).length, 2); // wordmark + the one bottle photo
+    assert.match(
+      html,
+      /<figure class="pp-photo" data-testid="bottle-frame">[^]*?src="\/demo\/ayvo-hair-body-wash\.webp"/,
+    );
+    assert.match(html, /<p class="pp-volume" data-testid="bottle-volume">330 ml<\/p>/);
+    // The whole passport in a thin gold line on cream, with the gold top band.
+    const css = readFileSync(join(site, 'demo', 'demo.css'), 'utf8');
+    assert.match(css, /\.pp-passport \{[^}]*border: 1px solid var\(--pp-line\)/);
+    assert.match(css, /\.pp-band \{[^}]*background: var\(--pp-band\)/);
+    // Cropped 1:1 from /assets/img/ayvo-hero-products.webp (the right bottle) — no new artwork.
+    const photo = readFileSync(join(site, 'demo', 'ayvo-hair-body-wash.webp'));
+    assert.equal(
+      createHash('sha256').update(photo).digest('hex'),
+      '51d61cc3a3074ec2a34e63630928962043ec1febef88cb9364951da41c6ebfdc',
+    );
+    assert.ok(photo.length < 40_000);
+    assert.ok(statSync(join(site, 'assets', 'img', 'ayvo-hero-products.webp')).size > 0);
+    assert.doesNotMatch(html, /ayvo-bottles|ayvo-bottle-illustration|Shampoo|Hand Soap/);
     assert.doesNotMatch(html, /ayvo-demo-qr|pp-history|pp-event|pp-step|Cycle 1/);
   });
 
@@ -174,7 +221,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
   });
 
   it('no real identifiers, tokens, people, partners or unbacked claims', () => {
-    const text = `${html}\n${js}`;
+    const text = `${html}\n${js}`.replaceAll('330 ml', ''); // the verified label volume
     assert.doesNotMatch(
       text,
       /AYV-[BC]-\d|HT-\d|\/q\/|qr\.ayvo\.co|(?<![\w-])[A-Za-z0-9_-]{22}(?![\w-])/,
@@ -188,6 +235,6 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.deepEqual(Object.keys(t.cs).sort(), Object.keys(t.en).sort());
     const keys = [...html.matchAll(/data-i18n(?:-alt|-label)?="([^"]+)"/g)].map((m) => m[1]);
     for (const k of keys) assert.ok(k in t.en, k);
-    assert.equal(t.en.flag, 'Example');
+    assert.equal(t.en.flag, 'Example – illustrative data');
   });
 });
