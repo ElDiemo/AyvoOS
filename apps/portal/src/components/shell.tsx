@@ -22,7 +22,7 @@ export function Shell({
     <Link
       href={href}
       aria-current={active === key ? 'page' : undefined}
-      className={`-mb-px border-b-2 px-1 pt-2 pb-3 text-sm font-medium ${
+      className={`-mb-px border-b-2 px-1 pt-2 pb-3 text-sm font-medium whitespace-nowrap ${
         active === key
           ? 'border-emerald-800 text-emerald-950'
           : 'border-transparent text-stone-600 hover:border-stone-300 hover:text-stone-900'
