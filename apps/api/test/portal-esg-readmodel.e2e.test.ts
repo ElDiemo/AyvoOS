@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testCarrierControl } from '../src/carriers/test-carrier.js';
-import { esgFigures, esgWindows, type EsgWindow } from '../src/portal/esg-read-model.js';
+import { esgFigures, esgReport, esgWindows, type EsgWindow } from '../src/portal/esg-read-model.js';
 import { pragueToday } from '../src/portal-grants/portal-fences.service.js';
 import {
   chooseLiquidLot,
@@ -14,7 +14,7 @@ import {
   labelScan,
 } from './support/labeling-fixtures.js';
 import { crateFactory, createHotel, type MadeCrate } from './support/order-fixtures.js';
-import { operationsCheck } from './support/portal-check.js';
+import { invoicesCheck, operationsCheck } from './support/portal-check.js';
 import {
   DELIVERED,
   look,
@@ -81,6 +81,38 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
   }
   const fig = (w: EsgWindow, from: string, to = from) =>
     esgFigures(t.prisma, [w], { from, to }).then((x) => x[0]!);
+  const portalUser = (tag: string) =>
+    t.prisma.user.create({
+      data: {
+        email: `esg-${tag}-${randomUUID().slice(0, 8)}@ayvo.test`,
+        displayName: `Portal ${tag}`,
+        audience: 'PORTAL',
+      },
+    });
+  /** Finance → core: a grant (201), its id. */
+  async function issue(
+    userId: string,
+    payerCustomerId: string,
+    hotelIds: string[],
+    financeCheck: object,
+  ) {
+    const r = await finance('portal-grants').send({
+      requestId: randomUUID(),
+      userId,
+      payerCustomerId,
+      hotelIds,
+      reason: 'synthetic portal grant',
+      financeCheck,
+    });
+    expect(r.status, JSON.stringify(r.body)).toBe(201);
+    return (r.body as { id: string }).id;
+  }
+  /** Ship these crates to the hotel in one order and deliver them now. */
+  async function deliverNow(hotelCode: string, crates: MadeCrate[]) {
+    const o = await shipCrates(t, hotelCode, factory.kit.productCode, crates);
+    await pickUp(t, o);
+    await deliverAt(o, new Date().toISOString());
+  }
 
   beforeAll(async () => {
     t = await createTestApp({ ...RETURN_ENV, FINANCE_SERVICE_TOKEN_SHA256: sha(financeToken) });
@@ -262,5 +294,137 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
       },
     });
     expect(await esgWindows(t.prisma, other.id, gB)).toBeNull();
+  });
+  it('one named grant: each hotel and the sum of the grant; a foreign grant is never combined', async () => {
+    const [h1, h2, h3, h4] = [
+      await createHotel(t, { name: 'ESG Grant A – hotel 1 (syntetický)' }),
+      await createHotel(t, { name: 'ESG Grant A – hotel 2 (syntetický)' }),
+      await createHotel(t, { name: 'ESG Grant A – hotel 3 jen faktury (syntetický)' }),
+      await createHotel(t, { name: 'ESG Grant B – cizí hotel (syntetický)' }),
+    ];
+    const [u, v] = [await portalUser('a'), await portalUser('b')];
+    const [payerA, payerB] = [randomUUID(), randomUUID()];
+    // Grant A: hotels 1 and 2 with OPERATIONS, hotel 3 INVOICES only. Grant B: payer B, hotel 4.
+    const ops = operationsCheck([h1.id, h2.id]);
+    const mixed = {
+      ...ops,
+      hotels: [...ops.hotels, ...invoicesCheck([h3.id]).hotels].sort((a, b) =>
+        a.id.localeCompare(b.id),
+      ),
+    };
+    const gA = await issue(u.id, payerA, [h1.id, h2.id, h3.id], mixed);
+    const gB = await issue(v.id, payerB, [h4.id], operationsCheck([h4.id]));
+
+    // Deliveries (capacity 2): hotel 1 one crate, hotel 2 two crates, hotel 3 one, hotel 4 one.
+    const c1 = await factory.make();
+    await deliverNow(h1.code, [c1]);
+    await deliverNow(h2.code, [await factory.make(), await factory.make()]);
+    await deliverNow(h3.code, [await factory.make()]);
+    await deliverNow(h4.code, [await factory.make()]);
+    await returnBottles(c1); // hotel 1's crate is back: 2 SORTED
+
+    const month = pragueToday().slice(0, 7);
+    const rA = (await esgReport(t.prisma, u.id, { grantId: gA, from: month, to: month }))!;
+    const byName = [...rA.hotels].sort((a, b) => a.name.localeCompare(b.name));
+    expect(
+      byName.map((h) => [
+        h.status,
+        h.delivered,
+        h.deliveredLiquid.litres,
+        h.completedCyclesInPeriod,
+      ]),
+    ).toEqual([
+      ['INCLUDED', { crates: 1, occurrences: 2 }, '0.66', 2],
+      ['INCLUDED', { crates: 2, occurrences: 4 }, '1.32', 0],
+      // INVOICES only: no window, no figures, not even counts — and not in the sum.
+      ['NOT_OPERATIONAL', { crates: 0, occurrences: 0 }, '0', 0],
+    ]);
+    expect(byName[2]!.window).toBeNull();
+    expect(byName[2]!.excluded).toEqual([]);
+    expect(rA.total).toEqual({
+      hotels: { included: 2, notOperational: 1 },
+      delivered: { crates: 3, occurrences: 6 },
+      deliveredLiquid: { litres: '1.98', occurrences: 6, unconverted: [], withoutFillLedger: 0 },
+      completedCyclesInPeriod: 2,
+      cohortReturnedSoFar: { returned: 2, delivered: 6 },
+      excluded: [],
+    });
+    expect(rA.hotels.map((h) => h.hotelId)).not.toContain(h4.id);
+    expect(rA.unavailable.map((x) => x.metric)).toEqual([
+      'consumption',
+      'plasticSaved',
+      'co2e',
+      'returnRate',
+    ]);
+
+    // Grant B sees only its own hotel; the grants are never combined, either way round.
+    const rB = (await esgReport(t.prisma, v.id, { grantId: gB, from: month, to: month }))!;
+    expect(rB.hotels.map((h) => h.hotelId)).toEqual([h4.id]);
+    expect(rB.total.delivered).toEqual({ crates: 1, occurrences: 2 });
+    expect(await esgReport(t.prisma, u.id, { grantId: gB, from: month, to: month })).toBeNull();
+    expect(await esgReport(t.prisma, v.id, { grantId: gA, from: month, to: month })).toBeNull();
+    // A revoked grant is nothing.
+    const revoked = await http()
+      .post(`/api/admin/identity/portal-grants/${gB}/revoke`)
+      .send({ reason: 'Konec testu (syntetický)' });
+    expect(revoked.status, JSON.stringify(revoked.body)).toBe(200);
+    expect(await esgReport(t.prisma, v.id, { grantId: gB, from: month, to: month })).toBeNull();
+  });
+
+  it('a fence resolution opens only what follows it; history before it stays unreleased, counted', async () => {
+    const hotel = await createHotel(t, { name: 'ESG Plot a obnova (syntetický)' });
+    const u = await portalUser('fence');
+    const payer = randomUUID();
+    const g1 = await issue(u.id, payer, [hotel.id], operationsCheck([hotel.id], { revision: 1 }));
+    await deliverNow(hotel.code, [await factory.make()]); // under g1, before the fence
+
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const fenced = await finance('portal-fences').send({
+      requestId: randomUUID(),
+      payerCustomerId: payer,
+      hotelId: hotel.id,
+      endsOn: yesterday,
+      termsRevision: 2,
+      reason: 'Plot (syntetický)',
+    });
+    expect(fenced.status, JSON.stringify(fenced.body)).toBe(200);
+    expect((await esgWindows(t.prisma, u.id, g1))![0]!.window).toBeNull();
+
+    // The restore in r3 resolves the fence; the grant checked in r1 stays closed until re-checked.
+    const resolved = await finance('portal-fence-resolutions').send({
+      kind: 'RESTORE',
+      restoreRequestId: randomUUID(),
+      payerCustomerId: payer,
+      hotelId: hotel.id,
+      restoreRevision: 3,
+      fenceIds: [(fenced.body as { id: string }).id],
+    });
+    expect(resolved.status, JSON.stringify(resolved.body)).toBe(200);
+    expect((await esgWindows(t.prisma, u.id, g1))![0]!.window).toBeNull();
+    const replaced = await finance(`portal-grants/${g1}/replace`).send({
+      requestId: randomUUID(),
+      payerCustomerId: payer,
+      hotelIds: [hotel.id],
+      reason: 'Nové ověření po obnově (syntetické)',
+      financeCheck: operationsCheck([hotel.id], { revision: 3 }),
+    });
+    expect(replaced.status, JSON.stringify(replaced.body)).toBe(201);
+    const g2 = (replaced.body as { id: string }).id;
+
+    // The window starts at the resolution, not at g1: the earlier delivery is not released.
+    const [w] = (await esgWindows(t.prisma, u.id, g2))!;
+    const resolution = await t.prisma.portalOperationalFenceResolution.findFirstOrThrow({
+      where: { fenceId: (fenced.body as { id: string }).id },
+    });
+    expect(w!.window!.from.toISOString()).toBe(resolution.createdAt.toISOString());
+    const month = pragueToday().slice(0, 7);
+    const before = (await esgReport(t.prisma, u.id, { grantId: g2, from: month, to: month }))!;
+    expect(before.total.delivered.occurrences).toBe(0);
+    expect(before.total.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
+    // A delivery after the resolution is this payer's again.
+    await deliverNow(hotel.code, [await factory.make()]);
+    const after = (await esgReport(t.prisma, u.id, { grantId: g2, from: month, to: month }))!;
+    expect(after.total.delivered.occurrences).toBe(2);
+    expect(after.total.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
   });
 });

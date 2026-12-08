@@ -27,8 +27,6 @@ export type PortalEsgQuery = z.infer<typeof portalEsgQuerySchema>;
 
 /** Why a hotel of the grant has no figures, or why some of its history is not released. */
 export const portalEsgExclusionSchema = z.enum([
-  /** INVOICES only, or operations ended / fenced today. */
-  'NOT_OPERATIONAL',
   /** Events before the hotel's access window (before this payer's grant chain began). */
   'BEFORE_ACCESS_WINDOW',
   /** An allocation with more than one delivered parcel, or a bottle with several FILLED events in one cycle. */
@@ -52,9 +50,20 @@ export const portalEsgLiquidSchema = z.object({
   unconverted: z.array(z.object({ unit: z.string(), quantity: decimal, occurrences: z.int() })),
 });
 
+export type PortalEsgExclusion = z.infer<typeof portalEsgExclusionSchema>;
+
+const exclusionsSchema = z.array(
+  z.object({ reason: portalEsgExclusionSchema, occurrences: z.int().min(0) }),
+);
+
 export const portalEsgHotelSchema = z.object({
   hotelId: z.uuid(),
   name: z.string(),
+  /**
+   * NOT_OPERATIONAL: INVOICES only, or operations ended / fenced today — no window and no figures
+   * at all (not even counts of excluded history), and never part of the total.
+   */
+  status: z.enum(['INCLUDED', 'NOT_OPERATIONAL']),
   window: portalEsgWindowSchema.nullable(),
   /** Occurrences delivered (carrier's delivery event of the crate's own parcel) in the period. */
   delivered: z.object({ crates: z.int().min(0), occurrences: z.int().min(0) }),
@@ -69,8 +78,25 @@ export const portalEsgHotelSchema = z.object({
    * Never a rate: the cohort may still be returning.
    */
   cohortReturnedSoFar: z.object({ returned: z.int().min(0), delivered: z.int().min(0) }),
-  excluded: z.array(z.object({ reason: portalEsgExclusionSchema, occurrences: z.int().min(0) })),
+  /** Coverage: occurrences delivered in the period that are NOT counted, by reason. */
+  excluded: exclusionsSchema,
 });
+
+/**
+ * The sum over the INCLUDED hotels of the ONE named grant (never across grants or payers). The same
+ * figures and coverage as a hotel, plus how many of the grant's hotels are in the sum.
+ */
+export const portalEsgTotalSchema = portalEsgHotelSchema
+  .pick({
+    delivered: true,
+    deliveredLiquid: true,
+    completedCyclesInPeriod: true,
+    cohortReturnedSoFar: true,
+    excluded: true,
+  })
+  .extend({
+    hotels: z.object({ included: z.int().min(0), notOperational: z.int().min(0) }),
+  });
 
 export const portalEsgSchema = z.object({
   grantId: z.uuid(),
@@ -78,6 +104,7 @@ export const portalEsgSchema = z.object({
   to: month,
   asOf: z.iso.datetime({ offset: true }),
   hotels: z.array(portalEsgHotelSchema),
+  total: portalEsgTotalSchema,
   /** Never computed without a documented basis (002 #11, doc 011). */
   unavailable: z.array(
     z.object({
@@ -88,3 +115,4 @@ export const portalEsgSchema = z.object({
 });
 export type PortalEsg = z.infer<typeof portalEsgSchema>;
 export type PortalEsgHotel = z.infer<typeof portalEsgHotelSchema>;
+export type PortalEsgTotal = z.infer<typeof portalEsgTotalSchema>;

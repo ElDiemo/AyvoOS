@@ -1,4 +1,12 @@
-import type { PortalEsgHotel } from '@ayvo/types';
+import {
+  portalEsgQuerySchema,
+  portalEsgSchema,
+  type PortalEsg,
+  type PortalEsgExclusion,
+  type PortalEsgHotel,
+  type PortalEsgQuery,
+  type PortalEsgTotal,
+} from '@ayvo/types';
 import { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../database/prisma.service.js';
 import { isOperational, pragueToday } from '../portal-grants/portal-fences.service.js';
@@ -76,7 +84,17 @@ export async function esgWindows(
     for (const f of own)
       if (f.resolution && f.resolution.createdAt > from) from = f.resolution.createdAt;
     let to = now;
-    const ends = [h.operationsUntil, ...own.map((f) => f.endsOn)].filter(
+    // A fence resolved for this grant (checked in the restore revision or later) ends nothing; its
+    // history up to the resolution stays outside the window (`from` above).
+    const closing = own.filter(
+      (f) =>
+        !(
+          f.resolution &&
+          h.checkedRevision !== null &&
+          h.checkedRevision >= f.resolution.restoreRevision
+        ),
+    );
+    const ends = [h.operationsUntil, ...closing.map((f) => f.endsOn)].filter(
       (d): d is Date => d !== null,
     );
     for (const d of ends) {
@@ -149,39 +167,20 @@ export async function esgFigures(
       JOIN "order_allocation_bottles" ab ON ab."allocation_id" = al."alloc"`;
 
   return windows.map((w) => {
-    const hotel: PortalEsgHotel = {
-      hotelId: w.hotelId,
-      name: w.name,
-      window: w.window
-        ? { from: w.window.from.toISOString(), to: w.window.to.toISOString() }
-        : null,
-      delivered: { crates: 0, occurrences: 0 },
-      deliveredLiquid: { litres: '0', occurrences: 0, unconverted: [], withoutFillLedger: 0 },
-      completedCyclesInPeriod: 0,
-      cohortReturnedSoFar: { returned: 0, delivered: 0 },
-      excluded: [],
-    };
+    const hotel = emptyHotel(w);
     if (!w.window) return hotel;
     const excluded = new Map<string, number>();
-    const exclude = (r: string) => excluded.set(r, (excluded.get(r) ?? 0) + 1);
     const crates = new Set<string>();
     let litres = new Prisma.Decimal(0);
     const unconverted = new Map<string, { q: Prisma.Decimal; n: number }>();
-    const inWindow = (at: Date) => at >= w.window!.from && at <= w.window!.to;
-    const inPeriod = (at: Date) => at >= start && at < end;
     for (const r of rows.filter((x) => x.hotel_id === w.hotelId)) {
-      if (r.delivered_parcels !== 1 || r.filled_events > 1) {
-        if (inPeriod(r.delivered_at)) exclude('AMBIGUOUS');
+      const c = classifyOccurrence(r, w.window, { start, end });
+      if (c.excluded) {
+        excluded.set(c.excluded, (excluded.get(c.excluded) ?? 0) + 1);
         continue;
       }
-      if (!inWindow(r.delivered_at)) {
-        if (inPeriod(r.delivered_at)) exclude('BEFORE_ACCESS_WINDOW');
-        continue;
-      }
-      // Completed in the period: its SORTED is dated in the period (and inside the window).
-      if (r.sorted_at && inPeriod(r.sorted_at) && inWindow(r.sorted_at))
-        hotel.completedCyclesInPeriod += 1;
-      if (!inPeriod(r.delivered_at)) continue;
+      if (c.completedInPeriod) hotel.completedCyclesInPeriod += 1;
+      if (!c.deliveredInPeriod) continue;
       // The delivered cohort of the period.
       crates.add(r.alloc);
       hotel.delivered.occurrences += 1;
@@ -215,9 +214,135 @@ export async function esgFigures(
       occurrences: v.n,
     }));
     hotel.excluded = [...excluded].map(([reason, occurrences]) => ({
-      reason: reason as PortalEsgHotel['excluded'][number]['reason'],
+      reason: reason as PortalEsgExclusion,
       occurrences,
     }));
     return hotel;
+  });
+}
+
+function emptyHotel(w: EsgWindow): PortalEsgHotel {
+  return {
+    hotelId: w.hotelId,
+    name: w.name,
+    status: w.window ? 'INCLUDED' : 'NOT_OPERATIONAL',
+    window: w.window ? { from: w.window.from.toISOString(), to: w.window.to.toISOString() } : null,
+    delivered: { crates: 0, occurrences: 0 },
+    deliveredLiquid: { litres: '0', occurrences: 0, unconverted: [], withoutFillLedger: 0 },
+    completedCyclesInPeriod: 0,
+    cohortReturnedSoFar: { returned: 0, delivered: 0 },
+    excluded: [],
+  };
+}
+
+/**
+ * One occurrence against the hotel's access window and the period (pure; unit tested).
+ * - AMBIGUOUS: its allocation has more than one delivered parcel, or the bottle has more than one
+ *   FILLED event in that cycle — the attribution is not safe, so it is never counted.
+ * - BEFORE_ACCESS_WINDOW: delivered outside the window (no safely traceable right of this payer).
+ * Exclusions are reported only for occurrences delivered in the period (coverage of the period).
+ */
+export function classifyOccurrence(
+  r: Pick<OccurrenceRow, 'delivered_at' | 'delivered_parcels' | 'filled_events' | 'sorted_at'>,
+  window: { from: Date; to: Date },
+  period: { start: Date; end: Date },
+): {
+  excluded: PortalEsgExclusion | null;
+  deliveredInPeriod: boolean;
+  completedInPeriod: boolean;
+} {
+  const inWindow = (at: Date) => at >= window.from && at <= window.to;
+  const inPeriod = (at: Date) => at >= period.start && at < period.end;
+  const delivered = inPeriod(r.delivered_at);
+  const none = { deliveredInPeriod: false, completedInPeriod: false };
+  if (r.delivered_parcels !== 1 || r.filled_events > 1)
+    return { excluded: delivered ? 'AMBIGUOUS' : null, ...none };
+  if (!inWindow(r.delivered_at))
+    return { excluded: delivered ? 'BEFORE_ACCESS_WINDOW' : null, ...none };
+  return {
+    excluded: null,
+    deliveredInPeriod: delivered,
+    // Completed in the period: its SORTED is dated in the period and inside the window.
+    completedInPeriod: r.sorted_at !== null && inPeriod(r.sorted_at) && inWindow(r.sorted_at),
+  };
+}
+
+/** The sum over the INCLUDED hotels of ONE grant (never across grants or payers). */
+export function esgTotal(hotels: readonly PortalEsgHotel[]): PortalEsgTotal {
+  const inc = hotels.filter((h) => h.status === 'INCLUDED');
+  const unconverted = new Map<string, { q: Prisma.Decimal; n: number }>();
+  const excluded = new Map<PortalEsgExclusion, number>();
+  let litres = new Prisma.Decimal(0);
+  const t: PortalEsgTotal = {
+    hotels: { included: inc.length, notOperational: hotels.length - inc.length },
+    delivered: { crates: 0, occurrences: 0 },
+    deliveredLiquid: { litres: '0', occurrences: 0, unconverted: [], withoutFillLedger: 0 },
+    completedCyclesInPeriod: 0,
+    cohortReturnedSoFar: { returned: 0, delivered: 0 },
+    excluded: [],
+  };
+  for (const h of inc) {
+    t.delivered.crates += h.delivered.crates;
+    t.delivered.occurrences += h.delivered.occurrences;
+    litres = litres.plus(h.deliveredLiquid.litres);
+    t.deliveredLiquid.occurrences += h.deliveredLiquid.occurrences;
+    t.deliveredLiquid.withoutFillLedger += h.deliveredLiquid.withoutFillLedger;
+    for (const u of h.deliveredLiquid.unconverted) {
+      const v = unconverted.get(u.unit) ?? { q: new Prisma.Decimal(0), n: 0 };
+      unconverted.set(u.unit, { q: v.q.plus(u.quantity), n: v.n + u.occurrences });
+    }
+    t.completedCyclesInPeriod += h.completedCyclesInPeriod;
+    t.cohortReturnedSoFar.returned += h.cohortReturnedSoFar.returned;
+    t.cohortReturnedSoFar.delivered += h.cohortReturnedSoFar.delivered;
+    for (const e of h.excluded)
+      excluded.set(e.reason, (excluded.get(e.reason) ?? 0) + e.occurrences);
+  }
+  t.deliveredLiquid.litres = litres.toFixed();
+  t.deliveredLiquid.unconverted = [...unconverted].map(([unit, v]) => ({
+    unit,
+    quantity: v.q.toFixed(),
+    occurrences: v.n,
+  }));
+  t.excluded = [...excluded].map(([reason, occurrences]) => ({ reason, occurrences }));
+  return t;
+}
+
+/** Figures that are never computed without a documented basis (002 #11, doc 011). */
+export const ESG_UNAVAILABLE: PortalEsg['unavailable'] = [
+  {
+    metric: 'consumption',
+    reason: 'Actual consumption is not measured; deliveries are not consumption.',
+  },
+  { metric: 'plasticSaved', reason: 'No approved methodology.' },
+  { metric: 'co2e', reason: 'No approved methodology or emission factors.' },
+  {
+    metric: 'returnRate',
+    reason: 'Cohort closure is not decided; only "returned so far" is shown.',
+  },
+];
+
+/**
+ * The whole answer for ONE explicitly named grant of the user and one period: per hotel and the
+ * sum of the grant's included hotels. `null` = not this user's active grant (404). Reads only.
+ */
+export async function esgReport(
+  db: PrismaService,
+  userId: string,
+  query: PortalEsgQuery,
+  now: Date = new Date(),
+): Promise<PortalEsg | null> {
+  const q = portalEsgQuerySchema.parse(query);
+  if (q.from > q.to) throw new RangeError('from after to');
+  const windows = await esgWindows(db, userId, q.grantId, now);
+  if (!windows) return null;
+  const hotels = await esgFigures(db, windows, { from: q.from, to: q.to });
+  return portalEsgSchema.parse({
+    grantId: q.grantId,
+    from: q.from,
+    to: q.to,
+    asOf: now.toISOString(),
+    hotels,
+    total: esgTotal(hotels),
+    unavailable: ESG_UNAVAILABLE,
   });
 }
