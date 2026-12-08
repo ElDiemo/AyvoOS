@@ -7,6 +7,7 @@ import {
   type CreateProductRequest,
   type Product,
   type RenameProductRequest,
+  type SetProductPublicNameRequest,
   type ProductCategory,
 } from '@ayvo/types';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -71,6 +72,7 @@ export function toProduct(p: ProductRecord, units: ReadonlyMap<string, Inventory
   return {
     code: p.code,
     name: p.name,
+    publicName: p.publicName,
     status: p.status,
     archivedAt: p.archivedAt?.toISOString() ?? null,
     category: toCategory(p.category),
@@ -406,6 +408,55 @@ export class CatalogService {
   }
 
   /**
+   * Sets or clears the product's public name — the only product information the public bottle
+   * passport shows (owner 2026-12-08). ACTIVE products only (DB guard); idempotent per request;
+   * audited with before / after in the same transaction.
+   */
+  async setProductPublicName(
+    actorId: string,
+    code: string,
+    input: SetProductPublicNameRequest,
+  ): Promise<Product> {
+    const { result } = await this.operations.run(
+      'PRODUCT_PUBLIC_NAME_SET',
+      input.requestId,
+      { actorId, code, ...input },
+      async (tx) => {
+        const product = await this.lockActiveProduct(tx, code);
+        if (product.publicName === input.publicName) {
+          throw domainError(422, 'NO_CHANGES', 'The product already has this public name');
+        }
+        await tx.product.update({
+          where: { id: product.id },
+          data: { publicName: input.publicName },
+        });
+        await this.audit.record(
+          {
+            type: 'PRODUCT_PUBLIC_NAME_SET',
+            actorUserId: actorId,
+            reason: input.reason,
+            payload: {
+              product: code,
+              before: product.publicName,
+              after: input.publicName,
+              requestId: input.requestId,
+            },
+          },
+          tx,
+        );
+        return toProduct(
+          await tx.product.findUniqueOrThrow({
+            where: { id: product.id },
+            include: productInclude,
+          }),
+          await this.unitsById(tx),
+        );
+      },
+    );
+    return result;
+  }
+
+  /**
    * Archives a product: no new or changed recipe versions afterwards; every version, BOM and
    * reference stays readable. Refused while a recipe version is ACTIVE (archive it first) — an
    * explicit step, never an implicit side effect.
@@ -459,8 +510,11 @@ export class CatalogService {
 
   /** The product row, locked (same lock as every recipe change); refused once archived. */
   private async lockActiveProduct(tx: Prisma.TransactionClient, code: string) {
-    const rows = await tx.$queryRaw<{ id: string; name: string; status: string }[]>`
-      SELECT "id", "name", "status"::text FROM "products" WHERE "code" = ${code} FOR UPDATE`;
+    const rows = await tx.$queryRaw<
+      { id: string; name: string; publicName: string | null; status: string }[]
+    >`
+      SELECT "id", "name", "public_name" AS "publicName", "status"::text
+        FROM "products" WHERE "code" = ${code} FOR UPDATE`;
     const product = rows[0];
     if (!product) throw new NotFoundException('Product not found');
     if (product.status !== 'ACTIVE') throw productArchived();

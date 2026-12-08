@@ -739,6 +739,9 @@ export class BottlesService {
               orderBy: [{ occurredAt: 'asc' }, { recordedAt: 'asc' }],
               select: { type: true },
             },
+            // The bottle's own, permanent product binding (its first applied label, doc 025) —
+            // and of that product only the public name set for guests (owner 2026-12-08).
+            binding: { select: { product: { select: { publicName: true } } } },
           },
         })
       : null;
@@ -746,6 +749,7 @@ export class BottlesService {
     return {
       bottleCode: bottle.code,
       reuseCycles: countCompletedReuseCycles(bottle.events.map((e) => e.type)),
+      productName: bottle.binding?.product.publicName ?? null,
     };
   }
 

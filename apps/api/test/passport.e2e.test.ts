@@ -22,7 +22,7 @@ describe.skipIf(!hasDatabase)('public bottle passport', () => {
 
   it('resolves a valid public token to the whitelisted passport', async () => {
     const res = await http().get(`/api/public/bottles/${bottle.publicToken}`).expect(200);
-    expect(res.body).toEqual({ bottleCode: bottle.code, reuseCycles: 0 });
+    expect(res.body).toEqual({ bottleCode: bottle.code, reuseCycles: 0, productName: null });
     expect(publicBottlePassportSchema.parse(res.body)).toEqual(res.body);
     expect(res.headers['cache-control']).toBe('public, max-age=60');
   });
@@ -42,7 +42,11 @@ describe.skipIf(!hasDatabase)('public bottle passport', () => {
 
   it('exposes no internal or private fields', async () => {
     const res = await http().get(`/api/public/bottles/${bottle.publicToken}`).expect(200);
-    expect(Object.keys(res.body as object).sort()).toEqual(['bottleCode', 'reuseCycles']);
+    expect(Object.keys(res.body as object).sort()).toEqual([
+      'bottleCode',
+      'productName',
+      'reuseCycles',
+    ]);
     const text = JSON.stringify(res.body);
     for (const secret of [bottle.id, bottle.creationBatchId, bottle.publicToken])
       expect(text).not.toContain(secret);
@@ -70,7 +74,7 @@ describe.skipIf(!hasDatabase)('public bottle passport', () => {
     // A known bottle, read again and again (each QR scan): the same answer, nothing written.
     for (let i = 0; i < 3; i++) {
       const res = await http().get(`/api/public/bottles/${bottle.publicToken}`).expect(200);
-      expect(res.body).toEqual({ bottleCode: bottle.code, reuseCycles: 0 });
+      expect(res.body).toEqual({ bottleCode: bottle.code, reuseCycles: 0, productName: null });
     }
     for (const token of [
       randomBytes(16).toString('base64url'),

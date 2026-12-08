@@ -27,10 +27,14 @@ describe('passport language from Accept-Language', () => {
 });
 
 describe('BottlePassport', () => {
-  const render = (reuseCycles: number, initialLanguage: 'en' | 'cs') =>
+  const render = (
+    reuseCycles: number,
+    initialLanguage: 'en' | 'cs',
+    productName: string | null = null,
+  ) =>
     renderToStaticMarkup(
       createElement(BottlePassport, {
-        passport: { bottleCode: 'AYV-B-000042', reuseCycles },
+        passport: { bottleCode: 'AYV-B-000042', reuseCycles, productName },
         initialLanguage,
         wordmarkSrc: '/_next/static/media/ayvo-wordmark.0000.svg',
         bottleSrc: '/_next/static/media/ayvo-bottle-illustration.0000.svg',
@@ -67,7 +71,7 @@ describe('BottlePassport', () => {
   it('status, hotel and CO2e are "not available yet" — never a number or a guessed value', () => {
     const html = renderToStaticMarkup(
       createElement(BottlePassport, {
-        passport: { bottleCode: 'AYV-B-000042', reuseCycles: 5 },
+        passport: { bottleCode: 'AYV-B-000042', reuseCycles: 5, productName: null },
         initialLanguage: 'en',
         wordmarkSrc: '/_next/static/a.svg',
         bottleSrc: '/_next/static/b.svg',
@@ -84,6 +88,18 @@ describe('BottlePassport', () => {
     expect(row('fact-place')).toBe('Last confirmed hotelNot available yet');
     expect(row('fact-co2e')).toBe('CO₂e comparisonNot available yet');
     expect(row('fact-co2e')).not.toMatch(/\d/);
+  });
+
+  it('the product: its public name from the contract when set; nothing otherwise', () => {
+    const named = render(3, 'en', 'AYVO® Body Wash');
+    expect(named).toContain('data-testid="product-name">AYVO® Body Wash</p>');
+    // Between the eyebrow and the title line.
+    expect(named.indexOf('passport-kicker')).toBeLessThan(named.indexOf('product-name'));
+    expect(named.indexOf('product-name')).toBeLessThan(named.indexOf('<h1'));
+    const none = render(3, 'en', null);
+    expect(none).not.toContain('product-name');
+    // Rendered as text, never as markup.
+    expect(render(1, 'en', '<b>x</b>')).toContain('&lt;b&gt;x&lt;/b&gt;');
   });
 
   it.each([

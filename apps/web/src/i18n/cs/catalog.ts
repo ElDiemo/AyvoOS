@@ -134,6 +134,16 @@ export const catalogCs = {
     renameTitle: 'Oprava názvu',
     renameHelp: 'Oprava překlepu: kód, kategorie i historie kusovníků zůstávají stejné.',
     renamed: 'Název byl opraven.',
+    publicNameTitle: 'Název v pasu lahve',
+    publicNameHelp:
+      'Co uvidí host po naskenování QR kódu lahve, přesně jako na etiketě (např. „AYVO® Body Wash“). Prázdné = pas produkt neukazuje. Nikdy interní název, objem ani složení.',
+    publicNameLabel: 'Veřejný název',
+    publicNameNone: 'Zatím nenastaveno – pas produkt neukazuje.',
+    publicNameSave: 'Uložit veřejný název',
+    publicNameClear: 'Odebrat z pasu',
+    publicNameSaved: 'Veřejný název je uložený. Pasy lahví tohoto produktu ho ukazují.',
+    publicNameCleared: 'Veřejný název je odebraný. Pasy produkt neukazují.',
+    publicNameTooLong: 'Nejvýše 80 znaků.',
     archive: 'Archivovat produkt',
     archiveTitle: 'Archivovat produkt?',
     archiveText: (name: string) =>

@@ -137,6 +137,12 @@ export const publicBottlePassportSchema = z
     bottleCode: z.string(),
     /** Completed reuse cycles as defined in ADR 0011. */
     reuseCycles: z.number().int().nonnegative(),
+    /**
+     * The product's public name (owner 2026-12-08), only through the bottle's own product binding
+     * (made by its first applied label, doc 025) and only when the product has one set
+     * explicitly; null otherwise. Never the internal name, category, recipe, lot or volume.
+     */
+    productName: z.string().nullable(),
   })
   .strict();
 export type PublicBottlePassport = z.infer<typeof publicBottlePassportSchema>;
