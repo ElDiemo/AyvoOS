@@ -20,10 +20,11 @@
     <!--
       Exactly the screen of the real public passport (apps/web
       components/passport/bottle-passport.tsx): the same rows, texts, colours and "not available"
-      values. The only differences: a small "Example" label and the code AYV-B-DEMO (no such bottle).
+      values. The differences: a small "Example – illustrative data" label, an example status and a
+      clearly fictitious hotel, and the code AYV-B-DEMO (no such bottle).
     -->
     <main class="pp-passport" data-testid="bottle-passport">
-      <p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example</p>
+      <p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example – illustrative data</p>
       <div class="pp-wrap">
         <header class="pp-header">
           <a class="pp-brand" href="/" aria-label="AYVO">
@@ -84,17 +85,13 @@
             <div class="pp-fact" data-testid="fact-status">
               <dt data-i18n="statusLabel">Last confirmed status</dt>
               <dd>
-                <span class="pp-value pp-unavailable" data-i18n="unavailable"
-                  >Not available yet</span
-                >
+                <span class="pp-value" data-i18n="exampleStatus">In a hotel</span>
               </dd>
             </div>
             <div class="pp-fact" data-testid="fact-place">
               <dt data-i18n="placeLabel">Last confirmed hotel</dt>
               <dd>
-                <span class="pp-value pp-unavailable" data-i18n="unavailable"
-                  >Not available yet</span
-                >
+                <span class="pp-value" data-i18n="exampleHotel">Hotel Aurora (example)</span>
               </dd>
             </div>
             <div class="pp-fact" data-testid="fact-co2e">

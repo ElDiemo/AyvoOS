@@ -29,8 +29,10 @@
       methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
       methodPilot:
         'No figure is shown until AYVO has measured pilot data and an approved calculation.',
-      // Demo only: the small example label.
-      flag: 'Example',
+      // Demo only: the small example label and the example status / hotel.
+      flag: 'Example – illustrative data',
+      exampleStatus: 'In a hotel',
+      exampleHotel: 'Hotel Aurora (example)',
     },
     cs: {
       language: 'Jazyk',
@@ -55,7 +57,9 @@
       methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
       methodPilot:
         'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
-      flag: 'Ukázka',
+      flag: 'Ukázková data',
+      exampleStatus: 'V hotelu',
+      exampleHotel: 'Hotel Aurora (ukázka)',
     },
   };
 
