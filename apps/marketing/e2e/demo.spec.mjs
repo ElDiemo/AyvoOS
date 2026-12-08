@@ -57,6 +57,20 @@ for (const width of [1440, 390, 320]) {
         await expect
           .poll(() => page.$eval('.pp-photo-img', (i) => i.complete && i.naturalWidth > 0))
           .toBe(true);
+        // The demo's own QR is on the page, loaded, with both downloads.
+        await expect
+          .poll(() => page.$eval('.pp-qr-img', (i) => i.complete && i.naturalWidth > 0))
+          .toBe(true);
+        for (const href of ['/demo/ayvo-demo-qr.png', '/demo/ayvo-demo-qr.svg'])
+          expect((await page.request.get(href)).status(), href).toBe(200);
+        await expect(page.locator('[data-i18n="historyScope"]')).toBeVisible();
+        // Contrast: dark text on the gold flag, darker gold for small text on white.
+        expect(await page.$eval('.pp-demo-flag', (e) => getComputedStyle(e).color)).toBe(
+          'rgb(17, 17, 17)',
+        );
+        expect(await page.$eval('.pp-kicker', (e) => getComputedStyle(e).color)).toBe(
+          'rgb(122, 92, 46)',
+        );
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );

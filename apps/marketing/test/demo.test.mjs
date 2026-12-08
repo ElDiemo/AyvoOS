@@ -1,6 +1,6 @@
 // The illustrative digital bottle passport demo (/demo/): static checks of its files.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
@@ -46,6 +46,24 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.match(html, /<p class="pp-count"[^>]*>3<\/p>/);
     assert.equal(html.match(/class="pp-event pp-event-count"/g).length, 3);
     assert.equal(html.match(/class="pp-step"/g).length, 4);
+  });
+
+  it('the page shows its own QR (SVG) with PNG/SVG downloads; the photo is a small local variant', () => {
+    assert.match(html, /<img\s[^>]*class="pp-qr-img"[^>]*src="\/demo\/ayvo-demo-qr\.svg"/);
+    assert.ok(html.includes('href="/demo/ayvo-demo-qr.png" download'));
+    assert.ok(html.includes('href="/demo/ayvo-demo-qr.svg" download'));
+    assert.match(html, /alt="QR code that opens https:\/\/ayvo\.co\/demo\/"/);
+    assert.match(html, /src="\/demo\/ayvo-demo-bottles\.webp"/);
+    assert.ok(statSync(join(site, 'demo', 'ayvo-demo-bottles.webp')).size < 60_000);
+    assert.doesNotMatch(html, /ayvo-bottles\.png/);
+  });
+
+  it('the history says the 3 cycles and the timeline are an illustrative extension (EN + CZ)', () => {
+    const t = dictionary();
+    assert.match(t.en.historyScope, /illustrative extension/);
+    assert.match(t.en.historyScope, /real public passport shows the bottle's real number/);
+    assert.match(t.cs.historyScope, /ilustrativní rozšíření/);
+    assert.match(html, /data-i18n="historyScope"/);
   });
 
   it('no internal identifiers, tokens, people, partners or unbacked claims', () => {

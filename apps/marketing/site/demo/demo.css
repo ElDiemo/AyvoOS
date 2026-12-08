@@ -8,6 +8,8 @@
   --pp-text: #2a2a2a;
   --pp-muted: #6a6a6a;
   --pp-gold: #b08d57;
+  /* Small gold text on white or the soft background: ≥ 5:1 (#b08d57 is 3.09:1 on white). */
+  --pp-gold-text: #7a5c2e;
   --pp-line: #ececec;
   --pp-soft: #f6f4f0;
   --pp-dark: #0f0f0f;
@@ -52,7 +54,7 @@ img {
   margin: 0;
   padding: 8px 16px;
   background: var(--pp-gold);
-  color: #fff;
+  color: var(--pp-ink); /* 6.1:1 on the gold (white was 3.09:1) */
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -124,25 +126,20 @@ img {
   overflow: hidden;
   margin: 0 auto 20px;
   max-width: 360px;
-  aspect-ratio: 3 / 4;
   border-radius: 18px;
-  background: var(--pp-soft);
+  background: #fff;
 }
 
-/* The verified product photo shows two bottles; the frame shows the Body Wash bottle. */
+/* The approved product photo, uncropped composition (both bottles, pumps whole), optimized. */
 .pp-photo-img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 78% 50%;
-  transform: scale(1.55);
-  transform-origin: 84% 50%;
+  height: auto;
 }
 
 .pp-kicker {
   margin: 0 0 6px;
-  color: var(--pp-gold);
+  color: var(--pp-gold-text);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -248,7 +245,7 @@ img {
   height: 28px;
   border-radius: 50%;
   background: var(--pp-soft);
-  color: var(--pp-gold);
+  color: var(--pp-gold-text);
   font-weight: 700;
 }
 
@@ -271,7 +268,7 @@ img {
 
 .pp-cycle-title {
   margin: 0 0 4px;
-  color: var(--pp-gold);
+  color: var(--pp-gold-text);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -338,4 +335,46 @@ img {
     flex-direction: column;
     text-align: center;
   }
+}
+
+.pp-scope {
+  margin-top: 6px;
+}
+
+.pp-qr {
+  text-align: center;
+}
+
+.pp-qr-img {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 10px;
+  border: 1px solid var(--pp-line);
+  border-radius: 12px;
+}
+
+.pp-qr .pp-note {
+  margin: 0 auto 10px;
+  max-width: 30em;
+}
+
+.pp-qr-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+.pp-qr-links a {
+  display: inline-block;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--pp-ink);
+  border-radius: 999px;
+  color: var(--pp-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
 }
