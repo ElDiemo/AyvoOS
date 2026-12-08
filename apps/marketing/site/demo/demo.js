@@ -12,6 +12,9 @@
       title: 'Three journeys. One bottle.',
       visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
       visualCaption: 'Illustration',
+      inviteLead: 'You’re part of this bottle’s reuse journey.',
+      inviteText:
+        'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
       counter: 'Completed reuse cycles',
       statusLabel: 'Last confirmed status',
       placeLabel: 'Last confirmed hotel',
@@ -29,8 +32,10 @@
       methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
       methodPilot:
         'No figure is shown until AYVO has measured pilot data and an approved calculation.',
-      // Demo only: the small example label.
-      flag: 'Example',
+      // Demo only: the small example label and the example status / hotel.
+      flag: 'Example – illustrative data',
+      exampleStatus: 'In a hotel',
+      exampleHotel: 'Hotel Aurora (example)',
     },
     cs: {
       language: 'Jazyk',
@@ -38,6 +43,9 @@
       title: 'Tři oběhy. Pořád stejná lahev.',
       visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
       visualCaption: 'Ilustrace',
+      inviteLead: 'I váš pobyt je součástí příběhu téhle lahve.',
+      inviteText:
+        'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
       counter: 'Dokončené cykly použití',
       statusLabel: 'Poslední potvrzený stav',
       placeLabel: 'Poslední potvrzený hotel',
@@ -55,7 +63,9 @@
       methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
       methodPilot:
         'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
-      flag: 'Ukázka',
+      flag: 'Ukázková data',
+      exampleStatus: 'V hotelu',
+      exampleHotel: 'Hotel Aurora (ukázka)',
     },
   };
 

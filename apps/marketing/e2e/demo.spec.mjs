@@ -29,7 +29,10 @@ const LANGS = [
     title: 'Three journeys. One bottle.',
     co2: 'Impact to be quantified with pilot data',
     method: 'How we calculate impact',
-    flag: 'Example',
+    flag: 'Example – illustrative data',
+    invite: 'You’re part of this bottle’s reuse journey.',
+    status: 'In a hotel',
+    hotel: 'Hotel Aurora (example)',
     statusLabel: 'Last confirmed status',
     unavailable: 'Not available yet',
   },
@@ -39,7 +42,10 @@ const LANGS = [
     title: 'Tři oběhy. Pořád stejná lahev.',
     co2: 'Dopad vyčíslíme s daty z pilotu',
     method: 'Jak počítáme dopad',
-    flag: 'Ukázka',
+    flag: 'Ukázková data',
+    invite: 'I váš pobyt je součástí příběhu téhle lahve.',
+    status: 'V hotelu',
+    hotel: 'Hotel Aurora (ukázka)',
     statusLabel: 'Poslední potvrzený stav',
     unavailable: 'Zatím nedostupné',
   },
@@ -59,10 +65,12 @@ for (const width of [1440, 390, 320]) {
         await expect(page.locator('h1')).toHaveText(l.title);
         await expect(page.getByTestId('demo-flag')).toHaveText(l.flag);
         await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
+        await expect(page.locator('.pp-invite-lead')).toHaveText(l.invite);
+        await expect(page.locator('.pp-invite-text')).toBeVisible();
         await expect(page.getByTestId('fact-status').locator('dt')).toHaveText(l.statusLabel);
-        // Status and hotel: "not available", exactly as on a real passport.
-        for (const id of ['fact-status', 'fact-place'])
-          await expect(page.getByTestId(id).locator('dd')).toHaveText(l.unavailable);
+        // The same rows as a real passport, with an example status and a fictitious hotel.
+        await expect(page.getByTestId('fact-status').locator('dd')).toHaveText(l.status);
+        await expect(page.getByTestId('fact-place').locator('dd')).toHaveText(l.hotel);
         await expect(page.getByTestId('product-name')).toHaveText('AYVO® Body Wash');
         await expect(page.getByTestId('fact-co2e').locator('.pp-unavailable')).toHaveText(l.co2);
         // "How we calculate impact": closed at first, opens in place with both sources.
@@ -79,8 +87,11 @@ for (const width of [1440, 390, 320]) {
           )
           .toBe(true);
         // One compact screen: on a phone the whole passport fits a 390 × 900 viewport.
+        // Compact on a phone: the count is in the first 390 × 900 view, under the invitation.
         if (width === 390) {
-          const bottom = await page.$eval('.pp-card', (e) => e.getBoundingClientRect().bottom);
+          const bottom = await page.$eval('[data-testid="reuse-cycles"]', (e) =>
+            Math.round(e.getBoundingClientRect().bottom),
+          );
           expect(bottom).toBeLessThanOrEqual(900);
         }
         // Colours of the real passport (and dark text on the demo gold).
@@ -147,7 +158,8 @@ test.describe('without JavaScript', () => {
     const res = await page.goto('/demo/');
     expect(res.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
-    await expect(page.getByTestId('demo-flag')).toHaveText('Example');
+    await expect(page.getByTestId('demo-flag')).toHaveText('Example – illustrative data');
+    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText('Hotel Aurora (example)');
     await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
   });
 });

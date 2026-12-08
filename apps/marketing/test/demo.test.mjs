@@ -23,6 +23,7 @@ const PASSPORT_STRUCTURE = [
   'language-switch',
   'bottle-visual',
   'passport-kicker',
+  'passport-invite',
   'reuse-cycles',
   'fact-status',
   'fact-place',
@@ -87,27 +88,58 @@ describe('/demo/ — illustrative digital bottle passport', () => {
         assert.equal(t[lang][key], label, `${lang}.${key}`);
   });
 
-  it('exactly the real passport: only a small "Example" label and the code AYV-B-DEMO differ', () => {
+  it('the real passport screen with example values, each recognisable as an example (EN + CZ)', () => {
     const t = dictionary();
+    // One quiet label says the data are illustrative.
     assert.match(
       html,
-      /<p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example<\/p>/,
+      /<p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example – illustrative data<\/p>/,
     );
-    assert.equal(t.cs.flag, 'Ukázka');
+    assert.equal(t.en.flag, 'Example – illustrative data');
+    assert.equal(t.cs.flag, 'Ukázková data');
     assert.match(html, /<p class="pp-count" data-testid="reuse-cycles">3<\/p>/);
-    // Status and hotel: "not available" exactly as on a real passport — no invented value.
-    for (const id of ['fact-status', 'fact-place']) {
-      const row = html.slice(html.indexOf(`data-testid="${id}"`));
-      assert.match(
-        row,
-        /^[^]*?class="pp-value pp-unavailable" data-i18n="unavailable"\s*>\s*Not available yet/,
-      );
-    }
+    // An example status and a clearly fictitious hotel, in the same rows as on a real passport.
+    assert.match(html, /data-testid="fact-status">[^]*?data-i18n="exampleStatus">In a hotel</);
+    assert.match(
+      html,
+      /data-testid="fact-place">[^]*?data-i18n="exampleHotel">Hotel Aurora \(example\)</,
+    );
+    assert.equal(t.en.exampleStatus, 'In a hotel');
+    assert.equal(t.cs.exampleStatus, 'V hotelu');
+    assert.equal(t.en.exampleHotel, 'Hotel Aurora (example)');
+    assert.equal(t.cs.exampleHotel, 'Hotel Aurora (ukázka)');
+    // The fictitious hotel always says it is an example; no real name or brand.
+    assert.match(t.en.exampleHotel, /\(example\)$/);
+    assert.match(t.cs.exampleHotel, /\(ukázka\)$/);
+    assert.doesNotMatch(`${html}\n${js}`, /radisson|hilton|marriott|accor|ihg|hyatt|wyndham/i);
     assert.match(
       html,
       /<span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO<\/span>/,
     );
-    assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Aurora|Fictitious|In a hotel|Refillable/);
+    assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Fictitious|Refillable/);
+  });
+
+  it('the invitation under the title line, word for word (EN + CZ), with no claim', () => {
+    const t = dictionary();
+    assert.equal(t.en.inviteLead, 'You’re part of this bottle’s reuse journey.');
+    assert.equal(
+      t.en.inviteText,
+      'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
+    );
+    assert.equal(t.cs.inviteLead, 'I váš pobyt je součástí příběhu téhle lahve.');
+    assert.equal(
+      t.cs.inviteText,
+      'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
+    );
+    // Plain text under the title: no card, no button or link of its own.
+    const invite = html.slice(
+      html.indexOf('data-testid="passport-invite"'),
+      html.indexOf('<section class="pp-card"'),
+    );
+    assert.doesNotMatch(invite, /<a\b|<button|pp-card/);
+    // No savings figure and no "after every stay".
+    const words = `${t.en.inviteLead} ${t.en.inviteText} ${t.cs.inviteLead} ${t.cs.inviteText}`;
+    assert.doesNotMatch(words, /\d|save|saving|úspor|every stay|each stay|každém pobytu/i);
   });
 
   it('the approved short story for 3 cycles and the product name from the label', () => {
@@ -188,6 +220,6 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.deepEqual(Object.keys(t.cs).sort(), Object.keys(t.en).sort());
     const keys = [...html.matchAll(/data-i18n(?:-alt|-label)?="([^"]+)"/g)].map((m) => m[1]);
     for (const k of keys) assert.ok(k in t.en, k);
-    assert.equal(t.en.flag, 'Example');
+    assert.equal(t.en.flag, 'Example – illustrative data');
   });
 });
