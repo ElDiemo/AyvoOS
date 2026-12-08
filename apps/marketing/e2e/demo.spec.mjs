@@ -142,23 +142,46 @@ test('the demo QR files are served separately (not on the screen)', async ({ pag
     expect((await page.request.get(href)).status(), href).toBe(200);
 });
 
-test.describe('language fallback and switch', () => {
+test.describe('German from the browser', () => {
   test.use({ locale: 'de-DE' });
-  test('another language falls back to English; the switch changes it in place, nothing stored', async ({
+  test('a supported browser language is chosen: German', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('h1')).toHaveText('3 Reisen. Eine Flasche.');
+    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText(
+      'Hotel Aurora (Beispiel)',
+    );
+  });
+});
+
+test.describe('language fallback and select', () => {
+  test.use({ locale: 'hu-HU' });
+  test('an unsupported language falls back to English; the select changes it in place, nothing stored', async ({
     page,
   }) => {
     const { res } = await open(page);
     expect(res.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
-    await page.getByRole('button', { name: 'CZ' }).click();
+    const select = page.getByTestId('language-switch');
+    await expect(select.locator('option')).toHaveCount(13);
+    await select.selectOption('cs');
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
     await expect(page.locator('h1')).toHaveText('Tři oběhy. Pořád stejná lahev.');
-    await expect(page.getByRole('button', { name: 'CZ' })).toHaveAttribute('aria-pressed', 'true');
+    for (const [lang, title] of [
+      ['fr', '3 voyages. Une bouteille.'],
+      ['pl', '3 podróże. Wciąż ta sama butelka.'],
+      ['nb', '3 reiser. Én flaske.'],
+      ['fi', '3 matkaa. Yksi pullo.'],
+    ]) {
+      await select.selectOption(lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('h1')).toHaveText(title);
+    }
     expect(page.url()).toMatch(/\/demo\/$/); // no redirect, no query string
     expect(await page.context().cookies()).toEqual([]);
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
-    await page.getByRole('button', { name: 'EN' }).click();
+    await select.selectOption('en');
     await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
   });
 });
