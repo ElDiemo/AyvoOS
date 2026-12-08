@@ -1,0 +1,160 @@
+// The illustrative digital bottle passport demo (/demo/) in a real browser, served by the real
+// image: 1440 / 390 / 320 px in English and Czech, the language from the browser's preference
+// (Czech → Czech, anything else → English) and the manual switch, no login, no foreign request,
+// no CSP or console error, the demo marking and the 3 synthetic cycles. Screenshots for review.
+import { expect, test } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const SHOTS = resolve(import.meta.dirname, '../../../docs/screenshots/marketing-demo');
+const run = JSON.parse(process.env.AYVO_MARKETING_E2E_RUN);
+const SELF = `127.0.0.1:${run.port}`;
+
+async function open(page) {
+  const foreign = [];
+  const errors = [];
+  page.on('request', (r) => {
+    if (new URL(r.url()).host !== SELF) foreign.push(r.url());
+  });
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const res = await page.goto('/demo/', { waitUntil: 'networkidle' });
+  return { res, foreign, errors };
+}
+
+const LANGS = [
+  {
+    locale: 'en-GB',
+    lang: 'en',
+    title: 'Three journeys. One bottle.',
+    co2: 'Impact to be quantified with pilot data',
+    method: 'How we calculate impact',
+    flag: 'Example',
+    statusLabel: 'Last confirmed status',
+    unavailable: 'Not available yet',
+  },
+  {
+    locale: 'cs-CZ',
+    lang: 'cs',
+    title: 'Tři oběhy. Pořád stejná lahev.',
+    co2: 'Dopad vyčíslíme s daty z pilotu',
+    method: 'Jak počítáme dopad',
+    flag: 'Ukázka',
+    statusLabel: 'Poslední potvrzený stav',
+    unavailable: 'Zatím nedostupné',
+  },
+];
+
+for (const width of [1440, 390, 320]) {
+  for (const l of LANGS) {
+    test.describe(`${l.locale} at ${width}px`, () => {
+      test.use({ locale: l.locale });
+      test('/demo/: one compact passport screen, marked values, no foreign requests', async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const { res, foreign, errors } = await open(page);
+        expect(res.status()).toBe(200);
+        await expect(page.locator('html')).toHaveAttribute('lang', l.lang);
+        await expect(page.locator('h1')).toHaveText(l.title);
+        await expect(page.getByTestId('demo-flag')).toHaveText(l.flag);
+        await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
+        await expect(page.getByTestId('fact-status').locator('dt')).toHaveText(l.statusLabel);
+        // Status and hotel: "not available", exactly as on a real passport.
+        for (const id of ['fact-status', 'fact-place'])
+          await expect(page.getByTestId(id).locator('dd')).toHaveText(l.unavailable);
+        await expect(page.getByTestId('product-name')).toHaveText('AYVO® Body Wash');
+        await expect(page.getByTestId('fact-co2e').locator('.pp-unavailable')).toHaveText(l.co2);
+        // "How we calculate impact": closed at first, opens in place with both sources.
+        const method = page.getByTestId('impact-method');
+        await expect(method.locator('summary')).toHaveText(l.method);
+        await expect(method.getByRole('link').first()).toBeHidden();
+        await expect(page.getByTestId('bottle-code')).toHaveText('AYV-B-DEMO');
+        // No invented values or chips: the only demo marks are the label and the code.
+        await expect(page.locator('.pp-demo-chip, .pp-tagline')).toHaveCount(0);
+        await expect(page.getByTestId('demo-flag')).toBeVisible();
+        await expect
+          .poll(() =>
+            page.$eval('[data-testid="bottle-visual"]', (i) => i.complete && i.naturalWidth > 0),
+          )
+          .toBe(true);
+        // One compact screen: on a phone the whole passport fits a 390 × 900 viewport.
+        if (width === 390) {
+          const bottom = await page.$eval('.pp-card', (e) => e.getBoundingClientRect().bottom);
+          expect(bottom).toBeLessThanOrEqual(900);
+        }
+        // Colours of the real passport (and dark text on the demo gold).
+        const colour = (sel) => page.$eval(sel, (e) => getComputedStyle(e).color);
+        expect(await colour('.pp-kicker')).toBe('rgb(125, 95, 48)');
+        expect(await colour('.pp-unavailable')).toBe('rgb(106, 106, 106)');
+        expect(await colour('.pp-example')).toBe('rgb(106, 106, 106)');
+        expect(await page.$eval('.pp-card', (e) => getComputedStyle(e).backgroundColor)).toBe(
+          'rgb(246, 246, 246)',
+        );
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+        expect(foreign).toEqual([]);
+        expect(errors).toEqual([]);
+        mkdirSync(SHOTS, { recursive: true });
+        await page.screenshot({
+          path: resolve(SHOTS, `demo-${l.lang}-${width}.png`),
+          fullPage: true,
+        });
+        await method.locator('summary').click();
+        await expect(method.getByRole('link')).toHaveCount(2);
+        await expect(method.getByRole('link').first()).toBeVisible();
+        if (width === 390)
+          await page.screenshot({
+            path: resolve(SHOTS, `demo-${l.lang}-${width}-method.png`),
+            fullPage: true,
+          });
+      });
+    });
+  }
+}
+
+test('the demo QR files are served separately (not on the screen)', async ({ page }) => {
+  for (const href of ['/demo/ayvo-demo-qr.png', '/demo/ayvo-demo-qr.svg'])
+    expect((await page.request.get(href)).status(), href).toBe(200);
+});
+
+test.describe('language fallback and switch', () => {
+  test.use({ locale: 'de-DE' });
+  test('another language falls back to English; the switch changes it in place, nothing stored', async ({
+    page,
+  }) => {
+    const { res } = await open(page);
+    expect(res.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
+    await page.getByRole('button', { name: 'CZ' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
+    await expect(page.locator('h1')).toHaveText('Tři oběhy. Pořád stejná lahev.');
+    await expect(page.getByRole('button', { name: 'CZ' })).toHaveAttribute('aria-pressed', 'true');
+    expect(page.url()).toMatch(/\/demo\/$/); // no redirect, no query string
+    expect(await page.context().cookies()).toEqual([]);
+    expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+    await page.getByRole('button', { name: 'EN' }).click();
+    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, locale: 'cs-CZ' });
+  test('the page is complete in English, with the demo marking', async ({ page }) => {
+    const res = await page.goto('/demo/');
+    expect(res.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
+    await expect(page.getByTestId('demo-flag')).toHaveText('Example');
+    await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
+  });
+});
+
+test('/demo without the slash leads to /demo/; the other pages are unchanged', async ({ page }) => {
+  const res = await page.goto('/demo');
+  expect(res.status()).toBe(200);
+  expect(new URL(page.url()).pathname).toBe('/demo/');
+  for (const p of ['/', '/cz/', '/de/']) expect((await page.request.get(p)).status()).toBe(200);
+});

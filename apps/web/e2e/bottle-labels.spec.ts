@@ -165,8 +165,10 @@ test('create template, register 50 bottles, print labels, inspect a bottle', asy
 
   // The public passport behind that URL shows only public data.
   await page.goto(publicUrl!);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bottle AYV-B-000001');
-  await expect(page.getByText('Registered reusable AYVO bottle')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Made to come back. Again and again.',
+  );
+  await expect(page.getByTestId('bottle-code')).toHaveText('AYV-B-000001');
   await expect(page.getByTestId('reuse-cycles')).toHaveText('0');
   await expect(page.locator('body')).not.toContainText(/BC-000001|mydlo1|CO2/);
 

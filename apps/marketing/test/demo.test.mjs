@@ -1,0 +1,193 @@
+// The illustrative digital bottle passport demo (/demo/): static checks of its files.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { describe, it } from 'node:test';
+import vm from 'node:vm';
+
+const site = join(resolve(import.meta.dirname, '..'), 'site');
+const html = readFileSync(join(site, 'demo', 'index.html'), 'utf8');
+const js = readFileSync(join(site, 'demo', 'demo.js'), 'utf8');
+
+/** The TEXT dictionary of demo.js, evaluated without a DOM. */
+function dictionary() {
+  const src = js.match(/const TEXT = (\{[\s\S]*?\n {4}\},\n {2}\});/)[1];
+  return vm.runInNewContext(`(${src})`);
+}
+
+/**
+ * The structure of the real public passport — the same constant as in
+ * apps/web/src/components/passport/passport.test.ts: one screen, this order, these labels.
+ */
+const PASSPORT_STRUCTURE = [
+  'language-switch',
+  'bottle-visual',
+  'passport-kicker',
+  'reuse-cycles',
+  'fact-status',
+  'fact-place',
+  'fact-co2e',
+  'impact-method',
+  'fact-code',
+];
+const PASSPORT_LABELS = {
+  en: {
+    eyebrow: 'Reusable AYVO bottle',
+    counter: 'Completed reuse cycles',
+    statusLabel: 'Last confirmed status',
+    placeLabel: 'Last confirmed hotel',
+    co2Label: 'CO₂e comparison',
+    codeLabel: 'Bottle code',
+    unavailable: 'Not available yet',
+  },
+  cs: {
+    eyebrow: 'Vratná lahev AYVO',
+    counter: 'Dokončené cykly použití',
+    statusLabel: 'Poslední potvrzený stav',
+    placeLabel: 'Poslední potvrzený hotel',
+    co2Label: 'Srovnání emisí CO₂e',
+    codeLabel: 'Kód lahve',
+    unavailable: 'Zatím nedostupné',
+  },
+};
+
+describe('/demo/ — illustrative digital bottle passport', () => {
+  it('is its own page: English by default, canonical /demo/, not indexed, not in the sitemap', () => {
+    assert.match(html, /^<!doctype html>\n<html lang="en">/);
+    assert.ok(html.includes('<link rel="canonical" href="https://ayvo.co/demo/" />'));
+    assert.match(html, /<meta name="robots" content="noindex" \/>/);
+    assert.doesNotMatch(readFileSync(join(site, 'sitemap.xml'), 'utf8'), /\/demo\//);
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1);
+  });
+
+  it('own CSS and JS only: no analytics, no consent script, no forms, no storage', () => {
+    assert.deepEqual(
+      [...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map((m) => m[1]),
+      ['/demo/demo.js'],
+    );
+    assert.deepEqual(
+      [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]),
+      ['/demo/demo.css'],
+    );
+    assert.doesNotMatch(html, /consent|<form|<input/i);
+    assert.doesNotMatch(
+      js,
+      /localStorage|sessionStorage|document\.cookie|indexedDB|fetch\(|XMLHttpRequest|sendBeacon|innerHTML|eval\(/,
+    );
+  });
+
+  it('the same single screen as the real passport: same order and labels (EN + CZ)', () => {
+    const ids = [...html.matchAll(/data-testid="([^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((id) => PASSPORT_STRUCTURE.includes(id));
+    assert.deepEqual(ids, PASSPORT_STRUCTURE);
+    const t = dictionary();
+    for (const lang of ['en', 'cs'])
+      for (const [key, label] of Object.entries(PASSPORT_LABELS[lang]))
+        assert.equal(t[lang][key], label, `${lang}.${key}`);
+  });
+
+  it('exactly the real passport: only a small "Example" label and the code AYV-B-DEMO differ', () => {
+    const t = dictionary();
+    assert.match(
+      html,
+      /<p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example<\/p>/,
+    );
+    assert.equal(t.cs.flag, 'Ukázka');
+    assert.match(html, /<p class="pp-count" data-testid="reuse-cycles">3<\/p>/);
+    // Status and hotel: "not available" exactly as on a real passport — no invented value.
+    for (const id of ['fact-status', 'fact-place']) {
+      const row = html.slice(html.indexOf(`data-testid="${id}"`));
+      assert.match(
+        row,
+        /^[^]*?class="pp-value pp-unavailable" data-i18n="unavailable"\s*>\s*Not available yet/,
+      );
+    }
+    assert.match(
+      html,
+      /<span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO<\/span>/,
+    );
+    assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Aurora|Fictitious|In a hotel|Refillable/);
+  });
+
+  it('the approved short story for 3 cycles and the product name from the label', () => {
+    const t = dictionary();
+    assert.equal(t.en.title, 'Three journeys. One bottle.');
+    assert.equal(t.cs.title, 'Tři oběhy. Pořád stejná lahev.');
+    assert.match(html, /<h1 class="pp-h1" data-i18n="title">Three journeys\. One bottle\.<\/h1>/);
+    assert.match(html, /<p class="pp-product" data-testid="product-name">AYVO® Body Wash<\/p>/);
+    // No volume, scent, INCI, allergens or composition claims without the variant's documents.
+    assert.doesNotMatch(
+      `${html}\n${js}`,
+      /\d+\s?ml\b|INCI|ingredient|složení|allergen|alergen|parfum|fragrance|vůně|scent/i,
+    );
+  });
+
+  it('CO2e: "to be quantified with pilot data" — never a number; the method opens on request', () => {
+    const t = dictionary();
+    assert.equal(t.en.co2Pending, 'Impact to be quantified with pilot data');
+    assert.equal(t.cs.co2Pending, 'Dopad vyčíslíme s daty z pilotu');
+    const value = html.slice(
+      html.indexOf('data-i18n="co2Pending"'),
+      html.indexOf('<dd class="pp-method">'),
+    );
+    assert.doesNotMatch(value.replace(/<[^>]*>/g, '').replace(/^[^>]*>/, ''), /\d/);
+    // A closed <details> (no JavaScript needed) with the method and its sources.
+    assert.match(html, /<details class="pp-details" data-testid="impact-method">/);
+    assert.doesNotMatch(html, /<details[^>]*\sopen/);
+    assert.equal(t.en.methodTitle, 'How we calculate impact');
+    assert.equal(t.cs.methodTitle, 'Jak počítáme dopad');
+    assert.match(t.en.methodText, /original amenity system with AYVO's for the same amount/);
+    for (const part of [
+      'bottle and pump once',
+      'washing',
+      'refill packaging',
+      'and back',
+      'end of life',
+    ])
+      assert.ok(t.en.methodText.includes(part), part);
+    assert.ok(
+      html.includes(
+        'href="https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products"',
+      ),
+    );
+    assert.ok(
+      html.includes('href="https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf"'),
+    );
+    assert.match(t.en.methodStudyNote, /values are not transferred to AYVO/);
+    assert.match(t.cs.methodStudyNote, /nepřenášíme/);
+  });
+
+  it('one generic bottle visual, no product photo pair, no SKU; no QR panel, history or steps', () => {
+    assert.equal(html.match(/<img\b/g).length, 2); // wordmark + the one bottle visual
+    assert.match(html, /src="\/demo\/ayvo-bottle-illustration\.svg"/);
+    assert.match(html, /not a specific product/);
+    const svg = readFileSync(join(site, 'demo', 'ayvo-bottle-illustration.svg'), 'utf8');
+    assert.doesNotMatch(svg, /<text|<image|href=/); // a drawing only: no label text, no photo
+    assert.doesNotMatch(html, /ayvo-bottles|\.webp|Shampoo|Hand Soap/);
+    assert.doesNotMatch(html, /ayvo-demo-qr|pp-history|pp-event|pp-step|Cycle 1/);
+  });
+
+  it('the demo QR files stay available separately (not on the screen)', () => {
+    for (const f of ['ayvo-demo-qr.png', 'ayvo-demo-qr.svg'])
+      assert.ok(readFileSync(join(site, 'demo', f)).length > 1000, f);
+  });
+
+  it('no real identifiers, tokens, people, partners or unbacked claims', () => {
+    const text = `${html}\n${js}`;
+    assert.doesNotMatch(
+      text,
+      /AYV-[BC]-\d|HT-\d|\/q\/|qr\.ayvo\.co|(?<![\w-])[A-Za-z0-9_-]{22}(?![\w-])/,
+    );
+    assert.doesNotMatch(text, /carbon|uhlík|waste saved|ušetř|\d+\s?ml\b|partner|radisson/i);
+    assert.doesNotMatch(text, /\d+(?:[.,]\d+)?\s?(?:k?g|t)\s?CO/i);
+  });
+
+  it('English and Czech have the same keys; every data-i18n key exists', () => {
+    const t = dictionary();
+    assert.deepEqual(Object.keys(t.cs).sort(), Object.keys(t.en).sort());
+    const keys = [...html.matchAll(/data-i18n(?:-alt|-label)?="([^"]+)"/g)].map((m) => m[1]);
+    for (const k of keys) assert.ok(k in t.en, k);
+    assert.equal(t.en.flag, 'Example');
+  });
+});

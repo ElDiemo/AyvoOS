@@ -1,0 +1,317 @@
+/*
+ * AYVO digital bottle passport — illustrative demo (/demo/). Its own styles, no font files, no
+ * external requests. It reproduces the real public passport (apps/web
+ * components/passport/bottle-passport.tsx, Tailwind) value for value — sizes, spacing, colours,
+ * system fonts, the 640 px breakpoint — so a guest sees one passport design. Only the demo flag
+ * and the value chips are demo-only.
+ */
+
+:root {
+  --pp-ink: #111;
+  --pp-black: #0f0f0f;
+  --pp-text: #2a2a2a;
+  --pp-muted: #6a6a6a;
+  --pp-gold: #b08d57; /* non-text accents and the demo chips' background (3.09:1 on white) */
+  --pp-gold-text: #7d5f30; /* small gold text: 5.91:1 on white */
+  --pp-line: #ededed;
+  --pp-rule: #e4e4e4;
+  --pp-card: #f6f6f6;
+  /* Tailwind's default font stacks (the passport uses font-sans / font-mono). */
+  --pp-sans:
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --pp-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  --pp-serif:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body.pp {
+  margin: 0;
+  font-family: var(--pp-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pp-text);
+  background: #fff;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+p,
+h1,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pp-gold);
+  outline-offset: 2px;
+}
+
+/* Demo only: a small, quiet "Example" label above the passport. */
+.pp-example {
+  padding: 6px 16px 0;
+  color: var(--pp-muted);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---- The passport (= bottle-passport.tsx) ------------------------------------------------- */
+
+.pp-passport {
+  min-height: 100vh;
+}
+
+.pp-wrap {
+  width: 100%;
+  max-width: 576px; /* max-w-xl */
+  margin: 0 auto;
+  padding: 24px 16px 40px; /* pt-6 px-4 pb-10 */
+}
+
+.pp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pp-brand {
+  display: inline-flex;
+}
+
+.pp-wordmark {
+  display: block;
+  width: auto;
+  height: 28px; /* h-7 */
+}
+
+.pp-langs {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--pp-line);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.pp-lang {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pp-muted);
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pp-lang:hover {
+  color: var(--pp-ink);
+}
+
+.pp-lang[aria-pressed='true'] {
+  background: var(--pp-ink);
+  color: #fff;
+}
+
+.pp-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  margin-top: 32px; /* mt-8 */
+}
+
+.pp-visual {
+  text-align: center;
+}
+
+.pp-visual-img {
+  display: block;
+  width: auto;
+  height: 128px; /* h-32 */
+  margin: 0 auto;
+}
+
+.pp-visual-caption {
+  margin-top: 6px;
+  color: var(--pp-muted);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pp-kicker {
+  color: var(--pp-gold-text);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.pp-product {
+  margin-top: 6px;
+  color: var(--pp-ink);
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.pp-h1 {
+  margin-top: 10px;
+  color: var(--pp-black);
+  font-family: var(--pp-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.pp-card {
+  margin-top: 32px;
+  padding: 24px 20px;
+  border-radius: 16px;
+  background: var(--pp-card);
+}
+
+.pp-card-label {
+  color: var(--pp-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.pp-count {
+  margin-top: 4px;
+  color: var(--pp-ink);
+  font-family: var(--pp-serif);
+  font-size: 60px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-facts {
+  margin-top: 24px;
+}
+
+.pp-fact {
+  padding: 14px 0;
+  border-top: 1px solid var(--pp-rule);
+}
+
+.pp-fact:last-child {
+  padding-bottom: 0;
+}
+
+.pp-fact dt {
+  color: var(--pp-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.pp-fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 2px;
+  color: var(--pp-ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+/* A value that is not available: the same muted look on the demo and the real passport. */
+.pp-unavailable {
+  color: var(--pp-muted);
+  font-weight: 400;
+}
+
+.pp-code {
+  font-family: var(--pp-mono);
+  font-weight: 400;
+}
+
+/* "How we calculate impact": closed by default, works without JavaScript. */
+.pp-method {
+  display: block;
+  margin-top: 8px;
+}
+
+.pp-details {
+  color: var(--pp-text);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.pp-details summary {
+  min-height: 32px;
+  color: var(--pp-gold-text); /* 5.47:1 on the card */
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pp-details p {
+  margin-top: 8px;
+}
+
+.pp-details a {
+  color: var(--pp-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .pp-wrap {
+    padding: 40px 24px 56px; /* sm:pt-10 sm:px-6 sm:pb-14 */
+  }
+
+  .pp-hero {
+    gap: 32px;
+    margin-top: 48px; /* sm:mt-12 */
+  }
+
+  .pp-visual-img {
+    height: 160px; /* sm:h-40 */
+  }
+
+  .pp-h1 {
+    font-size: 44px;
+  }
+
+  .pp-product {
+    font-size: 26px;
+  }
+
+  .pp-card {
+    padding: 32px;
+  }
+}
