@@ -161,10 +161,20 @@ for (const width of [320, 390, 1440] as const) {
   }
 }
 
-test('any other or no browser language is English; the switch changes the text in place', async ({
+test('an unsupported or no browser language is English; German is German; the select switches in place', async ({
   browser,
 }) => {
-  for (const header of ['de-DE,de;q=0.9', 'sk', undefined]) {
+  {
+    const { context, page } = await visitor(browser, 'de-DE,de;q=0.9');
+    try {
+      await page.goto(urls[0]!);
+      await expect(page.getByTestId('bottle-passport')).toHaveAttribute('lang', 'de');
+      await expect(page.getByText('Abgeschlossene Mehrwegzyklen')).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  }
+  for (const header of ['hu-HU,hu;q=0.9', 'sk', undefined]) {
     const { context, page } = await visitor(browser, header);
     try {
       await page.goto(urls[0]!);
@@ -173,7 +183,7 @@ test('any other or no browser language is English; the switch changes the text i
       await context.close();
     }
   }
-  const { context, page } = await visitor(browser, 'de-DE,de;q=0.9');
+  const { context, page } = await visitor(browser, 'hu-HU,hu;q=0.9');
   try {
     const documents: string[] = [];
     page.on('request', (r) => {
@@ -182,13 +192,21 @@ test('any other or no browser language is English; the switch changes the text i
     await page.goto(urls[0]!);
     await expect(page.getByTestId('reuse-cycles')).toBeVisible();
     const before = documents.length;
-    const group = page.getByRole('group', { name: 'Language' });
-    await group.getByRole('button', { name: 'CZ' }).click();
+    const select = page.getByTestId('language-switch');
+    await expect(select.locator('option')).toHaveCount(13);
+    await select.selectOption('cs');
     await expectLanguage(page, CS, 'cs');
-    await expect(
-      page.getByRole('group', { name: 'Jazyk' }).getByRole('button', { name: 'CZ' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('group', { name: 'Jazyk' }).getByRole('button', { name: 'EN' }).click();
+    await expect(page.getByRole('combobox', { name: 'Jazyk' })).toHaveValue('cs');
+    for (const [lang, label] of [
+      ['fr', 'Cycles de réutilisation terminés'],
+      ['nb', 'Fullførte gjenbrukssykluser'],
+      ['fi', 'Päättyneet uudelleenkäyttökierrot'],
+    ] as const) {
+      await select.selectOption(lang);
+      await expect(page.getByTestId('bottle-passport')).toHaveAttribute('lang', lang);
+      await expect(page.getByText(label)).toBeVisible();
+    }
+    await select.selectOption('en');
     await expectLanguage(page, EN, 'en');
     // No page load, no request that could write, no query string, no cookie.
     expect(documents.length).toBe(before);

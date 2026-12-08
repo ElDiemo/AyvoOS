@@ -3,6 +3,7 @@
 import type { PublicBottlePassport } from '@ayvo/types';
 import { useState } from 'react';
 import {
+  LANGUAGE_LABELS,
   METHOD_SOURCES,
   PASSPORT_LANGUAGES,
   type PassportLanguage,
@@ -53,7 +54,8 @@ function Fact({
  * completed reuse cycles and the product's catalogue name; a product photo only for an approved
  * product (product-visuals.ts), else the generic illustration. The last status, hotel and CO2e are
  * not part of the public contract: "not available yet" / "to be measured in the pilot". The
- * language switch changes the text in place — no query string, cookie or navigation (ADR 0035).
+ * language select (13 European languages) changes the text in place — no query string, cookie or
+ * navigation (ADR 0035).
  */
 export function BottlePassport({
   passport,
@@ -97,27 +99,29 @@ export function BottlePassport({
             height={30}
             className="h-8 w-auto min-[560px]:h-10"
           />
-          <div
-            role="group"
-            aria-label={t.languageSwitch}
-            className="flex rounded-full border border-[#dccbb0] bg-white p-[3px] text-[13px] leading-4 font-semibold"
-            data-testid="language-switch"
-          >
-            {PASSPORT_LANGUAGES.map((code) => (
-              <button
-                key={code}
-                type="button"
-                lang={code}
-                aria-pressed={language === code}
-                onClick={() => setLanguage(code)}
-                className={`min-h-9 min-w-[46px] rounded-full px-3 tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b08d57] ${
-                  language === code ? 'bg-[#111] text-white' : 'text-[#2a2a2a]'
-                }`}
-              >
-                {code === 'cs' ? 'CZ' : 'EN'}
-              </button>
-            ))}
-          </div>
+          {/* 13 European languages: a compact native select in the pill style of the design. */}
+          <label className="relative inline-flex">
+            <span className="sr-only">{t.languageSwitch}</span>
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as PassportLanguage)}
+              className="min-h-9 cursor-pointer appearance-none rounded-full border border-[#dccbb0] bg-white py-1.5 pr-8 pl-3.5 text-[13px] leading-4 font-semibold tracking-[0.06em] text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b08d57]"
+              data-testid="language-switch"
+            >
+              {PASSPORT_LANGUAGES.map((code) => (
+                <option key={code} value={code} lang={code}>
+                  {LANGUAGE_LABELS[code].code} · {LANGUAGE_LABELS[code].name}
+                </option>
+              ))}
+            </select>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 10 6"
+              className="pointer-events-none absolute top-1/2 right-3 h-1.5 w-2.5 -translate-y-1/2 fill-[#111]"
+            >
+              <path d="M0 0h10L5 6z" />
+            </svg>
+          </label>
         </header>
 
         <section className="grid grid-cols-[42%_minmax(0,1fr)] gap-x-4 gap-y-4 pr-[18px] [grid-template-areas:'photo_head''invite_invite'] min-[560px]:gap-x-[26px] min-[560px]:gap-y-3.5 min-[560px]:pr-7 min-[560px]:[grid-template-areas:'photo_head''photo_invite']">
