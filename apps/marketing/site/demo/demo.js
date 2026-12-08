@@ -1,86 +1,45 @@
 // AYVO digital bottle passport — illustrative demo (/demo/). Progressive enhancement only: the
-// page is complete in English without it. The language is chosen from the browser's preferred
+// page is complete in English without it. The passport texts are those of the real public
+// passport (apps/web components/passport/passport-texts.ts). The language is chosen from the browser's preferred
 // languages (Czech → Czech, anything else → English) and can be switched by hand. Nothing is
 // stored, sent or tracked.
 (() => {
   const TEXT = {
     en: {
-      flag: 'Illustrative demo data',
+      // The labels are the real passport's (apps/web components/passport/passport-texts.ts).
       language: 'Language',
-      photoAlt: 'Product photo: AYVO Shampoo and AYVO Body Wash bottles in a wall holder',
-      kicker: 'Digital bottle passport',
+      eyebrow: 'Reusable AYVO bottle',
       title: 'This bottle has a story.',
-      lead: 'This bottle is not thrown away. After use it travels back to AYVO, is identified, washed and filled again for its next stay.',
+      visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
+      visualCaption: 'Illustration',
       counter: 'Completed reuse cycles',
-      counterNote:
-        'A cycle counts only when the returned bottle has been individually identified by AYVO.',
-      stepsTitle: 'One cycle, four steps',
-      step1: 'Filled',
-      step2: 'Delivered to the hotel',
-      step3: 'Returned & identified',
-      step4: 'Washed & refilled',
-      historyTitle: "This bottle's history",
-      historyNote: 'Illustrative demo data, based on a synthetic test run — not a real bottle.',
-      evStart: 'Labelled and placed into a crate',
-      cycle1: 'Cycle 1',
-      cycle2: 'Cycle 2',
-      cycle3: 'Cycle 3',
-      evFilled: 'Filled',
-      evDelivered: 'Delivered to the hotel',
-      evReturned: 'Returned & identified — cycle completed',
-      evWashed: 'Washed and placed into a crate again',
-      evNext: 'Waiting to be washed',
-      historyScope:
-        "The three cycles and this timeline are an illustrative extension for the demo. A real public passport shows the bottle's real number of completed cycles and its code, as today's passport allows.",
-      qrTitle: 'QR code of this demo',
-      qrAlt: 'QR code that opens https://ayvo.co/demo/',
-      qrNote:
-        'Opens this demo page, ayvo.co/demo/ — not the passport of a real bottle. The code printed on the label in the product photo is part of the photo only.',
-      qrPng: 'Download PNG',
-      qrSvg: 'Download SVG',
-      aboutTitle: 'About this demo',
-      about:
-        'Every real AYVO bottle has its own QR code that opens its own passport. This page only shows how a passport looks. Its data are illustrative and belong to no real bottle, hotel or guest.',
-      home: 'ayvo.co',
+      statusLabel: 'Last confirmed status',
+      placeLabel: 'Last confirmed hotel',
+      co2Label: 'Estimated CO₂e saving',
+      codeLabel: 'Bottle code',
+      unavailable: 'Not available yet',
+      // Demo only: the flag, the marked illustrative values.
+      flag: 'Illustrative demo data',
+      statusValue: 'In a hotel',
+      demoChip: 'Demo',
+      fictitiousChip: 'Fictitious',
     },
     cs: {
-      flag: 'Ilustrativní ukázková data',
       language: 'Jazyk',
-      photoAlt: 'Produktová fotografie: lahve AYVO Shampoo a AYVO Body Wash v nástěnném držáku',
-      kicker: 'Digitální pas lahve',
+      eyebrow: 'Vratná lahev AYVO',
       title: 'Tahle lahev má svůj příběh.',
-      lead: 'Tahle lahev nekončí v odpadu. Po použití se vrací do AYVO, kde ji jednotlivě identifikujeme, umyjeme a znovu naplníme pro další pobyt.',
+      visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
+      visualCaption: 'Ilustrace',
       counter: 'Dokončené cykly použití',
-      counterNote: 'Cyklus se započítá, až když AYVO vrácenou lahev jednotlivě identifikuje.',
-      stepsTitle: 'Jeden cyklus, čtyři kroky',
-      step1: 'Naplněna',
-      step2: 'Doručena do hotelu',
-      step3: 'Vrácena a identifikována',
-      step4: 'Umyta a znovu naplněna',
-      historyTitle: 'Historie této lahve',
-      historyNote:
-        'Ilustrativní ukázková data ze syntetického testovacího průchodu – nejde o skutečnou lahev.',
-      evStart: 'Označena etiketou a vložena do bedny',
-      cycle1: 'Cyklus 1',
-      cycle2: 'Cyklus 2',
-      cycle3: 'Cyklus 3',
-      evFilled: 'Naplněna',
-      evDelivered: 'Doručena do hotelu',
-      evReturned: 'Vrácena a identifikována – cyklus dokončen',
-      evWashed: 'Umyta a znovu vložena do bedny',
-      evNext: 'Čeká na umytí',
-      historyScope:
-        'Tři cykly a tato časová osa jsou ilustrativní rozšíření pro ukázku. Skutečný veřejný pas ukáže skutečný počet dokončených cyklů a kód lahve, jak to dnešní pas umožňuje.',
-      qrTitle: 'QR kód této ukázky',
-      qrAlt: 'QR kód, který otevře https://ayvo.co/demo/',
-      qrNote:
-        'Otevře tuto ukázkovou stránku ayvo.co/demo/ – nejde o pas skutečné lahve. Kód vytištěný na etiketě na fotografii je jen součástí fotografie.',
-      qrPng: 'Stáhnout PNG',
-      qrSvg: 'Stáhnout SVG',
-      aboutTitle: 'O této ukázce',
-      about:
-        'Každá skutečná lahev AYVO má vlastní QR kód, který otevře její vlastní pas. Tato stránka jen ukazuje, jak pas vypadá. Její údaje jsou ilustrativní a nepatří žádné skutečné lahvi, hotelu ani hostovi.',
-      home: 'ayvo.co',
+      statusLabel: 'Poslední potvrzený stav',
+      placeLabel: 'Poslední potvrzený hotel',
+      co2Label: 'Odhad úspory CO₂e',
+      codeLabel: 'Kód lahve',
+      unavailable: 'Zatím nedostupné',
+      flag: 'Ilustrativní ukázková data',
+      statusValue: 'V hotelu',
+      demoChip: 'Ukázka',
+      fictitiousChip: 'Fiktivní',
     },
   };
 

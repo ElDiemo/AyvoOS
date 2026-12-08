@@ -28,12 +28,18 @@ const LANGS = [
     lang: 'en',
     title: 'This bottle has a story.',
     flag: 'Illustrative demo data',
+    statusLabel: 'Last confirmed status',
+    status: 'In a hotel',
+    unavailable: 'Not available yet',
   },
   {
     locale: 'cs-CZ',
     lang: 'cs',
     title: 'Tahle lahev má svůj příběh.',
     flag: 'Ilustrativní ukázková data',
+    statusLabel: 'Poslední potvrzený stav',
+    status: 'V hotelu',
+    unavailable: 'Zatím nedostupné',
   },
 ];
 
@@ -41,7 +47,7 @@ for (const width of [1440, 390, 320]) {
   for (const l of LANGS) {
     test.describe(`${l.locale} at ${width}px`, () => {
       test.use({ locale: l.locale });
-      test('/demo/: chosen language, demo marking, 3 cycles, photo, no foreign requests', async ({
+      test('/demo/: one compact passport screen, marked values, no foreign requests', async ({
         page,
       }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -49,27 +55,36 @@ for (const width of [1440, 390, 320]) {
         expect(res.status()).toBe(200);
         await expect(page.locator('html')).toHaveAttribute('lang', l.lang);
         await expect(page.locator('h1')).toHaveText(l.title);
-        await expect(page.locator('.pp-demo-flag')).toHaveText(l.flag);
-        await expect(page.locator('.pp-demo-flag')).toBeVisible();
-        await expect(page.locator('.pp-count')).toHaveText('3');
-        await expect(page.locator('.pp-event-count')).toHaveCount(3);
-        await expect(page.locator('.pp-step')).toHaveCount(4);
-        await expect
-          .poll(() => page.$eval('.pp-photo-img', (i) => i.complete && i.naturalWidth > 0))
-          .toBe(true);
-        // The demo's own QR is on the page, loaded, with both downloads.
-        await expect
-          .poll(() => page.$eval('.pp-qr-img', (i) => i.complete && i.naturalWidth > 0))
-          .toBe(true);
-        for (const href of ['/demo/ayvo-demo-qr.png', '/demo/ayvo-demo-qr.svg'])
-          expect((await page.request.get(href)).status(), href).toBe(200);
-        await expect(page.locator('[data-i18n="historyScope"]')).toBeVisible();
-        // Contrast: dark text on the gold flag, darker gold for small text on white.
-        expect(await page.$eval('.pp-demo-flag', (e) => getComputedStyle(e).color)).toBe(
-          'rgb(17, 17, 17)',
+        await expect(page.getByTestId('demo-flag')).toHaveText(l.flag);
+        await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
+        await expect(page.getByTestId('fact-status').locator('dt')).toHaveText(l.statusLabel);
+        await expect(page.getByTestId('fact-status').locator('dd')).toContainText(l.status);
+        await expect(page.getByTestId('fact-place').locator('dd')).toContainText(
+          'Hotel Aurora Demo',
         );
-        expect(await page.$eval('.pp-kicker', (e) => getComputedStyle(e).color)).toBe(
-          'rgb(122, 92, 46)',
+        await expect(page.getByTestId('fact-co2e').locator('dd')).toHaveText(l.unavailable);
+        await expect(page.getByTestId('bottle-code')).toHaveText('AYV-B-DEMO');
+        // Status, hotel and code each carry a visible demo / fictitious chip; CO2e none.
+        await expect(page.locator('.pp-demo-chip')).toHaveCount(3);
+        for (const chip of await page.locator('.pp-demo-chip').all())
+          await expect(chip).toBeVisible();
+        await expect
+          .poll(() =>
+            page.$eval('[data-testid="bottle-visual"]', (i) => i.complete && i.naturalWidth > 0),
+          )
+          .toBe(true);
+        // One compact screen: on a phone the whole passport fits a 390 × 900 viewport.
+        if (width === 390) {
+          const bottom = await page.$eval('.pp-card', (e) => e.getBoundingClientRect().bottom);
+          expect(bottom).toBeLessThanOrEqual(900);
+        }
+        // Colours of the real passport (and dark text on the demo gold).
+        const colour = (sel) => page.$eval(sel, (e) => getComputedStyle(e).color);
+        expect(await colour('.pp-kicker')).toBe('rgb(125, 95, 48)');
+        expect(await colour('.pp-unavailable')).toBe('rgb(106, 106, 106)');
+        expect(await colour('.pp-demo-flag')).toBe('rgb(17, 17, 17)');
+        expect(await page.$eval('.pp-card', (e) => getComputedStyle(e).backgroundColor)).toBe(
+          'rgb(246, 246, 246)',
         );
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -86,6 +101,11 @@ for (const width of [1440, 390, 320]) {
     });
   }
 }
+
+test('the demo QR files are served separately (not on the screen)', async ({ page }) => {
+  for (const href of ['/demo/ayvo-demo-qr.png', '/demo/ayvo-demo-qr.svg'])
+    expect((await page.request.get(href)).status(), href).toBe(200);
+});
 
 test.describe('language fallback and switch', () => {
   test.use({ locale: 'de-DE' });
@@ -114,7 +134,8 @@ test.describe('without JavaScript', () => {
     const res = await page.goto('/demo/');
     expect(res.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText('This bottle has a story.');
-    await expect(page.locator('.pp-demo-flag')).toHaveText('Illustrative demo data');
+    await expect(page.getByTestId('demo-flag')).toHaveText('Illustrative demo data');
+    await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
   });
 });
 
