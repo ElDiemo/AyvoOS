@@ -264,7 +264,24 @@ test('the header: low (46-50 px), one line from 320 px, a larger logo that links
       }
     }
   }
-  // The menu opens the 13 languages (in the viewport at 320 px), the current one marked.
+  // The menu opens the 13 languages in one column — at 1440 and at 320 px — every label whole,
+  // none overlapping (the 2-column grid collapsed in Safari, 2026-12-08).
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/fr/');
+    await page.locator('header summary.ayvo-langmenu-btn').click();
+    const boxes = [];
+    for (const link of await page.locator('header .ayvo-langmenu-list a.ayvo-lang').all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      expect(await link.evaluate((a) => a.scrollWidth <= a.clientWidth + 1)).toBe(true);
+      boxes.push(await link.boundingBox());
+    }
+    expect(boxes).toHaveLength(13);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height - 1);
+      expect(Math.abs(boxes[i].x - boxes[0].x)).toBeLessThan(1);
+    }
+  }
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/cz/');
   await expect(page.locator('header summary.ayvo-langmenu-btn')).toContainText('CZ');
