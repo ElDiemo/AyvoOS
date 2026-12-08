@@ -77,7 +77,7 @@ async function expectLanguage(page: Page, texts: typeof EN, lang: 'en' | 'cs') {
   for (const id of ['fact-status', 'fact-place'])
     await expect(page.getByTestId(id).locator('dd')).toHaveText(texts.unavailable);
   // CO2e: no figure — "to be quantified", with the method closed until opened.
-  await expect(page.getByTestId('fact-co2e').locator('dd').first()).toHaveText(texts.co2);
+  await expect(page.getByTestId('fact-co2e').locator('dd span').first()).toHaveText(texts.co2);
   await expect(page.getByTestId('impact-method').locator('summary')).toHaveText(texts.method);
 }
 
@@ -111,14 +111,29 @@ for (const width of [320, 390, 1440] as const) {
         );
         // Small gold text in the darker, AA-compliant gold (#7d5f30), not the marketing #b08d57.
         await expect(page.getByTestId('passport-kicker')).toHaveCSS('color', 'rgb(125, 95, 48)');
-        await expect(page.getByTestId('fact-status').locator('dd span')).toHaveCSS(
-          'color',
-          'rgb(106, 106, 106)',
+        // The approved design (= https://ayvo.co/demo/): the whole passport in a thin gold line
+        // on cream, the gold band, bold values on the card.
+        await expect(page.getByTestId('bottle-passport')).toHaveCSS(
+          'border-top-color',
+          'rgb(220, 203, 176)',
         );
-        await expect(page.getByTestId('fact-co2e').locator('dd').first()).toHaveCSS(
-          'color',
-          'rgb(106, 106, 106)',
+        await expect(page.getByTestId('bottle-passport')).toHaveCSS(
+          'background-color',
+          'rgb(252, 249, 244)',
         );
+        await expect(page.getByTestId('passport-band')).toHaveCSS(
+          'background-color',
+          'rgb(205, 182, 142)',
+        );
+        await expect(page.getByTestId('fact-status').locator('dd')).toHaveCSS(
+          'color',
+          'rgb(17, 17, 17)',
+        );
+        // The photo panel and the method link are never cut off.
+        const box = (await page.getByTestId('bottle-visual').boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        await expect(page.getByTestId('impact-method').locator('summary')).toBeVisible();
         await expect(page.getByTestId('bottle-visual')).toBeVisible();
         await noOverflow(page);
         await page.screenshot({ path: `${SHOTS}/passport-${width}-${lang}.png`, fullPage: true });

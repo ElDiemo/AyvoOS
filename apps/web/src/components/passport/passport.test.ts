@@ -99,11 +99,10 @@ describe('BottlePassport', () => {
     expect(row('fact-status')).toBe('Last confirmed statusNot available yet');
     expect(row('fact-place')).toBe('Last confirmed hotelNot available yet');
     const co2 = row('fact-co2e');
-    expect(co2.startsWith('CO₂e comparisonTo be measured in the pilot')).toBe(true);
-    expect(co2).toContain('How we calculate impact');
-    // No figure anywhere in the row (entities decoded first).
-    expect(co2.replace(/&#x27;/g, "'")).not.toMatch(/\d/);
-    // The method is closed by default.
+    expect(co2).toBe('CO₂e comparisonTo be measured in the pilotPackaging · Washing · Transport');
+    expect(co2).not.toMatch(/\d/);
+    // The method link under the rows: closed by default.
+    expect(html).toContain('How we calculate impact');
     expect(html).toMatch(/<details class="[^"]*" data-testid="impact-method">/);
     expect(html).not.toMatch(/<details[^>]*\sopen/);
   });
@@ -142,7 +141,7 @@ describe('BottlePassport', () => {
     expect(html).toContain('data-testid="bottle-frame"');
     if (photo) {
       expect(html).toContain('src="/_next/static/media/ayvo-hair-body-wash.0000.webp"');
-      expect(html).toContain('data-testid="bottle-volume">330 ml</figcaption>');
+      expect(html).toContain('data-testid="bottle-volume">330 ml</p>');
     } else {
       // Another or unknown product: the illustration, no photo of another variant, no volume.
       expect(html).toContain('src="/_next/static/media/ayvo-bottle-illustration.0000.svg"');
@@ -188,14 +187,14 @@ describe('BottlePassport', () => {
     const PASSPORT_STRUCTURE = [
       'language-switch',
       'bottle-visual',
-      'passport-kicker',
+      'product-name',
       'passport-invite',
       'reuse-cycles',
       'fact-status',
       'fact-place',
       'fact-co2e',
-      'impact-method',
       'fact-code',
+      'impact-method',
     ];
     const PASSPORT_LABELS = {
       en: {
@@ -217,7 +216,7 @@ describe('BottlePassport', () => {
         unavailable: 'Zatím nedostupné',
       },
     };
-    const html = render(3, 'en');
+    const html = render(3, 'en', 'AYVO® Hair & Body Wash');
     const ids = [...html.matchAll(/data-testid="([^"]+)"/g)]
       .map((m) => m[1]!)
       .filter((id) => PASSPORT_STRUCTURE.includes(id));
