@@ -2,6 +2,7 @@ import 'server-only';
 import {
   portalContractSchema,
   portalDeliveriesSchema,
+  portalEsgSchema,
   portalHotelProfileSchema,
   portalHotelSchema,
   portalInvoicePageSchema,
@@ -53,3 +54,12 @@ export const myInvoices = (session: string, page: number) =>
   });
 export const myInvoice = (session: string, id: string) =>
   contractJson('finance', `invoices/${encodeURIComponent(id)}`, portalInvoiceSchema, { session });
+
+/** ESG of ONE named grant of the session and one period (the core checks the grant each time). */
+export const myEsg = (session: string, grantId: string, from: string, to: string) =>
+  contractJson(
+    'core',
+    `esg?grantId=${encodeURIComponent(grantId)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+    portalEsgSchema,
+    { session },
+  );

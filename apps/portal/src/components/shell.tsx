@@ -14,11 +14,11 @@ export function Shell({
   children,
 }: {
   user: { displayName: string; email: string };
-  active: 'hotels' | 'deliveries' | 'contracts' | 'invoices';
+  active: 'hotels' | 'deliveries' | 'contracts' | 'invoices' | 'esg';
   testInvoices?: boolean;
   children: React.ReactNode;
 }) {
-  const link = (href: string, key: 'hotels' | 'deliveries' | 'contracts' | 'invoices') => (
+  const link = (href: string, key: 'hotels' | 'deliveries' | 'contracts' | 'invoices' | 'esg') => (
     <Link
       href={href}
       aria-current={active === key ? 'page' : undefined}
@@ -50,11 +50,15 @@ export function Shell({
             <LogoutButton />
           </div>
         </div>
-        <nav aria-label={cs.nav.label} className="mx-auto mt-2 flex max-w-5xl gap-6 px-4">
+        <nav
+          aria-label={cs.nav.label}
+          className="mx-auto mt-2 flex max-w-5xl gap-x-6 overflow-x-auto px-4"
+        >
           {link('/', 'hotels')}
           {link('/deliveries', 'deliveries')}
           {link('/contracts', 'contracts')}
           {link('/invoices', 'invoices')}
+          {link('/esg', 'esg')}
         </nav>
       </header>
       {testInvoices && (

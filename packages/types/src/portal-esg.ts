@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * DRAFT for review — not routed, not exported to clients yet. The hotel portal's ESG read model
+ * DRAFT for review — routed as GET /api/portal/esg (portal-web only). The hotel portal's ESG read model
  * (handover PORTAL-AUDIT-ESG-20261207 §4): figures assignable to a hotel from recorded sources
  * only, always with their source and coverage.
  *
@@ -42,8 +42,11 @@ export const portalEsgWindowSchema = z.object({
 });
 
 export const portalEsgLiquidSchema = z.object({
-  /** Litres from the FILL ledger, only of units with an exact SI factor (ml, l). */
-  litres: decimal,
+  /**
+   * Litres from the FILL ledger, only of units with an exact SI factor (ml, l). `null` = not
+   * available: bottles were delivered but none has documented litres — never shown as 0.
+   */
+  litres: decimal.nullable(),
   /** Occurrences whose FILL entries were converted into `litres`. */
   occurrences: z.int().min(0),
   /** FILL entries in a volume unit without an exact factor: shown per unit, never converted. */
@@ -56,47 +59,47 @@ const exclusionsSchema = z.array(
   z.object({ reason: portalEsgExclusionSchema, occurrences: z.int().min(0) }),
 );
 
-export const portalEsgHotelSchema = z.object({
-  hotelId: z.uuid(),
-  name: z.string(),
-  /**
-   * NOT_OPERATIONAL: INVOICES only, or operations ended / fenced today — no window and no figures
-   * at all (not even counts of excluded history), and never part of the total.
-   */
-  status: z.enum(['INCLUDED', 'NOT_OPERATIONAL']),
-  window: portalEsgWindowSchema.nullable(),
+/** The figures of one hotel, or the sum of the grant's included hotels, for the period. */
+export const portalEsgFiguresSchema = z.object({
   /** Occurrences delivered (carrier's delivery event of the crate's own parcel) in the period. */
   delivered: z.object({ crates: z.int().min(0), occurrences: z.int().min(0) }),
   /** Delivered liquid of those occurrences; coverage = occurrences with a FILL ledger entry. */
   deliveredLiquid: portalEsgLiquidSchema.extend({
+    /** Delivered occurrences without a FILL entry in their delivered cycle (e.g. repacked after filling). */
     withoutFillLedger: z.int().min(0),
   }),
-  /** SORTED events dated in the period (Prague), of occurrences delivered inside the window. */
+  /** SORTED events dated in the period (Prague) and by asOf, inside the window, after the delivery. */
   completedCyclesInPeriod: z.int().min(0),
   /**
-   * The delivered cohort of the period: how many of its occurrences have a SORTED so far (asOf).
-   * Never a rate: the cohort may still be returning.
+   * The delivered cohort of the period: how many of its occurrences have a SORTED so far — by asOf,
+   * inside the window. Never a rate: the cohort may still be returning.
    */
   cohortReturnedSoFar: z.object({ returned: z.int().min(0), delivered: z.int().min(0) }),
   /** Coverage: occurrences delivered in the period that are NOT counted, by reason. */
   excluded: exclusionsSchema,
 });
 
+export const portalEsgHotelSchema = z.object({
+  hotelId: z.uuid(),
+  name: z.string(),
+  /**
+   * Only hotels the grant opens for OPERATIONS are listed (an INVOICES-only hotel is not part of
+   * ESG at all). NOT_OPERATIONAL: operations ended or fenced today — no window and no figures
+   * (`figures: null`, "not available"), never part of the total.
+   */
+  status: z.enum(['INCLUDED', 'NOT_OPERATIONAL']),
+  window: portalEsgWindowSchema.nullable(),
+  figures: portalEsgFiguresSchema.nullable(),
+});
+
 /**
- * The sum over the INCLUDED hotels of the ONE named grant (never across grants or payers). The same
- * figures and coverage as a hotel, plus how many of the grant's hotels are in the sum.
+ * The sum over the INCLUDED hotels of the ONE named grant (never across grants or payers), plus how
+ * many of the grant's hotels are in it. No included hotel = `figures: null` (not zeros).
  */
-export const portalEsgTotalSchema = portalEsgHotelSchema
-  .pick({
-    delivered: true,
-    deliveredLiquid: true,
-    completedCyclesInPeriod: true,
-    cohortReturnedSoFar: true,
-    excluded: true,
-  })
-  .extend({
-    hotels: z.object({ included: z.int().min(0), notOperational: z.int().min(0) }),
-  });
+export const portalEsgTotalSchema = z.object({
+  hotels: z.object({ included: z.int().min(0), notOperational: z.int().min(0) }),
+  figures: portalEsgFiguresSchema.nullable(),
+});
 
 export const portalEsgSchema = z.object({
   grantId: z.uuid(),
@@ -115,4 +118,5 @@ export const portalEsgSchema = z.object({
 });
 export type PortalEsg = z.infer<typeof portalEsgSchema>;
 export type PortalEsgHotel = z.infer<typeof portalEsgHotelSchema>;
+export type PortalEsgFigures = z.infer<typeof portalEsgFiguresSchema>;
 export type PortalEsgTotal = z.infer<typeof portalEsgTotalSchema>;

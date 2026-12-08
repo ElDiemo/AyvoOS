@@ -79,8 +79,8 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     await api.scanCrate(r.code, crate.crateUrl).expect(200);
     for (const url of crate.bottleUrls) await api.scanBottle(r.code, url, 'GOOD').expect(200);
   }
-  const fig = (w: EsgWindow, from: string, to = from) =>
-    esgFigures(t.prisma, [w], { from, to }).then((x) => x[0]!);
+  const fig = (w: EsgWindow, from: string, to = from, asOf?: Date) =>
+    esgFigures(t.prisma, [w], { from, to }, asOf).then((x) => x[0]!.figures!);
   const portalUser = (tag: string) =>
     t.prisma.user.create({
       data: {
@@ -212,6 +212,82 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     // Completed in the month of the return scans (now): c1 and c2, 4 SORTED — whatever cohort.
     const now = await fig(w, pragueToday().slice(0, 7));
     expect(now.completedCyclesInPeriod).toBe(4);
+
+    // asOf before the return scans: those SORTED do not exist yet for the report.
+    const beforeReturns = new Date(T_DEC_2);
+    beforeReturns.setUTCHours(beforeReturns.getUTCHours() + 1);
+    const novThen = await fig(w, '2026-11', '2026-11', beforeReturns);
+    expect(novThen.cohortReturnedSoFar).toEqual({ returned: 0, delivered: 2 });
+    // A window that ended before the returns (a fence or a payer change): delivered inside it, so
+    // counted as delivered — but the later SORTED is not this payer's, neither returned nor completed.
+    const ended: EsgWindow = { ...w, window: { from: ALL!.from, to: beforeReturns } };
+    const novEnded = await fig(ended, '2026-11');
+    expect(novEnded.delivered.occurrences).toBe(2);
+    expect(novEnded.cohortReturnedSoFar).toEqual({ returned: 0, delivered: 2 });
+    const nowEnded = await fig(ended, pragueToday().slice(0, 7));
+    expect(nowEnded.completedCyclesInPeriod).toBe(0);
+  });
+
+  it('Prague months across both DST changes: the local day of the delivery decides', async () => {
+    const hotel = await createHotel(t, { name: 'Hotel ESG letní čas (syntetický)' });
+    const w: EsgWindow = { hotelId: hotel.id, name: hotel.name, window: ALL };
+    const crates = [
+      await factory.make(),
+      await factory.make(),
+      await factory.make(),
+      await factory.make(),
+    ];
+    const o = await shipCrates(t, hotel.code, factory.kit.productCode, crates);
+    await pickUp(t, o);
+    // CEST (+2): 31. 3. 21:30 UTC = 23:30 March; 22:30 UTC = 1. 4. 00:30 April.
+    await deliverAt(o, '2026-03-31T21:30:00.000Z', [o.numbers[0]!]);
+    await deliverAt(o, '2026-03-31T22:30:00.000Z', [o.numbers[1]!]);
+    // CET (+1) after 25. 10.: 31. 10. 22:30 UTC = 23:30 October; 23:30 UTC = 1. 11. 00:30 November.
+    await deliverAt(o, '2026-10-31T22:30:00.000Z', [o.numbers[2]!]);
+    await deliverAt(o, '2026-10-31T23:30:00.000Z', [o.numbers[3]!]);
+    for (const m of ['2026-03', '2026-04', '2026-10', '2026-11'])
+      expect((await fig(w, m)).delivered, m).toEqual({ crates: 1, occurrences: 2 });
+    expect((await fig(w, '2026-03', '2026-11')).delivered).toEqual({ crates: 4, occurrences: 8 });
+  });
+
+  it('a filled bottle repacked into another crate: delivered, but its litres are not documented there', async () => {
+    const hotel = await createHotel(t, { name: 'Hotel ESG přebalení (syntetický)' });
+    const w: EsgWindow = { hotelId: hotel.id, name: hotel.name, window: ALL };
+    // Its own kit: one product, label design and recipe version for both crates (the shared
+    // factory's later refills may carry another snapshot).
+    const own = await crateFactory(t, { capacity: 2 });
+    // X: one filled + one empty bottle; Y: its filled bottle is taken out (its FILL stays in Y).
+    const x = await own.make('FILLING');
+    const y = await own.make('FILLING');
+    const code = async (id: string) =>
+      (await t.prisma.bottle.findUniqueOrThrow({ where: { id } })).code;
+    const emptyInX = await code(x.bottleIds[1]!);
+    const filledFromY = await code(y.bottleIds[0]!);
+    for (const [crate, action, bottle] of [
+      [x.crateCode, 'remove-bottle', emptyInX],
+      [y.crateCode, 'remove-bottle', filledFromY],
+      [x.crateCode, 'add-bottle', filledFromY], // REPACKED: a FILL correction across cycles
+    ] as const) {
+      const r = await correctCrate(t, crate, action, { bottle });
+      expect(r.status, `${action} ${JSON.stringify(r.body)}`).toBe(200);
+    }
+    const fs = await fillingSession(t, 'HAND_SOAP');
+    expect((await fillLoadCrate(t, fs, x.crateUrl)).status).toBe(200);
+    expect((await chooseLiquidLot(t, fs, await own.receiveLiquid())).status).toBe(200);
+    const done = await finishCrate(t, fs);
+    expect(done.status, JSON.stringify(done.body)).toBe(200);
+    const o = await shipCrates(t, hotel.code, own.kit.productCode, [x]);
+    await pickUp(t, o);
+    await deliverAt(o, T_DEC_2);
+    const dec = await fig(w, '2026-12');
+    expect(dec.delivered).toEqual({ crates: 1, occurrences: 2 });
+    // Only the bottle filled in X's own cycle is documented; the repacked one is coverage.
+    expect(dec.deliveredLiquid).toEqual({
+      litres: '0.33',
+      occurrences: 1,
+      unconverted: [],
+      withoutFillLedger: 1,
+    });
   });
 
   it('scope: exactly one grant of the user; a payer change of the same hotel releases no history across payers', async () => {
@@ -245,7 +321,7 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     const underA = (await esgWindows(t.prisma, user.id, gA))!;
     expect(underA.map((h) => h.window !== null)).toEqual([true]);
     const asA = (await esgFigures(t.prisma, underA, { from: '2026-01', to: '2030-12' }))[0]!;
-    expect(asA.delivered.occurrences).toBe(2);
+    expect(asA.figures!.delivered.occurrences).toBe(2);
 
     // The hotel moves to payer B: Finance fences A (last day yesterday), B's grant for the same
     // user and the same hotel.id.
@@ -265,10 +341,12 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     const afterA = (await esgWindows(t.prisma, user.id, gA))!;
     expect(afterA[0]!.window).toBeNull();
     const asAafter = (await esgFigures(t.prisma, afterA, { from: '2026-01', to: '2030-12' }))[0]!;
-    expect(asAafter.delivered.occurrences).toBe(0);
+    expect(asAafter.status).toBe('NOT_OPERATIONAL');
+    expect(asAafter.figures).toBeNull(); // not available — never zeros
     // B: only from B's grant on — A's delivery is not B's history.
     const underB = (await esgWindows(t.prisma, user.id, gB))!;
-    const asB = (await esgFigures(t.prisma, underB, { from: '2026-01', to: '2030-12' }))[0]!;
+    const asB = (await esgFigures(t.prisma, underB, { from: '2026-01', to: '2030-12' }))[0]!
+      .figures!;
     expect(asB.delivered.occurrences).toBe(0);
     expect(asB.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
     // A crate delivered after B's grant is B's.
@@ -281,7 +359,7 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
         from: '2026-01',
         to: '2030-12',
       })
-    )[0]!;
+    )[0]!.figures!;
     expect(asB2.delivered.occurrences).toBe(2);
     expect(asB2.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
 
@@ -329,25 +407,26 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     expect(
       byName.map((h) => [
         h.status,
-        h.delivered,
-        h.deliveredLiquid.litres,
-        h.completedCyclesInPeriod,
+        h.figures!.delivered,
+        h.figures!.deliveredLiquid.litres,
+        h.figures!.completedCyclesInPeriod,
       ]),
     ).toEqual([
       ['INCLUDED', { crates: 1, occurrences: 2 }, '0.66', 2],
       ['INCLUDED', { crates: 2, occurrences: 4 }, '1.32', 0],
-      // INVOICES only: no window, no figures, not even counts — and not in the sum.
-      ['NOT_OPERATIONAL', { crates: 0, occurrences: 0 }, '0', 0],
     ]);
-    expect(byName[2]!.window).toBeNull();
-    expect(byName[2]!.excluded).toEqual([]);
+    // INVOICES only: not part of ESG at all — not listed, no name, not counted anywhere.
+    expect(rA.hotels.map((h) => h.hotelId)).not.toContain(h3.id);
+    expect(JSON.stringify(rA)).not.toContain(h3.name);
     expect(rA.total).toEqual({
-      hotels: { included: 2, notOperational: 1 },
-      delivered: { crates: 3, occurrences: 6 },
-      deliveredLiquid: { litres: '1.98', occurrences: 6, unconverted: [], withoutFillLedger: 0 },
-      completedCyclesInPeriod: 2,
-      cohortReturnedSoFar: { returned: 2, delivered: 6 },
-      excluded: [],
+      hotels: { included: 2, notOperational: 0 },
+      figures: {
+        delivered: { crates: 3, occurrences: 6 },
+        deliveredLiquid: { litres: '1.98', occurrences: 6, unconverted: [], withoutFillLedger: 0 },
+        completedCyclesInPeriod: 2,
+        cohortReturnedSoFar: { returned: 2, delivered: 6 },
+        excluded: [],
+      },
     });
     expect(rA.hotels.map((h) => h.hotelId)).not.toContain(h4.id);
     expect(rA.unavailable.map((x) => x.metric)).toEqual([
@@ -360,7 +439,7 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     // Grant B sees only its own hotel; the grants are never combined, either way round.
     const rB = (await esgReport(t.prisma, v.id, { grantId: gB, from: month, to: month }))!;
     expect(rB.hotels.map((h) => h.hotelId)).toEqual([h4.id]);
-    expect(rB.total.delivered).toEqual({ crates: 1, occurrences: 2 });
+    expect(rB.total.figures!.delivered).toEqual({ crates: 1, occurrences: 2 });
     expect(await esgReport(t.prisma, u.id, { grantId: gB, from: month, to: month })).toBeNull();
     expect(await esgReport(t.prisma, v.id, { grantId: gA, from: month, to: month })).toBeNull();
     // A revoked grant is nothing.
@@ -419,12 +498,16 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     expect(w!.window!.from.toISOString()).toBe(resolution.createdAt.toISOString());
     const month = pragueToday().slice(0, 7);
     const before = (await esgReport(t.prisma, u.id, { grantId: g2, from: month, to: month }))!;
-    expect(before.total.delivered.occurrences).toBe(0);
-    expect(before.total.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
+    expect(before.total.figures!.delivered.occurrences).toBe(0);
+    expect(before.total.figures!.excluded).toEqual([
+      { reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 },
+    ]);
     // A delivery after the resolution is this payer's again.
     await deliverNow(hotel.code, [await factory.make()]);
     const after = (await esgReport(t.prisma, u.id, { grantId: g2, from: month, to: month }))!;
-    expect(after.total.delivered.occurrences).toBe(2);
-    expect(after.total.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
+    expect(after.total.figures!.delivered.occurrences).toBe(2);
+    expect(after.total.figures!.excluded).toEqual([
+      { reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 },
+    ]);
   });
 });
