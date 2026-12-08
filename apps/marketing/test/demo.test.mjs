@@ -27,6 +27,7 @@ const PASSPORT_STRUCTURE = [
   'fact-status',
   'fact-place',
   'fact-co2e',
+  'impact-method',
   'fact-code',
 ];
 const PASSPORT_LABELS = {
@@ -86,27 +87,35 @@ describe('/demo/ — illustrative digital bottle passport', () => {
         assert.equal(t[lang][key], label, `${lang}.${key}`);
   });
 
-  it('only the values differ, each marked: 3, demo status, fictitious hotel and code', () => {
-    assert.match(html, /data-testid="demo-flag" data-i18n="flag">Illustrative demo data</);
+  it('exactly the real passport: only a small "Example" label and the code AYV-B-DEMO differ', () => {
+    const t = dictionary();
+    assert.match(
+      html,
+      /<p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example<\/p>/,
+    );
+    assert.equal(t.cs.flag, 'Ukázka');
     assert.match(html, /<p class="pp-count" data-testid="reuse-cycles">3<\/p>/);
-    assert.match(html, /data-i18n="statusValue">In a hotel<\/span>\s*<span class="pp-demo-chip"/);
+    // Status and hotel: "not available" exactly as on a real passport — no invented value.
+    for (const id of ['fact-status', 'fact-place']) {
+      const row = html.slice(html.indexOf(`data-testid="${id}"`));
+      assert.match(
+        row,
+        /^[^]*?class="pp-value pp-unavailable" data-i18n="unavailable"\s*>\s*Not available yet/,
+      );
+    }
     assert.match(
       html,
-      /<span class="pp-value">Hotel Aurora Demo<\/span>\s*<span class="pp-demo-chip" data-i18n="fictitiousChip">/,
+      /<span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO<\/span>/,
     );
-    assert.match(
-      html,
-      /data-testid="bottle-code">AYV-B-DEMO<\/span>\s*<span class="pp-demo-chip" data-i18n="fictitiousChip">/,
-    );
+    assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Aurora|Fictitious|In a hotel|Refillable/);
   });
 
-  it('the approved short story for 3 cycles, the product name from the label and its tagline', () => {
+  it('the approved short story for 3 cycles and the product name from the label', () => {
     const t = dictionary();
     assert.equal(t.en.title, 'Three journeys. One bottle.');
     assert.equal(t.cs.title, 'Tři oběhy. Pořád stejná lahev.');
     assert.match(html, /<h1 class="pp-h1" data-i18n="title">Three journeys\. One bottle\.<\/h1>/);
     assert.match(html, /<p class="pp-product" data-testid="product-name">AYVO® Body Wash<\/p>/);
-    assert.equal(t.en.tagline, 'Refillable body wash for hotels');
     // No volume, scent, INCI, allergens or composition claims without the variant's documents.
     assert.doesNotMatch(
       `${html}\n${js}`,
@@ -179,6 +188,6 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.deepEqual(Object.keys(t.cs).sort(), Object.keys(t.en).sort());
     const keys = [...html.matchAll(/data-i18n(?:-alt|-label)?="([^"]+)"/g)].map((m) => m[1]);
     for (const k of keys) assert.ok(k in t.en, k);
-    assert.equal(t.cs.flag, 'Ilustrativní ukázková data');
+    assert.equal(t.en.flag, 'Example');
   });
 });

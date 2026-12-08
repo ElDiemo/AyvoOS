@@ -63,29 +63,15 @@ figure {
   outline-offset: 2px;
 }
 
-/* Demo only. */
-.pp-demo-flag {
-  padding: 8px 16px;
-  background: var(--pp-gold);
-  color: var(--pp-ink); /* 6.1:1 on the gold */
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.pp-demo-chip {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--pp-gold);
-  color: var(--pp-ink); /* 6.1:1 */
-  font-family: var(--pp-sans);
+/* Demo only: a small, quiet "Example" label above the passport. */
+.pp-example {
+  padding: 6px 16px 0;
+  color: var(--pp-muted);
   font-size: 11px;
-  line-height: 18px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-align: center;
   text-transform: uppercase;
 }
 
@@ -196,13 +182,6 @@ figure {
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: 0.01em;
-}
-
-.pp-tagline {
-  margin-top: 2px;
-  color: var(--pp-muted);
-  font-size: 14px;
-  line-height: 20px;
 }
 
 .pp-h1 {

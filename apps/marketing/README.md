@@ -8,11 +8,11 @@ site/index.html        EN  (https://ayvo.co/)
 site/cz/index.html     CZ  (https://ayvo.co/cz/)
 site/de/index.html     DE  (https://ayvo.co/de/)
 site/404.html          the real 404 page
-site/demo/             the illustrative digital bottle passport demo (https://ayvo.co/demo/): the
-                       same single screen as the real passport (3 cycles, a marked demo status,
-                       fictitious hotel and code, CO2e "not available yet"); own demo.css +
-                       demo.js, EN/CZ by the browser's language + a switch, noindex, not in the
-                       sitemap, no analytics; the demo QR files (PNG/SVG) are served beside it
+site/demo/             the digital bottle passport example (https://ayvo.co/demo/): exactly the
+                       real passport screen (product, 3 cycles, status / hotel / CO2e as on real
+                       data, "How we calculate impact"), only a small "Example" label and the code
+                       AYV-B-DEMO; own demo.css + demo.js, EN/CZ, noindex, no analytics; the
+                       example QR files (PNG/SVG) are served beside it
 site/assets/site.css   all styles (no inline styles: the CSP forbids them)
 site/assets/site.js    footer year + language switch keeping the section
 site/assets/img/       images (with width/height and alt in the HTML)
