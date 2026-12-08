@@ -5,7 +5,8 @@ Static EN / CZ / DE site in its own container — see
 
 ```
 site/index.html        EN  (https://ayvo.co/)
-site/cz/index.html     CZ  (https://ayvo.co/cz/)
+site/cz/index.html     CZ  (https://ayvo.co/cz/)  — CZ and DE written by hand; FR ES IT PL NL
+                       SV DA NO PT FI generated from the English page (see below)
 site/de/index.html     DE  (https://ayvo.co/de/)
 site/404.html          the real 404 page
 site/demo/             the digital bottle passport example (https://ayvo.co/demo/): the real
@@ -52,3 +53,13 @@ Dockerfile             the image (read-only, unprivileged)
    `scripts/deploy-prod.sh --marketing --image-archive <file> --expect-image <id> --expect-digest
 <digest>` — SUCCESS only with valid HTTPS on both names. Rollback: `--marketing-rollback <revision12>-<image12>` (the release recorded as SUCCESS).
 3. The content digest of a checkout: `sh apps/marketing/site-digest.sh apps/marketing/Caddyfile apps/marketing/site`.
+
+## European languages (13)
+
+EN (`/`), CZ (`/cz/`) and DE (`/de/`) are written by hand. FR, ES, IT, PL, NL, SV, DA, NO
+(`/no/`, `lang="nb"`), PT and FI are generated from the English page by `i18n/generate.py` with the
+translations in `i18n/translations.py` (the brand slogan stays English). The generator also wires
+all 13 pages: the hreflang alternates, the header language menu (a `<details>`, works without
+JavaScript), the footer list and `sitemap.xml`. After a change to the English page, update the
+translations and run `python3 i18n/generate.py site` on a clean checkout of the three hand-written
+pages; then `pnpm exec prettier --write site` and the tests.
