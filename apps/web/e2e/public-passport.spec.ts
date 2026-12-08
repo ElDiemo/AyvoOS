@@ -95,6 +95,11 @@ for (const width of [320, 390, 1440] as const) {
         await expect(page.locator('body')).not.toContainText(
           /Illustrative|demo|CO2|CO₂|qr\.ayvo\.co|mydlo1|BC-\d/i,
         );
+        // Small gold text in the darker, AA-compliant gold (#7d5f30), not the marketing #b08d57.
+        await expect(page.getByTestId('passport-kicker')).toHaveCSS('color', 'rgb(125, 95, 48)');
+        await expect(
+          page.getByTestId('circulation').locator('li span[aria-hidden="true"]').first(),
+        ).toHaveCSS('color', 'rgb(125, 95, 48)');
         await noOverflow(page);
         await page.screenshot({ path: `${SHOTS}/passport-${width}-${lang}.png`, fullPage: true });
         const origin = new URL(urls[0]!).origin;

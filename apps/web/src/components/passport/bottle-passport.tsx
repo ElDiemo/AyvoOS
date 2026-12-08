@@ -8,6 +8,12 @@ import { PASSPORT_LANGUAGES, type PassportLanguage, passportTexts } from './pass
 const SERIF =
   "[font-family:'Iowan_Old_Style','Palatino_Linotype',Palatino,'Book_Antiqua',Georgia,'Times_New_Roman',serif]";
 
+/*
+ * Colours: small gold text uses the darker #7d5f30 (5.91:1 on white, 5.47:1 on the #f6f6f6 card —
+ * WCAG AA for normal text); the marketing gold #b08d57 (3.09:1 on white) is kept only for
+ * non-text accents (step ring, focus outline — the 3:1 of WCAG 1.4.11).
+ */
+
 /**
  * The public bottle passport in the marketing site's look (ink, gold, soft grey; system fonts).
  * Shows only the public DTO. The language switch changes the text in place — no query string,
@@ -60,7 +66,10 @@ export function BottlePassport({
         </header>
 
         <section className="mt-12 sm:mt-16">
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#b08d57] uppercase">
+          <p
+            className="text-xs font-semibold tracking-[0.18em] text-[#7d5f30] uppercase"
+            data-testid="passport-kicker"
+          >
             {t.eyebrow}
           </p>
           <h1
@@ -109,7 +118,7 @@ export function BottlePassport({
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#b08d57] text-xs font-semibold text-[#b08d57] tabular-nums"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#b08d57] text-xs font-semibold text-[#7d5f30] tabular-nums"
                 >
                   {index + 1}
                 </span>
