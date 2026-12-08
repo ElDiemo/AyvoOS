@@ -55,6 +55,7 @@ const EN = {
   headline: 'Made to come back. Again and again.',
   cycles: 'Completed reuse cycles',
   unavailable: 'Not available yet',
+  invite: 'You’re part of this bottle’s reuse journey.',
   co2: 'Impact to be quantified with pilot data',
   method: 'How we calculate impact',
 };
@@ -62,6 +63,7 @@ const CS = {
   headline: 'Vyrobená, aby se vracela. Znovu a znovu.',
   cycles: 'Dokončené cykly použití',
   unavailable: 'Zatím nedostupné',
+  invite: 'I váš pobyt je součástí příběhu téhle lahve.',
   co2: 'Dopad vyčíslíme s daty z pilotu',
   method: 'Jak počítáme dopad',
 };
@@ -71,6 +73,7 @@ async function expectLanguage(page: Page, texts: typeof EN, lang: 'en' | 'cs') {
   await expect(page.getByTestId('bottle-passport')).toHaveAttribute('lang', lang);
   await expect(page.getByText(texts.cycles)).toBeVisible();
   // Status, hotel and CO2e are not in the public contract: "not available yet", never guessed.
+  await expect(page.getByTestId('passport-invite').locator('p').first()).toHaveText(texts.invite);
   for (const id of ['fact-status', 'fact-place'])
     await expect(page.getByTestId(id).locator('dd')).toHaveText(texts.unavailable);
   // CO2e: no figure — "to be quantified", with the method closed until opened.

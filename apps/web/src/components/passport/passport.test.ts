@@ -105,6 +105,25 @@ describe('BottlePassport', () => {
     expect(html).not.toMatch(/<details[^>]*\sopen/);
   });
 
+  it('the invitation under the title line, word for word (EN + CZ), with no claim', () => {
+    expect(passportTexts.en.inviteLead).toBe('You’re part of this bottle’s reuse journey.');
+    expect(passportTexts.en.inviteText).toBe(
+      'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
+    );
+    expect(passportTexts.cs.inviteLead).toBe('I váš pobyt je součástí příběhu téhle lahve.');
+    expect(passportTexts.cs.inviteText).toBe(
+      'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
+    );
+    const html = render(2, 'cs');
+    const invite = html.slice(html.indexOf('passport-invite'), html.indexOf('passport-cycles'));
+    expect(invite).toContain('I váš pobyt je součástí příběhu téhle lahve.');
+    expect(invite).not.toMatch(/<a\b|<button/);
+    const words = Object.values(passportTexts)
+      .map((t) => `${t.inviteLead} ${t.inviteText}`)
+      .join(' ');
+    expect(words).not.toMatch(/\d|save|saving|úspor|every stay|each stay|každém pobytu/i);
+  });
+
   it('the product: its catalogue name from the contract; nothing for a bottle without one', () => {
     const named = render(3, 'en', 'AYVO® Body Wash');
     expect(named).toContain('data-testid="product-name">AYVO® Body Wash</p>');
@@ -143,6 +162,7 @@ describe('BottlePassport', () => {
       'language-switch',
       'bottle-visual',
       'passport-kicker',
+      'passport-invite',
       'reuse-cycles',
       'fact-status',
       'fact-place',

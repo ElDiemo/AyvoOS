@@ -14,6 +14,9 @@ export interface PassportTexts {
   /** The one short title line, from the completed reuse cycles of the DTO (0, 1, plural). */
   headline: (cycles: number) => string;
   /** Alt text and caption of the generic bottle illustration (no product / SKU is claimed). */
+  /** The invitation under the title line (owner 2026-12-08), the same as on /demo/. */
+  inviteLead: string;
+  inviteText: string;
   visualAlt: string;
   visualCaption: string;
   cyclesLabel: string;
@@ -80,6 +83,9 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
         : n === 1
           ? 'One journey. One bottle.'
           : `${EN_NUMBERS[n] ?? String(n)} journeys. One bottle.`,
+    inviteLead: 'You’re part of this bottle’s reuse journey.',
+    inviteText:
+      'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
     visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
     visualCaption: 'Illustration',
     cyclesLabel: 'Completed reuse cycles',
@@ -109,6 +115,9 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
         : n === 1
           ? 'Jeden oběh. Pořád stejná lahev.'
           : `${CS_NUMBERS[n] ?? String(n)} ${n >= 2 && n <= 4 ? 'oběhy' : 'oběhů'}. Pořád stejná lahev.`,
+    inviteLead: 'I váš pobyt je součástí příběhu téhle lahve.',
+    inviteText:
+      'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
     visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
     visualCaption: 'Ilustrace',
     cyclesLabel: 'Dokončené cykly použití',

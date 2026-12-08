@@ -150,6 +150,12 @@ export function BottlePassport({
           </div>
         </section>
 
+        {/* The invitation under the title line: plain text, no card or action (= /demo/). */}
+        <section className="mt-6" data-testid="passport-invite">
+          <p className="text-base leading-6 font-semibold text-[#111]">{t.inviteLead}</p>
+          <p className="mt-1 text-[15px] leading-[1.55] text-[#6a6a6a]">{t.inviteText}</p>
+        </section>
+
         <section
           className="mt-8 rounded-2xl bg-[#f6f6f6] px-5 py-6 sm:px-8 sm:py-8"
           aria-labelledby="passport-cycles"
