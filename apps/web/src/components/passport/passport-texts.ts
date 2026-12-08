@@ -11,7 +11,8 @@ export interface PassportTexts {
   /** Label of the language switch (a group of two buttons). */
   languageSwitch: string;
   eyebrow: string;
-  headline: string;
+  /** The one short title line, from the completed reuse cycles of the DTO (0, 1, plural). */
+  headline: (cycles: number) => string;
   /** Alt text and caption of the generic bottle illustration (no product / SKU is claimed). */
   visualAlt: string;
   visualCaption: string;
@@ -29,30 +30,64 @@ export interface PassportTexts {
  * site (apps/marketing/site/demo/): one passport design. Status, hotel and CO2e are not in the
  * public contract (doc 011; CO2e needs an approved methodology), so they show `unavailable`.
  */
+/** Small counts as words at the start of the title line; larger ones as digits. */
+const EN_NUMBERS: Record<number, string> = {
+  2: 'Two',
+  3: 'Three',
+  4: 'Four',
+  5: 'Five',
+  6: 'Six',
+  7: 'Seven',
+  8: 'Eight',
+  9: 'Nine',
+  10: 'Ten',
+};
+const CS_NUMBERS: Record<number, string> = {
+  2: 'Dva',
+  3: 'Tři',
+  4: 'Čtyři',
+  5: 'Pět',
+  6: 'Šest',
+  7: 'Sedm',
+  8: 'Osm',
+  9: 'Devět',
+  10: 'Deset',
+};
+
 export const passportTexts: Record<PassportLanguage, PassportTexts> = {
   en: {
     languageSwitch: 'Language',
     eyebrow: 'Reusable AYVO bottle',
-    headline: 'This bottle has a story.',
+    headline: (n) =>
+      n === 0
+        ? 'Made to come back. Again and again.'
+        : n === 1
+          ? 'One journey. One bottle.'
+          : `${EN_NUMBERS[n] ?? String(n)} journeys. One bottle.`,
     visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
     visualCaption: 'Illustration',
     cyclesLabel: 'Completed reuse cycles',
     statusLabel: 'Last confirmed status',
     placeLabel: 'Last confirmed hotel',
-    co2Label: 'Estimated CO₂e saving',
+    co2Label: 'CO₂e comparison',
     codeLabel: 'Bottle code',
     unavailable: 'Not available yet',
   },
   cs: {
     languageSwitch: 'Jazyk',
     eyebrow: 'Vratná lahev AYVO',
-    headline: 'Tahle lahev má svůj příběh.',
+    headline: (n) =>
+      n === 0
+        ? 'Vyrobená, aby se vracela. Znovu a znovu.'
+        : n === 1
+          ? 'Jeden oběh. Pořád stejná lahev.'
+          : `${CS_NUMBERS[n] ?? String(n)} ${n >= 2 && n <= 4 ? 'oběhy' : 'oběhů'}. Pořád stejná lahev.`,
     visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
     visualCaption: 'Ilustrace',
     cyclesLabel: 'Dokončené cykly použití',
     statusLabel: 'Poslední potvrzený stav',
     placeLabel: 'Poslední potvrzený hotel',
-    co2Label: 'Odhad úspory CO₂e',
+    co2Label: 'Srovnání emisí CO₂e',
     codeLabel: 'Kód lahve',
     unavailable: 'Zatím nedostupné',
   },

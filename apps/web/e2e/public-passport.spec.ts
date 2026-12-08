@@ -52,12 +52,12 @@ function watchRequests(page: Page) {
 }
 
 const EN = {
-  headline: 'This bottle has a story.',
+  headline: 'Made to come back. Again and again.',
   cycles: 'Completed reuse cycles',
   unavailable: 'Not available yet',
 };
 const CS = {
-  headline: 'Tahle lahev má svůj příběh.',
+  headline: 'Vyrobená, aby se vracela. Znovu a znovu.',
   cycles: 'Dokončené cykly použití',
   unavailable: 'Zatím nedostupné',
 };

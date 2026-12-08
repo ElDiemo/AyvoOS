@@ -131,7 +131,7 @@ export function BottlePassport({
             <h1
               className={`${SERIF} mt-2 text-[1.875rem] leading-[1.1] font-normal text-[#0f0f0f] sm:text-[2.75rem]`}
             >
-              {t.headline}
+              {t.headline(passport.reuseCycles)}
             </h1>
           </div>
         </section>

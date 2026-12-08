@@ -158,8 +158,8 @@ async function visitor(browser: Browser, locale: string, width: number) {
 
 for (const width of [390, 1440] as const) {
   for (const [lang, locale, headline] of [
-    ['en', 'en-US', 'This bottle has a story.'],
-    ['cs', 'cs-CZ', 'Tahle lahev má svůj příběh.'],
+    ['en', 'en-US', 'Made to come back. Again and again.'],
+    ['cs', 'cs-CZ', 'Vyrobená, aby se vracela. Znovu a znovu.'],
   ] as const) {
     test(`the bottle passport through the QR edge at ${width} px, ${lang}: page, wordmark, language`, async ({
       browser,
@@ -249,7 +249,7 @@ test('through the edge: crate and workstation tokens as before; unknown tokens a
 test('through the edge: the query string and cookies are dropped; no cookie is set', async () => {
   const plain = await edge(`/${bottle}`, { 'Accept-Language': 'cs' });
   expect(plain.status).toBe(200);
-  expect(plain.body).toContain('Tahle lahev má svůj příběh.');
+  expect(plain.body).toContain('Vyrobená, aby se vracela. Znovu a znovu.');
   expect(plain.headers['set-cookie']).toBeUndefined();
   // A language in the query string or a cookie changes nothing: the edge passes neither.
   const tried = await edge(`/${bottle}?lang=cs&hl=cs`, {
@@ -257,7 +257,7 @@ test('through the edge: the query string and cookies are dropped; no cookie is s
     Cookie: 'lang=cs; ayvo_session=x',
   });
   expect(tried.status).toBe(200);
-  expect(tried.body).toContain('This bottle has a story.');
+  expect(tried.body).toContain('Made to come back. Again and again.');
   expect(tried.body).not.toContain('Tahle lahev');
   expect(tried.headers['set-cookie']).toBeUndefined();
   expect(tried.headers['x-powered-by']).toBeUndefined();

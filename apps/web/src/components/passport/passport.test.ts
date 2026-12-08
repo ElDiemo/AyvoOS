@@ -47,7 +47,7 @@ describe('BottlePassport', () => {
     const html = render(3, language);
     const t = passportTexts[language];
     expect(html).toContain(`<main lang="${language}"`);
-    for (const text of [t.headline, t.cyclesLabel, t.codeLabel, t.co2Label, t.unavailable])
+    for (const text of [t.headline(3), t.cyclesLabel, t.codeLabel, t.co2Label, t.unavailable])
       expect(html).toContain(text);
     expect(html).toContain(`aria-pressed="true"`);
   });
@@ -82,8 +82,26 @@ describe('BottlePassport', () => {
         .replace(/<[^>]*>/g, '');
     expect(row('fact-status')).toBe('Last confirmed statusNot available yet');
     expect(row('fact-place')).toBe('Last confirmed hotelNot available yet');
-    expect(row('fact-co2e')).toBe('Estimated CO₂e savingNot available yet');
+    expect(row('fact-co2e')).toBe('CO₂e comparisonNot available yet');
     expect(row('fact-co2e')).not.toMatch(/\d/);
+  });
+
+  it.each([
+    [0, 'Made to come back. Again and again.', 'Vyrobená, aby se vracela. Znovu a znovu.'],
+    [1, 'One journey. One bottle.', 'Jeden oběh. Pořád stejná lahev.'],
+    [2, 'Two journeys. One bottle.', 'Dva oběhy. Pořád stejná lahev.'],
+    [3, 'Three journeys. One bottle.', 'Tři oběhy. Pořád stejná lahev.'],
+    [5, 'Five journeys. One bottle.', 'Pět oběhů. Pořád stejná lahev.'],
+    [12, '12 journeys. One bottle.', '12 oběhů. Pořád stejná lahev.'],
+  ])('the title line for %i completed cycles (EN + CZ), from the DTO', (n, en, cz) => {
+    expect(passportTexts.en.headline(n)).toBe(en);
+    expect(passportTexts.cs.headline(n)).toBe(cz);
+    const html = render(n, 'en');
+    expect(html).toContain(`>${en}</h1>`);
+    // 0 is about a returnable bottle in general — never a claim that the bottle is new.
+    expect(passportTexts.en.headline(0) + passportTexts.cs.headline(0)).not.toMatch(
+      /\bnew\b|nová|nový|nové/i,
+    );
   });
 
   /**
@@ -104,21 +122,19 @@ describe('BottlePassport', () => {
     const PASSPORT_LABELS = {
       en: {
         eyebrow: 'Reusable AYVO bottle',
-        title: 'This bottle has a story.',
         counter: 'Completed reuse cycles',
         statusLabel: 'Last confirmed status',
         placeLabel: 'Last confirmed hotel',
-        co2Label: 'Estimated CO₂e saving',
+        co2Label: 'CO₂e comparison',
         codeLabel: 'Bottle code',
         unavailable: 'Not available yet',
       },
       cs: {
         eyebrow: 'Vratná lahev AYVO',
-        title: 'Tahle lahev má svůj příběh.',
         counter: 'Dokončené cykly použití',
         statusLabel: 'Poslední potvrzený stav',
         placeLabel: 'Poslední potvrzený hotel',
-        co2Label: 'Odhad úspory CO₂e',
+        co2Label: 'Srovnání emisí CO₂e',
         codeLabel: 'Kód lahve',
         unavailable: 'Zatím nedostupné',
       },
@@ -133,7 +149,6 @@ describe('BottlePassport', () => {
       const l = PASSPORT_LABELS[lang];
       expect([
         t.eyebrow,
-        t.headline,
         t.cyclesLabel,
         t.statusLabel,
         t.placeLabel,
@@ -142,7 +157,6 @@ describe('BottlePassport', () => {
         t.unavailable,
       ]).toEqual([
         l.eyebrow,
-        l.title,
         l.counter,
         l.statusLabel,
         l.placeLabel,
@@ -156,8 +170,8 @@ describe('BottlePassport', () => {
   it('the two languages say the same things', () => {
     const keys = Object.keys(passportTexts.en).sort();
     expect(Object.keys(passportTexts.cs).sort()).toEqual(keys);
-    expect(passportTexts.en.headline).toBe('This bottle has a story.');
-    expect(passportTexts.cs.headline).toBe('Tahle lahev má svůj příběh.');
+    expect(passportTexts.en.headline(3)).toBe('Three journeys. One bottle.');
+    expect(passportTexts.cs.headline(3)).toBe('Tři oběhy. Pořád stejná lahev.');
     expect(passportTexts.en.cyclesLabel).toBe('Completed reuse cycles');
     expect(passportTexts.cs.cyclesLabel).toBe('Dokončené cykly použití');
   });
