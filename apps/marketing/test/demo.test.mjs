@@ -230,6 +230,32 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.doesNotMatch(text, /\d+(?:[.,]\d+)?\s?(?:k?g|t)\s?CO/i);
   });
 
+  it('13 European languages: every one has every text; the select offers all 13', () => {
+    const t = dictionary();
+    const langs = ['en', 'cs', 'de', 'fr', 'es', 'it', 'pl', 'nl', 'sv', 'da', 'nb', 'pt', 'fi'];
+    assert.deepEqual(Object.keys(t), langs);
+    const keys = Object.keys(t.en).sort();
+    for (const l of langs) {
+      assert.deepEqual(Object.keys(t[l]).sort(), keys, l);
+      for (const [k, v] of Object.entries(t[l]))
+        assert.ok(String(v).trim().length > 0, `${l}.${k}`);
+      // The fictitious hotel says it is an example, in every language.
+      assert.match(t[l].exampleHotel, /^Hôtel Aurora \(|^Hotel Aurora \(/, l);
+      // No figure and no savings claim in the guest texts and the CO2e row.
+      const words = [
+        t[l].inviteLead,
+        t[l].inviteText,
+        t[l].co2Pending,
+        t[l].co2Scope,
+        t[l].methodPilot,
+      ];
+      assert.doesNotMatch(words.join(' '), /\d/, l);
+      assert.match(t[l].title, /^3 |^Three |^Tři /, l);
+    }
+    const options = [...html.matchAll(/<option value="([a-z]{2})" lang="\1"/g)].map((m) => m[1]);
+    assert.deepEqual(options, langs);
+  });
+
   it('English and Czech have the same keys; every data-i18n key exists', () => {
     const t = dictionary();
     assert.deepEqual(Object.keys(t.cs).sort(), Object.keys(t.en).sort());
