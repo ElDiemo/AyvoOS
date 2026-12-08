@@ -10,7 +10,6 @@
       language: 'Language',
       eyebrow: 'Reusable AYVO bottle',
       title: 'Three journeys. One bottle.',
-      tagline: 'Refillable body wash for hotels',
       visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
       visualCaption: 'Illustration',
       counter: 'Completed reuse cycles',
@@ -30,17 +29,13 @@
       methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
       methodPilot:
         'No figure is shown until AYVO has measured pilot data and an approved calculation.',
-      // Demo only: the flag, the marked illustrative values.
-      flag: 'Illustrative demo data',
-      statusValue: 'In a hotel',
-      demoChip: 'Demo',
-      fictitiousChip: 'Fictitious',
+      // Demo only: the small example label.
+      flag: 'Example',
     },
     cs: {
       language: 'Jazyk',
       eyebrow: 'Vratná lahev AYVO',
       title: 'Tři oběhy. Pořád stejná lahev.',
-      tagline: 'Sprchový gel ve vratné lahvi pro hotely',
       visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
       visualCaption: 'Ilustrace',
       counter: 'Dokončené cykly použití',
@@ -60,10 +55,7 @@
       methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
       methodPilot:
         'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
-      flag: 'Ilustrativní ukázková data',
-      statusValue: 'V hotelu',
-      demoChip: 'Ukázka',
-      fictitiousChip: 'Fiktivní',
+      flag: 'Ukázka',
     },
   };
 

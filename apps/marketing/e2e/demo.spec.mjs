@@ -27,24 +27,20 @@ const LANGS = [
     locale: 'en-GB',
     lang: 'en',
     title: 'Three journeys. One bottle.',
-    tagline: 'Refillable body wash for hotels',
     co2: 'Impact to be quantified with pilot data',
     method: 'How we calculate impact',
-    flag: 'Illustrative demo data',
+    flag: 'Example',
     statusLabel: 'Last confirmed status',
-    status: 'In a hotel',
     unavailable: 'Not available yet',
   },
   {
     locale: 'cs-CZ',
     lang: 'cs',
     title: 'Tři oběhy. Pořád stejná lahev.',
-    tagline: 'Sprchový gel ve vratné lahvi pro hotely',
     co2: 'Dopad vyčíslíme s daty z pilotu',
     method: 'Jak počítáme dopad',
-    flag: 'Ilustrativní ukázková data',
+    flag: 'Ukázka',
     statusLabel: 'Poslední potvrzený stav',
-    status: 'V hotelu',
     unavailable: 'Zatím nedostupné',
   },
 ];
@@ -64,22 +60,19 @@ for (const width of [1440, 390, 320]) {
         await expect(page.getByTestId('demo-flag')).toHaveText(l.flag);
         await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
         await expect(page.getByTestId('fact-status').locator('dt')).toHaveText(l.statusLabel);
-        await expect(page.getByTestId('fact-status').locator('dd')).toContainText(l.status);
-        await expect(page.getByTestId('fact-place').locator('dd')).toContainText(
-          'Hotel Aurora Demo',
-        );
+        // Status and hotel: "not available", exactly as on a real passport.
+        for (const id of ['fact-status', 'fact-place'])
+          await expect(page.getByTestId(id).locator('dd')).toHaveText(l.unavailable);
         await expect(page.getByTestId('product-name')).toHaveText('AYVO® Body Wash');
-        await expect(page.locator('.pp-tagline')).toHaveText(l.tagline);
         await expect(page.getByTestId('fact-co2e').locator('.pp-unavailable')).toHaveText(l.co2);
         // "How we calculate impact": closed at first, opens in place with both sources.
         const method = page.getByTestId('impact-method');
         await expect(method.locator('summary')).toHaveText(l.method);
         await expect(method.getByRole('link').first()).toBeHidden();
         await expect(page.getByTestId('bottle-code')).toHaveText('AYV-B-DEMO');
-        // Status, hotel and code each carry a visible demo / fictitious chip; CO2e none.
-        await expect(page.locator('.pp-demo-chip')).toHaveCount(3);
-        for (const chip of await page.locator('.pp-demo-chip').all())
-          await expect(chip).toBeVisible();
+        // No invented values or chips: the only demo marks are the label and the code.
+        await expect(page.locator('.pp-demo-chip, .pp-tagline')).toHaveCount(0);
+        await expect(page.getByTestId('demo-flag')).toBeVisible();
         await expect
           .poll(() =>
             page.$eval('[data-testid="bottle-visual"]', (i) => i.complete && i.naturalWidth > 0),
@@ -94,7 +87,7 @@ for (const width of [1440, 390, 320]) {
         const colour = (sel) => page.$eval(sel, (e) => getComputedStyle(e).color);
         expect(await colour('.pp-kicker')).toBe('rgb(125, 95, 48)');
         expect(await colour('.pp-unavailable')).toBe('rgb(106, 106, 106)');
-        expect(await colour('.pp-demo-flag')).toBe('rgb(17, 17, 17)');
+        expect(await colour('.pp-example')).toBe('rgb(106, 106, 106)');
         expect(await page.$eval('.pp-card', (e) => getComputedStyle(e).backgroundColor)).toBe(
           'rgb(246, 246, 246)',
         );
@@ -154,7 +147,7 @@ test.describe('without JavaScript', () => {
     const res = await page.goto('/demo/');
     expect(res.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
-    await expect(page.getByTestId('demo-flag')).toHaveText('Illustrative demo data');
+    await expect(page.getByTestId('demo-flag')).toHaveText('Example');
     await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
   });
 });

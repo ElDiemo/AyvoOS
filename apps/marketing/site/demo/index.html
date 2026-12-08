@@ -18,12 +18,12 @@
   </head>
   <body class="pp">
     <!--
-      The same single screen as the real public passport (apps/web
-      components/passport/bottle-passport.tsx): the same order, labels, colours and handling of
-      unavailable values. Only the values differ, each marked, plus the demo flag.
+      Exactly the screen of the real public passport (apps/web
+      components/passport/bottle-passport.tsx): the same rows, texts, colours and "not available"
+      values. The only differences: a small "Example" label and the code AYV-B-DEMO (no such bottle).
     -->
     <main class="pp-passport" data-testid="bottle-passport">
-      <p class="pp-demo-flag" data-testid="demo-flag" data-i18n="flag">Illustrative demo data</p>
+      <p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example</p>
       <div class="pp-wrap">
         <header class="pp-header">
           <a class="pp-brand" href="/" aria-label="AYVO">
@@ -71,7 +71,6 @@
               Reusable AYVO bottle
             </p>
             <p class="pp-product" data-testid="product-name">AYVO® Body Wash</p>
-            <p class="pp-tagline" data-i18n="tagline">Refillable body wash for hotels</p>
             <h1 class="pp-h1" data-i18n="title">Three journeys. One bottle.</h1>
           </div>
         </section>
@@ -85,15 +84,17 @@
             <div class="pp-fact" data-testid="fact-status">
               <dt data-i18n="statusLabel">Last confirmed status</dt>
               <dd>
-                <span class="pp-value" data-i18n="statusValue">In a hotel</span>
-                <span class="pp-demo-chip" data-i18n="demoChip">Demo</span>
+                <span class="pp-value pp-unavailable" data-i18n="unavailable"
+                  >Not available yet</span
+                >
               </dd>
             </div>
             <div class="pp-fact" data-testid="fact-place">
               <dt data-i18n="placeLabel">Last confirmed hotel</dt>
               <dd>
-                <span class="pp-value">Hotel Aurora Demo</span>
-                <span class="pp-demo-chip" data-i18n="fictitiousChip">Fictitious</span>
+                <span class="pp-value pp-unavailable" data-i18n="unavailable"
+                  >Not available yet</span
+                >
               </dd>
             </div>
             <div class="pp-fact" data-testid="fact-co2e">
@@ -145,7 +146,6 @@
               <dt data-i18n="codeLabel">Bottle code</dt>
               <dd>
                 <span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO</span>
-                <span class="pp-demo-chip" data-i18n="fictitiousChip">Fictitious</span>
               </dd>
             </div>
           </dl>
