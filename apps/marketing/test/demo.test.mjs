@@ -23,6 +23,7 @@ const PASSPORT_STRUCTURE = [
   'language-switch',
   'bottle-visual',
   'passport-kicker',
+  'passport-invite',
   'reuse-cycles',
   'fact-status',
   'fact-place',
@@ -116,6 +117,29 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       /<span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO<\/span>/,
     );
     assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Fictitious|Refillable/);
+  });
+
+  it('the invitation under the title line, word for word (EN + CZ), with no claim', () => {
+    const t = dictionary();
+    assert.equal(t.en.inviteLead, 'You’re part of this bottle’s reuse journey.');
+    assert.equal(
+      t.en.inviteText,
+      'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
+    );
+    assert.equal(t.cs.inviteLead, 'I váš pobyt je součástí příběhu téhle lahve.');
+    assert.equal(
+      t.cs.inviteText,
+      'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
+    );
+    // Plain text under the title: no card, no button or link of its own.
+    const invite = html.slice(
+      html.indexOf('data-testid="passport-invite"'),
+      html.indexOf('<section class="pp-card"'),
+    );
+    assert.doesNotMatch(invite, /<a\b|<button|pp-card/);
+    // No savings figure and no "after every stay".
+    const words = `${t.en.inviteLead} ${t.en.inviteText} ${t.cs.inviteLead} ${t.cs.inviteText}`;
+    assert.doesNotMatch(words, /\d|save|saving|úspor|every stay|each stay|každém pobytu/i);
   });
 
   it('the approved short story for 3 cycles and the product name from the label', () => {

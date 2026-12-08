@@ -193,6 +193,25 @@ figure {
   line-height: 1.1;
 }
 
+/* The invitation under the title line: full width, plain text, no card. */
+.pp-invite {
+  margin-top: 24px;
+}
+
+.pp-invite-lead {
+  color: var(--pp-ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.pp-invite-text {
+  margin-top: 4px;
+  color: var(--pp-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
 .pp-card {
   margin-top: 32px;
   padding: 24px 20px;

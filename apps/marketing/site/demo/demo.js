@@ -12,6 +12,9 @@
       title: 'Three journeys. One bottle.',
       visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
       visualCaption: 'Illustration',
+      inviteLead: 'You’re part of this bottle’s reuse journey.',
+      inviteText:
+        'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
       counter: 'Completed reuse cycles',
       statusLabel: 'Last confirmed status',
       placeLabel: 'Last confirmed hotel',
@@ -40,6 +43,9 @@
       title: 'Tři oběhy. Pořád stejná lahev.',
       visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
       visualCaption: 'Ilustrace',
+      inviteLead: 'I váš pobyt je součástí příběhu téhle lahve.',
+      inviteText:
+        'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
       counter: 'Dokončené cykly použití',
       statusLabel: 'Poslední potvrzený stav',
       placeLabel: 'Poslední potvrzený hotel',
