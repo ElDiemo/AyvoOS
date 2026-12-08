@@ -128,7 +128,7 @@ export function BottlePassport({
             >
               {t.eyebrow}
             </p>
-            {/* Only the product's public name, set for guests (owner 2026-12-08); else nothing. */}
+            {/* The product's catalogue name, when the bottle has one (owner 2026-12-08). */}
             {passport.productName && (
               <p
                 className="mt-1.5 text-[22px] leading-[1.2] font-semibold tracking-[0.01em] text-[#111] sm:text-[26px]"

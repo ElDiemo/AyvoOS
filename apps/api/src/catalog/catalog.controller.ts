@@ -6,8 +6,6 @@ import {
   type RevokeProductLabelRequest,
   activateRecipeRequestSchema,
   archiveProductRequestSchema,
-  setProductPublicNameRequestSchema,
-  type SetProductPublicNameRequest,
   archiveRecipeRequestSchema,
   createComponentRequestSchema,
   createCrateTypeRequestSchema,
@@ -177,19 +175,6 @@ export class CatalogController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<Product> {
     return this.catalog.renameProduct(principal.userId, code, body);
-  }
-
-  /** The product's public name on the bottle passport (owner 2026-12-08); null clears it. */
-  @RequirePermission('catalog:product_manage')
-  @Post('products/:code/public-name')
-  @HttpCode(200)
-  setProductPublicName(
-    @Param('code', PRODUCT) code: string,
-    @Body(new ZodValidationPipe(setProductPublicNameRequestSchema))
-    body: SetProductPublicNameRequest,
-    @CurrentPrincipal() principal: Principal,
-  ): Promise<Product> {
-    return this.catalog.setProductPublicName(principal.userId, code, body);
   }
 
   @RequirePermission('catalog:product_manage')

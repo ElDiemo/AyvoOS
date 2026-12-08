@@ -949,7 +949,6 @@ enum OperationKind {
   CRATE_TYPE_CREATE
   PRODUCT_CREATE
   PRODUCT_RENAME
-  PRODUCT_PUBLIC_NAME_SET
   PRODUCT_ARCHIVE
   RECIPE_DRAFT_CREATE
   RECIPE_DRAFT_UPDATE
@@ -1822,9 +1821,6 @@ model Product {
   id                 String                   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   code               String                   @unique
   name               String
-  /// The name a guest may see on the public bottle passport ("AYVO® Body Wash"), set explicitly;
-  /// NULL = the passport shows no product. DB: 1–80 characters, trimmed.
-  publicName         String?                  @map("public_name")
   categoryCode       String                   @map("category_code")
   nominalQuantity    Decimal                  @map("nominal_quantity") @db.Decimal(19, 3)
   nominalUnitId      String                   @map("nominal_unit_id") @db.Uuid

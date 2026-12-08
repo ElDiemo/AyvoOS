@@ -168,26 +168,6 @@ export const renameProductRequestSchema = z.strictObject({
 });
 export type RenameProductRequest = z.infer<typeof renameProductRequestSchema>;
 
-/**
- * POST /api/admin/catalog/products/:code/public-name — the name a guest may see on the public
- * bottle passport, as on the label (e.g. "AYVO® Body Wash"); `null` clears it. ACTIVE products only.
- */
-export const productPublicNameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(80)
-  .refine(
-    (v) => [...v].every((ch) => ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) !== 0x7f),
-    'No control characters',
-  );
-export const setProductPublicNameRequestSchema = z.strictObject({
-  requestId: z.uuid(),
-  publicName: productPublicNameSchema.nullable(),
-  reason: reasonSchema,
-});
-export type SetProductPublicNameRequest = z.infer<typeof setProductPublicNameRequestSchema>;
-
 /** POST /api/admin/catalog/products/:code/archive — only without an ACTIVE recipe version. */
 export const archiveProductRequestSchema = z.strictObject({
   requestId: z.uuid(),
@@ -198,8 +178,6 @@ export type ArchiveProductRequest = z.infer<typeof archiveProductRequestSchema>;
 export const productSchema = z.object({
   code: z.string(),
   name: z.string(),
-  /** The name a guest may see on the public bottle passport; null = no product shown there. */
-  publicName: z.string().nullable(),
   status: productStatusSchema,
   archivedAt: z.iso.datetime().nullable(),
   category: productCategorySchema,

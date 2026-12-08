@@ -12,7 +12,6 @@ import { SuccessNote } from '@/components/catalog/form-kit';
 import {
   ArchiveProduct,
   NewDraftButton,
-  ProductPublicName,
   RenameProduct,
 } from '@/components/catalog/product-actions';
 import { ProductLabelApprovals } from '@/components/catalog/product-label-approvals';
@@ -172,7 +171,6 @@ export default async function ProductPage({
           {canManage && active && (
             <div className="flex min-w-0 flex-col gap-6">
               <RenameProduct product={product} />
-              <ProductPublicName product={product} />
               <Card>
                 <ArchiveProduct product={product} />
               </Card>

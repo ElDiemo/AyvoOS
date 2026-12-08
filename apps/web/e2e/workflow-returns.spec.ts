@@ -289,26 +289,8 @@ test('the public passport of a returned, identified bottle shows its real comple
       await context.request.get(`/api/public/bottles/${identified!.token}`),
     );
     expect(dto.reuseCycles).toBe(identified!.sorted);
-    // The product (owner 2026-12-08): nothing until its public name is set in the catalogue, then
-    // exactly that name — never the internal product name.
-    await expect(page.getByTestId('product-name')).toHaveCount(0);
-    const admin = await browser.newContext({ storageState: 'e2e/.auth/admin.json' });
-    try {
-      await json(
-        await admin.request.post(`/api/admin/catalog/products/${productCode}/public-name`, {
-          data: {
-            requestId: crypto.randomUUID(),
-            publicName: 'AYVO® Body Wash',
-            reason: 'Název podle etikety (E2E)',
-          },
-        }),
-      );
-    } finally {
-      await admin.close();
-    }
-    await page.reload();
-    await expect(page.getByTestId('product-name')).toHaveText('AYVO® Body Wash');
-    await expect(page.locator('body')).not.toContainText('Tekuté mýdlo (vratky E2E)');
+    // The product's catalogue name (owner 2026-12-08), from the bottle's own label binding.
+    await expect(page.getByTestId('product-name')).toHaveText('Tekuté mýdlo (vratky E2E)');
     if (process.env.PASSPORT_SHOTS) {
       await page.setViewportSize({ width: 390, height: 900 });
       await page.screenshot({

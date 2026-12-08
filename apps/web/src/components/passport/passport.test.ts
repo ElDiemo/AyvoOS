@@ -90,14 +90,13 @@ describe('BottlePassport', () => {
     expect(row('fact-co2e')).not.toMatch(/\d/);
   });
 
-  it('the product: its public name from the contract when set; nothing otherwise', () => {
+  it('the product: its catalogue name from the contract; nothing for a bottle without one', () => {
     const named = render(3, 'en', 'AYVO® Body Wash');
     expect(named).toContain('data-testid="product-name">AYVO® Body Wash</p>');
     // Between the eyebrow and the title line.
     expect(named.indexOf('passport-kicker')).toBeLessThan(named.indexOf('product-name'));
     expect(named.indexOf('product-name')).toBeLessThan(named.indexOf('<h1'));
-    const none = render(3, 'en', null);
-    expect(none).not.toContain('product-name');
+    expect(render(3, 'en', null)).not.toContain('product-name');
     // Rendered as text, never as markup.
     expect(render(1, 'en', '<b>x</b>')).toContain('&lt;b&gt;x&lt;/b&gt;');
   });
