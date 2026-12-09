@@ -11,6 +11,16 @@ const PAGES = [
   { path: '/', lang: 'en', code: 'en' },
   { path: '/cz/', lang: 'cs', code: 'cz' },
   { path: '/de/', lang: 'de', code: 'de' },
+  { path: '/fr/', lang: 'fr', code: 'fr' },
+  { path: '/es/', lang: 'es', code: 'es' },
+  { path: '/it/', lang: 'it', code: 'it' },
+  { path: '/pl/', lang: 'pl', code: 'pl' },
+  { path: '/nl/', lang: 'nl', code: 'nl' },
+  { path: '/sv/', lang: 'sv', code: 'sv' },
+  { path: '/da/', lang: 'da', code: 'da' },
+  { path: '/no/', lang: 'nb', code: 'no' },
+  { path: '/pt/', lang: 'pt', code: 'pt' },
+  { path: '/fi/', lang: 'fi', code: 'fi' },
 ];
 const WIDTHS = [1440, 390, 320];
 const SHOTS = resolve(import.meta.dirname, '../../../docs/screenshots/marketing');
@@ -50,7 +60,9 @@ for (const width of WIDTHS) {
       expect(res.headers()['x-robots-tag']).toBe('noindex, nofollow');
       await expect(page.locator('html')).toHaveAttribute('lang', p.lang);
       await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator(`a[aria-current="page"][href="${p.path}"]`).first()).toBeVisible();
+      // The footer lists all 13 languages, this one marked (the header has them in its menu).
+      await expect(page.locator(`footer a[aria-current="page"][href="${p.path}"]`)).toBeVisible();
+      await expect(page.locator('footer a.ayvo-lang')).toHaveCount(13);
 
       // Lazy images: scroll through, then every image is decoded.
       for (const img of await page.locator('img').all()) await img.scrollIntoViewIfNeeded();
@@ -219,7 +231,7 @@ test('narrow desktops (861 / 900 / 1024 / 1280 px): the copy never reaches the b
   }
 });
 
-test('the header: low (46-50 px), one line from 320 px, a larger logo that links home, 40 px language targets', async ({
+test('the header: low (46-50 px), one line from 320 px, a larger logo that links home, a 40 px language menu', async ({
   page,
 }) => {
   for (const width of [320, 390, 861, 1440]) {
@@ -241,8 +253,10 @@ test('the header: low (46-50 px), one line from 320 px, a larger logo that links
       // One line: everything inside the header's height, side by side.
       expect(logo.y).toBeGreaterThanOrEqual(header.y);
       expect(logo.y + logo.height).toBeLessThanOrEqual(header.y + header.height);
-      for (const lang of await page.locator('header a.ayvo-lang').all()) {
-        const box = await lang.boundingBox();
+      // The language menu button: one 40 px target in the header line, beside the logo.
+      const menu = page.locator('header summary.ayvo-langmenu-btn');
+      if (p.path !== '/no-such-page') {
+        const box = await menu.boundingBox();
         expect(box.width).toBeGreaterThanOrEqual(40);
         expect(box.height).toBeGreaterThanOrEqual(40);
         expect(box.y + box.height).toBeLessThanOrEqual(header.y + header.height);
@@ -250,9 +264,39 @@ test('the header: low (46-50 px), one line from 320 px, a larger logo that links
       }
     }
   }
+  // The menu opens the 13 languages in one column — at 1440 and at 320 px — every label whole,
+  // none overlapping (the 2-column grid collapsed in Safari, 2026-12-08).
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/fr/');
+    await page.locator('header summary.ayvo-langmenu-btn').click();
+    const boxes = [];
+    for (const link of await page.locator('header .ayvo-langmenu-list a.ayvo-lang').all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      expect(await link.evaluate((a) => a.scrollWidth <= a.clientWidth + 1)).toBe(true);
+      boxes.push(await link.boundingBox());
+    }
+    expect(boxes).toHaveLength(13);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height - 1);
+      expect(Math.abs(boxes[i].x - boxes[0].x)).toBeLessThan(1);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/cz/');
+  await expect(page.locator('header summary.ayvo-langmenu-btn')).toContainText('CZ');
+  await page.locator('header summary.ayvo-langmenu-btn').click();
+  const links = page.locator('header .ayvo-langmenu-list a.ayvo-lang');
+  await expect(links).toHaveCount(13);
+  for (const link of await links.all()) {
+    await expect(link).toBeInViewport({ ratio: 1 });
+    const box = await link.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(40);
+    // The whole label is shown, never clipped.
+    expect(await link.evaluate((a) => a.scrollWidth <= a.clientWidth + 1)).toBe(true);
+  }
   const current = page.locator('header a.ayvo-lang[aria-current="page"]');
-  await expect(current).toHaveText('CZ');
+  await expect(current).toHaveText('CZ · Čeština');
   expect(await current.evaluate((a) => getComputedStyle(a).fontWeight)).toBe('700');
 });
 
@@ -260,6 +304,7 @@ test('switching the language keeps the section being read', async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '/');
   await page.evaluate(() => document.querySelector('#how').scrollIntoView({ behavior: 'instant' }));
+  await page.locator('header summary.ayvo-langmenu-btn').click();
   await page.locator('header a[href="/de/"]').click();
   await expect(page).toHaveURL(/\/de\/#how$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
@@ -267,6 +312,7 @@ test('switching the language keeps the section being read', async ({ page }) => 
 
   // At the top of the page the switch goes to the top of the other language.
   await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('header summary.ayvo-langmenu-btn').click();
   await page.locator('header a[href="/cz/"]').click();
   await expect(page).toHaveURL(/\/cz\/$/);
 });
