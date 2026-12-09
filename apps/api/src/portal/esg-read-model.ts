@@ -334,20 +334,24 @@ function litresOrUnavailable(litres: Prisma.Decimal, f: PortalEsgFigures): strin
 }
 
 /**
- * The reused-bottle figures from their parts: the count is "not available" (null) when bottles were
- * delivered but none has a documented fill anchor; the litres are null when reused occurrences
- * exist but none has documented litres. Nothing delivered or nothing reused is a true 0.
+ * The reused-bottle figures from their parts, for one hotel and for the sum alike. Bottles were
+ * delivered but none has a documented fill anchor: BOTH the count and the litres are "not
+ * available" (null). Reused occurrences without any documented litres: the litres are null. 0 is
+ * only a truly documented zero (nothing delivered, or documented first fills only). The coverage
+ * counts (`firstFill`, `undocumented`, `litresOccurrences`) are kept as they are.
  */
-function reuseFigures(
+export function reuseFigures(
   f: PortalEsgFigures,
   n: number,
   litres: Prisma.Decimal,
 ): PortalEsgFigures['reuse'] {
   const documented = f.delivered.occurrences - f.reuse.undocumented;
+  const occurrences = f.delivered.occurrences > 0 && documented === 0 ? null : n;
   return {
     ...f.reuse,
-    occurrences: f.delivered.occurrences > 0 && documented === 0 ? null : n,
-    litres: n > 0 && f.reuse.litresOccurrences === 0 ? null : litres.toFixed(),
+    occurrences,
+    litres:
+      occurrences === null || (n > 0 && f.reuse.litresOccurrences === 0) ? null : litres.toFixed(),
   };
 }
 

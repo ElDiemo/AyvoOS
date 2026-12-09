@@ -1,6 +1,7 @@
 import type { PortalEsgFigures, PortalEsgHotel } from '@ayvo/types';
 import { describe, expect, it } from 'vitest';
-import { classifyOccurrence, esgTotal } from './esg-read-model.js';
+import { Prisma } from '../generated/prisma/client.js';
+import { classifyOccurrence, esgTotal, reuseFigures } from './esg-read-model.js';
 
 const window = { from: new Date('2026-11-01T00:00:00Z'), to: new Date('2026-12-31T00:00:00Z') };
 const period = { start: new Date('2026-11-30T23:00:00Z'), end: new Date('2026-12-31T23:00:00Z') };
@@ -183,15 +184,16 @@ describe('ESG esgTotal', () => {
     const none = figures({
       reuse: {
         occurrences: null,
-        litres: '0',
+        litres: null,
         litresOccurrences: 0,
         firstFill: 0,
         undocumented: 2,
       },
     });
+    // Total: nothing documented → both the count and the litres not available (never '0').
     expect(esgTotal([hotel(none)]).figures!.reuse).toEqual({
       occurrences: null,
-      litres: '0',
+      litres: null,
       litresOccurrences: 0,
       firstFill: 0,
       undocumented: 2,
@@ -201,5 +203,36 @@ describe('ESG esgTotal', () => {
       reuse: { occurrences: 2, litres: null, litresOccurrences: 0, firstFill: 0, undocumented: 0 },
     });
     expect(esgTotal([hotel(noLitres)]).figures!.reuse.litres).toBeNull();
+  });
+
+  it('one hotel (reuseFigures): delivered with no documented anchor → count AND litres null; a documented 0 stays 0', () => {
+    const base = (undocumented: number, firstFill: number) =>
+      figures({
+        delivered: { crates: 1, occurrences: 2 },
+        reuse: { occurrences: 0, litres: '0', litresOccurrences: 0, firstFill, undocumented },
+      });
+    expect(reuseFigures(base(2, 0), 0, new Prisma.Decimal(0))).toEqual({
+      occurrences: null,
+      litres: null,
+      litresOccurrences: 0,
+      firstFill: 0,
+      undocumented: 2, // coverage kept
+    });
+    expect(reuseFigures(base(0, 2), 0, new Prisma.Decimal(0))).toEqual({
+      occurrences: 0,
+      litres: '0',
+      litresOccurrences: 0,
+      firstFill: 2,
+      undocumented: 0,
+    });
+    // Nothing delivered: a true 0.
+    const empty = figures({
+      delivered: { crates: 0, occurrences: 0 },
+      reuse: { occurrences: 0, litres: '0', litresOccurrences: 0, firstFill: 0, undocumented: 0 },
+    });
+    expect(reuseFigures(empty, 0, new Prisma.Decimal(0))).toMatchObject({
+      occurrences: 0,
+      litres: '0',
+    });
   });
 });

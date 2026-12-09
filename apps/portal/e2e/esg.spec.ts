@@ -86,6 +86,9 @@ test.describe('hotel portal: ESG', () => {
     await signIn(page);
     await page.goto('/esg');
     await expect(page.getByTestId('esg-synthetic')).toHaveText('DEMO · Syntetická data');
+    // One grant: no picker; a one-hotel grant shows the hotel's name above the filter.
+    await expect(page.getByTestId('esg-grant')).toBeVisible();
+    await expect(page.locator('select[name=grant]')).toHaveCount(0);
     const reused = page.getByTestId('esg-reused');
     await expect(reused).toContainText('Dodání v opakovaně použitých lahvích');
     await expect(reused).toContainText('2');
