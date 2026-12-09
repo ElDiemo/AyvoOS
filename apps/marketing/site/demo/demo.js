@@ -413,16 +413,21 @@
     },
   };
 
-  /** Browser language subtags that mean one of ours. */
-  const ALIASES = { no: 'nb', nn: 'nb' };
+  /** One of our 13 languages: an own key of TEXT, never an inherited name such as "constructor". */
+  const supported = (code) => Object.prototype.hasOwnProperty.call(TEXT, code);
+  /** Browser language subtags that mean one of ours (a Map: no inherited keys either). */
+  const ALIASES = new Map([
+    ['no', 'nb'],
+    ['nn', 'nb'],
+  ]);
 
   /** The first supported preferred language of the browser; English otherwise (the fallback). */
   const detect = () => {
     const prefs = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
     for (const p of prefs) {
       const code = String(p).toLowerCase().split('-')[0];
-      if (code in TEXT) return code;
-      if (ALIASES[code]) return ALIASES[code];
+      if (supported(code)) return code;
+      if (ALIASES.has(code)) return ALIASES.get(code);
     }
     return 'en';
   };
@@ -430,8 +435,9 @@
   const select = document.querySelector('[data-lang-select]');
 
   const apply = (lang) => {
-    const t = TEXT[lang] ?? TEXT.en;
-    document.documentElement.lang = lang in TEXT ? lang : 'en';
+    const code = supported(lang) ? lang : 'en';
+    const t = TEXT[code];
+    document.documentElement.lang = code;
     for (const el of document.querySelectorAll('[data-i18n]')) {
       const v = t[el.dataset.i18n];
       if (v !== undefined) el.textContent = v;
