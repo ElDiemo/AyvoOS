@@ -18,7 +18,8 @@ export function formatters(locale: string) {
   });
   const size = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const separator =
-    new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.';
+    new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ??
+    '.';
   return {
     money: (amount: string, currency: string) => `${money.format(Number(amount))} ${currency}`,
     date: (iso: string) => day.format(new Date(`${iso}T12:00:00Z`)),

@@ -35,6 +35,64 @@ export interface EsgWindow {
   window: { from: Date; to: Date } | null;
 }
 
+/**
+ * The longest replacement history esgWindows reads (Codex audit 2026-12-09): ten years of a grant
+ * replaced every month. A longer chain is cut here, which can only start a window LATER (less
+ * history), never earlier — the limit releases nothing.
+ */
+export const ESG_MAX_CHAIN = 120;
+
+interface ChainGrant {
+  grantedAt: Date;
+  payer: string;
+  /** The access of each asked hotel in this grant (absent: the grant did not hold it). */
+  access: Map<string, string>;
+}
+
+/**
+ * The grants this one replaced, newest first, read ONCE for all hotels (one bounded recursive
+ * query) instead of one query per hotel per earlier grant.
+ */
+async function replacementChain(
+  db: Prisma.TransactionClient,
+  replacesId: string | null,
+  hotelIds: string[],
+): Promise<ChainGrant[]> {
+  if (!replacesId || hotelIds.length === 0) return [];
+  const rows = await db.$queryRaw<
+    {
+      id: string;
+      depth: number;
+      granted_at: Date;
+      payer: string;
+      hotel_id: string | null;
+      access: string | null;
+    }[]
+  >`
+    WITH RECURSIVE chain AS (
+      SELECT g.id, g.replaces_id, g.payer_customer_id, g.granted_at, 1 AS depth
+        FROM portal_grants g WHERE g.id = ${replacesId}::uuid
+      UNION ALL
+      SELECT g.id, g.replaces_id, g.payer_customer_id, g.granted_at, c.depth + 1
+        FROM portal_grants g JOIN chain c ON g.id = c.replaces_id
+       WHERE c.depth < ${ESG_MAX_CHAIN}
+    )
+    SELECT c.id, c.depth, c.granted_at, c.payer_customer_id::text AS payer,
+           h.hotel_id::text AS hotel_id, h.access::text AS access
+      FROM chain c
+      LEFT JOIN portal_grant_hotels h
+        ON h.grant_id = c.id AND h.hotel_id = ANY(${hotelIds}::uuid[])
+     ORDER BY c.depth`;
+  const byDepth = new Map<number, ChainGrant>();
+  for (const r of rows) {
+    let g = byDepth.get(r.depth);
+    if (!g)
+      byDepth.set(r.depth, (g = { grantedAt: r.granted_at, payer: r.payer, access: new Map() }));
+    if (r.hotel_id && r.access) g.access.set(r.hotel_id, r.access);
+  }
+  return [...byDepth.entries()].sort((x, y) => x[0] - y[0]).map(([, g]) => g);
+}
+
 /** End of a calendar day in Europe/Prague as an instant. */
 async function endOfPragueDay(db: Prisma.TransactionClient, day: string): Promise<Date> {
   const [r] = await db.$queryRaw<{ at: Date }[]>`
@@ -61,9 +119,16 @@ export async function esgWindows(
     include: { resolution: true },
   });
   const today = pragueToday();
+  const operations = grant.hotels.filter((x) => x.access === 'OPERATIONS');
+  const chain = await replacementChain(
+    db,
+    grant.replacesId,
+    operations.map((h) => h.hotelId),
+  );
+  const dayEnds = new Map<string, Date>();
   const out: EsgWindow[] = [];
   // A hotel the grant opens for its invoices only is not part of ESG at all: not listed, no name.
-  for (const h of grant.hotels.filter((x) => x.access === 'OPERATIONS')) {
+  for (const h of operations) {
     const own = fences.filter((f) => f.hotelId === h.hotelId);
     if (!isOperational(h, own, today)) {
       out.push({ hotelId: h.hotelId, name: h.hotel.name, window: null });
@@ -71,16 +136,10 @@ export async function esgWindows(
     }
     // Walk back the replacement chain (same payer by rule) while it held the hotel with OPERATIONS.
     let from = grant.grantedAt;
-    let cursor = grant.replacesId;
-    while (cursor) {
-      const prev = await db.portalGrant.findUnique({
-        where: { id: cursor },
-        include: { hotels: { where: { hotelId: h.hotelId } } },
-      });
-      if (!prev || prev.payerCustomerId !== grant.payerCustomerId) break;
-      if (prev.hotels[0]?.access !== 'OPERATIONS') break;
+    for (const prev of chain) {
+      if (prev.payer !== grant.payerCustomerId) break;
+      if (prev.access.get(h.hotelId) !== 'OPERATIONS') break;
       from = prev.grantedAt;
-      cursor = prev.replacesId;
     }
     for (const f of own)
       if (f.resolution && f.resolution.createdAt > from) from = f.resolution.createdAt;
@@ -99,7 +158,9 @@ export async function esgWindows(
       (d): d is Date => d !== null,
     );
     for (const d of ends) {
-      const end = await endOfPragueDay(db, d.toISOString().slice(0, 10));
+      const day = d.toISOString().slice(0, 10);
+      let end = dayEnds.get(day);
+      if (!end) dayEnds.set(day, (end = await endOfPragueDay(db, day)));
       if (end < to) to = end;
     }
     out.push({ hotelId: h.hotelId, name: h.hotel.name, window: { from, to } });
