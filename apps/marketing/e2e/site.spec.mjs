@@ -345,3 +345,48 @@ test('an unknown address is a real 404 page with the way back; old addresses red
   expect(img.status()).toBe(200);
   expect(img.headers()['content-type']).toBe('image/png');
 });
+
+test('the two sections of 2026-12-09: Collections (photo + rows), then European deliveries — side by side on desktops, one column on phones', async ({
+  page,
+}) => {
+  for (const p of PAGES) {
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, p.path);
+      const why = await page.locator('#why').boundingBox();
+      const collections = await page.locator('#collections').boundingBox();
+      const deliveries = await page.locator('#deliveries').boundingBox();
+      const pilot = await page.locator('#pilot').boundingBox();
+      // Right after "Why AYVO", before the existing pilot block.
+      expect(collections.y).toBeGreaterThan(why.y);
+      expect(deliveries.y).toBeGreaterThan(collections.y);
+      expect(pilot.y).toBeGreaterThan(deliveries.y);
+      const photo = await page.locator('#collections .ayvo-hotelcol-photo img').boundingBox();
+      const copy = await page.locator('#collections .ayvo-hotelcol-text').boundingBox();
+      const rows = await page
+        .locator('#collections .ayvo-row')
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      const text = await page.locator('#deliveries .ayvo-deliveries-text').boundingBox();
+      const map = await page.locator('#deliveries .ayvo-map img').boundingBox();
+      expect(rows).toHaveLength(3);
+      for (let i = 1; i < 3; i++) expect(rows[i].y).toBeGreaterThan(rows[i - 1].y);
+      if (width >= 1024) {
+        // The photo left of the collections; the text left of the smaller map.
+        expect(copy.x).toBeGreaterThan(photo.x + photo.width - 1);
+        expect(map.x).toBeGreaterThan(text.x + text.width - 1);
+        expect(map.width).toBeLessThanOrEqual(461);
+      } else {
+        expect(copy.y).toBeGreaterThan(photo.y + photo.height - 1);
+        expect(map.y).toBeGreaterThan(text.y + text.height - 1);
+      }
+      expect(map.x + map.width).toBeLessThanOrEqual(width);
+      await expect(page.locator('#deliveries .ayvo-map-legend')).toBeVisible();
+      await expect(
+        page.locator('#deliveries a[href^="mailto:hello@ayvo.co?subject="]'),
+      ).toHaveCount(1);
+      // Until the owner confirms the list: no number and no list.
+      await expect(page.locator('#deliveries [data-delivery-countries]')).toHaveCount(0);
+      expect(await page.locator('#deliveries h2').innerText()).not.toMatch(/\d/);
+    }
+  }
+});

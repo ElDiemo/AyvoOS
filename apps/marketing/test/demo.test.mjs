@@ -264,3 +264,100 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.equal(t.en.flag, 'Example – illustrative data');
   });
 });
+
+/**
+ * demo.js in a minimal DOM: the browser language → the page language, the selected option, the
+ * title and the texts. Review of the language selection (2026-12-09): only an own key of TEXT (one
+ * of the 13) or a known alias is a language — never an inherited name such as "constructor" — and
+ * anything else falls back to English.
+ */
+function runDemo(languages, choose) {
+  const root = { lang: 'en' };
+  const headline = { dataset: { i18n: 'title' }, textContent: '' };
+  const flag = { dataset: { i18n: 'flag' }, textContent: '' };
+  const listeners = {};
+  const select = {
+    value: '',
+    addEventListener: (type, fn) => {
+      listeners[type] = fn;
+    },
+  };
+  const document = {
+    documentElement: root,
+    title: '',
+    querySelector: (s) => (s === '[data-lang-select]' ? select : null),
+    querySelectorAll: (s) => (s === '[data-i18n]' ? [headline, flag] : []),
+  };
+  vm.runInNewContext(js, { document, navigator: { languages, language: languages[0] ?? '' } });
+  if (choose !== undefined) {
+    select.value = choose;
+    listeners.change();
+  }
+  return {
+    lang: root.lang,
+    option: select.value,
+    title: document.title,
+    headline: headline.textContent,
+    flag: flag.textContent,
+  };
+}
+
+describe('/demo/ — choosing the language', () => {
+  const t = dictionary();
+  const LANGS = Object.keys(t);
+  const english = {
+    lang: 'en',
+    option: 'en',
+    title: `AYVO Hair & Body Wash – ${t.en.flag}`,
+    headline: t.en.title,
+    flag: t.en.flag,
+  };
+
+  it('each of the 13 languages is chosen with its own option, title and texts', () => {
+    assert.equal(LANGS.length, 13);
+    for (const l of LANGS) {
+      const tag = l === 'nb' ? 'nb-NO' : `${l}-XX`;
+      assert.deepEqual(
+        runDemo([tag]),
+        {
+          lang: l,
+          option: l,
+          title: `AYVO Hair & Body Wash – ${t[l].flag}`,
+          headline: t[l].title,
+          flag: t[l].flag,
+        },
+        l,
+      );
+    }
+  });
+
+  it('known aliases: no and nn mean Norwegian Bokmål', () => {
+    for (const tag of ['no', 'nn-NO', 'NO']) assert.equal(runDemo([tag]).lang, 'nb', tag);
+    assert.equal(runDemo(['nn']).option, 'nb');
+  });
+
+  it('an unknown language — also one named like an inherited property — falls back to English', () => {
+    for (const tag of [
+      'hu-HU',
+      'sk',
+      'constructor',
+      '__proto__',
+      'toString',
+      'hasOwnProperty',
+      'valueOf',
+      '',
+    ])
+      assert.deepEqual(runDemo([tag]), english, tag);
+  });
+
+  it('an unknown language before a supported one: the supported one is chosen', () => {
+    assert.equal(runDemo(['constructor', 'cs-CZ']).lang, 'cs');
+    assert.equal(runDemo(['__proto__', 'nn']).lang, 'nb');
+  });
+
+  it('the select accepts only one of the 13; anything else shows English with a valid option', () => {
+    assert.equal(runDemo(['en-GB'], 'fi').lang, 'fi');
+    for (const value of ['constructor', '__proto__', 'xx', ''])
+      assert.deepEqual(runDemo(['cs-CZ'], value), english, value);
+  });
+});

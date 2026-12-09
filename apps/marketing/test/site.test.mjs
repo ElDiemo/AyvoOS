@@ -163,9 +163,127 @@ describe('pages', () => {
     const sections = PAGES.map((p) =>
       [...read(p.file).matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]),
     );
-    assert.deepEqual(sections[0], ['top', 'value', 'includes', 'how', 'why', 'pilot', 'standard']);
+    // The existing blocks keep their order; the two sections of 2026-12-09 come after "why".
+    assert.deepEqual(sections[0], [
+      'top',
+      'value',
+      'includes',
+      'how',
+      'why',
+      'collections',
+      'deliveries',
+      'pilot',
+      'standard',
+    ]);
     for (const s of sections) assert.deepEqual(s, sections[0]);
   });
+
+  /**
+   * The two sections of 2026-12-09 (owner): Collections, then European deliveries. Only
+   * documented statements; the delivery countries only from the verified list — empty until the
+   * owner confirms it, then only the AYVO headquarters (no number, no list, no placeholder).
+   */
+  const DELIVERY = JSON.parse(readFileSync(join(root, 'i18n', 'delivery_countries.json'), 'utf8'));
+  it('the verified delivery list: unique codes; the map highlights exactly its countries', () => {
+    assert.ok(Array.isArray(DELIVERY.countries));
+    if (DELIVERY.countries.length) assert.ok(DELIVERY.source, 'a verified list names its source');
+    for (const field of ['alpha2', 'numeric']) {
+      const codes = DELIVERY.countries.map((c) => String(c[field]));
+      assert.equal(new Set(codes).size, codes.length, `unique ${field}`);
+    }
+    const svg = read('assets/img/ayvo-europe-map.svg');
+    const highlighted = [...svg.matchAll(/data-delivery-country="(\d+)"/g)].map((m) => m[1]);
+    assert.deepEqual(
+      highlighted.sort(),
+      DELIVERY.countries.map((c) => String(c.numeric).padStart(3, '0')).sort(),
+    );
+  });
+
+  for (const page of PAGES) {
+    it(`${page.path}: Collections (Essential / Premium / Signature) and European deliveries`, () => {
+      const html = read(page.file);
+      // Whitespace as formatted by prettier (line breaks inside tags) normalised away.
+      const flat = (h) => h.replace(/\s+/g, ' ').replace(/\s+>/g, '>').replace(/> </g, '><');
+      const collections = flat(html.match(/<section id="collections"[\s\S]*?<\/section>/)[0]);
+      // One illustrative hotel photo (no product) beside the three collections in rows: real
+      // HTML (dl / ul), no icons, logos, labels or product pictures.
+      const imgs = [...collections.matchAll(/<img\s[^>]*>/g)].map((m) => m[0]);
+      assert.equal(imgs.length, 1);
+      assert.match(imgs[0], /src="\/assets\/img\/ayvo-hotel-detail\.webp"/);
+      assert.match(imgs[0], /loading="lazy"/);
+      assert.doesNotMatch(
+        collections,
+        /<svg|ayvo-hero-products|ayvo-card|ayvo-btn|ayvo-collection-tag/,
+      );
+      const rows = [
+        ...collections.matchAll(
+          /<div class="ayvo-row" data-collection="([a-z]+)"><dt class="ayvo-row-name">([A-Za-z]+)<\/dt><dd class="ayvo-row-items"><ul class="ayvo-dotlist">([\s\S]*?)<\/ul><\/dd><\/div>/g,
+        ),
+      ];
+      assert.deepEqual(
+        rows.map((r) => [r[1], r[2]]),
+        [
+          ['essential', 'Essential'],
+          ['premium', 'Premium'],
+          ['signature', 'Signature'],
+        ],
+      );
+      const items = (c) => [...c.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].trim());
+      const [essential, premium, signature] = rows.map((r) => items(r[3]));
+      // Essential: liquid soap + Hair & Body Wash; Premium: soap, shower gel, shampoo, conditioner;
+      // Signature: Premium + body lotion, subject to availability.
+      assert.equal(essential.length, 2);
+      assert.equal(essential[0], premium[0]);
+      assert.equal(essential[1], 'Hair &amp; Body Wash');
+      assert.equal(premium.length, 4);
+      assert.deepEqual(signature.slice(0, 4), premium);
+      assert.equal(signature.length, 5);
+      assert.match(signature[4], /^[^<]+ <span class="ayvo-avail">\([^<]+\)<\/span>$/);
+      const deliveries = flat(html.match(/<section id="deliveries"[\s\S]*?<\/section>/)[0]);
+      assert.match(
+        deliveries,
+        /<img\s+src="\/assets\/img\/ayvo-europe-map\.svg"[^>]*alt="[^"]{10,}"/,
+      );
+      // One figure: the map, then its only figcaption (the headquarters, and the countries once confirmed).
+      const figure = deliveries.match(/<figure class="ayvo-map">([\s\S]*?)<\/figure>/)[1];
+      assert.match(
+        figure,
+        /^<img\s[^>]*><figcaption class="ayvo-map-legend">[\s\S]*<\/figcaption>$/,
+      );
+      assert.equal(figure.match(/<figcaption/g).length, 1);
+      assert.match(
+        figure,
+        /<span class="ayvo-map-hq"><span class="ayvo-map-dot" aria-hidden="true"><\/span><span>[^<]{4,}<\/span><span class="ayvo-map-place">[^<]{4,}<\/span><\/span>/,
+      );
+      assert.doesNotMatch(deliveries, /<svg|<script/);
+      // The number, the highlight and the list only from the verified list; until then the
+      // headquarters only — no number, no empty list, no placeholder.
+      const heading = deliveries
+        .match(/<h2[^>]*data-deliveries-heading>([\s\S]*?)<\/h2>/)[1]
+        .replace(/<[^>]+>/g, '');
+      const listed = [...deliveries.matchAll(/data-delivery-countries>([\s\S]*?)<\/ul>/g)];
+      if (DELIVERY.countries.length === 0) {
+        assert.doesNotMatch(heading, /\d/);
+        assert.equal(listed.length, 0);
+        assert.doesNotMatch(deliveries, /data-delivery-heading/);
+      } else {
+        assert.ok(DELIVERY.source);
+        assert.ok(heading.includes(String(DELIVERY.countries.length)));
+        assert.equal(listed[0][1].match(/<li>/g).length, DELIVERY.countries.length);
+        assert.match(
+          figure,
+          /<figcaption[^>]*>[\s\S]*data-delivery-countries[\s\S]*<\/figcaption>$/,
+        );
+      }
+      const mails = attrs(deliveries, 'href');
+      assert.equal(mails.length, 1);
+      assert.match(mails[0], /^mailto:hello@ayvo\.co\?subject=[^&\s]+$/);
+      // The visible text of both sections: no prices, certificates, partners, CO2 figures or placeholders.
+      const text = (collections + deliveries).replace(/<[^>]+>/g, ' ');
+      assert.doesNotMatch(text, /CO2|CO₂|\d+\s?%|Radisson|Nordic Swan|Svanen|Ecolabel|€/i);
+      assert.doesNotMatch(text, /(^|[^\p{L}])(EUR|CZK|Kč|XX)(?![\p{L}])/u);
+    });
+  }
 
   it('ids are unique per page', () => {
     for (const p of [...PAGES.map((x) => x.file), '404.html']) {

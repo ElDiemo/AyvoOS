@@ -76,10 +76,15 @@ def wire(page: str, lang: str) -> str:
     page = re.sub(
         r'(    <link rel="alternate" hreflang="[^"]+" href="[^"]+" />\n)+', hreflang_block(), page, count=1
     )
-    aria = re.search(r'<nav class="ayvo-langs" aria-label="([^"]+)">', page)
+    aria = re.search(r'<nav class="ayvo-langs(?: ayvo-langs-all)?" aria-label="([^"]+)">', page)
     aria = html.unescape(aria.group(1)) if aria else "Language"
     navs = list(re.finditer(r'<nav class="ayvo-langs" aria-label="[^"]+">.*?</nav>', page, flags=re.S))
-    assert len(navs) == 2, (lang, len(navs))
+    if len(navs) != 2:
+        # Already wired (a later run): the header menu and the footer list are rebuilt in place.
+        menus = list(re.finditer(r'<details class="ayvo-langmenu" data-langmenu>.*?</details>', page, flags=re.S))
+        footers = list(re.finditer(r'<nav class="ayvo-langs ayvo-langs-all" aria-label="[^"]+">.*?</nav>', page, flags=re.S))
+        assert len(menus) == 1 and len(footers) == 1, (lang, len(navs), len(menus), len(footers))
+        navs = [menus[0], footers[0]]
     header, footer = navs
     page = page[: footer.start()] + footer_list(lang, aria) + page[footer.end() :]
     page = page[: header.start()] + header_menu(lang, aria) + page[header.end() :]
