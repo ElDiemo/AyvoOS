@@ -25,10 +25,11 @@ import {
 } from './support/finance-app.js';
 import { labelScan } from './support/labeling-fixtures.js';
 import {
+  type MadeCrate,
   crateFactory,
   createHotel,
+  createOrder,
   pragueToday,
-  type MadeCrate,
 } from './support/order-fixtures.js';
 import { deliver, pickUp, RETURN_ENV, returnsApi, shipCrates } from './support/return-fixtures.js';
 import { createTestApp, hasDatabase, TEST_APP_ORIGIN, type TestApp } from './support/test-app.js';
@@ -222,6 +223,8 @@ describe.skipIf(!enabled)(
       /** Bottles delivered per hotel this month, by the crates shipped (2 per crate). */
       delivered: Record<string, number>;
       sample: { id: string; token: string };
+      /** A real open order (Praha), not dispatched. */
+      openOrder: string;
     };
     const users = {} as Record<
       'a' | 'b',
@@ -552,6 +555,15 @@ describe.skipIf(!enabled)(
         }
       }
 
+      // One real open order (an ordinary manual order, Praha, not dispatched yet): "My hotels"
+      // shows a current order next to the plan days, and the delivered history stays for ESG.
+      d.openOrder = (
+        await createOrder(ship, d.praha.code, [
+          { productCode: soap.kit.productCode, crates: 1 },
+          { productCode: hbw.kit.productCode, crates: 1 },
+        ])
+      ).code;
+
       // 4. One sample bottle through three complete reuse cycles (R1 return → R2 wash → R3 back).
       const api = returnsApi(ship);
       const wash = (url: string) =>
@@ -655,6 +667,10 @@ describe.skipIf(!enabled)(
       for (const h of [d.praha, d.stockholm, d.lyon]) expect(home.text).toContain(h.name);
       expect(home.text).not.toContain(d.hotelB.name);
       expect(home.text).toContain('3 hotels');
+      // The open order is a current order (with the supply plan's next day beside it).
+      expect(home.text).not.toContain('None of the hotels has a current order right now.');
+      const prahaDeliveries = await page(a, `/hotels/${d.praha.id}/deliveries`);
+      expect(prahaDeliveries.text).toContain(d.openOrder);
       for (const h of [d.praha, d.stockholm, d.lyon]) {
         expect((await a.get(`/hotels/${h.id}`)).status).toBe(200);
         expect((await a.get(`/hotels/${h.id}/deliveries`)).status).toBe(200);
@@ -671,6 +687,7 @@ describe.skipIf(!enabled)(
           .subarray(0, 5)
           .toString(),
       ).toBe('%PDF-');
+      expect(home.text).toContain('href="/esg"'); // operations today: ESG is in the menu
       await shoot('a-home', a.session, '/');
       await shoot('a-hotel-stockholm', a.session, `/hotels/${d.stockholm.id}`);
       await shoot('a-deliveries', a.session, '/deliveries');
