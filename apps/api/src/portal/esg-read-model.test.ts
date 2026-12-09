@@ -99,6 +99,7 @@ describe('ESG esgTotal', () => {
   const figures = (o: Partial<PortalEsgFigures> = {}): PortalEsgFigures => ({
     delivered: { crates: 1, occurrences: 2 },
     deliveredLiquid: { litres: '0.66', occurrences: 2, unconverted: [], withoutFillLedger: 0 },
+    reuse: { occurrences: 1, litres: '0.33', litresOccurrences: 1, firstFill: 1, undocumented: 0 },
     completedCyclesInPeriod: 1,
     cohortReturnedSoFar: { returned: 1, delivered: 2 },
     excluded: [],
@@ -138,6 +139,13 @@ describe('ESG esgTotal', () => {
           unconverted: [{ unit: 'cup', quantity: '3', occurrences: 1 }],
           withoutFillLedger: 0,
         },
+        reuse: {
+          occurrences: 2,
+          litres: '0.66',
+          litresOccurrences: 2,
+          firstFill: 2,
+          undocumented: 0,
+        },
         completedCyclesInPeriod: 2,
         cohortReturnedSoFar: { returned: 2, delivered: 4 },
         excluded: [{ reason: 'AMBIGUOUS', occurrences: 3 }],
@@ -165,5 +173,33 @@ describe('ESG esgTotal', () => {
       unconverted: [],
       withoutFillLedger: 2,
     });
+  });
+
+  it('reused bottles: 0 when documented first fills only; not available when no fill is documented', () => {
+    const firstOnly = figures({
+      reuse: { occurrences: 0, litres: '0', litresOccurrences: 0, firstFill: 2, undocumented: 0 },
+    });
+    expect(esgTotal([hotel(firstOnly)]).figures!.reuse.occurrences).toBe(0);
+    const none = figures({
+      reuse: {
+        occurrences: null,
+        litres: '0',
+        litresOccurrences: 0,
+        firstFill: 0,
+        undocumented: 2,
+      },
+    });
+    expect(esgTotal([hotel(none)]).figures!.reuse).toEqual({
+      occurrences: null,
+      litres: '0',
+      litresOccurrences: 0,
+      firstFill: 0,
+      undocumented: 2,
+    });
+    // Reused bottles whose litres are not documented: litres not available, never 0.
+    const noLitres = figures({
+      reuse: { occurrences: 2, litres: null, litresOccurrences: 0, firstFill: 0, undocumented: 0 },
+    });
+    expect(esgTotal([hotel(noLitres)]).figures!.reuse.litres).toBeNull();
   });
 });

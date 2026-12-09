@@ -76,7 +76,8 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
   }
   async function returnBottles(crate: MadeCrate) {
     const r = await api.open();
-    await api.scanCrate(r.code, crate.crateUrl).expect(200);
+    const c = await api.scanCrate(r.code, crate.crateUrl);
+    expect(c.status, JSON.stringify(c.body)).toBe(200);
     for (const url of crate.bottleUrls) await api.scanBottle(r.code, url, 'GOOD').expect(200);
   }
   const fig = (w: EsgWindow, from: string, to = from, asOf?: Date) =>
@@ -107,9 +108,32 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     expect(r.status, JSON.stringify(r.body)).toBe(201);
     return (r.body as { id: string }).id;
   }
+  /** Washes the crate's returned bottles, places them again in the same crate and fills it. */
+  async function refill(crate: MadeCrate, f: typeof factory) {
+    for (const url of crate.bottleUrls) expect((await wash(url)).status).toBe(200);
+    const station = await f.openStation({ withLot: false, crateUrl: crate.crateUrl });
+    for (const url of crate.bottleUrls) {
+      const placed = await labelScan(t, station.sessionId, url);
+      expect(placed.status, JSON.stringify(placed.body)).toBe(200);
+    }
+    const fs = await fillingSession(t, 'HAND_SOAP');
+    const loaded = await fillLoadCrate(t, fs, crate.crateUrl);
+    expect(loaded.status, JSON.stringify(loaded.body)).toBe(200);
+    expect((await chooseLiquidLot(t, fs, await f.receiveLiquid())).status).toBe(200);
+    for (const url of crate.bottleUrls) {
+      const filled = await fillScan(t, fs, url);
+      expect(filled.status, JSON.stringify(filled.body)).toBe(200);
+    }
+    const done = await finishCrate(t, fs);
+    expect(done.status, JSON.stringify(done.body)).toBe(200);
+  }
   /** Ship these crates to the hotel in one order and deliver them now. */
-  async function deliverNow(hotelCode: string, crates: MadeCrate[]) {
-    const o = await shipCrates(t, hotelCode, factory.kit.productCode, crates);
+  async function deliverNow(
+    hotelCode: string,
+    crates: MadeCrate[],
+    product = factory.kit.productCode,
+  ) {
+    const o = await shipCrates(t, hotelCode, product, crates);
     await pickUp(t, o);
     await deliverAt(o, new Date().toISOString());
   }
@@ -202,12 +226,28 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     // The December cohort: only c1's first circulation is back so far — never a rate.
     expect(dec.cohortReturnedSoFar).toEqual({ returned: 2, delivered: 6 });
     expect(dec.excluded).toEqual([]);
+    // Reused bottles: c1's second circulation (FILLED anchored to REUSE_READY); the other four are
+    // first fills (anchored to LABEL_APPLIED).
+    expect(dec.reuse).toEqual({
+      occurrences: 2,
+      litres: '0.66',
+      litresOccurrences: 2,
+      firstFill: 4,
+      undocumented: 0,
+    });
 
     const nov = await fig(w, '2026-11');
     expect(nov.delivered).toEqual({ crates: 1, occurrences: 2 });
     expect(nov.deliveredLiquid.litres).toBe('0.66');
     expect(nov.cohortReturnedSoFar).toEqual({ returned: 2, delivered: 2 });
     expect(nov.completedCyclesInPeriod).toBe(0); // returned later, not in November
+    expect(nov.reuse).toEqual({
+      occurrences: 0, // documented first fills only: a true 0
+      litres: '0',
+      litresOccurrences: 0,
+      firstFill: 2,
+      undocumented: 0,
+    });
 
     // Completed in the month of the return scans (now): c1 and c2, 4 SORTED — whatever cohort.
     const now = await fig(w, pragueToday().slice(0, 7));
@@ -288,6 +328,91 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
       unconverted: [],
       withoutFillLedger: 1,
     });
+    // The repacked bottle has no FILLED in X's cycle: not documented, never guessed as reused.
+    expect(dec.reuse).toEqual({
+      occurrences: 0,
+      litres: '0',
+      litresOccurrences: 0,
+      firstFill: 1,
+      undocumented: 1,
+    });
+  });
+
+  it('reused bottles: refilled but not delivered counts nothing; a SORTED is no delivery; delivered again in another month', async () => {
+    const hotel = await createHotel(t, { name: 'Hotel ESG opakované použití (syntetický)' });
+    const w: EsgWindow = { hotelId: hotel.id, name: hotel.name, window: ALL };
+    const own = await crateFactory(t, { capacity: 2 });
+    const crate = await own.make();
+    const o1 = await shipCrates(t, hotel.code, own.kit.productCode, [crate]);
+    await pickUp(t, o1);
+    await deliverAt(o1, T_NOV); // November: the first fill
+    await returnBottles(crate); // SORTED now (December): a completed cycle, not a delivery
+    await refill(crate, own);
+    // Washed, placed and filled again, not delivered yet: no reused delivery anywhere.
+    const before = await fig(w, '2026-11', '2026-12');
+    expect(before.reuse).toMatchObject({ occurrences: 0, firstFill: 2 });
+    expect(before.completedCyclesInPeriod).toBe(2);
+    expect(before.delivered.occurrences).toBe(2);
+    // Delivered again, in December: the same two physical bottles, two reused occurrences.
+    const o2 = await shipCrates(t, hotel.code, own.kit.productCode, [crate]);
+    await pickUp(t, o2);
+    await deliverAt(o2, T_DEC_2);
+    expect((await fig(w, '2026-12')).reuse).toEqual({
+      occurrences: 2,
+      litres: '0.66',
+      litresOccurrences: 2,
+      firstFill: 0,
+      undocumented: 0,
+    });
+    expect((await fig(w, '2026-11')).reuse).toMatchObject({ occurrences: 0, firstFill: 2 });
+    // One delivered allocation × bottle: the two months together count each occurrence once.
+    expect((await fig(w, '2026-11', '2026-12')).reuse).toMatchObject({
+      occurrences: 2,
+      firstFill: 2,
+    });
+  });
+
+  it('reused bottles across payers: a bottle first delivered under A, reused under B, counts for B only from its own delivery; nothing of A is shown', async () => {
+    const hotel = await createHotel(t, { name: 'ESG Opakované lahve plátci (syntetický)' });
+    const u = await portalUser('reuse-payers');
+    const [payerA, payerB] = [randomUUID(), randomUUID()];
+    const gA = await issue(u.id, payerA, [hotel.id], operationsCheck([hotel.id], { revision: 1 }));
+    const own = await crateFactory(t, { capacity: 2 });
+    const crate = await own.make();
+    await deliverNow(hotel.code, [crate], own.kit.productCode);
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const fenced = await finance('portal-fences').send({
+      requestId: randomUUID(),
+      payerCustomerId: payerA,
+      hotelId: hotel.id,
+      endsOn: yesterday,
+      termsRevision: 2,
+      reason: 'Převod hotelu (syntetický)',
+    });
+    expect(fenced.status, JSON.stringify(fenced.body)).toBe(200);
+    const gB = await issue(u.id, payerB, [hotel.id], operationsCheck([hotel.id], { revision: 2 }));
+    await returnBottles(crate);
+    await refill(crate, own);
+    const month = pragueToday().slice(0, 7);
+    const asB = async () =>
+      (await esgReport(t.prisma, u.id, { grantId: gB, from: month, to: month }))!;
+    expect((await asB()).total.figures!.reuse.occurrences).toBe(0); // A's first fill is not B's
+    await deliverNow(hotel.code, [crate], own.kit.productCode);
+    const b = await asB();
+    expect(b.total.figures!.reuse).toEqual({
+      occurrences: 2,
+      litres: '0.66',
+      litresOccurrences: 2,
+      firstFill: 0,
+      undocumented: 0,
+    });
+    expect(b.total.figures!.delivered.occurrences).toBe(2);
+    // The answer names no earlier hotel, payer, bottle or event.
+    const text = JSON.stringify(b);
+    for (const id of [payerA, gA, ...crate.bottleIds]) expect(text).not.toContain(id);
+    // A (fenced): no figures at all.
+    const a = (await esgReport(t.prisma, u.id, { grantId: gA, from: month, to: month }))!;
+    expect(a.hotels[0]!.figures).toBeNull();
   });
 
   it('scope: exactly one grant of the user; a payer change of the same hotel releases no history across payers', async () => {
@@ -423,6 +548,13 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
       figures: {
         delivered: { crates: 3, occurrences: 6 },
         deliveredLiquid: { litres: '1.98', occurrences: 6, unconverted: [], withoutFillLedger: 0 },
+        reuse: {
+          occurrences: 0,
+          litres: '0',
+          litresOccurrences: 0,
+          firstFill: 6,
+          undocumented: 0,
+        },
         completedCyclesInPeriod: 2,
         cohortReturnedSoFar: { returned: 2, delivered: 6 },
         excluded: [],

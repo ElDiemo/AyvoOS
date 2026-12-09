@@ -68,6 +68,26 @@ export const portalEsgFiguresSchema = z.object({
     /** Delivered occurrences without a FILL entry in their delivered cycle (e.g. repacked after filling). */
     withoutFillLedger: z.int().min(0),
   }),
+  /**
+   * Delivered in reused bottles (owner 2026-12-09): of the delivered occurrences, those whose ONE
+   * FILLED event in the delivered cycle is anchored (insert-only `bottle_fill_circulations`) to a
+   * REUSE_READY of the same bottle — the same physical bottle washed and filled again. A FILLED
+   * anchored to LABEL_APPLIED is the bottle's first fill. No FILLED or no anchor (e.g. repacked
+   * after filling) = not documented: counted in `undocumented`, never guessed. A SORTED is a
+   * completed cycle, never a further delivery.
+   */
+  reuse: z.object({
+    /** `null` = bottles were delivered, but none has a documented fill anchor (not 0). */
+    occurrences: z.int().min(0).nullable(),
+    /** Documented litres of those reused occurrences; `null` = reused ones exist without litres. */
+    litres: decimal.nullable(),
+    /** Reused occurrences whose litres are included in `litres`. */
+    litresOccurrences: z.int().min(0),
+    /** Delivered occurrences anchored to LABEL_APPLIED (first fill). */
+    firstFill: z.int().min(0),
+    /** Delivered occurrences without a documented fill anchor in their delivered cycle. */
+    undocumented: z.int().min(0),
+  }),
   /** SORTED events dated in the period (Prague) and by asOf, inside the window, after the delivery. */
   completedCyclesInPeriod: z.int().min(0),
   /**
