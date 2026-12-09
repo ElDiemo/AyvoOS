@@ -118,11 +118,11 @@ export default async function EsgPage({
       ) : (
         <form
           method="get"
-          className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 sm:flex-row sm:items-end sm:justify-between"
+          className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 md:flex-row md:items-end md:justify-between"
           data-testid="esg-filter"
         >
           {grants.length > 1 ? (
-            <label className="flex min-w-0 flex-col gap-1 text-sm">
+            <label className="flex min-w-0 flex-col gap-1 text-sm md:flex-1">
               <span className="text-stone-600">{t.grant}</span>
               <select
                 name="grant"
@@ -143,9 +143,9 @@ export default async function EsgPage({
               </select>
             </label>
           ) : (
-            <div className="flex min-w-0 flex-col gap-0.5" data-testid="esg-grant">
+            <div className="flex min-w-0 flex-col gap-0.5 md:flex-1" data-testid="esg-grant">
               <input type="hidden" name="grant" value={grantId ?? ''} />
-              <p className="truncate font-semibold text-stone-900">
+              <p className="line-clamp-2 font-semibold text-stone-900">
                 {chosen ? hotelsOf(chosen) : '—'}
               </p>
               <p className="text-xs text-stone-600">
@@ -153,28 +153,28 @@ export default async function EsgPage({
               </p>
             </div>
           )}
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm sm:flex-none">
+          <div className="grid shrink-0 grid-cols-2 items-end gap-2 sm:flex">
+            <label className="flex min-w-0 flex-col gap-1 text-sm">
               <span className="text-stone-600">{t.from}</span>
               <input
                 type="month"
                 name="from"
                 defaultValue={from}
-                className="rounded-md border border-stone-300 bg-white px-2 py-2"
+                className="w-full min-w-0 rounded-md border border-stone-300 bg-white px-2 py-2 sm:w-44"
               />
             </label>
-            <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm sm:flex-none">
+            <label className="flex min-w-0 flex-col gap-1 text-sm">
               <span className="text-stone-600">{t.to}</span>
               <input
                 type="month"
                 name="to"
                 defaultValue={to}
-                className="rounded-md border border-stone-300 bg-white px-2 py-2"
+                className="w-full min-w-0 rounded-md border border-stone-300 bg-white px-2 py-2 sm:w-44"
               />
             </label>
             <button
               type="submit"
-              className="rounded-md bg-emerald-900 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+              className="col-span-2 rounded-md bg-emerald-900 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
             >
               {t.show}
             </button>
@@ -413,14 +413,19 @@ function HotelRows({ report, t, F }: { report: PortalEsg; t: T; F: Formatters })
           <li key={h.hotelId}>
             <details className="group" data-testid="esg-hotel-row">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-900 [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0 truncate font-semibold text-stone-900">{h.name}</span>
-                <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-stone-600">
-                  {c && h.figures
-                    ? u.rowSummary(h.figures.delivered.occurrences, c.reused)
-                    : t.notOperational}
-                  <span aria-hidden className="transition-transform group-open:rotate-90">
-                    ›
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-semibold text-stone-900">{h.name}</span>
+                  <span className="text-xs font-medium text-stone-600">
+                    {c && h.figures
+                      ? u.rowSummary(h.figures.delivered.occurrences, c.reused)
+                      : t.notOperational}
                   </span>
+                </span>
+                <span
+                  aria-hidden
+                  className="shrink-0 text-stone-500 transition-transform group-open:rotate-90"
+                >
+                  ›
                 </span>
               </summary>
               <div className="flex flex-col gap-2 px-4 pb-4">
