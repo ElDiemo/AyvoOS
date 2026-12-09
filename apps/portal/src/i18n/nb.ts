@@ -41,6 +41,8 @@ export const nb: PortalTexts = {
       `${n} ${n === 1 ? 'hotell' : 'hoteller'} i summen${off ? `, ${off} uten drift (ikke talt med)` : ''}`,
     hotels: 'Per hotell',
     hotel: 'Hotell',
+    windowFrom: (d) =>
+      `Vist fra ${d}, da kontoens tilgang til hotellet begynte; tidligere aktivitet vises ikke.`,
     notOperational: 'Ingen drift – tall ikke tilgjengelige',
     na: 'Ikke tilgjengelig',
     metrics: {
@@ -58,7 +60,6 @@ export const nb: PortalTexts = {
     },
     excluded: 'Ikke talt med',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'utenfor perioden til tilgangen din',
       AMBIGUOUS: 'tvetydig tilordning',
     },
     unconverted: 'Uten omregning til liter',

@@ -8,6 +8,7 @@ import {
   portalChallengeStepSchema,
   portalContractSchema,
   portalDeliveriesSchema,
+  portalEsgSchema,
   portalHotelProfileRequestSchema,
   portalHotelProfileSchema,
   portalHotelSchema,
@@ -229,6 +230,8 @@ const state = {
   deliveriesMode: 'ok',
   /** The account also manages a second hotel (two hotels in its grant). */
   secondHotel: false,
+  /** The account's grant opens its hotel for invoices only (no operations: no ESG). */
+  invoicesOnly: false,
   /** The account manages the three hotels of the DEV preview (FLEET). */
   fleet: false,
   /** With `fleet`: true = the third hotel's deliveries are unavailable; 'all' = every hotel's. */
@@ -356,10 +359,56 @@ async function core(req, res, path) {
     return send(
       res,
       200,
-      (state.fleet ? FLEET : state.secondHotel ? [hotel, secondHotel] : [hotel]).map((h) =>
-        portalHotelSchema.parse(h),
-      ),
+      (state.invoicesOnly
+        ? []
+        : state.fleet
+          ? FLEET
+          : state.secondHotel
+            ? [hotel, secondHotel]
+            : [hotel]
+      ).map((h) => portalHotelSchema.parse(h)),
     );
+  if (path === 'esg' || path.startsWith('esg?')) {
+    // The ESG read model of the one grant (synthetic figures; the real rules are in the API suite).
+    const q = new URL(req.url, 'http://stub').searchParams;
+    const figures = {
+      delivered: { crates: 2, occurrences: 4 },
+      deliveredLiquid: { litres: '1.32', occurrences: 4, unconverted: [], withoutFillLedger: 0 },
+      completedCyclesInPeriod: 2,
+      cohortReturnedSoFar: { returned: 2, delivered: 4 },
+      excluded: [],
+    };
+    return send(
+      res,
+      200,
+      {
+        grantId: q.get('grantId'),
+        from: q.get('from'),
+        to: q.get('to'),
+        asOf: new Date().toISOString(),
+        hotels: [
+          {
+            hotelId: hotel.id,
+            name: hotel.name,
+            status: 'INCLUDED',
+            window: {
+              from: new Date(Date.now() - 86_400_000).toISOString(),
+              to: new Date().toISOString(),
+            },
+            figures,
+          },
+        ],
+        total: { hotels: { included: 1, notOperational: 0 }, figures },
+        unavailable: [
+          { metric: 'consumption', reason: 'NO_DATA' },
+          { metric: 'plasticSaved', reason: 'NO_METHOD' },
+          { metric: 'co2e', reason: 'NO_METHOD' },
+          { metric: 'returnRate', reason: 'COHORT_OPEN' },
+        ],
+      },
+      portalEsgSchema,
+    );
+  }
   if (path === `hotels/${hotel.id}`) return send(res, 200, hotel, portalHotelSchema);
   const fleetDetail = path.match(/^hotels\/([^/]+)$/);
   if (fleetDetail && fleetOf(fleetDetail[1]))

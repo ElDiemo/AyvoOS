@@ -10,6 +10,7 @@ import {
   portalSessionViewSchema,
 } from '@ayvo/types';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import { z } from 'zod';
 import { contractJson, PortalUnauthenticated } from './backend';
 import { readCookie, SESSION_COOKIE } from './session';
@@ -27,8 +28,24 @@ export async function portalSession() {
   }
 }
 
-export const myHotels = (session: string) =>
-  contractJson('core', 'hotels', z.array(portalHotelSchema), { session });
+/** The session's hotels operational today (invoice-only hotels are not among them); once per request. */
+export const myHotels = cache((session: string) =>
+  contractJson('core', 'hotels', z.array(portalHotelSchema), { session }),
+);
+
+/**
+ * Whether the signed-in account has a hotel with operations today — the ESG section exists only
+ * then (an invoice-only account never sees it). Fails closed: no session or no answer → false.
+ */
+export const hasOperations = cache(async (): Promise<boolean> => {
+  const session = await readCookie(SESSION_COOKIE);
+  if (!session) return false;
+  try {
+    return (await myHotels(session)).length > 0;
+  } catch {
+    return false;
+  }
+});
 export const myHotel = (session: string, id: string) =>
   contractJson('core', `hotels/${encodeURIComponent(id)}`, portalHotelSchema, { session });
 export const myHotelProfile = (session: string, id: string) =>

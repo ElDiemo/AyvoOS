@@ -42,6 +42,8 @@ export const fi: PortalTexts = {
       `${n} ${n === 1 ? 'hotelli' : 'hotellia'} summassa${off ? `, ${off} ilman toimintaa (ei laskettu)` : ''}`,
     hotels: 'Hotelleittain',
     hotel: 'Hotelli',
+    windowFrom: (d) =>
+      `Näytetään ${d} alkaen, jolloin tämän tilin pääsy hotelliin alkoi; aiempaa toimintaa ei näytetä.`,
     notOperational: 'Ei toimintaa – luvut eivät saatavilla',
     na: 'Ei saatavilla',
     metrics: {
@@ -59,7 +61,6 @@ export const fi: PortalTexts = {
     },
     excluded: 'Ei laskettu',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'käyttöoikeutesi kauden ulkopuolella',
       AMBIGUOUS: 'epäselvä kohdistus',
     },
     unconverted: 'Ilman muuntoa litroiksi',

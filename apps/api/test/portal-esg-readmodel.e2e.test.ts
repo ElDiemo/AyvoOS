@@ -25,7 +25,7 @@ import {
   type ShippedOrder,
 } from './support/return-fixtures.js';
 import { prepareInvitedUser, sessionCookie } from './support/sign-in.js';
-import { createTestApp, hasDatabase, type TestApp } from './support/test-app.js';
+import { createTestApp, hasDatabase, type TestApp, withPrivileged } from './support/test-app.js';
 
 /**
  * DRAFT for review (handover PORTAL-AUDIT-ESG-20261207 §4, Codex review of 7. 12.): the ESG read
@@ -348,7 +348,7 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     const asB = (await esgFigures(t.prisma, underB, { from: '2026-01', to: '2030-12' }))[0]!
       .figures!;
     expect(asB.delivered.occurrences).toBe(0);
-    expect(asB.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
+    expect(asB.excluded).toEqual([]); // A's delivery is not B's — not even counted as excluded
     // A crate delivered after B's grant is B's.
     const b1 = await factory.make();
     const ob = await shipCrates(t, hotel.code, factory.kit.productCode, [b1]);
@@ -361,7 +361,7 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
       })
     )[0]!.figures!;
     expect(asB2.delivered.occurrences).toBe(2);
-    expect(asB2.excluded).toEqual([{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }]);
+    expect(asB2.excluded).toEqual([]);
 
     // Exactly the named grant of this user: another user's grant id is nothing.
     const other = await t.prisma.user.create({
@@ -499,15 +499,78 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     const month = pragueToday().slice(0, 7);
     const before = (await esgReport(t.prisma, u.id, { grantId: g2, from: month, to: month }))!;
     expect(before.total.figures!.delivered.occurrences).toBe(0);
-    expect(before.total.figures!.excluded).toEqual([
-      { reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 },
-    ]);
+    // Nothing before the resolution is read: not delivered, not counted as excluded either.
+    expect(before.total.figures!.excluded).toEqual([]);
     // A delivery after the resolution is this payer's again.
     await deliverNow(hotel.code, [await factory.make()]);
     const after = (await esgReport(t.prisma, u.id, { grantId: g2, from: month, to: month }))!;
     expect(after.total.figures!.delivered.occurrences).toBe(2);
-    expect(after.total.figures!.excluded).toEqual([
-      { reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 },
-    ]);
+    expect(after.total.figures!.excluded).toEqual([]);
+  });
+
+  it('isolation (Codex review of 2a944506): earlier history never changes the new payer’s answer; exceptions inside its window still count', async () => {
+    const hotel = await createHotel(t, { name: 'ESG Izolace plátců (syntetický)' });
+    const u = await portalUser('isolation');
+    const [payerA, payerB] = [randomUUID(), randomUUID()];
+    // Payer A's history: a crate delivered under A.
+    await issue(u.id, payerA, [hotel.id], operationsCheck([hotel.id], { revision: 1 }));
+    const a1 = await factory.make();
+    await deliverNow(hotel.code, [a1]);
+    // The hotel moves to payer B.
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const fenced = await finance('portal-fences').send({
+      requestId: randomUUID(),
+      payerCustomerId: payerA,
+      hotelId: hotel.id,
+      endsOn: yesterday,
+      termsRevision: 2,
+      reason: 'Převod hotelu (syntetický)',
+    });
+    expect(fenced.status, JSON.stringify(fenced.body)).toBe(200);
+    const gB = await issue(u.id, payerB, [hotel.id], operationsCheck([hotel.id], { revision: 2 }));
+    // B's own crate, delivered inside B's window.
+    await deliverNow(hotel.code, [await factory.make()]);
+
+    // B's answer at a fixed moment (summary, exclusions, coverage — the whole hotel figure).
+    const asOf = new Date(Date.now() + 300_000);
+    const month = pragueToday().slice(0, 7);
+    const answer = async () => {
+      const windows = (await esgWindows(t.prisma, u.id, gB, asOf))!;
+      return esgFigures(t.prisma, windows, { from: month, to: month }, asOf);
+    };
+    const first = await answer();
+    expect(first[0]!.figures!.delivered.occurrences).toBe(2);
+    expect(first[0]!.figures!.excluded).toEqual([]);
+
+    // Earlier records change: A's bottles are returned and sorted now, and another crate shows a
+    // delivery dated before B's window (the carrier's own event time).
+    await returnBottles(a1);
+    const late = await shipCrates(t, hotel.code, factory.kit.productCode, [await factory.make()]);
+    await pickUp(t, late);
+    await deliverAt(late, new Date(Date.now() - 2 * 86_400_000).toISOString());
+    // B's answer is byte for byte the same: nothing of A's history is read.
+    expect(await answer()).toEqual(first);
+
+    // Inside B's window an exception still counts. The official steps never let a SORTED come
+    // before its delivery (a return of an undelivered crate is refused), so the anomaly is a
+    // simulated carrier correction of the delivery time — a test fixture, privileged, synthetic:
+    // the delivery now dated a minute after the bottles were sorted back → AMBIGUOUS.
+    const odd = await factory.make();
+    const shipped = await shipCrates(t, hotel.code, factory.kit.productCode, [odd]);
+    await pickUp(t, shipped);
+    await deliverAt(shipped, new Date().toISOString());
+    await returnBottles(odd);
+    await withPrivileged((db) =>
+      db.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(`SET LOCAL session_replication_role = replica`);
+        await tx.$executeRaw`
+          UPDATE "shipment_parcel_progress" SET "delivered_at" = now() + interval '1 minute'
+           WHERE "parcel_id" IN (SELECT "id" FROM "shipment_parcels"
+                                  WHERE "shipment_id" = ${shipped.shipmentId}::uuid)`;
+      }),
+    );
+    const third = (await answer())[0]!.figures!;
+    expect(third.excluded).toEqual([{ reason: 'AMBIGUOUS', occurrences: 2 }]);
+    expect(third.delivered.occurrences).toBe(2); // still only B's unambiguous crate
   });
 });

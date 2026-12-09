@@ -47,6 +47,8 @@ export const pl: PortalTexts = {
       `${n} ${n === 1 ? 'hotel' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'hotele' : 'hoteli'} w sumie${off ? `, ${off} bez działalności (nieuwzględnione)` : ''}`,
     hotels: 'Według hotelu',
     hotel: 'Hotel',
+    windowFrom: (d) =>
+      `Pokazano od ${d}, kiedy zaczął się dostęp tego konta do hotelu; wcześniejsza aktywność nie jest pokazywana.`,
     notOperational: 'Brak działalności – dane niedostępne',
     na: 'Niedostępne',
     metrics: {
@@ -64,7 +66,6 @@ export const pl: PortalTexts = {
     },
     excluded: 'Nieuwzględnione',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'poza okresem Twojego dostępu',
       AMBIGUOUS: 'niejednoznaczne przypisanie',
     },
     unconverted: 'Bez przeliczenia na litry',

@@ -37,6 +37,8 @@ export const cs = {
       `${n} ${n === 1 ? 'hotel' : n >= 2 && n <= 4 ? 'hotely' : 'hotelů'} v součtu${off ? `, ${off} bez provozu (nezapočteno)` : ''}`,
     hotels: 'Po hotelech',
     hotel: 'Hotel',
+    windowFrom: (d: string) =>
+      `Zobrazeno od ${d}, kdy začal přístup tohoto účtu k hotelu; dřívější aktivita se nezobrazuje.`,
     notOperational: 'Bez provozu – údaje nedostupné',
     na: 'Nedostupné',
     metrics: {
@@ -53,7 +55,6 @@ export const cs = {
     },
     excluded: 'Nezapočteno',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'mimo období vašeho přístupu',
       AMBIGUOUS: 'nejednoznačné přiřazení',
     } as Record<string, string>,
     unconverted: 'Bez převodu na litry',

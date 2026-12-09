@@ -42,6 +42,8 @@ export const en: PortalTexts = {
       `${n} ${n === 1 ? 'hotel' : 'hotels'} in the total${off ? `, ${off} without operations (not counted)` : ''}`,
     hotels: 'By hotel',
     hotel: 'Hotel',
+    windowFrom: (d) =>
+      `Shown from ${d}, when this account’s access to the hotel began; earlier activity is not shown.`,
     notOperational: 'No operations – figures not available',
     na: 'Not available',
     metrics: {
@@ -60,7 +62,6 @@ export const en: PortalTexts = {
     },
     excluded: 'Not counted',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'outside the period of your access',
       AMBIGUOUS: 'ambiguous assignment',
     },
     unconverted: 'Not converted to litres',

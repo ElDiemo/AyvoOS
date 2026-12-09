@@ -7,8 +7,10 @@ import { z } from 'zod';
  *
  * Scope: exactly ONE active grant of the session, named by the request and checked on the server
  * (never the union of a user's grants; hotels of different payers are never combined). Per hotel
- * only events inside its access window (see `PortalEsgWindow`); history outside or without an
- * unambiguous attribution is not released, only counted as excluded.
+ * only events inside its access window (see `PortalEsgWindow`). History outside the window is not
+ * read at all — never counted, classified or named (Codex review of 2a944506, ADR 0048: it may be
+ * another payer's); only the window's start explains a shorter history. Inside the window, an
+ * occurrence without an unambiguous attribution is counted as excluded (AMBIGUOUS).
  *
  * Unit of count: an OCCURRENCE = one bottle in one delivered crate allocation (one circulation).
  * The same bottle delivered again in a later circulation is a new occurrence.
@@ -25,11 +27,9 @@ export const portalEsgQuerySchema = z.strictObject({
 });
 export type PortalEsgQuery = z.infer<typeof portalEsgQuerySchema>;
 
-/** Why a hotel of the grant has no figures, or why some of its history is not released. */
+/** Why an occurrence inside the hotel's access window is not counted. */
 export const portalEsgExclusionSchema = z.enum([
-  /** Events before the hotel's access window (before this payer's grant chain began). */
-  'BEFORE_ACCESS_WINDOW',
-  /** An allocation with more than one delivered parcel, or a bottle with several FILLED events in one cycle. */
+  /** Inside the window: an allocation with more than one delivered parcel, or a bottle with several FILLED events in one cycle. */
   'AMBIGUOUS',
 ]);
 

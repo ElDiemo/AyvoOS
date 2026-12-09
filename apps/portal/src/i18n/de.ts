@@ -43,6 +43,8 @@ export const de: PortalTexts = {
       `${n} ${n === 1 ? 'Hotel' : 'Hotels'} in der Summe${off ? `, ${off} ohne Betrieb (nicht gezählt)` : ''}`,
     hotels: 'Nach Hotel',
     hotel: 'Hotel',
+    windowFrom: (d) =>
+      `Angezeigt ab ${d}, seit dem Zugang dieses Kontos zum Hotel; frühere Aktivität wird nicht angezeigt.`,
     notOperational: 'Kein Betrieb – Zahlen nicht verfügbar',
     na: 'Nicht verfügbar',
     metrics: {
@@ -61,7 +63,6 @@ export const de: PortalTexts = {
     },
     excluded: 'Nicht gezählt',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'außerhalb des Zeitraums Ihres Zugangs',
       AMBIGUOUS: 'nicht eindeutige Zuordnung',
     },
     unconverted: 'Ohne Umrechnung in Liter',

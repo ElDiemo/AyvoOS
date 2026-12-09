@@ -41,6 +41,8 @@ export const sv: PortalTexts = {
       `${n} ${n === 1 ? 'hotell' : 'hotell'} i summan${off ? `, ${off} utan drift (inte räknade)` : ''}`,
     hotels: 'Per hotell',
     hotel: 'Hotell',
+    windowFrom: (d) =>
+      `Visas från ${d}, då kontots åtkomst till hotellet började; tidigare aktivitet visas inte.`,
     notOperational: 'Ingen drift – siffror inte tillgängliga',
     na: 'Inte tillgängligt',
     metrics: {
@@ -59,7 +61,6 @@ export const sv: PortalTexts = {
     },
     excluded: 'Inte räknat',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'utanför perioden för din åtkomst',
       AMBIGUOUS: 'tvetydig tilldelning',
     },
     unconverted: 'Utan omräkning till liter',

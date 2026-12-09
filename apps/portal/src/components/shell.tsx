@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import wordmark from '@/assets/ayvo-wordmark.svg';
 import { getT } from '@/i18n/server';
+import { hasOperations } from '@/lib/portal';
 import { LanguageSwitch } from './language-switch';
 import { LogoutButton } from './logout-button';
 
@@ -20,6 +21,7 @@ export async function Shell({
   children: React.ReactNode;
 }) {
   const L = await getT();
+  const esg = await hasOperations();
   const link = (href: string, key: 'hotels' | 'deliveries' | 'contracts' | 'invoices' | 'esg') => (
     <Link
       href={href}
@@ -53,15 +55,17 @@ export async function Shell({
             <LogoutButton />
           </div>
         </div>
+        {/* Phones: the sections wrap onto a second line, so every one — the current one too — is
+            whole on the screen (no clipped "E" for ESG); wider screens keep one line. */}
         <nav
           aria-label={L.nav.label}
-          className="mx-auto mt-2 flex max-w-5xl gap-x-6 overflow-x-auto px-4"
+          className="mx-auto mt-2 flex max-w-5xl flex-wrap gap-x-5 px-4 sm:flex-nowrap sm:gap-x-6"
         >
           {link('/', 'hotels')}
           {link('/deliveries', 'deliveries')}
           {link('/contracts', 'contracts')}
           {link('/invoices', 'invoices')}
-          {link('/esg', 'esg')}
+          {esg && link('/esg', 'esg')}
         </nav>
       </header>
       {testInvoices && (

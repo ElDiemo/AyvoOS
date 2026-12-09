@@ -201,21 +201,31 @@ export async function esgFigures(
     open.length === 0
       ? []
       : await db.$queryRaw<OccurrenceRow[]>`
-    WITH alloc AS (
+    WITH win AS (
+      SELECT * FROM unnest(${open.map((w) => w.hotelId)}::uuid[],
+                           ${open.map((w) => w.window!.from.toISOString())}::timestamptz[],
+                           ${open.map((w) => w.window!.to.toISOString())}::timestamptz[])
+             AS w("hotel_id", "from_at", "to_at")
+    ),
+    alloc AS (
       SELECT a."id" AS "alloc", a."cycle_id", o."hotel_id",
              count(pp."delivered_at")::int AS "delivered_parcels",
              min(pp."delivered_at") AS "delivered_at"
         FROM "order_crate_allocations" a
         JOIN "orders" o ON o."id" = a."order_id"
+        JOIN win ON win."hotel_id" = o."hotel_id"
         JOIN "shipment_parcels" sp ON sp."allocation_id" = a."id"
         LEFT JOIN "shipment_parcel_progress" pp ON pp."parcel_id" = sp."id"
        WHERE a."released_at" IS NULL
-         AND o."hotel_id" = ANY(${open.map((w) => w.hotelId)}::uuid[])
-       GROUP BY 1, 2, 3
-      -- Only what the period needs: allocations delivered in it (the period's cohort, with its
-      -- later returns) or with a SORTED in it (cycles completed in the period) — never the
-      -- hotels' whole history.
+       GROUP BY 1, 2, 3, win."from_at", win."to_at"
+      -- The access window first (Codex review of 2a944506, ADR 0048): an allocation is read only
+      -- when every delivery of it lies inside this payer's window — anything else may be another
+      -- payer's history and is never classified, counted or published, not even as excluded.
+      -- Then only what the period needs: allocations delivered in it (the period's cohort, with
+      -- its later returns) or with a SORTED in it — never the hotels' whole history.
       HAVING count(pp."delivered_at") >= 1
+         AND min(pp."delivered_at") >= win."from_at"
+         AND max(pp."delivered_at") <= win."to_at"
          AND (bool_or(pp."delivered_at" >= ${start} AND pp."delivered_at" < ${end})
               OR EXISTS (SELECT 1 FROM "bottle_events" s
                           WHERE s."crate_cycle_id" = a."cycle_id" AND s."type" = 'SORTED'
@@ -326,11 +336,11 @@ function emptyFigures(): PortalEsgFigures {
 /**
  * One occurrence against the hotel's access window, the period and the moment of the report
  * (pure; unit tested).
- * - AMBIGUOUS: its allocation has more than one delivered parcel, the bottle has more than one
+ * - AMBIGUOUS (inside the window only): its allocation has more than one delivered parcel, the bottle has more than one
  *   FILLED event in that cycle, or its SORTED is dated before its delivery — the attribution or
  *   the dates are not safe, so it is never counted.
- * - BEFORE_ACCESS_WINDOW: delivered outside the window (no safely traceable right of this payer).
- * Exclusions are reported only for occurrences delivered in the period (coverage of the period).
+ * - Outside the window (delivered before or after it): dropped first, never counted or named.
+ * Exclusions are reported only for occurrences delivered in the period and inside the window.
  * A SORTED counts (completed in the period, returned so far) only when it is after the delivery,
  * at or before `asOf` and inside the window — never after a payer change or a fence.
  */
@@ -349,6 +359,9 @@ export function classifyOccurrence(
   const inPeriod = (at: Date) => at >= period.start && at < period.end;
   const none = { deliveredInPeriod: false, completedInPeriod: false, returnedSoFar: false };
   if (r.delivered_at > asOf) return { excluded: null, ...none }; // not yet, at the report's moment
+  // Outside the window: not this payer's to see — dropped before any classification, never
+  // counted (the query already leaves such allocations out; this guards the pure function too).
+  if (!inWindow(r.delivered_at)) return { excluded: null, ...none };
   const delivered = inPeriod(r.delivered_at);
   if (
     r.delivered_parcels !== 1 ||
@@ -356,8 +369,6 @@ export function classifyOccurrence(
     (r.sorted_at !== null && r.sorted_at < r.delivered_at)
   )
     return { excluded: delivered ? 'AMBIGUOUS' : null, ...none };
-  if (!inWindow(r.delivered_at))
-    return { excluded: delivered ? 'BEFORE_ACCESS_WINDOW' : null, ...none };
   const sorted = r.sorted_at !== null && r.sorted_at <= asOf && inWindow(r.sorted_at);
   return {
     excluded: null,

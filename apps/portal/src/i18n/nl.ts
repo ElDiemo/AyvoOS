@@ -42,6 +42,8 @@ export const nl: PortalTexts = {
       `${n} ${n === 1 ? 'hotel' : 'hotels'} in het totaal${off ? `, ${off} zonder operatie (niet meegeteld)` : ''}`,
     hotels: 'Per hotel',
     hotel: 'Hotel',
+    windowFrom: (d) =>
+      `Getoond vanaf ${d}, toen de toegang van dit account tot het hotel begon; eerdere activiteit wordt niet getoond.`,
     notOperational: 'Geen operatie – cijfers niet beschikbaar',
     na: 'Niet beschikbaar',
     metrics: {
@@ -60,7 +62,6 @@ export const nl: PortalTexts = {
     },
     excluded: 'Niet meegeteld',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'buiten de periode van uw toegang',
       AMBIGUOUS: 'dubbelzinnige toewijzing',
     },
     unconverted: 'Niet omgerekend naar liters',
