@@ -42,7 +42,12 @@ export const LANGUAGE_LABELS: Record<PassportLanguage, { code: string; name: str
 };
 
 /** Browser language subtags that mean one of ours (Norwegian: no / nb / nn → nb). */
-const ALIASES: Record<string, PassportLanguage> = { no: 'nb', nn: 'nb' };
+// A Map, not an object literal: a subtag such as "constructor" or "__proto__" must never resolve
+// to an inherited property (review of #235).
+const ALIASES: ReadonlyMap<string, PassportLanguage> = new Map([
+  ['no', 'nb'],
+  ['nn', 'nb'],
+]);
 
 export interface PassportTexts {
   /** Label of the language switch. */
@@ -208,7 +213,8 @@ export function passportLanguageFrom(acceptLanguage: string | null | undefined):
     if ((PASSPORT_LANGUAGES as readonly string[]).includes(primary)) {
       return primary as PassportLanguage;
     }
-    if (ALIASES[primary]) return ALIASES[primary];
+    const alias = ALIASES.get(primary);
+    if (alias) return alias;
   }
   return 'en';
 }

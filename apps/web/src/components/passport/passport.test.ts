@@ -36,6 +36,12 @@ describe('passport language from Accept-Language', () => {
     ['*', 'en'],
     ['cs;q=abc', 'en'],
     [';;,,', 'en'],
+    // Unknown subtags named like inherited object properties fall back to English.
+    ['constructor', 'en'],
+    ['__proto__', 'en'],
+    ['constructor,cs;q=0.5', 'cs'],
+    ['__proto__-XX,de;q=0.2', 'de'],
+    ['hasOwnProperty', 'en'],
   ])('%s → %s', (header, expected) => {
     expect(passportLanguageFrom(header)).toBe(expected);
   });
