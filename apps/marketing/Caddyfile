@@ -49,6 +49,16 @@
 		redir /en/ / 301
 		redir /cz /cz/ 301
 		redir /de /de/ 301
+		redir /fr /fr/ 301
+		redir /es /es/ 301
+		redir /it /it/ 301
+		redir /pl /pl/ 301
+		redir /nl /nl/ 301
+		redir /sv /sv/ 301
+		redir /da /da/ 301
+		redir /no /no/ 301
+		redir /pt /pt/ 301
+		redir /fi /fi/ 301
 		redir /sitemap.html / 301
 		redir /wp-content/uploads/2026/02/Navrh-bez-nazvu-6.png /assets/img/ayvo-bottles.png 301
 		redir /wp-content/uploads/2026/01/logoy.png /assets/img/ayvo-logo-light.png 301

@@ -16,6 +16,16 @@ const PAGES = [
   { file: 'index.html', path: '/', lang: 'en' },
   { file: 'cz/index.html', path: '/cz/', lang: 'cs' },
   { file: 'de/index.html', path: '/de/', lang: 'de' },
+  { file: 'fr/index.html', path: '/fr/', lang: 'fr' },
+  { file: 'es/index.html', path: '/es/', lang: 'es' },
+  { file: 'it/index.html', path: '/it/', lang: 'it' },
+  { file: 'pl/index.html', path: '/pl/', lang: 'pl' },
+  { file: 'nl/index.html', path: '/nl/', lang: 'nl' },
+  { file: 'sv/index.html', path: '/sv/', lang: 'sv' },
+  { file: 'da/index.html', path: '/da/', lang: 'da' },
+  { file: 'no/index.html', path: '/no/', lang: 'nb' },
+  { file: 'pt/index.html', path: '/pt/', lang: 'pt' },
+  { file: 'fi/index.html', path: '/fi/', lang: 'fi' },
 ];
 const ORIGIN = 'https://ayvo.co';
 /** The hero's one sentence, exactly as the owner approved it. */
@@ -23,6 +33,16 @@ const HERO_LEAD = {
   en: 'We supply hotel amenities in reusable bottles and take care of replenishment, collection and washing.',
   cs: 'Dodáváme hotelovou kosmetiku ve vratných lahvích a zajišťujeme zásobování, svoz i mytí.',
   de: 'Wir liefern Hotelkosmetik in Mehrwegflaschen und kümmern uns um Nachschub, Abholung und Reinigung.',
+  fr: 'Nous fournissons des produits d’accueil pour hôtels dans des bouteilles réutilisables et nous occupons du réapprovisionnement, de la collecte et du lavage.',
+  es: 'Suministramos amenities para hoteles en botellas reutilizables y nos ocupamos de la reposición, la recogida y el lavado.',
+  it: 'Forniamo cortesie per hotel in bottiglie riutilizzabili e ci occupiamo di rifornimento, ritiro e lavaggio.',
+  pl: 'Dostarczamy kosmetyki hotelowe w butelkach wielokrotnego użytku i zajmujemy się uzupełnianiem, odbiorem oraz myciem.',
+  nl: 'Wij leveren hotelamenities in herbruikbare flessen en zorgen voor aanvulling, ophaling en reiniging.',
+  sv: 'Vi levererar hotellamenities i återanvändbara flaskor och sköter påfyllning, upphämtning och rengöring.',
+  da: 'Vi leverer hotelamenities i genbrugelige flasker og sørger for genopfyldning, afhentning og vask.',
+  nb: 'Vi leverer hotellamenities i gjenbrukbare flasker og tar oss av påfylling, henting og vask.',
+  pt: 'Fornecemos amenities para hotéis em garrafas reutilizáveis e tratamos da reposição, recolha e lavagem.',
+  fi: 'Toimitamme hotellikosmetiikkaa uudelleenkäytettävissä pulloissa ja huolehdimme täydennyksistä, noudoista ja pesusta.',
 };
 
 function files(dir) {
@@ -76,7 +96,7 @@ describe('pages', () => {
       assert.equal(html.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1');
     });
 
-    it(`${page.path}: the language switch marks this page and links all three`, () => {
+    it(`${page.path}: the language switch marks this page and links all 13`, () => {
       const current = [...html.matchAll(/<a href="([^"]+)"[^>]*aria-current="page"/g)].map(
         (m) => m[1],
       );
@@ -290,7 +310,7 @@ describe('no third parties except the opt-in analytics script, strict CSP', () =
 });
 
 describe('robots, sitemap, Caddy', () => {
-  it('robots points to the sitemap; the sitemap lists the three languages with alternates', () => {
+  it('robots points to the sitemap; the sitemap lists the 13 languages with alternates', () => {
     assert.match(read('robots.txt'), /^Sitemap: https:\/\/ayvo\.co\/sitemap\.xml$/m);
     const xml = read('sitemap.xml');
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
