@@ -1,0 +1,5 @@
+{
+  "_comment": "The ONE verified list of delivery countries (owner 2026-12-09). The map highlights, the heading 'We deliver to N countries' and the list under the map come only from here. Empty until the owner confirms the list: then the page shows only the AYVO headquarters. Each entry: ISO 3166-1 alpha-2 and numeric code, e.g. {\"alpha2\": \"CZ\", \"numeric\": \"203\"}. 'source' names the approved document the list was taken from.",
+  "source": null,
+  "countries": []
+}

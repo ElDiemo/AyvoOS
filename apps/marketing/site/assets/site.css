@@ -918,3 +918,201 @@ html.ayvo-consent-shown body {
     font-size: 13.5px;
   }
 }
+
+/* =========================
+   Two homepage sections (owner 2026-12-09, final direction
+   AYVO-2-MARKETING-SECTIONS-EDITORIAL-FINAL-20261209.png): "Collections" as a typographic overview
+   in three columns (thin rules, no cards, pictures or labels) and below it "European deliveries"
+   (text and enquiry link left, a compact map right, the countries under it). The site's serif,
+   sans, widths and palette; one column on phones.
+========================= */
+.ayvo-editorial {
+  background: #f6f2ec;
+}
+/* The two sections read as one light block (no gap of main between them). */
+.ayvo-editorial + .ayvo-editorial {
+  margin-top: -20px;
+  padding-top: 8px;
+}
+.ayvo-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: #7d5f30;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.ayvo-eyebrow::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 1px;
+  background: var(--gold);
+}
+.ayvo-display {
+  margin: 0 0 28px;
+  color: var(--ink-strong);
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.4vw, 60px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.ayvo-display-sm {
+  font-size: clamp(32px, 3.6vw, 50px);
+}
+.ayvo-display-gold {
+  color: #8a6a3a;
+}
+/* Long words (Finnish, German) may break instead of widening a phone screen. */
+.ayvo-wordwrap {
+  overflow-wrap: anywhere;
+}
+
+.ayvo-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #cfc6b8;
+  border-bottom: 1px solid #cfc6b8;
+}
+.ayvo-column {
+  padding: 26px 32px 30px;
+}
+.ayvo-column:first-child {
+  padding-left: 0;
+}
+.ayvo-column + .ayvo-column {
+  border-left: 1px solid #ddd5c8;
+}
+.ayvo-column-title {
+  margin: 0 0 18px;
+  color: var(--ink-strong);
+  font-family: var(--serif);
+  font-size: clamp(30px, 2.8vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.ayvo-plainlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-plainlist li {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.ayvo-avail {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ayvo-deliveries {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: start;
+}
+.ayvo-deliveries-text {
+  padding-top: 32px;
+}
+.ayvo-deliveries-text .ayvo-p {
+  margin-bottom: 22px;
+}
+.ayvo-textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--gold);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ayvo-textlink:hover {
+  border-bottom-color: var(--ink);
+}
+.ayvo-textlink:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.ayvo-map {
+  margin: 0;
+}
+.ayvo-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #2c2d28;
+  border-radius: 6px;
+}
+.ayvo-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+  color: var(--text);
+  font-size: 13px;
+}
+.ayvo-map-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8a6a3a;
+}
+.ayvo-map-place {
+  padding-left: 10px;
+  border-left: 1px solid #cfc6b8;
+}
+.ayvo-map-countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #ddd5c8;
+  font-size: 13px;
+}
+.ayvo-map-countries-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ayvo-inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+}
+
+@media (max-width: 860px) {
+  .ayvo-columns,
+  .ayvo-deliveries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-column,
+  .ayvo-column:first-child {
+    padding: 22px 0 18px;
+  }
+  .ayvo-column + .ayvo-column {
+    border-left: 0;
+    border-top: 1px solid #ddd5c8;
+  }
+  .ayvo-deliveries {
+    gap: 28px;
+  }
+  .ayvo-deliveries-text {
+    padding-top: 0;
+  }
+}

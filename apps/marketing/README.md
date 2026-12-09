@@ -61,5 +61,18 @@ EN (`/`), CZ (`/cz/`) and DE (`/de/`) are written by hand. FR, ES, IT, PL, NL, S
 translations in `i18n/translations.py` (the brand slogan stays English). The generator also wires
 all 13 pages: the hreflang alternates, the header language menu (a `<details>`, works without
 JavaScript), the footer list and `sitemap.xml`. After a change to the English page, update the
-translations and run `python3 i18n/generate.py site` on a clean checkout of the three hand-written
-pages; then `pnpm exec prettier --write site` and the tests.
+translations and run `python3 -I -B i18n/generate.py site` (it can run again on wired pages); then
+`python3 -I -B i18n/sections.py site`, `pnpm exec prettier --write site` and the tests.
+
+## Collections and European deliveries (owner 2026-12-09)
+
+Two sections on all 13 homepages, right after `#why`: `#collections` (Essential / Premium /
+Signature, a typographic overview) and `#deliveries` (the AYVO headquarters in the Czech Republic,
+the enquiry link, a compact map). `i18n/sections.py` writes them from `i18n/sections_texts.py`
+(inserted once, replaced on later runs). The delivery countries — the number in the heading, the
+highlight in the map and the list under it — come only from `i18n/delivery_countries.json`, the
+one verified list with its `source`; while it is empty the section names only the headquarters.
+The map `site/assets/img/ayvo-europe-map.svg` is static (no map service): regenerate it after a
+change of the list with `node i18n/europe_map.mjs <world-atlas countries-110m.json>
+<topojson-client.js> <d3-geo dir> site/assets/img/ayvo-europe-map.svg` (Natural Earth 1:110m,
+public domain, via the `world-atlas` package), then `i18n/sections.py`.
