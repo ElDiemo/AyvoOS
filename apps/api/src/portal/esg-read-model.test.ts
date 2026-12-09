@@ -44,20 +44,22 @@ describe('ESG classifyOccurrence', () => {
     expect(classifyOccurrence(old, window, period, asOf).excluded).toBeNull();
   });
 
-  it('BEFORE_ACCESS_WINDOW: no safely traceable right of this payer — excluded, its SORTED too', () => {
+  it('outside the window: dropped before any classification — never counted, not even as excluded', () => {
     const before = row({ sorted_at: new Date('2026-12-20T10:00:00Z') });
     const late = { from: new Date('2026-12-10T00:00:00Z'), to: window.to };
-    expect(classifyOccurrence(before, late, period, asOf)).toEqual({
-      excluded: 'BEFORE_ACCESS_WINDOW',
-      ...none,
-    });
+    expect(classifyOccurrence(before, late, period, asOf)).toEqual({ excluded: null, ...none });
     // The window boundary itself: delivered exactly at `from` is inside.
     const atFrom = row({ delivered_at: late.from });
     expect(classifyOccurrence(atFrom, late, period, asOf).deliveredInPeriod).toBe(true);
     const justBefore = row({ delivered_at: new Date(late.from.getTime() - 1) });
-    expect(classifyOccurrence(justBefore, late, period, asOf).excluded).toBe(
-      'BEFORE_ACCESS_WINDOW',
-    );
+    expect(classifyOccurrence(justBefore, late, period, asOf)).toEqual({ excluded: null, ...none });
+    // Ambiguous AND outside the window: still nothing — an exception of another payer's history
+    // is never published either.
+    const ambiguousBefore = row({ delivered_at: justBefore.delivered_at, delivered_parcels: 2 });
+    expect(classifyOccurrence(ambiguousBefore, late, period, asOf)).toEqual({
+      excluded: null,
+      ...none,
+    });
   });
 
   it('a SORTED after the window ended (fence, payer change) is neither completed nor returned', () => {
@@ -112,7 +114,7 @@ describe('ESG esgTotal', () => {
 
   it('sums only the included hotels, exactly, with coverage merged per reason and unit', () => {
     const t = esgTotal([
-      hotel(figures({ excluded: [{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 2 }] })),
+      hotel(figures({ excluded: [{ reason: 'AMBIGUOUS', occurrences: 2 }] })),
       hotel(
         figures({
           deliveredLiquid: {
@@ -121,7 +123,7 @@ describe('ESG esgTotal', () => {
             unconverted: [{ unit: 'cup', quantity: '3', occurrences: 1 }],
             withoutFillLedger: 0,
           },
-          excluded: [{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 1 }],
+          excluded: [{ reason: 'AMBIGUOUS', occurrences: 1 }],
         }),
       ),
       hotel(null, 'NOT_OPERATIONAL'),
@@ -138,7 +140,7 @@ describe('ESG esgTotal', () => {
         },
         completedCyclesInPeriod: 2,
         cohortReturnedSoFar: { returned: 2, delivered: 4 },
-        excluded: [{ reason: 'BEFORE_ACCESS_WINDOW', occurrences: 3 }],
+        excluded: [{ reason: 'AMBIGUOUS', occurrences: 3 }],
       },
     });
   });

@@ -14,6 +14,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+/** An instant as "YYYY-MM-DD HH:mm" in Europe/Prague (sortable). */
+const pragueStamp = (iso: string) =>
+  new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso));
+/** Whether this account's access to the hotel began after the period started (a shorter view). */
+const startsLater = (windowFrom: string, periodFrom: string) =>
+  pragueStamp(windowFrom) > `${periodFrom}-01 00:00`;
 /** This month in Europe/Prague (YYYY-MM). */
 const pragueMonth = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit' })
@@ -44,7 +57,10 @@ export default async function EsgPage({
     grants.find((g) => g.id === params.grant)?.id ??
     (grants.length === 1 ? grants[0]!.id : undefined);
 
+  // Only hotels with operations today exist for ESG; an invoice-only account is refused here
+  // (and has no ESG in its menu).
   const hotels = await myHotels(token);
+  const operational = hotels.length > 0;
   const names = new Map(hotels.map((h) => [h.id, h.name]));
   const label = (g: (typeof grants)[number], i: number) =>
     t.grantOption(
@@ -57,7 +73,7 @@ export default async function EsgPage({
 
   let report: PortalEsg | null = null;
   let problem: string | null = null;
-  if (grantId) {
+  if (grantId && operational) {
     try {
       report = await myEsg(token, grantId, from, to);
     } catch (error) {
@@ -78,8 +94,10 @@ export default async function EsgPage({
         </p>
       </div>
 
-      {grants.length === 0 ? (
-        <p className="text-sm text-stone-600">{t.noGrants}</p>
+      {grants.length === 0 || !operational ? (
+        <p className="text-sm text-stone-600" data-testid="esg-no-operations">
+          {t.noGrants}
+        </p>
       ) : (
         <form
           method="get"
@@ -169,6 +187,11 @@ export default async function EsgPage({
                 data-testid="esg-hotel"
               >
                 <h3 className="font-medium text-stone-900">{h.name}</h3>
+                {h.window && startsLater(h.window.from, report.from) && (
+                  <p className="text-xs text-stone-600" data-testid="esg-window-from">
+                    {t.windowFrom(F.dateTime(h.window.from))}
+                  </p>
+                )}
                 {h.status === 'NOT_OPERATIONAL' ? (
                   <p className="text-sm text-stone-600">{t.notOperational}</p>
                 ) : (

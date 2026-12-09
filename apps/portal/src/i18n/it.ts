@@ -41,6 +41,8 @@ export const it: PortalTexts = {
       `${n} ${n === 1 ? 'hotel' : 'hotel'} nel totale${off ? `, ${off} senza operatività (non conteggiati)` : ''}`,
     hotels: 'Per hotel',
     hotel: 'Hotel',
+    windowFrom: (d) =>
+      `Mostrato dal ${d}, quando è iniziato l’accesso di questo account all’hotel; l’attività precedente non è mostrata.`,
     notOperational: 'Nessuna operatività – dati non disponibili',
     na: 'Non disponibile',
     metrics: {
@@ -59,7 +61,6 @@ export const it: PortalTexts = {
     },
     excluded: 'Non conteggiati',
     reasons: {
-      BEFORE_ACCESS_WINDOW: 'fuori dal periodo del tuo accesso',
       AMBIGUOUS: 'assegnazione ambigua',
     },
     unconverted: 'Senza conversione in litri',
