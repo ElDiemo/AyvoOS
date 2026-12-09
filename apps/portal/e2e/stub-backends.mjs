@@ -381,7 +381,7 @@ async function core(req, res, path) {
         ? { litres: null, occurrences: 0, unconverted: [], withoutFillLedger: 4 }
         : { litres: '1.32', occurrences: 4, unconverted: [], withoutFillLedger: 0 },
       reuse: undocumented
-        ? { occurrences: null, litres: '0', litresOccurrences: 0, firstFill: 0, undocumented: 4 }
+        ? { occurrences: null, litres: null, litresOccurrences: 0, firstFill: 0, undocumented: 4 }
         : { occurrences: 2, litres: '0.66', litresOccurrences: 2, firstFill: 2, undocumented: 0 },
       completedCyclesInPeriod: 2,
       cohortReturnedSoFar: { returned: 2, delivered: 4 },

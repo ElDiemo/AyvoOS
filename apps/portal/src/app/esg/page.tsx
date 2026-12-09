@@ -145,12 +145,14 @@ export default async function EsgPage({
           ) : (
             <div className="flex min-w-0 flex-col gap-0.5 md:flex-1" data-testid="esg-grant">
               <input type="hidden" name="grant" value={grantId ?? ''} />
-              <p className="line-clamp-2 font-semibold text-stone-900">
-                {chosen ? hotelsOf(chosen) : '—'}
-              </p>
-              <p className="text-xs text-stone-600">
-                {t.ui.hotelsInView(chosen?.hotelIds.length ?? 0)}
-              </p>
+              {/* One hotel: its name. Several: only their count — the names are in the rows below. */}
+              {chosen && chosen.hotelIds.length === 1 ? (
+                <p className="line-clamp-2 font-semibold text-stone-900">{hotelsOf(chosen)}</p>
+              ) : (
+                <p className="font-semibold text-stone-900">
+                  {t.ui.hotelsInView(chosen?.hotelIds.length ?? 0)}
+                </p>
+              )}
             </div>
           )}
           <div className="grid shrink-0 grid-cols-2 items-end gap-2 sm:flex">
