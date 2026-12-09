@@ -11,6 +11,7 @@ import { passportLanguageFrom } from '@/components/passport/passport-texts';
 import { apiGetPublic } from '@/lib/api';
 // Static imports: served under /_next/static, the only static path the public QR edge passes.
 import bottle from '../../../../public/brand/ayvo-bottle-illustration.svg';
+import hairBodyWash from '../../../../public/brand/ayvo-hair-body-wash.webp';
 import wordmark from '../../../../public/brand/ayvo-wordmark.svg';
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +47,7 @@ export default async function PublicQrPage({ params }: { params: Promise<{ token
         initialLanguage={language}
         wordmarkSrc={wordmark.src}
         bottleSrc={bottle.src}
+        photoSrcs={{ 'hair-body-wash': hairBodyWash.src }}
       />
     );
   }

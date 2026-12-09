@@ -1,14 +1,17 @@
 import type { PortalEsg, PortalEsgFigures } from '@ayvo/types';
 import type { Metadata } from 'next';
 import { Shell } from '@/components/shell';
-import { cs } from '@/i18n/cs';
+import { getFormat, getT } from '@/i18n/server';
+import type { PortalTexts } from '@/i18n/texts';
 import { PortalRefusal, PortalUnavailable } from '@/lib/backend';
 import { portalEnv } from '@/lib/env';
-import { formatDateTime } from '@/lib/format';
+import type { Formatters } from '@/lib/format';
 import { myEsg, myHotels, portalSession } from '@/lib/portal';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'ESG' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT()).esg.title };
+}
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 /** This month in Europe/Prague (YYYY-MM). */
@@ -16,14 +19,12 @@ const pragueMonth = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit' })
     .format(new Date())
     .slice(0, 7);
-/** An exact decimal string in Czech notation, never through a float. */
-const litres = (v: string) => `${v.replace('.', ',')} l`;
 
 /**
  * "ESG" (DRAFT for review, DEV): ONE explicitly chosen grant of the session × one period. Per
  * operations hotel of that grant and the grant's sum: cycles completed in the period, delivered
  * bottles and crates, documented litres with coverage, the period cohort's returns so far.
- * Anything without a documented basis says "Nedostupné" — never 0; CO2e is not shown.
+ * Anything without a documented basis says "not available" — never 0; CO2e is not shown.
  */
 export default async function EsgPage({
   searchParams,
@@ -32,7 +33,9 @@ export default async function EsgPage({
 }) {
   const { token, view } = await portalSession();
   const params = await searchParams;
-  const t = cs.esg;
+  const L = await getT();
+  const F = await getFormat();
+  const t = L.esg;
   const thisMonth = pragueMonth();
   const from = params.from && MONTH.test(params.from) ? params.from : thisMonth;
   const to = params.to && MONTH.test(params.to) ? params.to : from;
@@ -148,13 +151,13 @@ export default async function EsgPage({
                 {t.total} · {t.period(report.from, report.to)}
               </h2>
               <p className="text-xs text-stone-500">
-                {t.asOf} {formatDateTime(report.asOf)}
+                {t.asOf} {F.dateTime(report.asOf)}
               </p>
             </div>
             <p className="text-sm text-stone-600">
               {t.totalHotels(report.total.hotels.included, report.total.hotels.notOperational)}
             </p>
-            <Figures f={report.total.figures} />
+            <Figures f={report.total.figures} t={t} F={F} />
           </section>
 
           <section className="flex flex-col gap-3" data-testid="esg-hotels">
@@ -169,7 +172,7 @@ export default async function EsgPage({
                 {h.status === 'NOT_OPERATIONAL' ? (
                   <p className="text-sm text-stone-600">{t.notOperational}</p>
                 ) : (
-                  <Figures f={h.figures} />
+                  <Figures f={h.figures} t={t} F={F} />
                 )}
               </article>
             ))}
@@ -193,8 +196,15 @@ export default async function EsgPage({
 }
 
 /** The four figures with their coverage; `null` = not available (never shown as 0). */
-function Figures({ f }: { f: PortalEsgFigures | null }) {
-  const t = cs.esg;
+function Figures({
+  f,
+  t,
+  F,
+}: {
+  f: PortalEsgFigures | null;
+  t: PortalTexts['esg'];
+  F: Formatters;
+}) {
   const m = t.metrics;
   if (!f) return <p className="text-sm text-stone-600">{t.na}</p>;
   const liquid = f.deliveredLiquid;
@@ -215,7 +225,7 @@ function Figures({ f }: { f: PortalEsgFigures | null }) {
         />
         <Metric
           label={m.litres}
-          value={liquid.litres === null ? t.na : litres(liquid.litres)}
+          value={liquid.litres === null ? t.na : `${F.decimal(liquid.litres)} l`}
           note={`${m.litresCoverage(liquid.occurrences, f.delivered.occurrences)}. ${m.litresNote}`}
           testId="esg-litres"
           unavailable={liquid.litres === null}
@@ -235,7 +245,7 @@ function Figures({ f }: { f: PortalEsgFigures | null }) {
               .join(', ')}. `}
           {liquid.unconverted.length > 0 &&
             `${t.unconverted}: ${liquid.unconverted
-              .map((u) => `${u.quantity.replace('.', ',')} ${u.unit}`)
+              .map((u) => `${F.decimal(u.quantity)} ${u.unit}`)
               .join(', ')}.`}
         </p>
       )}

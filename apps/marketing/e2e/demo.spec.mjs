@@ -27,9 +27,12 @@ const LANGS = [
     locale: 'en-GB',
     lang: 'en',
     title: 'Three journeys. One bottle.',
-    co2: 'Impact to be quantified with pilot data',
+    co2: 'To be measured in the pilot',
     method: 'How we calculate impact',
-    flag: 'Example',
+    flag: 'Example – illustrative data',
+    invite: 'You’re part of this bottle’s reuse journey.',
+    status: 'In a hotel',
+    hotel: 'Hotel Aurora (example)',
     statusLabel: 'Last confirmed status',
     unavailable: 'Not available yet',
   },
@@ -37,9 +40,12 @@ const LANGS = [
     locale: 'cs-CZ',
     lang: 'cs',
     title: 'Tři oběhy. Pořád stejná lahev.',
-    co2: 'Dopad vyčíslíme s daty z pilotu',
+    co2: 'Změříme v pilotu',
     method: 'Jak počítáme dopad',
-    flag: 'Ukázka',
+    flag: 'Ukázková data',
+    invite: 'I váš pobyt je součástí příběhu téhle lahve.',
+    status: 'V hotelu',
+    hotel: 'Hotel Aurora (ukázka)',
     statusLabel: 'Poslední potvrzený stav',
     unavailable: 'Zatím nedostupné',
   },
@@ -59,12 +65,21 @@ for (const width of [1440, 390, 320]) {
         await expect(page.locator('h1')).toHaveText(l.title);
         await expect(page.getByTestId('demo-flag')).toHaveText(l.flag);
         await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
+        await expect(page.locator('.pp-invite-lead')).toHaveText(l.invite);
+        await expect(page.locator('.pp-invite-text')).toBeVisible();
         await expect(page.getByTestId('fact-status').locator('dt')).toHaveText(l.statusLabel);
-        // Status and hotel: "not available", exactly as on a real passport.
-        for (const id of ['fact-status', 'fact-place'])
-          await expect(page.getByTestId(id).locator('dd')).toHaveText(l.unavailable);
-        await expect(page.getByTestId('product-name')).toHaveText('AYVO® Body Wash');
-        await expect(page.getByTestId('fact-co2e').locator('.pp-unavailable')).toHaveText(l.co2);
+        // The same rows as a real passport, with an example status and a fictitious hotel.
+        await expect(page.getByTestId('fact-status').locator('dd')).toHaveText(l.status);
+        await expect(page.getByTestId('fact-co2e').locator('.pp-sub')).toBeVisible();
+        await expect(page.getByTestId('fact-place').locator('dd')).toHaveText(l.hotel);
+        await expect(page.getByTestId('product-name')).toHaveText('AYVO® Hair & Body Wash');
+        await expect(page.getByTestId('bottle-volume')).toHaveText('330 ml');
+        // The approved design: the whole passport in a thin gold line on cream, a gold band.
+        const style = (sel, prop) => page.$eval(sel, (e, p) => getComputedStyle(e)[p], prop);
+        expect(await style('.pp-passport', 'borderTopColor')).toBe('rgb(220, 203, 176)');
+        expect(await style('.pp-passport', 'backgroundColor')).toBe('rgb(252, 249, 244)');
+        expect(await style('.pp-band', 'backgroundColor')).toBe('rgb(205, 182, 142)');
+        await expect(page.getByTestId('fact-co2e').locator('.pp-value')).toHaveText(l.co2);
         // "How we calculate impact": closed at first, opens in place with both sources.
         const method = page.getByTestId('impact-method');
         await expect(method.locator('summary')).toHaveText(l.method);
@@ -79,18 +94,25 @@ for (const width of [1440, 390, 320]) {
           )
           .toBe(true);
         // One compact screen: on a phone the whole passport fits a 390 × 900 viewport.
+        // Compact on a phone: the count is in the first 390 × 900 view, under the invitation.
         if (width === 390) {
-          const bottom = await page.$eval('.pp-card', (e) => e.getBoundingClientRect().bottom);
+          const bottom = await page.$eval('[data-testid="reuse-cycles"]', (e) =>
+            Math.round(e.getBoundingClientRect().bottom),
+          );
           expect(bottom).toBeLessThanOrEqual(900);
         }
         // Colours of the real passport (and dark text on the demo gold).
         const colour = (sel) => page.$eval(sel, (e) => getComputedStyle(e).color);
-        expect(await colour('.pp-kicker')).toBe('rgb(125, 95, 48)');
-        expect(await colour('.pp-unavailable')).toBe('rgb(106, 106, 106)');
-        expect(await colour('.pp-example')).toBe('rgb(106, 106, 106)');
+        expect(await colour('.pp-product')).toBe('rgb(125, 95, 48)');
+        expect(await colour('.pp-band')).toBe('rgb(17, 17, 17)');
         expect(await page.$eval('.pp-card', (e) => getComputedStyle(e).backgroundColor)).toBe(
-          'rgb(246, 246, 246)',
+          'rgb(245, 239, 230)',
         );
+        // The photo and the method link are never cut off.
+        const photoBox = await page.getByTestId('bottle-visual').boundingBox();
+        expect(photoBox.x).toBeGreaterThanOrEqual(0);
+        expect(photoBox.x + photoBox.width).toBeLessThanOrEqual(width);
+        await expect(page.getByTestId('impact-method').locator('summary')).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
@@ -120,23 +142,46 @@ test('the demo QR files are served separately (not on the screen)', async ({ pag
     expect((await page.request.get(href)).status(), href).toBe(200);
 });
 
-test.describe('language fallback and switch', () => {
+test.describe('German from the browser', () => {
   test.use({ locale: 'de-DE' });
-  test('another language falls back to English; the switch changes it in place, nothing stored', async ({
+  test('a supported browser language is chosen: German', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('h1')).toHaveText('3 Reisen. Eine Flasche.');
+    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText(
+      'Hotel Aurora (Beispiel)',
+    );
+  });
+});
+
+test.describe('language fallback and select', () => {
+  test.use({ locale: 'hu-HU' });
+  test('an unsupported language falls back to English; the select changes it in place, nothing stored', async ({
     page,
   }) => {
     const { res } = await open(page);
     expect(res.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
-    await page.getByRole('button', { name: 'CZ' }).click();
+    const select = page.getByTestId('language-switch');
+    await expect(select.locator('option')).toHaveCount(13);
+    await select.selectOption('cs');
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
     await expect(page.locator('h1')).toHaveText('Tři oběhy. Pořád stejná lahev.');
-    await expect(page.getByRole('button', { name: 'CZ' })).toHaveAttribute('aria-pressed', 'true');
+    for (const [lang, title] of [
+      ['fr', '3 voyages. Une bouteille.'],
+      ['pl', '3 podróże. Wciąż ta sama butelka.'],
+      ['nb', '3 reiser. Én flaske.'],
+      ['fi', '3 matkaa. Yksi pullo.'],
+    ]) {
+      await select.selectOption(lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('h1')).toHaveText(title);
+    }
     expect(page.url()).toMatch(/\/demo\/$/); // no redirect, no query string
     expect(await page.context().cookies()).toEqual([]);
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
-    await page.getByRole('button', { name: 'EN' }).click();
+    await select.selectOption('en');
     await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
   });
 });
@@ -147,7 +192,8 @@ test.describe('without JavaScript', () => {
     const res = await page.goto('/demo/');
     expect(res.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
-    await expect(page.getByTestId('demo-flag')).toHaveText('Example');
+    await expect(page.getByTestId('demo-flag')).toHaveText('Example – illustrative data');
+    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText('Hotel Aurora (example)');
     await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
   });
 });

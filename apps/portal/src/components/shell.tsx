@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import wordmark from '@/assets/ayvo-wordmark.svg';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
+import { LanguageSwitch } from './language-switch';
 import { LogoutButton } from './logout-button';
 
 /**
  * The signed-in portal: the AYVO header, who is signed in, and the finished sections only (no
  * placeholder for features that do not exist yet).
  */
-export function Shell({
+export async function Shell({
   user,
   active,
   testInvoices,
@@ -18,6 +19,7 @@ export function Shell({
   testInvoices?: boolean;
   children: React.ReactNode;
 }) {
+  const L = await getT();
   const link = (href: string, key: 'hotels' | 'deliveries' | 'contracts' | 'invoices' | 'esg') => (
     <Link
       href={href}
@@ -28,18 +30,18 @@ export function Shell({
           : 'border-transparent text-stone-600 hover:border-stone-300 hover:text-stone-900'
       }`}
     >
-      {cs.nav[key]}
+      {L.nav[key]}
     </Link>
   );
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-4">
-          <Link href="/" className="flex items-center gap-3" aria-label={cs.brand}>
+          <Link href="/" className="flex items-center gap-3" aria-label={L.brand}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG wordmark */}
             <img src={wordmark.src} alt="" width={86} height={25} className="h-6 w-auto" />
             <span className="text-[11px] font-medium tracking-[0.18em] text-stone-500 uppercase">
-              {cs.portalName}
+              {L.portalName}
             </span>
           </Link>
           <div className="flex min-w-0 items-center gap-3">
@@ -47,11 +49,12 @@ export function Shell({
               <span className="font-medium text-stone-800">{user.displayName}</span>
               <span className="hidden sm:inline"> · {user.email}</span>
             </span>
+            <LanguageSwitch />
             <LogoutButton />
           </div>
         </div>
         <nav
-          aria-label={cs.nav.label}
+          aria-label={L.nav.label}
           className="mx-auto mt-2 flex max-w-5xl gap-x-6 overflow-x-auto px-4"
         >
           {link('/', 'hotels')}
@@ -63,7 +66,7 @@ export function Shell({
       </header>
       {testInvoices && (
         <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">
-          Testovací prostředí: faktury jsou TESTOVACÍ, ne daňové doklady.
+          {L.testBanner}
         </p>
       )}
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:py-8">

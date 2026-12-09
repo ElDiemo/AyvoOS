@@ -1,9 +1,8 @@
 import type { PortalDeliveries, PortalHotel } from '@ayvo/types';
 import Link from 'next/link';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 import { label, OrderWhen, StatePill, summarize, surface } from './delivery-summary';
 
-const t = cs.summary;
 /** At most this many hotels' nearest orders in the summary; the cards below show every hotel. */
 const SHOWN = 5;
 
@@ -13,7 +12,7 @@ const SHOWN = 5;
  * only from the per-hotel answers the page already has (no other read); a hotel whose deliveries
  * could not be read is named as such, never left out silently. Only the session's own hotels.
  */
-export function HotelsSummary({
+export async function HotelsSummary({
   hotels,
   deliveries,
   today,
@@ -22,6 +21,8 @@ export function HotelsSummary({
   deliveries: ReadonlyMap<string, PortalDeliveries | null>;
   today: string;
 }) {
+  const L = await getT();
+  const t = L.summary;
   if (hotels.length < 2) return null;
   const unavailable = hotels.filter((h) => !deliveries.get(h.id));
   const withOrder = hotels

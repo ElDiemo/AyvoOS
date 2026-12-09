@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { cs } from '@/i18n/cs';
+import { useT } from '@/i18n/client';
 
 /**
  * A sign-out the core has not confirmed (review 5818694161): this browser no longer uses the
@@ -9,6 +9,7 @@ import { cs } from '@/i18n/cs';
  * "Dokončit odhlášení" repeats the same idempotent call.
  */
 export function LogoutPending() {
+  const L = useT();
   const [state, setState] = useState<'pending' | 'busy' | 'still'>('pending');
   return (
     <div
@@ -16,7 +17,7 @@ export function LogoutPending() {
       data-testid="logout-pending"
       className="flex flex-col gap-2 rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900"
     >
-      <p>{state === 'still' ? cs.logout.stillPending : cs.logout.pending}</p>
+      <p>{state === 'still' ? L.logout.stillPending : L.logout.pending}</p>
       <button
         type="button"
         disabled={state === 'busy'}
@@ -29,7 +30,7 @@ export function LogoutPending() {
           else setState('still');
         }}
       >
-        {cs.logout.finish}
+        {L.logout.finish}
       </button>
     </div>
   );

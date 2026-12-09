@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AYVO Body Wash – digital bottle passport (illustrative demo)</title>
+    <title>AYVO Hair &amp; Body Wash – digital bottle passport (illustrative demo)</title>
     <meta
       name="description"
       content="An illustrative demo of the AYVO digital bottle passport: the screen a guest sees after scanning a bottle's QR code, with illustrative demo data only."
@@ -18,13 +18,14 @@
   </head>
   <body class="pp">
     <!--
-      Exactly the screen of the real public passport (apps/web
-      components/passport/bottle-passport.tsx): the same rows, texts, colours and "not available"
-      values. The only differences: a small "Example" label and the code AYV-B-DEMO (no such bottle).
+      The approved passport design (AYVO-PAS-APPROVED, owner 2026-12-08): the same composition as
+      the real public passport (apps/web components/passport/bottle-passport.tsx). Demo only: the
+      gold band says "Example – illustrative data"; status and hotel are example values (a clearly
+      fictitious hotel) and the code AYV-B-DEMO belongs to no bottle.
     -->
-    <main class="pp-passport" data-testid="bottle-passport">
-      <p class="pp-example" data-testid="demo-flag" data-i18n="flag">Example</p>
-      <div class="pp-wrap">
+    <main class="pp-page">
+      <article class="pp-passport" data-testid="bottle-passport">
+        <p class="pp-band" data-testid="demo-flag" data-i18n="flag">Example – illustrative data</p>
         <header class="pp-header">
           <a class="pp-brand" href="/" aria-label="AYVO">
             <img
@@ -35,122 +36,126 @@
               height="985"
             />
           </a>
-          <div
-            class="pp-langs"
-            role="group"
-            aria-label="Language"
-            data-i18n-label="language"
-            data-testid="language-switch"
-          >
-            <button type="button" class="pp-lang" lang="en" data-set-lang="en" aria-pressed="true">
-              EN
-            </button>
-            <button type="button" class="pp-lang" lang="cs" data-set-lang="cs" aria-pressed="false">
-              CZ
-            </button>
-          </div>
+          <label class="pp-langs">
+            <span class="pp-sr" data-i18n="language">Language</span>
+            <select
+              class="pp-lang-select"
+              data-lang-select
+              data-i18n-label="language"
+              aria-label="Language"
+              data-testid="language-switch"
+            >
+              <option value="en" lang="en" selected>EN · English</option>
+              <option value="cs" lang="cs">CZ · Čeština</option>
+              <option value="de" lang="de">DE · Deutsch</option>
+              <option value="fr" lang="fr">FR · Français</option>
+              <option value="es" lang="es">ES · Español</option>
+              <option value="it" lang="it">IT · Italiano</option>
+              <option value="pl" lang="pl">PL · Polski</option>
+              <option value="nl" lang="nl">NL · Nederlands</option>
+              <option value="sv" lang="sv">SV · Svenska</option>
+              <option value="da" lang="da">DA · Dansk</option>
+              <option value="nb" lang="nb">NO · Norsk</option>
+              <option value="pt" lang="pt">PT · Português</option>
+              <option value="fi" lang="fi">FI · Suomi</option>
+            </select>
+            <svg class="pp-lang-chevron" aria-hidden="true" viewBox="0 0 10 6">
+              <path d="M0 0h10L5 6z" />
+            </svg>
+          </label>
         </header>
 
         <section class="pp-hero">
-          <figure class="pp-visual">
+          <figure class="pp-photo" data-testid="bottle-frame">
             <img
-              class="pp-visual-img"
-              src="/demo/ayvo-bottle-illustration.svg"
-              alt="Illustration of a reusable AYVO bottle (not a specific product)"
-              data-i18n-alt="visualAlt"
-              width="120"
-              height="260"
+              class="pp-photo-img"
+              src="/demo/ayvo-hair-body-wash.webp"
+              alt="AYVO Hair &amp; Body Wash bottle, 330 ml"
+              data-i18n-alt="photoAlt"
+              width="220"
+              height="612"
               data-testid="bottle-visual"
             />
-            <figcaption class="pp-visual-caption" data-i18n="visualCaption">
-              Illustration
-            </figcaption>
           </figure>
-          <div class="pp-hero-text">
-            <p class="pp-kicker" data-testid="passport-kicker" data-i18n="eyebrow">
-              Reusable AYVO bottle
-            </p>
-            <p class="pp-product" data-testid="product-name">AYVO® Body Wash</p>
+          <div class="pp-head">
+            <p class="pp-product" data-testid="product-name">AYVO® Hair &amp; Body Wash</p>
+            <p class="pp-volume" data-testid="bottle-volume">330 ml</p>
             <h1 class="pp-h1" data-i18n="title">Three journeys. One bottle.</h1>
+          </div>
+          <div class="pp-invite" data-testid="passport-invite">
+            <p class="pp-invite-lead" data-i18n="inviteLead">
+              You’re part of this bottle’s reuse journey.
+            </p>
+            <p class="pp-invite-text" data-i18n="inviteText">
+              Your stay is one stop along the way. When the bottle is empty, your hotel sends it
+              back to AYVO. We wash and refill it for future guests.
+            </p>
           </div>
         </section>
 
         <section class="pp-card" aria-labelledby="passport-cycles">
-          <p id="passport-cycles" class="pp-card-label" data-i18n="counter">
-            Completed reuse cycles
-          </p>
-          <p class="pp-count" data-testid="reuse-cycles">3</p>
+          <div class="pp-cycles">
+            <p class="pp-count" data-testid="reuse-cycles">3</p>
+            <p id="passport-cycles" class="pp-count-label" data-i18n="counter">
+              Completed reuse cycles
+            </p>
+          </div>
           <dl class="pp-facts">
             <div class="pp-fact" data-testid="fact-status">
               <dt data-i18n="statusLabel">Last confirmed status</dt>
-              <dd>
-                <span class="pp-value pp-unavailable" data-i18n="unavailable"
-                  >Not available yet</span
-                >
-              </dd>
+              <dd data-i18n="exampleStatus">In a hotel</dd>
             </div>
             <div class="pp-fact" data-testid="fact-place">
               <dt data-i18n="placeLabel">Last confirmed hotel</dt>
-              <dd>
-                <span class="pp-value pp-unavailable" data-i18n="unavailable"
-                  >Not available yet</span
-                >
-              </dd>
+              <dd data-i18n="exampleHotel">Hotel Aurora (example)</dd>
             </div>
             <div class="pp-fact" data-testid="fact-co2e">
               <dt data-i18n="co2Label">CO₂e comparison</dt>
               <dd>
-                <span class="pp-value pp-unavailable" data-i18n="co2Pending">
-                  Impact to be quantified with pilot data
-                </span>
-              </dd>
-              <dd class="pp-method">
-                <details class="pp-details" data-testid="impact-method">
-                  <summary data-i18n="methodTitle">How we calculate impact</summary>
-                  <p data-i18n="methodText">
-                    We compare the emissions of the hotel's original amenity system with AYVO's for
-                    the same amount of delivered product. For AYVO we count the production of the
-                    bottle and pump once, washing, refill packaging, transport to the hotel and
-                    back, and end of life.
-                  </p>
-                  <p>
-                    <span data-i18n="methodBasis">Method basis:</span>
-                    <a
-                      href="https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products"
-                      rel="noopener noreferrer"
-                      data-i18n="methodWri"
-                      >WRI – Estimating and Reporting the Comparative Emissions Impacts of
-                      Products</a
-                    >
-                  </p>
-                  <p>
-                    <span data-i18n="methodContext">Research context:</span>
-                    <a
-                      href="https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf"
-                      rel="noopener noreferrer"
-                      data-i18n="methodStudy"
-                      >Obersteiner et al. – a study from Lisbon and Ponta Delgada</a
-                    >
-                    <span data-i18n="methodStudyNote"
-                      >(a different plastics system; its values are not transferred to AYVO).</span
-                    >
-                  </p>
-                  <p data-i18n="methodPilot">
-                    No figure is shown until AYVO has measured pilot data and an approved
-                    calculation.
-                  </p>
-                </details>
+                <span class="pp-value" data-i18n="co2Pending">To be measured in the pilot</span>
+                <span class="pp-sub" data-i18n="co2Scope">Packaging · Washing · Transport</span>
               </dd>
             </div>
             <div class="pp-fact" data-testid="fact-code">
               <dt data-i18n="codeLabel">Bottle code</dt>
-              <dd>
-                <span class="pp-value pp-code" data-testid="bottle-code">AYV-B-DEMO</span>
-              </dd>
+              <dd class="pp-code" data-testid="bottle-code">AYV-B-DEMO</dd>
             </div>
           </dl>
+          <details class="pp-details" data-testid="impact-method">
+            <summary data-i18n="methodTitle">How we calculate impact</summary>
+            <p data-i18n="methodText">
+              We compare the emissions of the hotel's original amenity system with AYVO's for the
+              same amount of delivered product. For AYVO we count the production of the bottle and
+              pump once, washing, refill packaging, transport to the hotel and back, and end of
+              life.
+            </p>
+            <p>
+              <span data-i18n="methodBasis">Method basis:</span>
+              <a
+                href="https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products"
+                rel="noopener noreferrer"
+                data-i18n="methodWri"
+                >WRI – Estimating and Reporting the Comparative Emissions Impacts of Products</a
+              >
+            </p>
+            <p>
+              <span data-i18n="methodContext">Research context:</span>
+              <a
+                href="https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf"
+                rel="noopener noreferrer"
+                data-i18n="methodStudy"
+                >Obersteiner et al. – a study from Lisbon and Ponta Delgada</a
+              >
+              <span data-i18n="methodStudyNote"
+                >(a different plastics system; its values are not transferred to AYVO).</span
+              >
+            </p>
+            <p data-i18n="methodPilot">
+              No figure is shown until AYVO has measured pilot data and an approved calculation.
+            </p>
+          </details>
         </section>
-      </div>
+      </article>
     </main>
   </body>
 </html>

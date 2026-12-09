@@ -1,8 +1,7 @@
 import type { PortalDeliveries, PortalDelivery } from '@ayvo/types';
-import { cs } from '@/i18n/cs';
-import { formatDate, formatDateTime } from '@/lib/format';
-
-const t = cs.deliveries;
+import { getFormat, getT } from '@/i18n/server';
+import type { PortalTexts } from '@/i18n/texts';
+import type { Formatters } from '@/lib/format';
 
 /**
  * A hotel's deliveries at a glance (owner 2026-11-11, hotel-first): the nearest REAL order — one
@@ -30,7 +29,9 @@ const tone: Record<PortalDelivery['state'], { pill: string; dot: string }> = {
 };
 
 /** The order's state as the hotel sees it (the core's, from real events). */
-export function StatePill({ state }: { state: PortalDelivery['state'] }) {
+export async function StatePill({ state }: { state: PortalDelivery['state'] }) {
+  const L = await getT();
+  const t = L.deliveries;
   return (
     <span
       className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset ${tone[state].pill}`}
@@ -43,20 +44,27 @@ export function StatePill({ state }: { state: PortalDelivery['state'] }) {
 }
 
 /** The same words as `orderWhen`, its date set apart in weight (no other change of text). */
-export function OrderWhen({ d, today }: { d: PortalDelivery; today: string }) {
-  const text = orderWhen(d, today);
-  const m = /^(.*?)(\d{1,2}\. \d{1,2}\. \d{4}(?: \d{1,2}:\d{2})?)$/.exec(text);
-  if (!m) return <span className="font-medium text-stone-900">{text}</span>;
+export async function OrderWhen({ d, today }: { d: PortalDelivery; today: string }) {
+  const [before, date, after] = orderWhenParts(
+    (await getT()).deliveries,
+    await getFormat(),
+    d,
+    today,
+  );
+  if (date === undefined) return <span className="font-medium text-stone-900">{before}</span>;
   return (
     <span className="text-stone-600">
-      {m[1]}
-      <span className="font-semibold text-stone-900 tabular-nums">{m[2]}</span>
+      {before}
+      <span className="font-semibold text-stone-900 tabular-nums">{date}</span>
+      {after}
     </span>
   );
 }
 
 /** The marker of a supply-plan day: indicative, never an order. */
-export function PlanBadge() {
+export async function PlanBadge() {
+  const L = await getT();
+  const t = L.deliveries;
   return (
     <span className="inline-flex h-5 items-center rounded-md border border-dashed border-stone-400/80 px-1.5 text-[11px] font-medium text-stone-600">
       {t.planBadge}
@@ -78,15 +86,40 @@ export const label = 'text-[11px] font-medium tracking-wider text-stone-500 uppe
  * reported moment), else the planned ship day; a ship day that has passed before the order left
  * says "Odešleme co nejdřív" (never "Na cestě" without the carrier's event).
  */
-export function orderWhen(d: PortalDelivery, today: string): string {
-  if (d.state === 'DELIVERED' && d.deliveredAt) return t.deliveredOn(formatDateTime(d.deliveredAt));
-  if (d.handedOverAt) return t.handedOverOn(formatDateTime(d.handedOverAt));
-  if (d.state !== 'IN_TRANSIT' && d.shipDate < today) return t.asap;
-  return t.shipOn(formatDate(d.shipDate));
+export function orderWhen(
+  t: PortalTexts['deliveries'],
+  F: Formatters,
+  d: PortalDelivery,
+  today: string,
+): string {
+  return orderWhenParts(t, F, d, today).join('');
+}
+
+/** `orderWhen` as [text before the date, the date, text after] — in any language's word order. */
+function orderWhenParts(
+  t: PortalTexts['deliveries'],
+  F: Formatters,
+  d: PortalDelivery,
+  today: string,
+): [string, string?, string?] {
+  const around = (sentence: (date: string) => string, date: string): [string, string, string] => {
+    const MARK = '\u0000';
+    const [before = '', after = ''] = sentence(MARK).split(MARK);
+    return [before, date, after];
+  };
+  if (d.state === 'DELIVERED' && d.deliveredAt) {
+    return around(t.deliveredOn, F.dateTime(d.deliveredAt));
+  }
+  if (d.handedOverAt) return around(t.handedOverOn, F.dateTime(d.handedOverAt));
+  if (d.state !== 'IN_TRANSIT' && d.shipDate < today) return [t.asap];
+  return around(t.shipOn, F.date(d.shipDate));
 }
 
 /** Products in whole crates, in one short line ("Tekuté mýdlo 330 ml · 1 bedna"). */
-export function itemsLine(lines: { product: string; crates: number }[]): string {
+export function itemsLine(
+  t: PortalTexts['deliveries'],
+  lines: { product: string; crates: number }[],
+): string {
   if (lines.length === 0) return '';
   const first = `${lines[0]!.product} · ${t.crates(lines[0]!.crates)}`;
   return lines.length === 1 ? first : `${first} ${t.moreProducts(lines.length - 1)}`;
