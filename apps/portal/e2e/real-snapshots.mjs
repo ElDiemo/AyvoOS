@@ -2,7 +2,7 @@
 // the walk against the REAL core and Finance (apps/api/test/portal-web-walk.e2e.test.ts). Any CSP
 // violation or page error fails the run. Synthetic accounts only; nothing is traced or recorded
 // beyond the screenshots written to the output directory.
-//   node e2e/real-snapshots.mjs '<json: {base, out, shots: [{name, session|null, path}]}>'
+//   node e2e/real-snapshots.mjs '<json: {base, out, shots: [{name, session|null, path, lang?}]}>'
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -12,13 +12,25 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const problems = [];
 try {
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 1440]) {
     for (const shot of shots) {
       // The walk's edge uses a certificate made for that run only.
       const context = await browser.newContext({
         viewport: { width, height: 900 },
         ignoreHTTPSErrors: true,
+        // Optional: the page in one of the portal's languages (its preference cookie).
+        ...(shot.lang ? { locale: shot.lang } : {}),
       });
+      if (shot.lang)
+        await context.addCookies([
+          {
+            name: '__Host-ayvo_portal_lang',
+            value: shot.lang,
+            url: base,
+            secure: true,
+            sameSite: 'Lax',
+          },
+        ]);
       if (shot.session)
         await context.addCookies([
           {
