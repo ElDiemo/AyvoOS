@@ -66,12 +66,14 @@ translations and run `python3 -I -B i18n/generate.py site` (it can run again on 
 
 ## Collections and European deliveries (owner 2026-12-09)
 
-Two sections on all 13 homepages, right after `#why`: `#collections` (Essential / Premium /
-Signature, a typographic overview) and `#deliveries` (the AYVO headquarters in the Czech Republic,
-the enquiry link, a compact map). `i18n/sections.py` writes them from `i18n/sections_texts.py`
+Two sections on all 13 homepages, right after `#why`: `#collections` (one illustrative hotel
+photo, `site/assets/img/ayvo-hotel-detail.webp` — towels, no product shown or claimed — beside
+Essential / Premium / Signature in rows) and `#deliveries` (a dark band: the AYVO headquarters in
+the Czech Republic, the enquiry link of the existing contact, a smaller map). `i18n/sections.py` writes them from `i18n/sections_texts.py`
 (inserted once, replaced on later runs). The delivery countries — the number in the heading, the
 highlight in the map and the list under it — come only from `i18n/delivery_countries.json`, the
-one verified list with its `source`; while it is empty the section names only the headquarters.
+one verified list with its `source` (unique codes; the number = the highlight = the list); while it
+is empty the section names only the headquarters.
 The map `site/assets/img/ayvo-europe-map.svg` is static (no map service): regenerate it after a
 change of the list with `node i18n/europe_map.mjs <world-atlas countries-110m.json>
 <topojson-client.js> <d3-geo dir> site/assets/img/ayvo-europe-map.svg` (Natural Earth 1:110m,

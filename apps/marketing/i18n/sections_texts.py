@@ -1,9 +1,10 @@
 # Texts of the two homepage sections of 2026-12-09 (owner; final direction
-# AYVO-2-MARKETING-SECTIONS-EDITORIAL-FINAL-20261209.png), in the 13 languages of the site:
-# - "Collections": a typographic overview in three columns — Essential (liquid soap, Hair & Body
-#   Wash), Premium (liquid soap, shower gel, shampoo, conditioner), Signature (Premium plus body
-#   lotion, subject to availability). "Hair & Body Wash" is the catalogue name in every language.
-#   No prices, labels, certificates or pictures.
+# AYVO-2-SECTIONS-HOTEL-REVIEW-20261209.png), in the 13 languages of the site:
+# - "Collections" (final hotel proposal AYVO-2-SECTIONS-HOTEL-REVIEW-20261209.png): one illustrative
+#   hotel photo (towels — no product shown or claimed) beside the collections in rows — Essential
+#   (liquid soap, Hair & Body Wash), Premium (liquid soap, shower gel, shampoo, conditioner),
+#   Signature (Premium plus body lotion, subject to availability). "Hair & Body Wash" is the
+#   catalogue name in every language. No prices, labels, certificates or product pictures.
 # - "European deliveries": the AYVO headquarters in the Czech Republic, the enquiry link of the
 #   existing contact, a compact map. The number of countries, their highlight and their list come
 #   only from delivery_countries.json; until the owner confirms it the section names only the
@@ -13,7 +14,8 @@
 T = {}
 
 T["en"] = dict(
-    col_k="Collections", col_h="One system. Three collections.",
+    col_k="Hotel amenities", col_h="Collections for your hotel",
+    col_lead="Three hotel amenity offers with the same circular service.", photo_alt="Illustrative photo: folded towels in a hotel bathroom",
     soap="Liquid soap", gel="Shower gel", shampoo="Shampoo", cond="Conditioner", lotion="Body lotion",
     avail="subject to availability",
     del_k="European deliveries", hq_sentence="AYVO headquarters are in the Czech Republic.",
@@ -23,7 +25,8 @@ T["en"] = dict(
     map_alt="Map of Europe with the AYVO headquarters in the Czech Republic",
 )
 T["cs"] = dict(
-    col_k="Kolekce", col_h="Jeden systém. Tři kolekce.",
+    col_k="Hotelová kosmetika", col_h="Kolekce pro váš hotel",
+    col_lead="Tři nabídky hotelové kosmetiky se stejným cirkulárním servisem.", photo_alt="Ilustrační fotografie: složené ručníky v hotelové koupelně",
     soap="Tekuté mýdlo", gel="Sprchový gel", shampoo="Šampon", cond="Kondicionér", lotion="Tělové mléko",
     avail="podle dostupnosti",
     del_k="Evropské dodávky", hq_sentence="Centrála AYVO je v České republice.",
@@ -33,7 +36,8 @@ T["cs"] = dict(
     map_alt="Mapa Evropy s centrálou AYVO v České republice",
 )
 T["de"] = dict(
-    col_k="Kollektionen", col_h="Ein System. Drei Kollektionen.",
+    col_k="Hotelkosmetik", col_h="Kollektionen für Ihr Hotel",
+    col_lead="Drei Angebote für Hotelkosmetik mit demselben zirkulären Service.", photo_alt="Illustratives Foto: gefaltete Handtücher in einem Hotelbad",
     soap="Flüssigseife", gel="Duschgel", shampoo="Shampoo", cond="Spülung", lotion="Körperlotion",
     avail="je nach Verfügbarkeit",
     del_k="Lieferungen in Europa", hq_sentence="Die AYVO-Zentrale ist in Tschechien.",
@@ -43,7 +47,8 @@ T["de"] = dict(
     map_alt="Europakarte mit der AYVO-Zentrale in Tschechien",
 )
 T["fr"] = dict(
-    col_k="Collections", col_h="Un système. Trois collections.",
+    col_k="Produits d’accueil", col_h="Des collections pour votre hôtel",
+    col_lead="Trois offres de produits d’accueil avec le même service circulaire.", photo_alt="Photo d’illustration : serviettes pliées dans une salle de bain d’hôtel",
     soap="Savon liquide", gel="Gel douche", shampoo="Shampooing", cond="Après-shampooing", lotion="Lait corporel",
     avail="selon disponibilité",
     del_k="Livraisons en Europe", hq_sentence="Le siège d’AYVO est en République tchèque.",
@@ -53,7 +58,8 @@ T["fr"] = dict(
     map_alt="Carte de l’Europe avec le siège d’AYVO en République tchèque",
 )
 T["es"] = dict(
-    col_k="Colecciones", col_h="Un sistema. Tres colecciones.",
+    col_k="Amenities de hotel", col_h="Colecciones para su hotel",
+    col_lead="Tres ofertas de amenities con el mismo servicio circular.", photo_alt="Foto ilustrativa: toallas dobladas en un baño de hotel",
     soap="Jabón líquido", gel="Gel de ducha", shampoo="Champú", cond="Acondicionador", lotion="Loción corporal",
     avail="según disponibilidad",
     del_k="Entregas en Europa", hq_sentence="La sede de AYVO está en la República Checa.",
@@ -63,7 +69,8 @@ T["es"] = dict(
     map_alt="Mapa de Europa con la sede de AYVO en la República Checa",
 )
 T["it"] = dict(
-    col_k="Collezioni", col_h="Un sistema. Tre collezioni.",
+    col_k="Cortesie per hotel", col_h="Collezioni per il vostro hotel",
+    col_lead="Tre offerte di cortesie per hotel con lo stesso servizio circolare.", photo_alt="Foto illustrativa: asciugamani piegati in un bagno d’hotel",
     soap="Sapone liquido", gel="Gel doccia", shampoo="Shampoo", cond="Balsamo", lotion="Lozione corpo",
     avail="secondo disponibilità",
     del_k="Consegne in Europa", hq_sentence="La sede di AYVO è in Repubblica Ceca.",
@@ -73,7 +80,8 @@ T["it"] = dict(
     map_alt="Mappa dell’Europa con la sede di AYVO in Repubblica Ceca",
 )
 T["pl"] = dict(
-    col_k="Kolekcje", col_h="Jeden system. Trzy kolekcje.",
+    col_k="Kosmetyki hotelowe", col_h="Kolekcje dla Twojego hotelu",
+    col_lead="Trzy oferty kosmetyków hotelowych z tą samą usługą obiegu zamkniętego.", photo_alt="Zdjęcie poglądowe: złożone ręczniki w hotelowej łazience",
     soap="Mydło w płynie", gel="Żel pod prysznic", shampoo="Szampon", cond="Odżywka", lotion="Balsam do ciała",
     avail="zależnie od dostępności",
     del_k="Dostawy w Europie", hq_sentence="Centrala AYVO znajduje się w Czechach.",
@@ -83,7 +91,8 @@ T["pl"] = dict(
     map_alt="Mapa Europy z centralą AYVO w Czechach",
 )
 T["nl"] = dict(
-    col_k="Collecties", col_h="Eén systeem. Drie collecties.",
+    col_k="Hotelamenities", col_h="Collecties voor uw hotel",
+    col_lead="Drie aanbiedingen voor hotelamenities met dezelfde circulaire service.", photo_alt="Illustratieve foto: opgevouwen handdoeken in een hotelbadkamer",
     soap="Vloeibare zeep", gel="Douchegel", shampoo="Shampoo", cond="Conditioner", lotion="Bodylotion",
     avail="afhankelijk van beschikbaarheid",
     del_k="Leveringen in Europa", hq_sentence="Het hoofdkantoor van AYVO staat in Tsjechië.",
@@ -93,7 +102,8 @@ T["nl"] = dict(
     map_alt="Kaart van Europa met het hoofdkantoor van AYVO in Tsjechië",
 )
 T["sv"] = dict(
-    col_k="Kollektioner", col_h="Ett system. Tre kollektioner.",
+    col_k="Hotellamenities", col_h="Kollektioner för ert hotell",
+    col_lead="Tre erbjudanden för hotellamenities med samma cirkulära tjänst.", photo_alt="Illustrativt foto: vikta handdukar i ett hotellbadrum",
     soap="Flytande tvål", gel="Duschgel", shampoo="Schampo", cond="Balsam", lotion="Kroppslotion",
     avail="beroende på tillgänglighet",
     del_k="Leveranser i Europa", hq_sentence="AYVO:s huvudkontor ligger i Tjeckien.",
@@ -103,7 +113,8 @@ T["sv"] = dict(
     map_alt="Karta över Europa med AYVO:s huvudkontor i Tjeckien",
 )
 T["da"] = dict(
-    col_k="Kollektioner", col_h="Ét system. Tre kollektioner.",
+    col_k="Hotelamenities", col_h="Kollektioner til jeres hotel",
+    col_lead="Tre tilbud på hotelamenities med den samme cirkulære service.", photo_alt="Illustrativt foto: foldede håndklæder i et hotelbadeværelse",
     soap="Flydende sæbe", gel="Shower gel", shampoo="Shampoo", cond="Balsam", lotion="Bodylotion",
     avail="afhængigt af tilgængelighed",
     del_k="Leveringer i Europa", hq_sentence="AYVO’s hovedkontor ligger i Tjekkiet.",
@@ -113,7 +124,8 @@ T["da"] = dict(
     map_alt="Kort over Europa med AYVO’s hovedkontor i Tjekkiet",
 )
 T["nb"] = dict(
-    col_k="Kolleksjoner", col_h="Ett system. Tre kolleksjoner.",
+    col_k="Hotellamenities", col_h="Kolleksjoner for hotellet deres",
+    col_lead="Tre tilbud på hotellamenities med den samme sirkulære tjenesten.", photo_alt="Illustrasjonsfoto: brettede håndklær på et hotellbad",
     soap="Flytende såpe", gel="Dusjsåpe", shampoo="Sjampo", cond="Balsam", lotion="Bodylotion",
     avail="avhengig av tilgjengelighet",
     del_k="Leveranser i Europa", hq_sentence="AYVOs hovedkontor ligger i Tsjekkia.",
@@ -123,7 +135,8 @@ T["nb"] = dict(
     map_alt="Kart over Europa med AYVOs hovedkontor i Tsjekkia",
 )
 T["pt"] = dict(
-    col_k="Coleções", col_h="Um sistema. Três coleções.",
+    col_k="Amenities de hotel", col_h="Coleções para o seu hotel",
+    col_lead="Três ofertas de amenities com o mesmo serviço circular.", photo_alt="Fotografia ilustrativa: toalhas dobradas numa casa de banho de hotel",
     soap="Sabonete líquido", gel="Gel de banho", shampoo="Champô", cond="Amaciador", lotion="Loção corporal",
     avail="conforme disponibilidade",
     del_k="Entregas na Europa", hq_sentence="A sede da AYVO fica na República Checa.",
@@ -133,7 +146,8 @@ T["pt"] = dict(
     map_alt="Mapa da Europa com a sede da AYVO na República Checa",
 )
 T["fi"] = dict(
-    col_k="Kokoelmat", col_h="Yksi järjestelmä. Kolme kokoelmaa.",
+    col_k="Hotellikosmetiikka", col_h="Kokoelmat hotellillenne",
+    col_lead="Kolme hotellikosmetiikan tarjousta samalla kiertotalouspalvelulla.", photo_alt="Havainnekuva: taiteltuja pyyhkeitä hotellin kylpyhuoneessa",
     soap="Nestesaippua", gel="Suihkugeeli", shampoo="Shampoo", cond="Hoitoaine", lotion="Vartalovoide",
     avail="saatavuuden mukaan",
     del_k="Toimitukset Euroopassa", hq_sentence="AYVOn pääkonttori on Tšekissä.",

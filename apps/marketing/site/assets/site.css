@@ -920,125 +920,148 @@ html.ayvo-consent-shown body {
 }
 
 /* =========================
-   Two homepage sections (owner 2026-12-09, final direction
-   AYVO-2-MARKETING-SECTIONS-EDITORIAL-FINAL-20261209.png): "Collections" as a typographic overview
-   in three columns (thin rules, no cards, pictures or labels) and below it "European deliveries"
-   (text and enquiry link left, a compact map right, the countries under it). The site's serif,
-   sans, widths and palette; one column on phones.
+   Two homepage sections (owner 2026-12-09, GO for AYVO-2-SECTIONS-HOTEL-REVIEW-20261209.png):
+   "Collections" — one illustrative hotel photo beside the three collections in rows (serif names,
+   the products in one dotted line) — and below it "European deliveries", a dark band with the
+   text and the enquiry link left and a smaller map right. The site's serif, sans, widths and
+   palette; one column on phones; no script.
 ========================= */
 .ayvo-editorial {
   background: #f6f2ec;
 }
-/* The two sections read as one light block (no gap of main between them). */
-.ayvo-editorial + .ayvo-editorial {
-  margin-top: -20px;
-  padding-top: 8px;
-}
 .ayvo-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   color: #7d5f30;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
-.ayvo-eyebrow::before {
-  content: '';
-  flex: none;
-  width: 18px;
-  height: 1px;
-  background: var(--gold);
-}
 .ayvo-display {
-  margin: 0 0 28px;
+  margin: 0 0 16px;
   color: var(--ink-strong);
   font-family: var(--serif);
-  font-size: clamp(36px, 4.4vw, 60px);
+  font-size: clamp(34px, 4vw, 54px);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.06;
   letter-spacing: -0.02em;
 }
 .ayvo-display-sm {
-  font-size: clamp(32px, 3.6vw, 50px);
+  font-size: clamp(30px, 3.2vw, 44px);
 }
 .ayvo-display-gold {
-  color: #8a6a3a;
+  color: #e3c98f;
 }
 /* Long words (Finnish, German) may break instead of widening a phone screen. */
 .ayvo-wordwrap {
   overflow-wrap: anywhere;
 }
 
-.ayvo-columns {
+.ayvo-hotelcol {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid #cfc6b8;
-  border-bottom: 1px solid #cfc6b8;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px;
+  align-items: center;
 }
-.ayvo-column {
-  padding: 26px 32px 30px;
+.ayvo-hotelcol-photo {
+  margin: 0;
 }
-.ayvo-column:first-child {
-  padding-left: 0;
+.ayvo-hotelcol-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.ayvo-column + .ayvo-column {
-  border-left: 1px solid #ddd5c8;
+.ayvo-hotelcol-lead {
+  margin-bottom: 26px;
 }
-.ayvo-column-title {
-  margin: 0 0 18px;
+.ayvo-rows {
+  margin: 0;
+  border-top: 1px solid #c9b48e;
+}
+.ayvo-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 3fr) minmax(0, 8fr);
+  gap: 8px 20px;
+  align-items: baseline;
+  padding: 18px 0 16px;
+  border-bottom: 1px solid #ddd5c8;
+}
+.ayvo-row-name {
+  margin: 0;
   color: var(--ink-strong);
   font-family: var(--serif);
-  font-size: clamp(30px, 2.8vw, 38px);
+  font-size: clamp(26px, 2.3vw, 32px);
   font-weight: 400;
   letter-spacing: -0.01em;
 }
-.ayvo-plainlist {
+.ayvo-row-items {
+  margin: 0;
+}
+.ayvo-dotlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.ayvo-plainlist li {
-  margin: 0 0 8px;
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
+}
+.ayvo-dotlist li:not(:last-child)::after {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  vertical-align: middle;
 }
 .ayvo-avail {
   color: var(--muted);
   font-size: 13px;
 }
 
+.ayvo-darkband {
+  background: #2a2621;
+  color: #ddd6ca;
+}
+.ayvo-darkband .ayvo-display {
+  color: #f6f2ec;
+}
+.ayvo-darkband .ayvo-p {
+  color: #ddd6ca;
+}
 .ayvo-deliveries {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;
-  align-items: start;
+  align-items: center;
 }
 .ayvo-deliveries-text {
-  padding-top: 32px;
+  padding: 8px 0 8px 24px;
+  border-left: 1px solid #6f6a5e;
 }
 .ayvo-deliveries-text .ayvo-p {
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 .ayvo-textlink {
   display: inline-flex;
   align-items: center;
-  gap: 28px;
+  gap: 16px;
   min-height: 40px;
-  border-bottom: 1px solid var(--gold);
-  color: var(--ink);
-  font-size: 16px;
+  border-bottom: 1px solid #b08d57;
+  color: #e3c98f;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
 }
 .ayvo-textlink:hover {
-  border-bottom-color: var(--ink);
+  color: #f6f2ec;
 }
 .ayvo-textlink:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid #e3c98f;
   outline-offset: 3px;
 }
 .ayvo-map {
@@ -1047,72 +1070,75 @@ html.ayvo-consent-shown body {
 .ayvo-map img {
   display: block;
   width: 100%;
+  max-width: 460px;
   height: auto;
-  border: 1px solid #2c2d28;
-  border-radius: 6px;
+  margin-left: auto;
 }
 .ayvo-map-legend {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.ayvo-map-hq {
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  margin-top: 12px;
-  color: var(--text);
-  font-size: 13px;
+  gap: 6px 8px;
 }
 .ayvo-map-dot {
   flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #8a6a3a;
+  background: #e9cf8f;
 }
 .ayvo-map-place {
-  padding-left: 10px;
-  border-left: 1px solid #cfc6b8;
+  padding-left: 8px;
+  border-left: 1px solid #6f6a5e;
 }
 .ayvo-map-countries {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #ddd5c8;
-  font-size: 13px;
-}
-.ayvo-map-countries-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  max-width: 460px;
+  padding-top: 10px;
+  border-top: 1px solid #4a463e;
 }
 .ayvo-inline-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 4px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--text);
 }
 
 @media (max-width: 860px) {
-  .ayvo-columns,
+  .ayvo-hotelcol,
   .ayvo-deliveries {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .ayvo-column,
-  .ayvo-column:first-child {
-    padding: 22px 0 18px;
-  }
-  .ayvo-column + .ayvo-column {
-    border-left: 0;
-    border-top: 1px solid #ddd5c8;
-  }
-  .ayvo-deliveries {
     gap: 28px;
   }
-  .ayvo-deliveries-text {
-    padding-top: 0;
+  .ayvo-hotelcol-photo img {
+    max-height: 420px;
+    object-fit: cover;
+  }
+  .ayvo-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 0 14px;
+  }
+  .ayvo-map img {
+    max-width: none;
+    margin-left: 0;
+  }
+  .ayvo-map-legend {
+    align-items: flex-start;
+  }
+  .ayvo-map-countries {
+    justify-content: flex-start;
   }
 }
