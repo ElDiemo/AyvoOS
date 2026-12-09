@@ -232,6 +232,8 @@ const state = {
   secondHotel: false,
   /** The account's grant opens its hotel for invoices only (no operations: no ESG). */
   invoicesOnly: false,
+  /** ESG: 'ok' | 'undocumented' (no documented fill: not available) | 'down' (503). */
+  esg: 'ok',
   /** The account manages the three hotels of the DEV preview (FLEET). */
   fleet: false,
   /** With `fleet`: true = the third hotel's deliveries are unavailable; 'all' = every hotel's. */
@@ -371,9 +373,16 @@ async function core(req, res, path) {
   if (path === 'esg' || path.startsWith('esg?')) {
     // The ESG read model of the one grant (synthetic figures; the real rules are in the API suite).
     const q = new URL(req.url, 'http://stub').searchParams;
+    if (state.esg === 'down') return refuse(res, 503, 'PORTAL_BUSY');
+    const undocumented = state.esg === 'undocumented';
     const figures = {
       delivered: { crates: 2, occurrences: 4 },
-      deliveredLiquid: { litres: '1.32', occurrences: 4, unconverted: [], withoutFillLedger: 0 },
+      deliveredLiquid: undocumented
+        ? { litres: null, occurrences: 0, unconverted: [], withoutFillLedger: 4 }
+        : { litres: '1.32', occurrences: 4, unconverted: [], withoutFillLedger: 0 },
+      reuse: undocumented
+        ? { occurrences: null, litres: '0', litresOccurrences: 0, firstFill: 0, undocumented: 4 }
+        : { occurrences: 2, litres: '0.66', litresOccurrences: 2, firstFill: 2, undocumented: 0 },
       completedCyclesInPeriod: 2,
       cohortReturnedSoFar: { returned: 2, delivered: 4 },
       excluded: [],

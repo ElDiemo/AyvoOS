@@ -179,6 +179,8 @@ interface OccurrenceRow {
   filled_events: number;
   sorted_at: Date | null;
   fill: { unit: string; qty: string }[] | null;
+  /** The type of the event the bottle's FILLED in this cycle is anchored to (same bottle), or null. */
+  fill_anchor: 'REUSE_READY' | 'LABEL_APPLIED' | null;
 }
 
 /** Period bounds `[from-01, to+1-01)` in Europe/Prague as instants. */
@@ -242,7 +244,16 @@ export async function esgFigures(
               JOIN "inventory_movements" m ON m."bottle_event_id" = e."id" AND m."type" = 'FILL'
               JOIN "inventory_units" u ON u."id" = m."unit_id" AND u."dimension" = 'VOLUME'
              WHERE e."bottle_id" = ab."bottle_id" AND e."crate_cycle_id" = al."cycle_id"
-               AND e."type" = 'FILLED') AS "fill"
+               AND e."type" = 'FILLED') AS "fill",
+           -- The fill's circulation anchor (insert-only, R3a): REUSE_READY = the same bottle washed
+           -- and filled again; LABEL_APPLIED = its first fill. Only of this bottle and cycle.
+           (SELECT min(ce."type"::text) FROM "bottle_events" e
+              JOIN "bottle_fill_circulations" c ON c."filled_event_id" = e."id"
+              JOIN "bottle_events" ce ON ce."id" = c."circulation_event_id"
+                                     AND ce."bottle_id" = e."bottle_id"
+                                     AND ce."type" IN ('REUSE_READY', 'LABEL_APPLIED')
+             WHERE e."bottle_id" = ab."bottle_id" AND e."crate_cycle_id" = al."cycle_id"
+               AND e."type" = 'FILLED') AS "fill_anchor"
       FROM alloc al
       JOIN "order_allocation_bottles" ab ON ab."allocation_id" = al."alloc"`;
 
@@ -253,6 +264,7 @@ export async function esgFigures(
     const excluded = new Map<string, number>();
     const crates = new Set<string>();
     let litres = new Prisma.Decimal(0);
+    const reuse = { n: 0, litres: new Prisma.Decimal(0) };
     const unconverted = new Map<string, { q: Prisma.Decimal; n: number }>();
     for (const r of rows.filter((x) => x.hotel_id === w.hotelId)) {
       const c = classifyOccurrence(r, w.window, { start, end }, asOf);
@@ -267,6 +279,10 @@ export async function esgFigures(
       f.delivered.occurrences += 1;
       f.cohortReturnedSoFar.delivered += 1;
       if (c.returnedSoFar) f.cohortReturnedSoFar.returned += 1;
+      const reused = r.fill_anchor === 'REUSE_READY';
+      if (reused) reuse.n += 1;
+      else if (r.fill_anchor === 'LABEL_APPLIED') f.reuse.firstFill += 1;
+      else f.reuse.undocumented += 1;
       const fill = r.fill ?? [];
       if (fill.length === 0) {
         f.deliveredLiquid.withoutFillLedger += 1;
@@ -285,10 +301,15 @@ export async function esgFigures(
       if (converted) {
         litres = litres.plus(sum);
         f.deliveredLiquid.occurrences += 1;
+        if (reused) {
+          reuse.litres = reuse.litres.plus(sum);
+          f.reuse.litresOccurrences += 1;
+        }
       }
     }
     f.delivered.crates = crates.size;
     f.deliveredLiquid.litres = litresOrUnavailable(litres, f);
+    f.reuse = reuseFigures(f, reuse.n, reuse.litres);
     f.deliveredLiquid.unconverted = [...unconverted].map(([unit, v]) => ({
       unit,
       quantity: v.q.toFixed(),
@@ -312,6 +333,24 @@ function litresOrUnavailable(litres: Prisma.Decimal, f: PortalEsgFigures): strin
   return litres.toFixed();
 }
 
+/**
+ * The reused-bottle figures from their parts: the count is "not available" (null) when bottles were
+ * delivered but none has a documented fill anchor; the litres are null when reused occurrences
+ * exist but none has documented litres. Nothing delivered or nothing reused is a true 0.
+ */
+function reuseFigures(
+  f: PortalEsgFigures,
+  n: number,
+  litres: Prisma.Decimal,
+): PortalEsgFigures['reuse'] {
+  const documented = f.delivered.occurrences - f.reuse.undocumented;
+  return {
+    ...f.reuse,
+    occurrences: f.delivered.occurrences > 0 && documented === 0 ? null : n,
+    litres: n > 0 && f.reuse.litresOccurrences === 0 ? null : litres.toFixed(),
+  };
+}
+
 /** A hotel without figures: NOT_OPERATIONAL today shows no numbers at all ("not available"). */
 function emptyHotel(w: EsgWindow): PortalEsgHotel {
   return {
@@ -327,6 +366,7 @@ function emptyFigures(): PortalEsgFigures {
   return {
     delivered: { crates: 0, occurrences: 0 },
     deliveredLiquid: { litres: '0', occurrences: 0, unconverted: [], withoutFillLedger: 0 },
+    reuse: { occurrences: 0, litres: '0', litresOccurrences: 0, firstFill: 0, undocumented: 0 },
     completedCyclesInPeriod: 0,
     cohortReturnedSoFar: { returned: 0, delivered: 0 },
     excluded: [],
@@ -389,6 +429,8 @@ export function esgTotal(hotels: readonly PortalEsgHotel[]): PortalEsgTotal {
   const unconverted = new Map<string, { q: Prisma.Decimal; n: number }>();
   const excluded = new Map<PortalEsgExclusion, number>();
   let litres = new Prisma.Decimal(0);
+  let reuseN = 0;
+  let reuseLitres = new Prisma.Decimal(0);
   const t = emptyFigures();
   for (const { figures: h } of inc) {
     if (!h) continue;
@@ -401,6 +443,11 @@ export function esgTotal(hotels: readonly PortalEsgHotel[]): PortalEsgTotal {
       const v = unconverted.get(u.unit) ?? { q: new Prisma.Decimal(0), n: 0 };
       unconverted.set(u.unit, { q: v.q.plus(u.quantity), n: v.n + u.occurrences });
     }
+    reuseN += h.reuse.occurrences ?? 0;
+    if (h.reuse.litres !== null) reuseLitres = reuseLitres.plus(h.reuse.litres);
+    t.reuse.litresOccurrences += h.reuse.litresOccurrences;
+    t.reuse.firstFill += h.reuse.firstFill;
+    t.reuse.undocumented += h.reuse.undocumented;
     t.completedCyclesInPeriod += h.completedCyclesInPeriod;
     t.cohortReturnedSoFar.returned += h.cohortReturnedSoFar.returned;
     t.cohortReturnedSoFar.delivered += h.cohortReturnedSoFar.delivered;
@@ -408,6 +455,7 @@ export function esgTotal(hotels: readonly PortalEsgHotel[]): PortalEsgTotal {
       excluded.set(e.reason, (excluded.get(e.reason) ?? 0) + e.occurrences);
   }
   t.deliveredLiquid.litres = litresOrUnavailable(litres, t);
+  t.reuse = reuseFigures(t, reuseN, reuseLitres);
   t.deliveredLiquid.unconverted = [...unconverted].map(([unit, v]) => ({
     unit,
     quantity: v.q.toFixed(),

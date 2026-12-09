@@ -23,7 +23,7 @@ async function signIn(page: Page) {
 
 test.describe('hotel portal: ESG', () => {
   test.afterEach(async ({ page }) => {
-    await control(page, { invoicesOnly: false });
+    await control(page, { invoicesOnly: false, esg: 'ok' });
   });
 
   test('an account with operations: ESG in the menu; opened directly, its entry is whole at 320 / 390 px in every language', async ({
@@ -76,5 +76,96 @@ test.describe('hotel portal: ESG', () => {
     await expect(page.getByTestId('esg-no-operations')).toBeVisible();
     await expect(page.getByTestId('esg-filter')).toHaveCount(0);
     await expect(page.getByTestId('esg-total')).toHaveCount(0);
+  });
+
+  test('desktop: one summary with the reused-bottle result, the hotel table, methodology by keyboard; marked synthetic', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'mobile-390', 'desktop layout');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page);
+    await page.goto('/esg');
+    await expect(page.getByTestId('esg-synthetic')).toHaveText('DEMO · Syntetická data');
+    const reused = page.getByTestId('esg-reused');
+    await expect(reused).toContainText('Dodání v opakovaně použitých lahvích');
+    await expect(reused).toContainText('2');
+    await expect(reused).toContainText('z celkem 4 dodaných lahví');
+    await expect(page.getByTestId('esg-reused-litres')).toContainText('0,66 l');
+    // One summary block: exactly one "reused" result and four supporting figures.
+    await expect(page.getByTestId('esg-reused')).toHaveCount(1);
+    await expect(page.getByTestId('esg-hotel-table')).toBeVisible();
+    await expect(page.getByTestId('esg-hotel-rows')).toBeHidden();
+    await expect(page.getByTestId('esg-hotel-table').locator('thead th')).toHaveText([
+      'Hotel',
+      'Lahve / bedny',
+      'Opakovaně použité',
+      'Doložený objem',
+      'Oběhy',
+      'Vráceno dosud',
+    ]);
+    // No CO2e figure, no export, no trend — only the methodology says what is not available.
+    await expect(page.locator('main')).not.toContainText(/kg|CO₂e\s*\d/);
+    await expect(page.getByRole('button', { name: /export/i })).toHaveCount(0);
+    // The methodology opens by keyboard.
+    const method = page.getByTestId('esg-methodology');
+    await expect(method).not.toHaveAttribute('open', '');
+    await method.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(method).toHaveAttribute('open', '');
+    await expect(page.getByTestId('esg-not-shown')).toContainText('CO₂e');
+    await expect(page.getByTestId('esg-coverage')).toContainText('Lahve s prvním plněním: 2');
+  });
+
+  test('phones: compact hotel rows that expand by keyboard; no horizontal scroll at 320 / 390', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile-390', 'phone widths only');
+    await signIn(page);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/esg');
+      // Opened directly: the active ESG entry is visible in the menu.
+      await expect(page.locator('header nav a[aria-current="page"]')).toBeInViewport();
+      await expect(page.getByTestId('esg-hotel-table')).toBeHidden();
+      const row = page.getByTestId('esg-hotel-row').first();
+      await expect(row.locator('summary')).toContainText('4 lahve · z toho 2 opakovaně');
+      await row.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      await expect(row).toHaveAttribute('open', '');
+      await expect(row).toContainText('Doložený objem');
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('no documented fill: "not available", never 0; the read model down: a refusal, no figures', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await control(page, { esg: 'undocumented' });
+    await page.goto('/esg');
+    await expect(page.getByTestId('esg-reused')).toContainText('Nedostupné');
+    await expect(page.getByTestId('esg-reused')).toContainText('chybí doložené plnění');
+    await expect(page.getByTestId('esg-litres')).toContainText('Nedostupné');
+    await control(page, { esg: 'down' });
+    await page.goto('/esg');
+    await expect(page.getByTestId('esg-problem')).toHaveText(
+      'ESG přehled se teď nepodařilo načíst.',
+    );
+    await expect(page.getByTestId('esg-total')).toHaveCount(0);
+  });
+
+  test('English: the same tab, translated', async ({ page }) => {
+    await signIn(page);
+    await page.evaluate(
+      () => (document.cookie = '__Host-ayvo_portal_lang=en; Path=/; Secure; SameSite=Lax'),
+    );
+    await page.goto('/esg');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('ESG overview');
+    await expect(page.getByTestId('esg-reused')).toContainText('Deliveries in reused bottles');
+    await expect(page.getByTestId('esg-synthetic')).toHaveText('DEMO · Synthetic data');
   });
 });
