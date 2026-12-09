@@ -12,7 +12,7 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const problems = [];
 try {
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 1440]) {
     for (const shot of shots) {
       // The walk's edge uses a certificate made for that run only.
       const context = await browser.newContext({

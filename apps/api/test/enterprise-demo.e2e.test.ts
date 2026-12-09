@@ -225,6 +225,8 @@ describe.skipIf(!enabled)(
       sample: { id: string; token: string };
       /** A real open order (Praha), not dispatched. */
       openOrder: string;
+      /** Bottles per crate of the sample crate (Essential liquid soap). */
+      sampleCapacity: number;
     };
     const users = {} as Record<
       'a' | 'b',
@@ -232,14 +234,14 @@ describe.skipIf(!enabled)(
     >;
     const shots: string[] = [];
 
-    async function shoot(name: string, session: string | null, path: string) {
+    async function shoot(name: string, session: string | null, path: string, lang = 'en') {
       const out = process.env.ENTERPRISE_DEMO_SHOTS;
       if (!out) return;
       const proc = spawn(
         process.execPath,
         [
           'e2e/real-snapshots.mjs',
-          JSON.stringify({ base: BASE, out, shots: [{ name, session, path, lang: 'en' }] }),
+          JSON.stringify({ base: BASE, out, shots: [{ name, session, path, lang }] }),
         ],
         { cwd: portalDir, stdio: ['ignore', 'pipe', 'pipe'] },
       );
@@ -593,6 +595,7 @@ describe.skipIf(!enabled)(
       }
       const sampleUrl = crate.bottleUrls[0]!;
       d.sample = { id: crate.bottleIds[0]!, token: sampleUrl.split('/').pop()! };
+      d.sampleCapacity = soap.capacity;
 
       // 5. portal-web behind the TLS edge.
       const tls = edgeCertificate();
@@ -722,6 +725,20 @@ describe.skipIf(!enabled)(
       expect(cycles(d.praha)).toBe(6);
       expect(cycles(d.stockholm)).toBe(0);
       expect(cycles(d.lyon)).toBe(0);
+      // Deliveries in reused bottles: the sample crate's 2nd and 3rd deliveries (its bottles washed
+      // and filled again, FILLED anchored to REUSE_READY); every other delivery is a first fill.
+      const reuse = (h: Hotel) => report.hotels.find((x) => x.hotelId === h.id)!.figures!.reuse;
+      const reused = 2 * d.sampleCapacity;
+      expect(reuse(d.praha)).toMatchObject({
+        occurrences: reused,
+        litresOccurrences: reused,
+        firstFill: d.delivered[d.praha.id]! - reused,
+        undocumented: 0,
+      });
+      expect(Number(reuse(d.praha).litres)).toBeCloseTo(reused * 0.33, 9);
+      for (const h of [d.stockholm, d.lyon])
+        expect(reuse(h)).toMatchObject({ occurrences: 0, firstFill: d.delivered[h.id] });
+      expect(report.total.figures!.reuse.occurrences).toBe(reused);
       expect(report.unavailable.map((u) => u.metric).sort()).toEqual(
         ['co2e', 'consumption', 'plasticSaved', 'returnRate'].sort(),
       );
@@ -729,8 +746,15 @@ describe.skipIf(!enabled)(
       const esg = await page(a, `/esg?grant=${users.a.grantId}&from=${month}&to=${month}`);
       expect(esg.status).toBe(200);
       expect(esg.text).toContain('ESG overview');
-      expect(esg.text).toContain('What we do not show yet');
+      expect(esg.text).toContain('Deliveries in reused bottles');
+      expect(esg.text).toContain('DEMO · Synthetic data');
       await shoot('a-esg', a.session, `/esg?grant=${users.a.grantId}&from=${month}&to=${month}`);
+      await shoot(
+        'a-esg-cs',
+        a.session,
+        `/esg?grant=${users.a.grantId}&from=${month}&to=${month}`,
+        'cs',
+      );
     });
 
     it('payer B: only its own hotel; group A’s hotels, invoice and grant are refused', async () => {
