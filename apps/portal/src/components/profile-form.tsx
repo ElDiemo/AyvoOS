@@ -7,7 +7,8 @@ import {
 } from '@ayvo/types';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { cs } from '@/i18n/cs';
+import { useT } from '@/i18n/client';
+import type { PortalTexts } from '@/i18n/texts';
 
 type Key = keyof HotelProfileFields;
 type Values = Record<Key, string>;
@@ -32,14 +33,14 @@ function initial(p: PortalHotelProfile): Values {
 }
 
 /** A readable message for the first problem of each field. */
-function problems(values: Values): Partial<Record<Key, string>> {
+function problems(L: PortalTexts, values: Values): Partial<Record<Key, string>> {
   const result = hotelProfileFieldsSchema.safeParse(values);
   if (result.success) return {};
   const out: Partial<Record<Key, string>> = {};
   for (const issue of result.error.issues) {
     const key = issue.path[0] as Key;
     if (out[key]) continue;
-    const t = cs.profile.invalid;
+    const t = L.profile.invalid;
     if (key === 'receivingContactName' && issue.code === 'custom') out[key] = t.needsName;
     else if (issue.code === 'too_small') out[key] = t.required;
     else if (issue.code === 'too_big') out[key] = t.tooLong;
@@ -73,6 +74,7 @@ function Field({
   multiline?: boolean;
   help?: string;
 }) {
+  const L = useT();
   const id = `field-${name}`;
   const described = [help ? `${id}-help` : '', error ? `${id}-error` : ''].join(' ').trim();
   const common = {
@@ -87,7 +89,7 @@ function Field({
   return (
     <div className={`flex flex-col gap-1 ${wide ? 'sm:col-span-2' : ''}`}>
       <label htmlFor={id} className="text-sm font-medium text-stone-800">
-        {cs.profile.fields[name]}
+        {L.profile.fields[name]}
       </label>
       {multiline ? (
         <textarea {...common} rows={4} onChange={(e) => onChange(e.target.value)} />
@@ -139,6 +141,7 @@ function Fieldset({
  * values it started from; a concurrent change is reported instead of being overwritten.
  */
 export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
+  const L = useT();
   const [values, setValues] = useState<Values>(() => initial(profile));
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const [reason, setReason] = useState('');
@@ -165,10 +168,10 @@ export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
     event.preventDefault();
     setFailure(null);
     setStale(false);
-    const found = problems(values);
+    const found = problems(L, values);
     setErrors(found);
     const badReason = reason.trim().length < 3 || reason.trim().length > 500;
-    setReasonError(badReason ? cs.profile.invalid.reason : null);
+    setReasonError(badReason ? L.profile.invalid.reason : null);
     if (Object.keys(found).length > 0 || badReason) {
       requestAnimationFrame(() => summary.current?.focus());
       return;
@@ -195,13 +198,13 @@ export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
       }
       if (data?.code === 'INVALID_REQUEST' && data.fields?.length) {
         setErrors(
-          Object.fromEntries(data.fields.map((f) => [f, cs.profile.invalid.other])) as Partial<
+          Object.fromEntries(data.fields.map((f) => [f, L.profile.invalid.other])) as Partial<
             Record<Key, string>
           >,
         );
       }
       setStale(data?.code === 'PROFILE_STALE');
-      setFailure(cs.errors[String(data?.code)] ?? cs.errors.PORTAL_UNAVAILABLE!);
+      setFailure(L.errors[String(data?.code)] ?? L.errors.PORTAL_UNAVAILABLE!);
       requestAnimationFrame(() => summary.current?.focus());
     } finally {
       setBusy(false);
@@ -224,20 +227,20 @@ export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
           role="alert"
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
         >
-          <p className="font-medium">{failure ?? cs.profile.summary}</p>
+          <p className="font-medium">{failure ?? L.profile.summary}</p>
           {invalid && (
             <ul className="mt-1 list-disc pl-5">
               {(Object.keys(errors) as Key[]).map((k) => (
                 <li key={k}>
                   <a href={`#field-${k}`} className="underline">
-                    {cs.profile.fields[k]}: {errors[k]}
+                    {L.profile.fields[k]}: {errors[k]}
                   </a>
                 </li>
               ))}
               {reasonError && (
                 <li>
                   <a href="#field-reason" className="underline">
-                    {cs.profile.reason}: {reasonError}
+                    {L.profile.reason}: {reasonError}
                   </a>
                 </li>
               )}
@@ -248,31 +251,31 @@ export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
               href={`/hotels/${profile.id}/edit`}
               className="mt-2 inline-block font-medium underline"
             >
-              {cs.profile.reload}
+              {L.profile.reload}
             </a>
           )}
         </div>
       )}
-      <Fieldset legend={cs.profile.address} help={cs.profile.addressHelp}>
+      <Fieldset legend={L.profile.address} help={L.profile.addressHelp}>
         {field('addressLine1', 200, { wide: true, autoComplete: 'address-line1' })}
         {field('addressLine2', 200, { wide: true, autoComplete: 'address-line2' })}
         {field('postalCode', 20, { autoComplete: 'postal-code' })}
         {field('city', 120, { autoComplete: 'address-level2' })}
       </Fieldset>
-      <Fieldset legend={cs.profile.contact} help={cs.profile.contactHelp}>
+      <Fieldset legend={L.profile.contact} help={L.profile.contactHelp}>
         {field('contactName', 160, { wide: true, autoComplete: 'name' })}
         {field('contactPhone', 30, { type: 'tel', autoComplete: 'tel' })}
         {field('contactEmail', 254, { type: 'email', autoComplete: 'email' })}
       </Fieldset>
-      <Fieldset legend={cs.profile.receiving} help={cs.profile.receivingHelp}>
+      <Fieldset legend={L.profile.receiving} help={L.profile.receivingHelp}>
         {field('receivingContactName', 160, { wide: true, autoComplete: 'off' })}
         {field('receivingContactPhone', 30, { type: 'tel', autoComplete: 'off' })}
         {field('receivingContactEmail', 254, { type: 'email', autoComplete: 'off' })}
-        {field('deliveryNote', 500, { wide: true, multiline: true, help: cs.profile.noteHelp })}
+        {field('deliveryNote', 500, { wide: true, multiline: true, help: L.profile.noteHelp })}
       </Fieldset>
       <div className="flex flex-col gap-1 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         <label htmlFor="field-reason" className="text-sm font-medium text-stone-800">
-          {cs.profile.reason}
+          {L.profile.reason}
         </label>
         <textarea
           id="field-reason"
@@ -287,7 +290,7 @@ export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
           className={input}
         />
         <p id="field-reason-help" className="text-xs text-stone-500">
-          {cs.profile.reasonHelp}
+          {L.profile.reasonHelp}
         </p>
         {reasonError && (
           <p id="field-reason-error" className="text-xs font-medium text-red-700">
@@ -300,7 +303,7 @@ export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
         className="rounded-lg border border-stone-200 bg-white px-4 py-3 text-sm text-stone-700"
         data-testid="profile-impact"
       >
-        {cs.profile.managed}
+        {L.profile.managed}
       </p>
       {/* On a phone the actions stay at hand at the bottom; on wider screens they follow the form. */}
       <div
@@ -312,13 +315,13 @@ export function ProfileForm({ profile }: { profile: PortalHotelProfile }) {
           disabled={busy}
           className="rounded-lg bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? cs.profile.saving : cs.profile.save}
+          {busy ? L.profile.saving : L.profile.save}
         </button>
         <a
           href={`/hotels/${profile.id}`}
           className="rounded-lg px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-200"
         >
-          {cs.profile.cancel}
+          {L.profile.cancel}
         </a>
       </div>
     </form>
