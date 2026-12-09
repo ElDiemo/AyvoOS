@@ -287,6 +287,7 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
         .sort(),
     ).toEqual([
       'GET /api/internal/v1/portal/contracts/:id/pdf',
+      'GET /api/internal/v1/portal/esg',
       'GET /api/internal/v1/portal/hotels',
       'GET /api/internal/v1/portal/hotels/:id',
       'GET /api/internal/v1/portal/hotels/:id/contracts',

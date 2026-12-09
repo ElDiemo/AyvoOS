@@ -70,6 +70,7 @@ test.describe('hotel portal: the hotel profile', () => {
       'Dodávky',
       'Smlouvy',
       'Faktury',
+      'ESG', // an account with operations today (an invoice-only one: e2e/esg.spec.ts)
     ]);
     await noSideways(page);
     await shot(page, 'profile-empty');
