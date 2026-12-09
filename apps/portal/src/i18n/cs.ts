@@ -1,7 +1,10 @@
-/** Czech texts of the hotel portal (P1). Other languages are an open owner question (ADR 0045). */
+/** Czech texts of the hotel portal (P1): the source of every other language (i18n/index.ts). */
 export const cs = {
   brand: 'AYVO – hotelový portál',
   portalName: 'Hotelový portál',
+  language: 'Jazyk',
+  languageFailed: 'Jazyk se nepodařilo změnit. Zkuste to znovu.',
+  testBanner: 'Testovací prostředí: faktury jsou TESTOVACÍ, ne daňové doklady.',
   nav: {
     label: 'Hlavní navigace',
     hotels: 'Moje hotely',
@@ -43,6 +46,7 @@ export const cs = {
     password: 'Nové heslo (aspoň 12 znaků)',
     submit: 'Nastavit heslo',
     scan: 'Naskenujte kód do ověřovací aplikace, nebo zadejte klíč ručně:',
+    qrAlt: 'QR kód pro ověřovací aplikaci',
     code: 'Kód z ověřovací aplikace',
     confirm: 'Dokončit aktivaci',
     noToken: 'Odkaz neobsahuje aktivační údaj. Otevřete odkaz z pozvánky znovu.',

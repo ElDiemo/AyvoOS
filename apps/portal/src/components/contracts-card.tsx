@@ -1,5 +1,5 @@
 import type { PortalContract } from '@ayvo/types';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 import { formatDate } from '@/lib/format';
 
 const size = (bytes: number) =>
@@ -8,9 +8,9 @@ const size = (bytes: number) =>
     : `${Math.max(1, Math.round(bytes / 1024))} kB`;
 
 /** "Smlouvy": the hotel's signed originals (never drafts), each downloadable as PDF. */
-export function ContractsCard({
+export async function ContractsCard({
   contracts,
-  heading = cs.contracts.title,
+  heading: headingProp,
   headingId = 'contracts-title',
 }: {
   contracts: PortalContract[] | null;
@@ -19,6 +19,8 @@ export function ContractsCard({
   /** Unique per card on a page with several. */
   headingId?: string;
 }) {
+  const L = await getT();
+  const heading = headingProp ?? L.contracts.title;
   return (
     <section
       aria-labelledby={headingId}
@@ -29,12 +31,12 @@ export function ContractsCard({
         <h2 id={headingId} className="text-base font-semibold text-stone-900">
           {heading}
         </h2>
-        <p className="text-xs text-stone-500">{cs.contracts.help}</p>
+        <p className="text-xs text-stone-500">{L.contracts.help}</p>
       </div>
       {contracts === null ? (
-        <p className="text-sm text-amber-800">{cs.contracts.unavailable}</p>
+        <p className="text-sm text-amber-800">{L.contracts.unavailable}</p>
       ) : contracts.length === 0 ? (
-        <p className="text-sm text-stone-500 italic">{cs.contracts.none}</p>
+        <p className="text-sm text-stone-500 italic">{L.contracts.none}</p>
       ) : (
         <ul className="flex flex-col">
           {contracts.map((c) => (
@@ -44,17 +46,17 @@ export function ContractsCard({
             >
               <div className="flex flex-col">
                 <span className="text-sm font-medium text-stone-900">
-                  {cs.contracts.signed(formatDate(c.signedOn))}
+                  {L.contracts.signed(formatDate(c.signedOn))}
                 </span>
                 <span className="text-xs text-stone-500">
-                  {cs.contracts.startOn(formatDate(c.startOn))} · PDF {size(c.byteSize)}
+                  {L.contracts.startOn(formatDate(c.startOn))} · PDF {size(c.byteSize)}
                 </span>
               </div>
               <a
                 href={`/contracts/${c.id}/pdf`}
                 className="rounded-lg border border-emerald-900 px-3 py-1.5 text-sm font-medium text-emerald-900 hover:bg-emerald-50"
               >
-                {cs.contracts.download}
+                {L.contracts.download}
               </a>
             </li>
           ))}

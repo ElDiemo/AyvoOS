@@ -1,6 +1,6 @@
 import type { PortalDeliveries, PortalHotel } from '@ayvo/types';
 import Link from 'next/link';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 import { formatDate } from '@/lib/format';
 import {
   OrderWhen,
@@ -11,15 +11,13 @@ import {
   surface,
 } from './delivery-summary';
 
-const t = cs.allDeliveries;
-
 /**
  * "Dodávky": one short line per hotel (owner 2026-11-11, hotel-first) — the hotel, its nearest
  * real order with its state and planned ship day, apart from it the nearest day of its active
  * supply plan that has no order yet, and "Zobrazit dodávky". A hotel with neither says so once.
  * Desktop: compact rows under column headings; phone: one card per hotel.
  */
-export function HotelDeliveriesList({
+export async function HotelDeliveriesList({
   hotels,
   deliveries,
   today,
@@ -28,6 +26,8 @@ export function HotelDeliveriesList({
   deliveries: Map<string, PortalDeliveries | null>;
   today: string;
 }) {
+  const L = await getT();
+  const t = L.allDeliveries;
   return (
     <div className={`overflow-hidden ${surface}`}>
       <div
@@ -48,7 +48,7 @@ export function HotelDeliveriesList({
   );
 }
 
-function HotelRow({
+async function HotelRow({
   hotel,
   deliveries,
   today,
@@ -57,6 +57,8 @@ function HotelRow({
   deliveries: PortalDeliveries | null;
   today: string;
 }) {
+  const L = await getT();
+  const t = L.allDeliveries;
   const s = deliveries ? summarize(deliveries) : null;
   const empty = s !== null && !s.current && !s.nextPlanDay;
   return (
@@ -88,7 +90,7 @@ function HotelRow({
                 <OrderWhen d={s.current} today={today} />
                 {s.otherOrders > 0 && (
                   <span className="basis-full text-xs text-stone-500">
-                    {cs.deliveries.moreOrders(s.otherOrders)}
+                    {L.deliveries.moreOrders(s.otherOrders)}
                   </span>
                 )}
               </div>

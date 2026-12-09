@@ -1,6 +1,6 @@
 import type { PortalDeliveries, PortalHotel } from '@ayvo/types';
 import Link from 'next/link';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 import { formatDate } from '@/lib/format';
 import {
   label,
@@ -17,7 +17,7 @@ import {
  * is happening with it (the core's state, the planned ship day), the next day of its active supply
  * plan apart from it, and the ways to its deliveries and its profile. Nothing else.
  */
-export function HotelCard({
+export async function HotelCard({
   hotel,
   deliveries,
   today,
@@ -26,8 +26,9 @@ export function HotelCard({
   deliveries: PortalDeliveries | null;
   today: string;
 }) {
+  const L = await getT();
   const s = deliveries ? summarize(deliveries) : null;
-  const t = cs.allDeliveries;
+  const t = L.allDeliveries;
   return (
     <article
       className={`flex h-full flex-col gap-5 p-6 transition-shadow hover:shadow-md ${surface}`}
@@ -50,7 +51,7 @@ export function HotelCard({
       >
         {s === null ? (
           <p className="text-sm text-amber-800" data-testid="home-dispatch-unavailable">
-            {cs.home.unavailable}
+            {L.home.unavailable}
           </p>
         ) : (
           <>
@@ -66,7 +67,7 @@ export function HotelCard({
               )}
               {s.otherOrders > 0 && (
                 <span className="text-xs text-stone-500">
-                  {cs.deliveries.moreOrders(s.otherOrders)}
+                  {L.deliveries.moreOrders(s.otherOrders)}
                 </span>
               )}
             </div>
@@ -96,9 +97,9 @@ export function HotelCard({
         <Link
           href={`/hotels/${hotel.id}`}
           className="inline-flex h-10 items-center rounded-lg px-2 text-sm font-medium text-emerald-800 underline-offset-4 transition-colors hover:text-emerald-950 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
-          aria-label={`${cs.hotels.open}: ${hotel.name}`}
+          aria-label={`${L.hotels.open}: ${hotel.name}`}
         >
-          {cs.hotels.open}
+          {L.hotels.open}
         </Link>
       </div>
     </article>

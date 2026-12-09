@@ -1,13 +1,17 @@
 import type { PortalDeliveries } from '@ayvo/types';
 import Link from 'next/link';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { StatePill as State } from './delivery-summary';
 
-const t = cs.deliveries;
-
 /** Products of one dispatch: whole crates (and bottles for a real order). */
-function Items({ lines }: { lines: { product: string; crates: number; bottles?: number }[] }) {
+async function Items({
+  lines,
+}: {
+  lines: { product: string; crates: number; bottles?: number }[];
+}) {
+  const L = await getT();
+  const t = L.deliveries;
   return (
     <ul className="flex flex-wrap gap-2" data-testid="next-items">
       {lines.map((l) => (
@@ -31,7 +35,7 @@ function Items({ lines }: { lines: { product: string; crates: number; bottles?: 
  * reported, never otherwise) or the last delivery with the carrier's moment. Planned ship days are
  * never presented as deliveries, and no arrival estimate is given.
  */
-export function NextDeliveryCard({
+export async function NextDeliveryCard({
   hotelId,
   deliveries,
   today,
@@ -41,11 +45,13 @@ export function NextDeliveryCard({
   /** Today in the hotel's zone (YYYY-MM-DD), for a ship day that has passed. */
   today: string;
 }) {
+  const L = await getT();
+  const t = L.deliveries;
   const planned = deliveries?.planned[0] ?? null;
   const byPlan = deliveries && !planned ? (deliveries.upcoming[0] ?? null) : null;
   const onTheWay = deliveries?.inProgress[0] ?? null;
   const lastDelivered = deliveries?.delivered[0] ?? null;
-  const h = cs.home;
+  const h = L.home;
   return (
     <section
       aria-labelledby="next-delivery-title"

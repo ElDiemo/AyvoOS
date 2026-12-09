@@ -3,13 +3,16 @@ import { pragueToday } from '@/components/delivery-summary';
 import { HotelCard } from '@/components/hotel-card';
 import { HotelsSummary } from '@/components/hotels-summary';
 import { Shell } from '@/components/shell';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 import { portalEnv } from '@/lib/env';
 import { perHotel } from '@/lib/per-hotel';
 import { myDeliveries, myHotels, portalSession } from '@/lib/portal';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Moje hotely' };
+export async function generateMetadata(): Promise<Metadata> {
+  const L = await getT();
+  return { title: L.hotels.title };
+}
 
 /**
  * "Moje hotely": the hotels of the session's active grants, each with its current order and its
@@ -17,6 +20,7 @@ export const metadata: Metadata = { title: 'Moje hotely' };
  * several hotels a summary above them, from the same answers (no other read).
  */
 export default async function HotelsPage() {
+  const L = await getT();
   const { token, view } = await portalSession();
   const hotels = await myHotels(token);
   const deliveries = await perHotel(
@@ -27,13 +31,13 @@ export default async function HotelsPage() {
   return (
     <Shell user={view.user} active="hotels" testInvoices={portalEnv().APP_ENV !== 'production'}>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold text-stone-900">{cs.hotels.title}</h1>
-        <p className="text-sm text-stone-600">{cs.hotels.intro}</p>
+        <h1 className="text-2xl font-semibold text-stone-900">{L.hotels.title}</h1>
+        <p className="text-sm text-stone-600">{L.hotels.intro}</p>
       </div>
       {hotels.length === 0 ? (
         <div className="rounded-xl border border-dashed border-stone-300 bg-white p-6">
-          <p className="font-medium text-stone-800">{cs.hotels.none}</p>
-          <p className="mt-1 text-sm text-stone-600">{cs.hotels.noneHelp}</p>
+          <p className="font-medium text-stone-800">{L.hotels.none}</p>
+          <p className="mt-1 text-sm text-stone-600">{L.hotels.noneHelp}</p>
         </div>
       ) : (
         <>
