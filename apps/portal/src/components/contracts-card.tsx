@@ -1,11 +1,9 @@
 import type { PortalContract } from '@ayvo/types';
-import { getT } from '@/i18n/server';
-import { formatDate } from '@/lib/format';
+import { getFormat, getT } from '@/i18n/server';
+import type { Formatters } from '@/lib/format';
 
-const size = (bytes: number) =>
-  bytes >= 1024 * 1024
-    ? `${(bytes / (1024 * 1024)).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} kB`;
+const size = (F: Formatters, bytes: number) =>
+  bytes >= 1024 * 1024 ? `${F.megabytes(bytes)} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
 
 /** "Smlouvy": the hotel's signed originals (never drafts), each downloadable as PDF. */
 export async function ContractsCard({
@@ -20,6 +18,7 @@ export async function ContractsCard({
   headingId?: string;
 }) {
   const L = await getT();
+  const F = await getFormat();
   const heading = headingProp ?? L.contracts.title;
   return (
     <section
@@ -46,10 +45,10 @@ export async function ContractsCard({
             >
               <div className="flex flex-col">
                 <span className="text-sm font-medium text-stone-900">
-                  {L.contracts.signed(formatDate(c.signedOn))}
+                  {L.contracts.signed(F.date(c.signedOn))}
                 </span>
                 <span className="text-xs text-stone-500">
-                  {L.contracts.startOn(formatDate(c.startOn))} · PDF {size(c.byteSize)}
+                  {L.contracts.startOn(F.date(c.startOn))} · PDF {size(F, c.byteSize)}
                 </span>
               </div>
               <a

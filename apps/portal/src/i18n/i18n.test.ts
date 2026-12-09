@@ -21,6 +21,22 @@ describe('languageFrom', () => {
 
   it('gives English when only unsupported languages are stated', () => {
     expect(languageFrom(null, 'hu-HU,ja;q=0.8')).toBe('en');
+    expect(languageFrom(null, 'sk-SK')).toBe('en');
+  });
+
+  it('knows all 13 languages and the Norwegian aliases', () => {
+    expect(languageFrom(null, 'de-AT')).toBe('de');
+    expect(languageFrom(null, 'fr-CH,en;q=0.5')).toBe('fr');
+    expect(languageFrom(null, 'pt-BR')).toBe('pt');
+    expect(languageFrom(null, 'no')).toBe('nb');
+    expect(languageFrom(null, 'nn-NO')).toBe('nb');
+    expect(languageFrom('fi', 'de')).toBe('fi');
+    expect(PORTAL_LANGUAGES).toHaveLength(13);
+  });
+
+  it('never resolves an inherited property name', () => {
+    expect(languageFrom('constructor', 'constructor,__proto__')).toBe('en');
+    expect(languageFrom('__proto__', 'constructor,pl;q=0.5')).toBe('pl');
   });
 
   it('gives Czech when no language is stated', () => {

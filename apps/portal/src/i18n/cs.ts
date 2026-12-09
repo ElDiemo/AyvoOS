@@ -310,5 +310,16 @@ export const cs = {
     LOGOUT_INCOMPLETE:
       'Nejdřív dokončete dřívější odhlášení (tlačítko „Dokončit odhlášení“ na této stránce), pak se přihlaste znovu.',
   } as Record<string, string>,
+  /** Plain-text answers of the file downloads (PDF, ZIP). */
+  files: {
+    signInAgain: 'Přihlaste se prosím znovu.',
+    notFound: 'Nenalezeno',
+    invoicesBusy: 'Faktury jsou teď vytížené. Zkuste to za chvíli.',
+    contractsBusy: 'Smlouvy jsou teď vytížené. Zkuste to za chvíli.',
+    packagesBusy: 'Balíčky se teď připravují. Zkuste to za chvíli.',
+    invoicesUnavailable: 'Faktury nejsou dostupné.',
+    contractsUnavailable: 'Smlouvy nejsou dostupné.',
+  },
+  notFound: { title: 'Nenalezeno', back: 'Zpět na Moje hotely' },
   unavailable: 'Portál je dočasně nedostupný. Zkuste to prosím později.',
 };

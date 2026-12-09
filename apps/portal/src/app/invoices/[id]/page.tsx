@@ -2,16 +2,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { PortalInvoice } from '@ayvo/types';
 import { Shell } from '@/components/shell';
-import { getT } from '@/i18n/server';
+import { getFormat, getT } from '@/i18n/server';
 import { PortalRefusal, PortalUnavailable } from '@/lib/backend';
 import { portalEnv } from '@/lib/env';
-import { formatDate, formatMoney } from '@/lib/format';
 import { myInvoice, portalSession } from '@/lib/portal';
 
 export const dynamic = 'force-dynamic';
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const L = await getT();
+  const F = await getFormat();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { token, view } = await portalSession();
@@ -44,13 +44,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </h1>
           <dl className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-[10rem_1fr]">
             <dt className="text-stone-500">{L.invoices.issued}</dt>
-            <dd>{formatDate(invoice.issuedOn)}</dd>
+            <dd>{F.date(invoice.issuedOn)}</dd>
             <dt className="text-stone-500">{L.invoices.due}</dt>
-            <dd>{formatDate(invoice.dueOn)}</dd>
+            <dd>{F.date(invoice.dueOn)}</dd>
             <dt className="text-stone-500">{L.invoices.month}</dt>
             <dd>{invoice.periodMonth}</dd>
             <dt className="text-stone-500">{L.invoices.total}</dt>
-            <dd>{formatMoney(invoice.total, invoice.currency)}</dd>
+            <dd>{F.money(invoice.total, invoice.currency)}</dd>
             <dt className="text-stone-500">{L.invoices.hotels}</dt>
             <dd>{invoice.hotels.map((h) => h.name).join(', ')}</dd>
             <dt className="text-stone-500">{L.invoices.state}</dt>

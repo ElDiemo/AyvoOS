@@ -1,7 +1,6 @@
 import type { PortalDeliveries } from '@ayvo/types';
 import Link from 'next/link';
-import { getT } from '@/i18n/server';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { getFormat, getT } from '@/i18n/server';
 import { StatePill as State } from './delivery-summary';
 
 /** Products of one dispatch: whole crates (and bottles for a real order). */
@@ -46,6 +45,7 @@ export async function NextDeliveryCard({
   today: string;
 }) {
   const L = await getT();
+  const F = await getFormat();
   const t = L.deliveries;
   const planned = deliveries?.planned[0] ?? null;
   const byPlan = deliveries && !planned ? (deliveries.upcoming[0] ?? null) : null;
@@ -79,7 +79,7 @@ export async function NextDeliveryCard({
               <>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-stone-800">
                   <State state={planned.state} />
-                  {planned.shipDate < today ? h.asap : formatDate(planned.shipDate)}
+                  {planned.shipDate < today ? h.asap : F.date(planned.shipDate)}
                 </p>
                 <Items lines={planned.lines} />
               </>
@@ -89,7 +89,7 @@ export async function NextDeliveryCard({
                   <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700">
                     {t.byPlan}
                   </span>
-                  {formatDate(byPlan.shipDate)}
+                  {F.date(byPlan.shipDate)}
                 </p>
                 <Items lines={byPlan.lines} />
               </>
@@ -104,8 +104,8 @@ export async function NextDeliveryCard({
                 <p className="flex flex-wrap items-center gap-2 text-sm text-stone-800">
                   <State state={onTheWay.state} />
                   {onTheWay.handedOverAt
-                    ? h.handedOver(formatDateTime(onTheWay.handedOverAt))
-                    : h.planned(formatDate(onTheWay.shipDate))}
+                    ? h.handedOver(F.dateTime(onTheWay.handedOverAt))
+                    : h.planned(F.date(onTheWay.shipDate))}
                 </p>
                 <Items lines={onTheWay.lines} />
               </>
@@ -113,7 +113,7 @@ export async function NextDeliveryCard({
               <>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-stone-800">
                   <State state="DELIVERED" />
-                  {formatDateTime(lastDelivered.deliveredAt)}
+                  {F.dateTime(lastDelivered.deliveredAt)}
                 </p>
                 <Items lines={lastDelivered.lines} />
               </>

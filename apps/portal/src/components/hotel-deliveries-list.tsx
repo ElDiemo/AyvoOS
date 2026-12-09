@@ -1,7 +1,6 @@
 import type { PortalDeliveries, PortalHotel } from '@ayvo/types';
 import Link from 'next/link';
-import { getT } from '@/i18n/server';
-import { formatDate } from '@/lib/format';
+import { getFormat, getT } from '@/i18n/server';
 import {
   OrderWhen,
   PlanBadge,
@@ -58,6 +57,7 @@ async function HotelRow({
   today: string;
 }) {
   const L = await getT();
+  const F = await getFormat();
   const t = L.allDeliveries;
   const s = deliveries ? summarize(deliveries) : null;
   const empty = s !== null && !s.current && !s.nextPlanDay;
@@ -103,9 +103,7 @@ async function HotelRow({
             {s.nextPlanDay ? (
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-700">
                 <PlanBadge />
-                <span className="font-medium tabular-nums">
-                  {formatDate(s.nextPlanDay.shipDate)}
-                </span>
+                <span className="font-medium tabular-nums">{F.date(s.nextPlanDay.shipDate)}</span>
                 <span className="text-xs text-stone-500">{t.planNote}</span>
               </p>
             ) : (

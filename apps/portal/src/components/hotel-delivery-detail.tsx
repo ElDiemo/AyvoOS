@@ -1,6 +1,5 @@
 import type { PortalDeliveries, PortalDelivery } from '@ayvo/types';
-import { getT } from '@/i18n/server';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { getFormat, getT } from '@/i18n/server';
 import {
   itemsLine,
   label,
@@ -25,6 +24,7 @@ export async function HotelDeliveryDetail({
   today: string;
 }) {
   const L = await getT();
+  const F = await getFormat();
   const t = L.deliveries;
   const s = summarize(deliveries);
   const current = [...deliveries.inProgress, ...deliveries.planned];
@@ -61,7 +61,7 @@ export async function HotelDeliveryDetail({
               <p className="flex flex-wrap items-center gap-2">
                 <PlanBadge />
                 <span className="text-base font-semibold text-stone-800 tabular-nums">
-                  {formatDate(s.nextPlanDay.shipDate)}
+                  {F.date(s.nextPlanDay.shipDate)}
                 </span>
               </p>
               <p className="text-sm text-stone-600">
@@ -121,7 +121,7 @@ export async function HotelDeliveryDetail({
                   {t.planBadge}
                 </span>
                 <span className="text-sm font-semibold text-stone-800 tabular-nums">
-                  {formatDate(d.shipDate)}
+                  {F.date(d.shipDate)}
                 </span>
                 <span className="text-xs text-stone-600">{itemsLine(L.deliveries, d.lines)}</span>
               </li>
@@ -168,6 +168,7 @@ export async function HotelDeliveryDetail({
 /** One order in a line; its items, quantities and carrier moments on demand. */
 async function OrderRow({ d, today }: { d: PortalDelivery; today: string }) {
   const L = await getT();
+  const F = await getFormat();
   const t = L.deliveries;
   return (
     <li data-testid={`order-${d.code}`}>
@@ -212,19 +213,19 @@ async function OrderRow({ d, today }: { d: PortalDelivery; today: string }) {
                 d.state !== 'DELIVERED' &&
                 d.shipDate < today
                   ? t.asap
-                  : formatDate(d.shipDate)}
+                  : F.date(d.shipDate)}
               </dd>
             </div>
             {d.handedOverAt && (
               <div>
                 <dt className="text-stone-500">{t.handedOver}</dt>
-                <dd>{formatDateTime(d.handedOverAt)}</dd>
+                <dd>{F.dateTime(d.handedOverAt)}</dd>
               </div>
             )}
             {d.deliveredAt && (
               <div>
                 <dt className="text-stone-500">{t.deliveredAt}</dt>
-                <dd>{formatDateTime(d.deliveredAt)}</dd>
+                <dd>{F.dateTime(d.deliveredAt)}</dd>
               </div>
             )}
           </dl>

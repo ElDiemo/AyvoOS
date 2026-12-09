@@ -308,5 +308,16 @@ export const en: PortalTexts = {
     LOGOUT_INCOMPLETE:
       'First finish the earlier sign-out (the “Finish signing out” button on this page), then sign in again.',
   },
+  /** Plain-text answers of the file downloads (PDF, ZIP). */
+  files: {
+    signInAgain: 'Please sign in again.',
+    notFound: 'Not found',
+    invoicesBusy: 'Invoices are busy right now. Please try again in a moment.',
+    contractsBusy: 'Contracts are busy right now. Please try again in a moment.',
+    packagesBusy: 'Packages are being prepared right now. Please try again in a moment.',
+    invoicesUnavailable: 'Invoices are not available.',
+    contractsUnavailable: 'Contracts are not available.',
+  },
+  notFound: { title: 'Not found', back: 'Back to My hotels' },
   unavailable: 'The portal is temporarily unavailable. Please try again later.',
 };

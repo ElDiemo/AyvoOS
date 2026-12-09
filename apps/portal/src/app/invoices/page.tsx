@@ -2,10 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { PortalInvoicePage } from '@ayvo/types';
 import { Shell } from '@/components/shell';
-import { getT } from '@/i18n/server';
+import { getFormat, getT } from '@/i18n/server';
 import { PortalUnavailable } from '@/lib/backend';
 import { portalEnv } from '@/lib/env';
-import { formatDate, formatMoney } from '@/lib/format';
 import { myInvoices, portalSession } from '@/lib/portal';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +20,7 @@ export default async function InvoicesPage({
   searchParams: Promise<{ page?: string; balicek?: string; from?: string; to?: string }>;
 }) {
   const L = await getT();
+  const F = await getFormat();
   const { token, view } = await portalSession();
   const params = await searchParams;
   const page = Math.max(1, Math.min(10_000, Number(params.page) || 1));
@@ -72,7 +72,7 @@ export default async function InvoicesPage({
                   <Link href={`/invoices/${i.id}`} className="font-medium underline">
                     {i.number}
                   </Link>
-                  <span className="text-sm font-medium">{formatMoney(i.total, i.currency)}</span>
+                  <span className="text-sm font-medium">{F.money(i.total, i.currency)}</span>
                 </div>
                 <p className="text-sm text-stone-600">
                   {i.kind === 'TEST' && (
@@ -80,7 +80,7 @@ export default async function InvoicesPage({
                       {L.invoices.test}
                     </span>
                   )}
-                  {formatDate(i.issuedOn)} · {i.hotels.map((h) => h.name).join(', ')} ·{' '}
+                  {F.date(i.issuedOn)} · {i.hotels.map((h) => h.name).join(', ')} ·{' '}
                   {i.cancelled ? L.invoices.cancelled : L.invoices.states[i.paymentState]}
                 </p>
               </li>
