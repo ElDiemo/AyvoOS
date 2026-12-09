@@ -1,14 +1,56 @@
+import { euPassportTexts } from './passport-texts-eu';
+
 /**
  * Texts of the public bottle passport (`/q/<token>`, publicly `https://<QR host>/<token>`). English
- * is the default; Czech is chosen from the browser's Accept-Language or by the visitor's switch.
+ * is the default; another of the 13 European languages is chosen from the browser's
+ * Accept-Language or by the visitor's switch.
  * The page shows only the public DTO (bottle code, completed reuse cycles — ADR 0011): no product,
  * hotel, history or CO2e value (doc 011) — those rows say "not available yet".
  */
-export const PASSPORT_LANGUAGES = ['en', 'cs'] as const;
+export const PASSPORT_LANGUAGES = [
+  'en',
+  'cs',
+  'de',
+  'fr',
+  'es',
+  'it',
+  'pl',
+  'nl',
+  'sv',
+  'da',
+  'nb',
+  'pt',
+  'fi',
+] as const;
 export type PassportLanguage = (typeof PASSPORT_LANGUAGES)[number];
 
+/** How each language appears in the switch: its short code and its own name. */
+export const LANGUAGE_LABELS: Record<PassportLanguage, { code: string; name: string }> = {
+  en: { code: 'EN', name: 'English' },
+  cs: { code: 'CZ', name: 'Čeština' },
+  de: { code: 'DE', name: 'Deutsch' },
+  fr: { code: 'FR', name: 'Français' },
+  es: { code: 'ES', name: 'Español' },
+  it: { code: 'IT', name: 'Italiano' },
+  pl: { code: 'PL', name: 'Polski' },
+  nl: { code: 'NL', name: 'Nederlands' },
+  sv: { code: 'SV', name: 'Svenska' },
+  da: { code: 'DA', name: 'Dansk' },
+  nb: { code: 'NO', name: 'Norsk' },
+  pt: { code: 'PT', name: 'Português' },
+  fi: { code: 'FI', name: 'Suomi' },
+};
+
+/** Browser language subtags that mean one of ours (Norwegian: no / nb / nn → nb). */
+// A Map, not an object literal: a subtag such as "constructor" or "__proto__" must never resolve
+// to an inherited property (review of #235).
+const ALIASES: ReadonlyMap<string, PassportLanguage> = new Map([
+  ['no', 'nb'],
+  ['nn', 'nb'],
+]);
+
 export interface PassportTexts {
-  /** Label of the language switch (a group of two buttons). */
+  /** Label of the language switch. */
   languageSwitch: string;
   eyebrow: string;
   /** The one short title line, from the completed reuse cycles of the DTO (0, 1, plural). */
@@ -146,6 +188,7 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
     methodPilot:
       'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
   },
+  ...euPassportTexts,
 };
 
 /**
@@ -170,6 +213,8 @@ export function passportLanguageFrom(acceptLanguage: string | null | undefined):
     if ((PASSPORT_LANGUAGES as readonly string[]).includes(primary)) {
       return primary as PassportLanguage;
     }
+    const alias = ALIASES.get(primary);
+    if (alias) return alias;
   }
   return 'en';
 }

@@ -3,7 +3,13 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BottlePassport } from './bottle-passport';
-import { METHOD_SOURCES, passportLanguageFrom, passportTexts } from './passport-texts';
+import {
+  LANGUAGE_LABELS,
+  METHOD_SOURCES,
+  PASSPORT_LANGUAGES,
+  passportLanguageFrom,
+  passportTexts,
+} from './passport-texts';
 import { productVisual } from './product-visuals';
 
 describe('passport language from Accept-Language', () => {
@@ -14,16 +20,87 @@ describe('passport language from Accept-Language', () => {
     ['cs-CZ,cs;q=0.9,en;q=0.8', 'cs'],
     ['CS-cz', 'cs'],
     ['en-US,en;q=0.9,cs;q=0.8', 'en'],
-    ['de-DE,de;q=0.9', 'en'],
-    ['de-DE,de;q=0.9,cs;q=0.5', 'cs'],
+    ['de-DE,de;q=0.9', 'de'],
+    ['de-DE,de;q=0.9,cs;q=0.5', 'de'],
+    ['hu-HU,hu;q=0.9,cs;q=0.5', 'cs'],
+    ['fr-CH', 'fr'],
+    ['nb-NO', 'nb'],
+    ['no', 'nb'],
+    ['nn-NO', 'nb'],
+    ['pt-PT', 'pt'],
+    ['fi', 'fi'],
+    ['sv-SE,en;q=0.5', 'sv'],
     ['en;q=0.4,cs;q=0.6', 'cs'],
     ['cs;q=0,en;q=0.1', 'en'],
     ['sk-SK,sk;q=0.9', 'en'],
     ['*', 'en'],
     ['cs;q=abc', 'en'],
     [';;,,', 'en'],
+    // Unknown subtags named like inherited object properties fall back to English.
+    ['constructor', 'en'],
+    ['__proto__', 'en'],
+    ['constructor,cs;q=0.5', 'cs'],
+    ['__proto__-XX,de;q=0.2', 'de'],
+    ['hasOwnProperty', 'en'],
   ])('%s → %s', (header, expected) => {
     expect(passportLanguageFrom(header)).toBe(expected);
+  });
+});
+
+describe('13 European languages', () => {
+  it('every language has every text, non-empty, with the same meaning-bearing placeholders', () => {
+    expect(PASSPORT_LANGUAGES).toHaveLength(13);
+    const keys = Object.keys(passportTexts.en).sort();
+    for (const lang of PASSPORT_LANGUAGES) {
+      const t = passportTexts[lang];
+      expect(Object.keys(t).sort(), lang).toEqual(keys);
+      for (const [key, value] of Object.entries(t)) {
+        const text = typeof value === 'function' ? String(value(3, '330 ml')) : value;
+        expect(text.trim().length, `${lang}.${key}`).toBeGreaterThan(0);
+      }
+      for (const n of [0, 1, 2, 5, 22])
+        expect(t.headline(n).length, `${lang} ${n}`).toBeGreaterThan(5);
+      expect(t.photoAlt('AYVO® Hair & Body Wash', '330 ml')).toContain('330 ml');
+      expect(LANGUAGE_LABELS[lang].code).toMatch(/^[A-Z]{2}$/);
+    }
+  });
+
+  it('no figure, no savings claim and no "every stay" in any language', () => {
+    for (const lang of PASSPORT_LANGUAGES) {
+      const t = passportTexts[lang];
+      const words = [
+        t.inviteLead,
+        t.inviteText,
+        t.co2Pending,
+        t.co2Scope,
+        t.methodText,
+        t.methodPilot,
+      ].join(' ');
+      expect(words, lang).not.toMatch(/\d/);
+      expect(t.headline(0), lang).not.toMatch(/\d/);
+    }
+  });
+
+  it('Polish plural after a number', () => {
+    expect(passportTexts.pl.headline(3)).toBe('3 podróże. Wciąż ta sama butelka.');
+    expect(passportTexts.pl.headline(5)).toBe('5 podróży. Wciąż ta sama butelka.');
+    expect(passportTexts.pl.headline(12)).toBe('12 podróży. Wciąż ta sama butelka.');
+    expect(passportTexts.pl.headline(22)).toBe('22 podróże. Wciąż ta sama butelka.');
+  });
+
+  it.each(['de', 'fr', 'sv', 'fi'] as const)('renders %s with its own lang and texts', (lang) => {
+    const html = renderToStaticMarkup(
+      createElement(BottlePassport, {
+        passport: { bottleCode: 'AYV-B-000042', reuseCycles: 2, productName: null },
+        initialLanguage: lang,
+        wordmarkSrc: '/_next/static/a.svg',
+        bottleSrc: '/_next/static/b.svg',
+        photoSrcs: { 'hair-body-wash': '/_next/static/p.webp' },
+      }),
+    );
+    expect(html).toContain(`lang="${lang}"`);
+    expect(html).toContain(passportTexts[lang].cyclesLabel);
+    expect(html).toContain(passportTexts[lang].headline(2));
   });
 });
 
@@ -55,7 +132,8 @@ describe('BottlePassport', () => {
     expect(html).toContain(`<main lang="${language}"`);
     for (const text of [t.headline(3), t.cyclesLabel, t.codeLabel, t.co2Label, t.unavailable])
       expect(html).toContain(text);
-    expect(html).toContain(`aria-pressed="true"`);
+    // The select shows the current language.
+    expect(html).toMatch(new RegExp(`<option value="${language}" lang="${language}" selected=""`));
   });
 
   it('static resources only; the only links are the two method sources; no forms or demo data', () => {
