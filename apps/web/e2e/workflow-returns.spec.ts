@@ -291,6 +291,32 @@ test('the public passport of a returned, identified bottle shows its real comple
     expect(dto.reuseCycles).toBe(identified!.sorted);
     // The product's catalogue name (owner 2026-12-08), from the bottle's own label binding.
     await expect(page.getByTestId('product-name')).toHaveText('Tekuté mýdlo (vratky E2E)');
+    // Not an approved name: the illustration, no photo or volume of another variant.
+    await expect(page.getByTestId('bottle-volume')).toHaveCount(0);
+    expect(await page.getByTestId('bottle-visual').getAttribute('src')).toMatch(/\.svg$/);
+    // Renamed in the catalogue to the approved name: the photo of that variant and its volume.
+    const admin = await browser.newContext({ storageState: 'e2e/.auth/admin.json' });
+    try {
+      await json(
+        await admin.request.post(`/api/admin/catalog/products/${productCode}/rename`, {
+          data: {
+            requestId: crypto.randomUUID(),
+            name: 'AYVO® Hair & Body Wash',
+            reason: 'Název podle etikety (E2E)',
+          },
+        }),
+      );
+    } finally {
+      await admin.close();
+    }
+    await page.reload();
+    await expect(page.getByTestId('product-name')).toHaveText('AYVO® Hair & Body Wash');
+    await expect(page.getByTestId('bottle-volume')).toHaveText('330 ml');
+    const photo = page.getByTestId('bottle-visual');
+    expect(await photo.getAttribute('src')).toMatch(/^\/_next\/static\/media\/.+\.webp$/);
+    await expect
+      .poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth))
+      .toBeGreaterThan(0);
     if (process.env.PASSPORT_SHOTS) {
       await page.setViewportSize({ width: 390, height: 900 });
       await page.screenshot({

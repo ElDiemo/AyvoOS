@@ -199,7 +199,7 @@ for (const width of [390, 1440] as const) {
           path: `${SHOTS}/passport-edge-${width}-${lang}.png`,
           fullPage: true,
         });
-        await page.getByTestId('language-switch').getByRole('button', { name: other }).click();
+        await page.getByTestId('language-switch').selectOption(other === 'CZ' ? 'cs' : 'en');
         await expect(page.getByTestId('bottle-passport')).toHaveAttribute(
           'lang',
           lang === 'en' ? 'cs' : 'en',
@@ -253,7 +253,7 @@ test('through the edge: the query string and cookies are dropped; no cookie is s
   expect(plain.headers['set-cookie']).toBeUndefined();
   // A language in the query string or a cookie changes nothing: the edge passes neither.
   const tried = await edge(`/${bottle}?lang=cs&hl=cs`, {
-    'Accept-Language': 'de',
+    'Accept-Language': 'hu', // not one of the 13: English
     Cookie: 'lang=cs; ayvo_session=x',
   });
   expect(tried.status).toBe(200);

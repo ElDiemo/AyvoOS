@@ -56,7 +56,7 @@ const EN = {
   cycles: 'Completed reuse cycles',
   unavailable: 'Not available yet',
   invite: 'You’re part of this bottle’s reuse journey.',
-  co2: 'Impact to be quantified with pilot data',
+  co2: 'To be measured in the pilot',
   method: 'How we calculate impact',
 };
 const CS = {
@@ -64,7 +64,7 @@ const CS = {
   cycles: 'Dokončené cykly použití',
   unavailable: 'Zatím nedostupné',
   invite: 'I váš pobyt je součástí příběhu téhle lahve.',
-  co2: 'Dopad vyčíslíme s daty z pilotu',
+  co2: 'Změříme v pilotu',
   method: 'Jak počítáme dopad',
 };
 
@@ -77,7 +77,7 @@ async function expectLanguage(page: Page, texts: typeof EN, lang: 'en' | 'cs') {
   for (const id of ['fact-status', 'fact-place'])
     await expect(page.getByTestId(id).locator('dd')).toHaveText(texts.unavailable);
   // CO2e: no figure — "to be quantified", with the method closed until opened.
-  await expect(page.getByTestId('fact-co2e').locator('dd').first()).toHaveText(texts.co2);
+  await expect(page.getByTestId('fact-co2e').locator('dd span').first()).toHaveText(texts.co2);
   await expect(page.getByTestId('impact-method').locator('summary')).toHaveText(texts.method);
 }
 
@@ -111,14 +111,29 @@ for (const width of [320, 390, 1440] as const) {
         );
         // Small gold text in the darker, AA-compliant gold (#7d5f30), not the marketing #b08d57.
         await expect(page.getByTestId('passport-kicker')).toHaveCSS('color', 'rgb(125, 95, 48)');
-        await expect(page.getByTestId('fact-status').locator('dd span')).toHaveCSS(
-          'color',
-          'rgb(106, 106, 106)',
+        // The approved design (= https://ayvo.co/demo/): the whole passport in a thin gold line
+        // on cream, the gold band, bold values on the card.
+        await expect(page.getByTestId('bottle-passport')).toHaveCSS(
+          'border-top-color',
+          'rgb(220, 203, 176)',
         );
-        await expect(page.getByTestId('fact-co2e').locator('dd').first()).toHaveCSS(
-          'color',
-          'rgb(106, 106, 106)',
+        await expect(page.getByTestId('bottle-passport')).toHaveCSS(
+          'background-color',
+          'rgb(252, 249, 244)',
         );
+        await expect(page.getByTestId('passport-band')).toHaveCSS(
+          'background-color',
+          'rgb(205, 182, 142)',
+        );
+        await expect(page.getByTestId('fact-status').locator('dd')).toHaveCSS(
+          'color',
+          'rgb(17, 17, 17)',
+        );
+        // The photo panel and the method link are never cut off.
+        const box = (await page.getByTestId('bottle-visual').boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        await expect(page.getByTestId('impact-method').locator('summary')).toBeVisible();
         await expect(page.getByTestId('bottle-visual')).toBeVisible();
         await noOverflow(page);
         await page.screenshot({ path: `${SHOTS}/passport-${width}-${lang}.png`, fullPage: true });
@@ -146,10 +161,20 @@ for (const width of [320, 390, 1440] as const) {
   }
 }
 
-test('any other or no browser language is English; the switch changes the text in place', async ({
+test('an unsupported or no browser language is English; German is German; the select switches in place', async ({
   browser,
 }) => {
-  for (const header of ['de-DE,de;q=0.9', 'sk', undefined]) {
+  {
+    const { context, page } = await visitor(browser, 'de-DE,de;q=0.9');
+    try {
+      await page.goto(urls[0]!);
+      await expect(page.getByTestId('bottle-passport')).toHaveAttribute('lang', 'de');
+      await expect(page.getByText('Abgeschlossene Mehrwegzyklen')).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  }
+  for (const header of ['hu-HU,hu;q=0.9', 'sk', undefined]) {
     const { context, page } = await visitor(browser, header);
     try {
       await page.goto(urls[0]!);
@@ -158,7 +183,7 @@ test('any other or no browser language is English; the switch changes the text i
       await context.close();
     }
   }
-  const { context, page } = await visitor(browser, 'de-DE,de;q=0.9');
+  const { context, page } = await visitor(browser, 'hu-HU,hu;q=0.9');
   try {
     const documents: string[] = [];
     page.on('request', (r) => {
@@ -167,13 +192,21 @@ test('any other or no browser language is English; the switch changes the text i
     await page.goto(urls[0]!);
     await expect(page.getByTestId('reuse-cycles')).toBeVisible();
     const before = documents.length;
-    const group = page.getByRole('group', { name: 'Language' });
-    await group.getByRole('button', { name: 'CZ' }).click();
+    const select = page.getByTestId('language-switch');
+    await expect(select.locator('option')).toHaveCount(13);
+    await select.selectOption('cs');
     await expectLanguage(page, CS, 'cs');
-    await expect(
-      page.getByRole('group', { name: 'Jazyk' }).getByRole('button', { name: 'CZ' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('group', { name: 'Jazyk' }).getByRole('button', { name: 'EN' }).click();
+    await expect(page.getByRole('combobox', { name: 'Jazyk' })).toHaveValue('cs');
+    for (const [lang, label] of [
+      ['fr', 'Cycles de réutilisation terminés'],
+      ['nb', 'Fullførte gjenbrukssykluser'],
+      ['fi', 'Päättyneet uudelleenkäyttökierrot'],
+    ] as const) {
+      await select.selectOption(lang);
+      await expect(page.getByTestId('bottle-passport')).toHaveAttribute('lang', lang);
+      await expect(page.getByText(label)).toBeVisible();
+    }
+    await select.selectOption('en');
     await expectLanguage(page, EN, 'en');
     // No page load, no request that could write, no query string, no cookie.
     expect(documents.length).toBe(before);
