@@ -110,33 +110,46 @@ figure {
   height: 32px;
 }
 
+/* 13 European languages: a compact native select in the pill style of the design. */
 .pp-langs {
-  display: flex;
-  padding: 3px;
+  position: relative;
+  display: inline-flex;
+}
+
+.pp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pp-lang-select {
+  min-height: 36px;
+  padding: 6px 32px 6px 14px;
   border: 1px solid var(--pp-line);
   border-radius: 999px;
   background: #fff;
+  color: var(--pp-ink);
+  font: inherit;
   font-size: 13px;
   line-height: 16px;
   font-weight: 600;
-}
-
-.pp-lang {
-  min-width: 46px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--pp-text);
-  font: inherit;
   letter-spacing: 0.06em;
   cursor: pointer;
+  appearance: none;
 }
 
-.pp-lang[aria-pressed='true'] {
-  background: var(--pp-ink);
-  color: #fff;
+.pp-lang-chevron {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 10px;
+  height: 6px;
+  fill: var(--pp-ink);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 /* Photo | product + title; the invitation under them on a phone, beside the photo when wide. */
