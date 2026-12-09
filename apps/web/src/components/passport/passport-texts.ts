@@ -18,6 +18,8 @@ export interface PassportTexts {
   inviteLead: string;
   inviteText: string;
   visualAlt: string;
+  /** Alt text of an approved product photo. */
+  photoAlt: (product: string, volume: string) => string;
   visualCaption: string;
   cyclesLabel: string;
   statusLabel: string;
@@ -28,6 +30,8 @@ export interface PassportTexts {
   unavailable: string;
   /** CO2e: no figure until measured pilot data and an approved calculation exist. */
   co2Pending: string;
+  /** What the CO2e comparison covers (as on /demo/). */
+  co2Scope: string;
   methodTitle: string;
   methodText: string;
   methodBasis: string;
@@ -87,6 +91,7 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
     inviteText:
       'Your stay is one stop along the way. When the bottle is empty, your hotel sends it back to AYVO. We wash and refill it for future guests.',
     visualAlt: 'Illustration of a reusable AYVO bottle (not a specific product)',
+    photoAlt: (product, volume) => `${product} bottle, ${volume}`,
     visualCaption: 'Illustration',
     cyclesLabel: 'Completed reuse cycles',
     statusLabel: 'Last confirmed status',
@@ -94,7 +99,8 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
     co2Label: 'CO₂e comparison',
     codeLabel: 'Bottle code',
     unavailable: 'Not available yet',
-    co2Pending: 'Impact to be quantified with pilot data',
+    co2Pending: 'To be measured in the pilot',
+    co2Scope: 'Packaging · Washing · Transport',
     methodTitle: 'How we calculate impact',
     methodText:
       "We compare the emissions of the hotel's original amenity system with AYVO's for the same amount of delivered product. For AYVO we count the production of the bottle and pump once, washing, refill packaging, transport to the hotel and back, and end of life.",
@@ -119,6 +125,7 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
     inviteText:
       'Když se vyprázdní, hotel ji vrátí do AYVO. Umyjeme ji a znovu naplníme pro další hosty.',
     visualAlt: 'Ilustrace vratné lahve AYVO (nejde o konkrétní produkt)',
+    photoAlt: (product, volume) => `Lahev ${product}, ${volume}`,
     visualCaption: 'Ilustrace',
     cyclesLabel: 'Dokončené cykly použití',
     statusLabel: 'Poslední potvrzený stav',
@@ -126,7 +133,8 @@ export const passportTexts: Record<PassportLanguage, PassportTexts> = {
     co2Label: 'Srovnání emisí CO₂e',
     codeLabel: 'Kód lahve',
     unavailable: 'Zatím nedostupné',
-    co2Pending: 'Dopad vyčíslíme s daty z pilotu',
+    co2Pending: 'Změříme v pilotu',
+    co2Scope: 'Obaly · Mytí · Doprava',
     methodTitle: 'Jak počítáme dopad',
     methodText:
       'Porovnáváme emise původního systému kosmetiky v hotelu s emisemi AYVO pro stejné množství dodaného produktu. U AYVO započítáváme výrobu lahve a pumpičky jednou, mytí, obaly náplní, dopravu do hotelu a zpět a konec životnosti.',
