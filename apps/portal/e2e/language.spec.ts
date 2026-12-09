@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 /**
  * The portal's language: it follows the browser (cs-CZ here, from the config), and the switch
- * keeps an explicit choice in a cookie and returns to the same page — without JavaScript too.
+ * keeps an explicit choice in a browser cookie and reloads the same page.
  */
 test.describe('language', () => {
   test('the switch changes the sign-in page to English and back', async ({ page }) => {
@@ -34,19 +34,26 @@ test.describe('language', () => {
     await context.close();
   });
 
-  test('the language route refuses an unknown language and a foreign origin', async ({ page }) => {
+  test('the choice is a browser cookie; the server accepts only a known language', async ({
+    page,
+    context,
+  }) => {
     await page.goto('/login');
-    const bad = await page.request.post('/language', {
-      form: { lang: 'xx' },
-      headers: { origin: new URL(page.url()).origin },
-      maxRedirects: 0,
-    });
-    expect(bad.status()).toBe(400);
-    const foreign = await page.request.post('/language', {
-      form: { lang: 'en' },
-      headers: { origin: 'https://evil.example' },
-      maxRedirects: 0,
-    });
-    expect(foreign.status()).toBe(403);
+    const sw = page.getByTestId('language-switch');
+    await sw.locator('summary').click();
+    await sw.getByRole('button', { name: /Deutsch/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    const cookie = (await context.cookies()).find((c) => c.name === '__Host-ayvo_portal_lang');
+    expect(cookie).toMatchObject({ value: 'de', path: '/', secure: true, sameSite: 'Lax' });
+    // The choice holds on other pages, and no request but GETs was needed.
+    await page.goto('/forgot-password');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    // A forged value is ignored: the browser's language applies (cs-CZ here).
+    await context.addCookies([{ ...cookie!, value: 'constructor' }]);
+    await page.goto('/login');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
+    // There is no language POST route.
+    const post = await page.request.post('/language', { form: { lang: 'en' }, maxRedirects: 0 });
+    expect(post.status()).toBe(404);
   });
 });

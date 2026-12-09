@@ -2,26 +2,34 @@
 
 import { useState } from 'react';
 import { useLang, useT } from '@/i18n/client';
-import { LANGUAGE_LABELS, PORTAL_LANGUAGES } from '@/i18n/index';
+import {
+  LANG_COOKIE,
+  LANG_COOKIE_SECONDS,
+  LANGUAGE_LABELS,
+  PORTAL_LANGUAGES,
+  type PortalLanguage,
+} from '@/i18n/index';
+
+/** Stores the choice in the browser; false when the browser does not keep it. */
+function rememberLanguage(code: PortalLanguage): boolean {
+  document.cookie = `${LANG_COOKIE}=${code}; Path=/; Max-Age=${LANG_COOKIE_SECONDS}; Secure; SameSite=Lax`;
+  return document.cookie.split('; ').includes(`${LANG_COOKIE}=${code}`);
+}
 
 /**
- * The portal's language switch: a disclosure menu, one button per language. The choice goes to
- * /language by a same-origin fetch, like the sign-out: a plain form would carry `Origin: null`
- * under the portal's no-referrer policy, and the CSRF rule (ADR 0045 §3) refuses that. A full
- * reload then renders the same page in the chosen language.
+ * The portal's language switch: a disclosure menu, one button per language. The choice is only a
+ * preference (no identity, no server state), so the browser keeps it itself in a host-only Secure
+ * cookie and reloads; the server reads it and accepts only a known language. No POST route: the
+ * portal edge passes POST only to sign-in and the profile save (docs/052), and none is needed.
  */
 export function LanguageSwitch() {
   const L = useT();
   const lang = useLang();
   const [failed, setFailed] = useState(false);
-  const choose = async (code: string) => {
+  const choose = (code: PortalLanguage) => {
     setFailed(false);
-    const res = await fetch('/language', {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ lang: code }),
-    }).catch(() => null);
-    if (res?.status !== 204) {
+    // Cookies blocked: say so instead of reloading into the same language.
+    if (!rememberLanguage(code)) {
       setFailed(true);
       return;
     }
@@ -53,7 +61,7 @@ export function LanguageSwitch() {
             type="button"
             lang={code}
             aria-pressed={code === lang}
-            onClick={() => void choose(code)}
+            onClick={() => choose(code)}
             className={`min-h-9 rounded-md px-3 text-left text-sm ${
               code === lang
                 ? 'bg-stone-900 text-white'
