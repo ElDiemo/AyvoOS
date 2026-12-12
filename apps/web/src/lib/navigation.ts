@@ -234,6 +234,12 @@ export const MODULES: readonly NavModule[] = [
             label: f.views.costRates,
             permission: 'finance:cost_rates_read',
           },
+          {
+            id: 'transportRates',
+            href: '/finance/settings/transport-rates',
+            label: f.views.transportRates,
+            permission: 'finance:cost_rates_read',
+          },
         ],
         aside: true,
       },
@@ -470,7 +476,15 @@ export type HotelsPageId = 'list' | 'new' | 'users';
 export type FinancePageId =
   'overview' | 'invoices' | 'documents' | 'bank' | 'exports' | 'result' | 'settings';
 export type FinanceViewId =
-  'invoices' | 'billing' | 'customers' | 'bank' | 'payments' | 'company' | 'prices' | 'costRates';
+  | 'invoices'
+  | 'billing'
+  | 'customers'
+  | 'bank'
+  | 'payments'
+  | 'company'
+  | 'prices'
+  | 'costRates'
+  | 'transportRates';
 export type DispatchPageId = 'orders' | 'new' | 'pickups';
 export type SalesPageId =
   'overview' | 'prospects' | 'tasks' | 'calendar' | 'results' | 'commissions';

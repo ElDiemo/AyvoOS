@@ -1,5 +1,7 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
+  financeShippingReferencesSchema,
+  type FinanceShippingReferences,
   financeOperatingQuantitiesSchema,
   type FinanceOperatingQuantities,
   financeCostSubjectsSchema,
@@ -103,6 +105,20 @@ export class CoreClient {
       sessionToken,
       financeOperatingQuantitiesSchema,
       { month, asOf: asOf.toISOString() },
+    );
+  }
+
+  /** The W1 reference gross weight of one shipping package per product (ADR 0050 §5). */
+  shippingReferences(
+    sessionToken: string,
+    productCodes: string[],
+  ): Promise<FinanceShippingReferences> {
+    return this.json(
+      'POST',
+      'catalog/shipping-references',
+      sessionToken,
+      financeShippingReferencesSchema,
+      { productCodes },
     );
   }
 

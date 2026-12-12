@@ -264,6 +264,91 @@ model CostRateVersion {
   @@schema("finance")
 }
 
+/// Dopravní sazby (ADR 0050 §5): a rate line — carrier, service, site, zone, direction, model.
+model TransportRate {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial        BigInt   @unique
+  code          String   @unique
+  carrier       String
+  service       String
+  siteCode      String   @map("site_code")
+  countryCode   String   @map("country_code") @db.Char(2)
+  postalFrom    String?  @map("postal_from")
+  postalTo      String?  @map("postal_to")
+  direction     String
+  model         String
+  palletUnit    String?  @map("pallet_unit")
+  createdAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  createdBy     String   @map("created_by") @db.Uuid
+  createdByName String   @map("created_by_name")
+  requestId     String   @unique @map("request_id") @db.Uuid
+
+  versions TransportRateVersion[]
+
+  @@map("transport_rates")
+  @@schema("finance")
+}
+
+/// A version of a rate line's prices, with the day it applies from (append-only).
+model TransportRateVersion {
+  id                 String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision           BigInt   @unique
+  rateId             String   @map("rate_id") @db.Uuid
+  effectiveFrom      DateTime @map("effective_from") @db.Date
+  source             String
+  cratePrice         Decimal? @map("crate_price") @db.Decimal(19, 4)
+  cratesPerPallet    Int?     @map("crates_per_pallet")
+  palletTareKg       Decimal? @map("pallet_tare_kg") @db.Decimal(12, 3)
+  palletLengthMm     Int?     @map("pallet_length_mm")
+  palletWidthMm      Int?     @map("pallet_width_mm")
+  palletHeightMm     Int?     @map("pallet_height_mm")
+  stackable          Boolean?
+  volumetricKgPerM3  Decimal? @map("volumetric_kg_per_m3") @db.Decimal(12, 3)
+  chargeableRuleScope String? @map("chargeable_rule_scope")
+  minChargeableKg    Decimal? @map("min_chargeable_kg") @db.Decimal(12, 3)
+  chargeableStepKg   Decimal? @map("chargeable_step_kg") @db.Decimal(12, 3)
+  reason             String
+  recordedAt         DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy         String   @map("recorded_by") @db.Uuid
+  recordedByName     String   @map("recorded_by_name")
+  requestId          String   @unique @map("request_id") @db.Uuid
+
+  rate       TransportRate              @relation(fields: [rateId], references: [id], onDelete: Restrict)
+  bands      TransportRateBand[]
+  surcharges TransportRateSurcharge[]
+
+  @@index([rateId, effectiveFrom, revision], map: "transport_rate_versions_lookup_idx")
+  @@map("transport_rate_versions")
+  @@schema("finance")
+}
+
+model TransportRateBand {
+  versionId String  @map("version_id") @db.Uuid
+  fromKg    Decimal @map("from_kg") @db.Decimal(12, 3)
+  toKg      Decimal @map("to_kg") @db.Decimal(12, 3)
+  price     Decimal @db.Decimal(19, 4)
+
+  version TransportRateVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, fromKg])
+  @@map("transport_rate_bands")
+  @@schema("finance")
+}
+
+model TransportRateSurcharge {
+  versionId String  @map("version_id") @db.Uuid
+  lineNo    Int     @map("line_no")
+  label     String
+  kind      String
+  value     Decimal @db.Decimal(19, 4)
+
+  version TransportRateVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, lineNo])
+  @@map("transport_rate_surcharges")
+  @@schema("finance")
+}
+
 /// The settings of the monthly invoicing run (doc 040 §11, §13): the issue day and the billed month
 /// per billing timing. No default; the newest revision applies. DB: append-only.
 model BillingRunSettings {
