@@ -37,6 +37,9 @@ export const costRatesCs = {
   overheadName: 'Název položky (např. Nájem, Účetní)',
   overheadEnd: 'Položku ukončíte novou verzí s částkou 0 od data konce.',
   overheadNameInvalid: 'Zadejte název položky (písmena nebo číslice).',
+  coverHint: (month: string, first: string) =>
+    `Sazba chybí pro ${month}. Aby ho pokryla, musí „Platí od“ být nejpozději ${first}.`,
+  coverWarning: 'Zvolené datum ten měsíc nepokryje.',
   decimalInvalid: 'Zadejte částku ≥ 0 s nejvýše 4 desetinnými místy.',
   errors: {
     COST_SUBJECT_UNKNOWN: 'Položka už není v katalogu aktivní – obnovte stránku.',

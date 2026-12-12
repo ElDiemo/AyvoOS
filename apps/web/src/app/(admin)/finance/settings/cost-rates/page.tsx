@@ -14,8 +14,21 @@ export const dynamic = 'force-dynamic';
  * finance:cost_rates_manage to record a new version (both ADMIN only). Every active product and
  * component of the catalogue is listed; one without a rate in force says "Chybí cena".
  */
-export default async function CostRatesPage() {
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export default async function CostRatesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string; rate?: string }>;
+}) {
   const me = await requirePermission('finance:cost_rates_read');
+  // A link from Výsledek AYVO ("Doplnit") names the month and the rate it is missing for; only
+  // that row gets the hint — an ordinary visit (no query) has none.
+  const params = await searchParams;
+  const context =
+    params.month && MONTH.test(params.month) && params.rate
+      ? { month: params.month, rate: params.rate }
+      : null;
   const manage = hasPermission(me, 'finance:cost_rates_manage');
   const o = await apiGet('admin/finance/cost-rates', costRatesOverviewSchema);
   return (
@@ -46,7 +59,15 @@ export default async function CostRatesPage() {
             )}
             <ul className="divide-y divide-stone-100 text-sm">
               {rows.map((r) => (
-                <RateRow key={r.subjectKey} r={r} day={o.day} manage={manage} />
+                <RateRow
+                  key={r.subjectKey}
+                  r={r}
+                  day={o.day}
+                  manage={manage}
+                  coverMonth={
+                    context && context.rate === `${r.kind}:${r.subjectKey}` ? context.month : null
+                  }
+                />
               ))}
             </ul>
             {kind === 'OVERHEAD_MONTH' && manage && (
@@ -66,7 +87,18 @@ export default async function CostRatesPage() {
   );
 }
 
-function RateRow({ r, day, manage }: { r: CostRateRow; day: string; manage: boolean }) {
+function RateRow({
+  r,
+  day,
+  manage,
+  coverMonth,
+}: {
+  r: CostRateRow;
+  day: string;
+  manage: boolean;
+  /** The month a rate is missing for (from Výsledek AYVO), or null. */
+  coverMonth: string | null;
+}) {
   const chip =
     r.status === 'MISSING'
       ? 'bg-amber-100 text-amber-900'
@@ -75,7 +107,9 @@ function RateRow({ r, day, manage }: { r: CostRateRow; day: string; manage: bool
         : 'bg-stone-100 text-stone-600';
   return (
     <li
-      className="flex flex-col gap-1 py-3"
+      // An anchor for direct links from Výsledek AYVO ("Doplnit": the exact rate to enter).
+      id={`rate-${r.kind}-${r.subjectKey}`}
+      className="flex scroll-mt-24 flex-col gap-1 py-3 target:rounded-md target:bg-amber-50 target:px-2"
       data-testid="cost-rate-row"
       data-subject={r.subjectKey}
     >
@@ -119,10 +153,10 @@ function RateRow({ r, day, manage }: { r: CostRateRow; day: string; manage: bool
         </details>
       )}
       {manage && r.status !== 'INACTIVE' && (
-        <details className="text-sm">
+        <details className="text-sm" open={coverMonth !== null}>
           <summary className="cursor-pointer font-medium text-emerald-900">{t.newRate}</summary>
           <div className="mt-2">
-            <CostRateForm row={r} today={day} />
+            <CostRateForm row={r} today={day} coverMonth={coverMonth} />
           </div>
         </details>
       )}
