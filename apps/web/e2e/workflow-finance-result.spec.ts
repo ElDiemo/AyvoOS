@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { printedBottles } from './dispatch-setup';
+import { filledCrate, labelledCrate, labelingSetup, lotIdOf, receiveStock } from './labeling-setup';
 
 /**
  * Finance → Výsledek AYVO (ADR 0050 §5): the month, three main figures, one completeness line and
@@ -6,6 +8,34 @@ import { expect, test } from '@playwright/test';
  * a link; an incomplete result never shows a margin as a number; the breakdown below.
  */
 test.use({ storageState: 'e2e/.auth/admin.json', timezoneId: 'Europe/Prague' });
+
+/** A product of its own, filled this month through the API: its fill has no rate — a sure "Doplnit". */
+let product = '';
+test.beforeAll(async ({ browser }) => {
+  const context = await browser.newContext({ storageState: 'e2e/.auth/admin.json' });
+  const request = context.request;
+  const printed = await printedBottles(request, `vysledek-${Date.now()}`, 2);
+  const kit = await labelingSetup(request, {
+    versionId: printed.versionId,
+    capacity: 2,
+    productName: 'Mýdlo pro Výsledek (E2E)',
+  });
+  product = kit.productCode;
+  const bottleLot = (await receiveStock(request, 'NEW_BOTTLE', '2'))!;
+  const liquidLot = await lotIdOf(
+    request,
+    kit.liquidCode,
+    (await receiveStock(request, kit.liquidCode, '1000'))!,
+  );
+  await receiveStock(request, kit.pumpCode, '2');
+  const crate = await labelledCrate(request, kit, {
+    versionId: printed.versionId,
+    bottleLotCode: bottleLot,
+    urls: printed.urls,
+  });
+  await filledCrate(request, crate, { liquidLotId: liquidLot, bottleUrls: printed.urls });
+  await context.close();
+});
 
 test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transport without a link', async ({
   page,
@@ -25,20 +55,29 @@ test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transpo
   const transport = fill.locator('[data-testid=result-fill-item][data-key=TRANSPORT]');
   await expect(transport).toContainText('dopravní sazby zatím nejsou k dispozici');
   await expect(transport.getByRole('link')).toHaveCount(0);
-  // A missing rate (if this month measured anything) links to its exact row.
-  const rateLink = fill.getByRole('link').first();
-  if ((await fill.getByRole('link').count()) > 0) {
-    const href = (await rateLink.getAttribute('href'))!;
-    expect(href).toMatch(
-      /^\/finance\/settings\/cost-rates#rate-(FILL_LITRE|COMPONENT_PIECE|PROCESSING_PIECE)-/,
-    );
-    await rateLink.click();
-    await expect(page).toHaveURL(/\/finance\/settings\/cost-rates#rate-/);
-    const row = page.locator(`[id="${href.split('#')[1]}"]`);
-    await expect(row).toBeVisible();
-    await expect(row.getByTestId('cost-rate-cover-hint')).toBeVisible();
-    await page.goBack();
-  }
+  // The product filled above has no rate: its "Doplnit" link — a real click, the URL checked.
+  const month = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+  })
+    .format(new Date())
+    .slice(0, 7);
+  const item = fill.locator(`[data-testid=result-fill-item][data-key="${product}"]`);
+  await expect(item).toContainText('Zadat sazbu');
+  await item.getByRole('link').click();
+  await expect(page).toHaveURL(/\/finance\/settings\/cost-rates\?/);
+  const url = new URL(page.url());
+  expect(url.pathname).toBe('/finance/settings/cost-rates');
+  expect(url.searchParams.get('month')).toBe(month);
+  expect(url.searchParams.get('rate')).toBe(`FILL_LITRE:${product}`);
+  expect(url.hash).toBe(`#rate-FILL_LITRE-${product}`);
+  const row = page.locator(`[id="rate-FILL_LITRE-${product}"]`);
+  await expect(row).toBeVisible();
+  await expect(row.getByTestId('cost-rate-cover-hint')).toBeVisible();
+  await expect(row.getByTestId('cost-rate-form')).toBeVisible(); // opened for this row only
+  await expect(page.getByTestId('cost-rate-cover-hint')).toHaveCount(1);
+  await page.goBack();
   await expect(page.getByTestId('result-breakdown')).toContainText('Rozpis');
   // Another month through the filter (keyboard).
   await page.getByLabel('Měsíc').fill('2001-01');
