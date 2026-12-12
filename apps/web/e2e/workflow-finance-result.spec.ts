@@ -34,7 +34,9 @@ test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transpo
     );
     await rateLink.click();
     await expect(page).toHaveURL(/\/finance\/settings\/cost-rates#rate-/);
-    await expect(page.locator(`[id="${href.split('#')[1]}"]`)).toBeVisible();
+    const row = page.locator(`[id="${href.split('#')[1]}"]`);
+    await expect(row).toBeVisible();
+    await expect(row.getByTestId('cost-rate-cover-hint')).toBeVisible();
     await page.goBack();
   }
   await expect(page.getByTestId('result-breakdown')).toContainText('Rozpis');
@@ -44,4 +46,33 @@ test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transpo
   await expect(page).toHaveURL(/month=2001-01/);
   await expect(page.getByTestId('result-revenue')).toContainText('0,00 CZK');
   await expect(page.getByRole('link', { name: 'Výsledek AYVO' }).first()).toBeVisible();
+});
+
+test('a missing rate of an EARLIER month: the hint names that month, the date is not changed, the warning goes when it covers; no context on an ordinary visit', async ({
+  page,
+}) => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
+  const d = new Date(`${today.slice(0, 7)}-15T12:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() - 1);
+  const earlier = d.toISOString().slice(0, 7); // "November" when the run is in December
+  await page.goto(
+    `/finance/settings/cost-rates?month=${earlier}&rate=PROCESSING_PIECE%3AFILLING#rate-PROCESSING_PIECE-FILLING`,
+  );
+  const row = page.locator('[id="rate-PROCESSING_PIECE-FILLING"]');
+  const hint = row.getByTestId('cost-rate-cover-hint');
+  await expect(hint).toContainText(
+    `nejpozději 1. ${Number(earlier.slice(5))}. ${earlier.slice(0, 4)}`,
+  );
+  const date = row.getByLabel('Platí od');
+  await expect(date).toHaveValue(today); // never changed for the user
+  await expect(row.getByTestId('cost-rate-cover-warning')).toBeVisible();
+  await date.fill(`${earlier}-01`);
+  await expect(row.getByTestId('cost-rate-cover-warning')).toHaveCount(0);
+  await row.getByLabel('Částka v CZK bez DPH').fill('2');
+  await row.getByLabel('Důvod (zdroj ceny)').fill('doplnění za předchozí měsíc (e2e)');
+  await row.getByRole('button', { name: 'Uložit novou verzi' }).click();
+  await expect(row).toContainText(`od 1. ${Number(earlier.slice(5))}. ${earlier.slice(0, 4)}`);
+  // An ordinary visit: no month context, no hint, the form closed.
+  await page.goto('/finance/settings/cost-rates');
+  await expect(page.getByTestId('cost-rate-cover-hint')).toHaveCount(0);
 });

@@ -75,7 +75,7 @@ export default async function ResultPage({
         >
           {r.complete ? t.status.complete : t.status.incomplete(missing.length)}
         </p>
-        {missing.length > 0 && <FillIn lines={missing} />}
+        {missing.length > 0 && <FillIn lines={missing} month={month} />}
         <Card title={t.breakdown} testId="result-breakdown">
           {(['REVENUE', 'DIRECT', 'OVERHEAD'] as const).map((g) => {
             const lines = r.lines.filter((l) => l.group === g);
@@ -179,7 +179,7 @@ function Figure({
 }
 
 /** One short list of what is missing: a link to the exact rate, or a plain note (no such page). */
-function FillIn({ lines }: { lines: FinanceResultLine[] }) {
+function FillIn({ lines, month }: { lines: FinanceResultLine[]; month: string }) {
   return (
     <section
       className="rounded-lg border border-amber-200 bg-white p-4"
@@ -196,7 +196,8 @@ function FillIn({ lines }: { lines: FinanceResultLine[] }) {
             <li key={`${l.kind}-${l.key}`} data-testid="result-fill-item" data-key={l.key}>
               {kind ? (
                 <Link
-                  href={`/finance/settings/cost-rates#rate-${kind}-${l.key}`}
+                  // The month travels as context: the rate's row explains what "Platí od" must cover.
+                  href={`/finance/settings/cost-rates?month=${month}&rate=${encodeURIComponent(`${kind}:${l.key}`)}#rate-${kind}-${l.key}`}
                   className="font-medium text-emerald-900 underline-offset-2 hover:underline"
                 >
                   {t.fill.rate(l.label)}

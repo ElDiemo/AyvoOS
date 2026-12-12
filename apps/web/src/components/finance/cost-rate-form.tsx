@@ -8,6 +8,10 @@ import { costRatesCs as t } from '@/i18n/cs/finance-cost-rates';
 import { apiSend, ClientApiError } from '@/lib/client-api';
 import { parseDecimalInput } from '@/lib/decimal-input';
 
+const monthLabel = (m: string) =>
+  new Intl.DateTimeFormat('cs', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${m}-15T12:00:00Z`),
+  );
 const field = 'rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm';
 
 /**
@@ -15,7 +19,19 @@ const field = 'rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm';
  * subject and day is sent as expected; one saved meanwhile is refused (CONCURRENT_CHANGE), never
  * overwritten. One request id per attempt (a retry replays); a new one after any edit.
  */
-export function CostRateForm({ row, today }: { row: CostRateRow; today: string }) {
+export function CostRateForm({
+  row,
+  today,
+  coverMonth = null,
+}: {
+  row: CostRateRow;
+  today: string;
+  /**
+   * The month the rate is missing for (a link from Výsledek AYVO): a hint that "Platí od" must be
+   * on or before its first day. The date is never changed for the user.
+   */
+  coverMonth?: string | null;
+}) {
   const router = useRouter();
   const id = useId();
   const [amount, setAmount] = useState('');
@@ -118,6 +134,20 @@ export function CostRateForm({ row, today }: { row: CostRateRow; today: string }
           />
         </label>
       </div>
+      {coverMonth && (
+        <p className="text-xs text-amber-900" data-testid="cost-rate-cover-hint">
+          {t.coverHint(
+            monthLabel(coverMonth),
+            `1. ${Number(coverMonth.slice(5))}. ${coverMonth.slice(0, 4)}`,
+          )}
+          {effectiveFrom > `${coverMonth}-01` && (
+            <span className="font-semibold" data-testid="cost-rate-cover-warning">
+              {' '}
+              {t.coverWarning}
+            </span>
+          )}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-xs font-medium text-red-700">
           {error}
