@@ -251,6 +251,7 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
         .map((r) => `${r.method} ${r.route}`)
         .sort(),
     ).toEqual([
+      'GET /api/internal/v1/finance/catalog/cost-subjects',
       'GET /api/internal/v1/finance/hotels',
       'GET /api/internal/v1/finance/portal-grants',
       'GET /api/internal/v1/finance/portal-grants/:id',

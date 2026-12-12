@@ -242,6 +242,28 @@ model PriceListVersion {
   @@schema("finance")
 }
 
+/// AYVO's cost rates (ADR 0050, doc 071): append-only versions in CZK without VAT with the day they
+/// apply from; a closed month is reproduced from the versions recorded by its closing (recorded_at).
+model CostRateVersion {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision       BigInt   @unique
+  kind           String
+  subjectKey     String   @map("subject_key")
+  subjectName    String   @map("subject_name")
+  amount         Decimal  @db.Decimal(19, 4)
+  currency       String   @default("CZK") @db.Char(3)
+  effectiveFrom  DateTime @map("effective_from") @db.Date
+  reason         String
+  recordedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedByName String   @map("recorded_by_name")
+  requestId      String   @unique @map("request_id") @db.Uuid
+
+  @@index([kind, subjectKey, effectiveFrom, revision], map: "cost_rate_versions_lookup_idx")
+  @@map("cost_rate_versions")
+  @@schema("finance")
+}
+
 /// The settings of the monthly invoicing run (doc 040 §11, §13): the issue day and the billed month
 /// per billing timing. No default; the newest revision applies. DB: append-only.
 model BillingRunSettings {

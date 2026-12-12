@@ -42,6 +42,7 @@ export const shellCs = {
         customers: 'Plátci',
         company: 'Naše firma a účty',
         prices: 'Výchozí ceník',
+        costRates: 'Nákladové sazby',
         bank: 'Pohyby z banky',
         payments: 'Platby a přiřazení',
       },
