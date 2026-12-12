@@ -1,5 +1,7 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
+  financeOperatingQuantitiesSchema,
+  type FinanceOperatingQuantities,
   financeCostSubjectsSchema,
   type FinanceCostSubjects,
   COMMISSION_CONTRACT_BATCH,
@@ -87,6 +89,21 @@ export class CoreClient {
       { ids: unique },
     );
     return new Map(rows.map((r) => [r.id, r]));
+  }
+
+  /** The operating quantities measured in a month (ADR 0050 §5): ledger and events, no price. */
+  operatingQuantities(
+    sessionToken: string,
+    month: string,
+    asOf: Date,
+  ): Promise<FinanceOperatingQuantities> {
+    return this.json(
+      'POST',
+      'operations/quantities',
+      sessionToken,
+      financeOperatingQuantitiesSchema,
+      { month, asOf: asOf.toISOString() },
+    );
   }
 
   /** The catalogue subjects Finance prices (ADR 0050): products and components, names only. */

@@ -263,6 +263,7 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
       'POST /api/internal/v1/finance/hotels/lookup',
       // Hotel portal grants (ADR 0045 §4): issued and replaced only through Finance, which also
       // creates the account and invites it after the grant.
+      'POST /api/internal/v1/finance/operations/quantities',
       'POST /api/internal/v1/finance/portal-accounts',
       'POST /api/internal/v1/finance/portal-accounts/:id/invitation',
       // The operational boundary (v6, #148): Finance's fence before a change of payer and the

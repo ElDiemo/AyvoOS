@@ -33,6 +33,7 @@ export const shellCs = {
         documents: 'Přijaté doklady',
         bank: 'Banka a platby',
         exports: 'Pro účetní',
+        result: 'Výsledek AYVO',
         settings: 'Nastavení Financí',
       },
       scope: 'Finance platí pro celou firmu, nezávisle na zvolené provozovně.',
