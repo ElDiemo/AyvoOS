@@ -91,3 +91,70 @@ test('Dopravní sazby: a crate tariff, a pallet tariff with bands, a line withou
   await expect(card(later)).toContainText('Chybí sazba');
   await expect(page.getByRole('link', { name: 'Dopravní sazby' }).first()).toBeVisible();
 });
+
+test('Dopravní sazby: entering a crate line and a pallet line by the form, then a new version', async ({
+  page,
+}) => {
+  await page.goto('/finance/settings/transport-rates');
+  const box = page.getByTestId('transport-rate-create');
+  await box.getByText('Přidat dopravní sazbu').click();
+  const form = box.getByTestId('transport-rate-new');
+  const service = `E2E Formulář ${randomUUID().slice(0, 4)}`;
+  await form.getByLabel('Služba (např. PPL Parcel CZ Business)').fill(service);
+  await form.getByLabel('Provozovna (kód, např. CZ-PREROV-01)').fill('cz-prerov-01');
+  await form.getByLabel('Cena za bednu (CZK bez DPH)').fill('189,50');
+  await form.getByRole('button', { name: '+ Přidat příplatek' }).click();
+  const surcharge = form.getByTestId('transport-surcharge-row').first();
+  await surcharge.getByLabel('Příplatek').fill('Palivo');
+  await surcharge.getByLabel('Hodnota (% nebo CZK)').fill('10');
+  await form.getByLabel('Důvod (zdroj ceny)').fill('nabídka (e2e, fiktivní)');
+  await form.getByRole('button', { name: 'Uložit dopravní sazbu' }).click();
+  await expect(form.getByText('Uloženo.')).toBeVisible();
+  const card = page.getByTestId('transport-rate').filter({ hasText: service });
+  await expect(card).toContainText('Cena za bednu: 189,50 CZK');
+  await expect(card).toContainText('CZ-PREROV-01');
+  await expect(card).toContainText('Palivo 10 %');
+
+  // A new version of that line from a later day: today unchanged, history 2.
+  await card.getByText('Zadat novou verzi').click();
+  const next = card.getByTestId('transport-version-new');
+  const later = new Date();
+  later.setUTCDate(later.getUTCDate() + 30);
+  await next.getByLabel('Platí od').fill(later.toISOString().slice(0, 10));
+  await next.getByLabel('Cena za bednu (CZK bez DPH)').fill('199');
+  await next.getByLabel('Důvod (zdroj ceny)').fill('nový ceník (e2e)');
+  await next.getByRole('button', { name: 'Uložit novou verzi' }).click();
+  await expect(card).toContainText('Historie verzí (2)');
+  await expect(card).toContainText('Cena za bednu: 189,50 CZK');
+
+  // A pallet line: capacity, tare, rules and bands by the form.
+  await page.goto('/finance/settings/transport-rates');
+  await box.getByText('Přidat dopravní sazbu').click();
+  const palletService = `E2E Paleta ${randomUUID().slice(0, 4)}`;
+  await form.getByLabel('Služba (např. PPL Parcel CZ Business)').fill(palletService);
+  await form.getByLabel('Provozovna (kód, např. CZ-PREROV-01)').fill('CZ-PREROV-01');
+  await form.getByRole('combobox', { name: /^Země/ }).selectOption('SE');
+  await form.getByRole('combobox', { name: /^Cena/ }).selectOption('PALLET_BAND');
+  await form.getByLabel('Beden na paletu (doložená kapacita)').fill('12');
+  await form.getByLabel('Tara palety (kg)').fill('25');
+  await form.getByLabel('Minimum účtovaných kg (nepovinné)').fill('100');
+  const band = form.getByTestId('transport-band-row').first();
+  await band.getByLabel('Do kg').fill('300');
+  await band.getByLabel('Cena (CZK bez DPH)').fill('2500');
+  await form.getByLabel('Důvod (zdroj ceny)').fill('nabídka (e2e, fiktivní)');
+  await form.getByRole('button', { name: 'Uložit dopravní sazbu' }).click();
+  const pallet = page.getByTestId('transport-rate').filter({ hasText: palletService });
+  await expect(pallet).toContainText('Kapacita: 12 beden na paletu');
+  await expect(pallet).toContainText('0–300 kg: 2 500,00 CZK');
+
+  // A wrong number is refused in the form, nothing sent.
+  await page.goto('/finance/settings/transport-rates');
+  await box.getByText('Přidat dopravní sazbu').click();
+  await form.getByLabel('Služba (např. PPL Parcel CZ Business)').fill('E2E chyba');
+  await form.getByLabel('Provozovna (kód, např. CZ-PREROV-01)').fill('CZ-PREROV-01');
+  await form.getByLabel('Cena za bednu (CZK bez DPH)').fill('1,23456');
+  await form.getByLabel('Důvod (zdroj ceny)').fill('chyba');
+  await form.getByRole('button', { name: 'Uložit dopravní sazbu' }).click();
+  await expect(form.getByRole('alert')).toContainText('Cena za bednu');
+  await expect(page.getByTestId('transport-rate').filter({ hasText: 'E2E chyba' })).toHaveCount(0);
+});

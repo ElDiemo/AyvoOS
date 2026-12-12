@@ -2,10 +2,14 @@ import { transportRateSchema, type TransportRate, type TransportRateVersion } fr
 import { z } from 'zod';
 import { financeAmount, financeDate } from '@/components/finance/finance-format';
 import { FinanceHeader } from '@/components/finance/finance-header';
+import {
+  NewTransportRateForm,
+  NewTransportVersionForm,
+} from '@/components/finance/transport-rate-form';
 import { Card } from '@/components/ui';
 import { transportRatesCs as t } from '@/i18n/cs/finance-transport-rates';
 import { apiGet } from '@/lib/api';
-import { requirePermission } from '@/lib/session';
+import { hasPermission, requirePermission } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +21,9 @@ const kg = (v: string) => v.replace('.', ',');
  * surcharges and history; a line without a version in force says "Chybí sazba".
  */
 export default async function TransportRatesPage() {
-  await requirePermission('finance:cost_rates_read');
+  const me = await requirePermission('finance:cost_rates_read');
+  const manage = hasPermission(me, 'finance:cost_rates_manage');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
   const rates = await apiGet('admin/finance/transport-rates', z.array(transportRateSchema));
   return (
     <>
@@ -28,16 +34,28 @@ export default async function TransportRatesPage() {
         subtitle={t.subtitle}
       />
       <p className="text-xs text-stone-500">{t.weightNote}</p>
+      {manage && (
+        <Card testId="transport-rate-create">
+          <details>
+            <summary className="cursor-pointer text-sm font-medium text-emerald-900">
+              {t.newRate}
+            </summary>
+            <div className="mt-3">
+              <NewTransportRateForm today={today} />
+            </div>
+          </details>
+        </Card>
+      )}
       {rates.length === 0 ? (
         <p className="text-sm text-stone-500">{t.none}</p>
       ) : (
-        rates.map((r) => <RateCard key={r.code} r={r} />)
+        rates.map((r) => <RateCard key={r.code} r={r} manage={manage} today={today} />)
       )}
     </>
   );
 }
 
-function RateCard({ r }: { r: TransportRate }) {
+function RateCard({ r, manage, today }: { r: TransportRate; manage: boolean; today: string }) {
   return (
     <Card
       title={`${r.carrier} · ${r.service} · ${t.direction[r.direction]}`}
@@ -55,6 +73,16 @@ function RateCard({ r }: { r: TransportRate }) {
           <p className="font-medium text-amber-900" data-testid="transport-rate-missing">
             {t.missing}
           </p>
+        )}
+        {manage && (
+          <details className="text-sm">
+            <summary className="cursor-pointer font-medium text-emerald-900">
+              {t.newVersion}
+            </summary>
+            <div className="mt-2">
+              <NewTransportVersionForm rate={r} today={today} />
+            </div>
+          </details>
         )}
         {r.history.length > 0 && (
           <details className="text-xs text-stone-600">
