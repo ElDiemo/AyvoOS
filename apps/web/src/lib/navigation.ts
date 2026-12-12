@@ -204,6 +204,12 @@ export const MODULES: readonly NavModule[] = [
         permission: 'finance:documents_read',
       },
       {
+        id: 'result',
+        href: '/finance/result',
+        label: f.pages.result,
+        permission: 'finance:cost_rates_read',
+      },
+      {
         id: 'settings',
         href: '/finance/settings/company',
         prefixes: ['/finance/settings'],
@@ -461,7 +467,8 @@ export type ProductionPageId =
 export type AdminPageId = 'users' | 'roles' | 'sites' | 'carriers';
 export type HotelsPageId = 'list' | 'new' | 'users';
 /** Finance (doc 042): one strip of work pages, the settings apart; views inside two pages. */
-export type FinancePageId = 'overview' | 'invoices' | 'documents' | 'bank' | 'exports' | 'settings';
+export type FinancePageId =
+  'overview' | 'invoices' | 'documents' | 'bank' | 'exports' | 'result' | 'settings';
 export type FinanceViewId =
   'invoices' | 'billing' | 'customers' | 'bank' | 'payments' | 'company' | 'prices' | 'costRates';
 export type DispatchPageId = 'orders' | 'new' | 'pickups';

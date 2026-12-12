@@ -12,6 +12,8 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import {
+  financeOperatingQuantitiesRequestSchema,
+  type FinanceOperatingQuantities,
   type FinanceCostSubjects,
   financeCommissionAttributionsRequestSchema,
   financeHotelLookupSchema,
@@ -58,6 +60,8 @@ import { ServiceAccess } from '../identity/access.decorators.js';
 import { CurrentPrincipal, forbidden, sameOriginRequest } from '../identity/access.guard.js';
 import type { Principal } from '../identity/principal.js';
 import { CatalogService } from '../catalog/catalog.service.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { operatingQuantities } from './operating-quantities.js';
 import { HotelAttributionService } from '../commissions/hotel-attribution.service.js';
 import { HotelsService } from '../customers/hotels.service.js';
 import { PortalFencesService } from '../portal-grants/portal-fences.service.js';
@@ -87,6 +91,7 @@ export class FinanceContractController {
     private readonly portalFences: PortalFencesService,
     private readonly attributions: HotelAttributionService,
     private readonly catalog: CatalogService,
+    private readonly prisma: PrismaService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -230,6 +235,21 @@ export class FinanceContractController {
         active: !c.archived,
       })),
     };
+  }
+
+  /**
+   * The operating quantities measured in one month (Finance → Výsledek AYVO): ledger and events
+   * only, never a price. The forwarded user must hold finance:cost_rates_read (ADMIN only).
+   */
+  @ServiceAccess('finance')
+  @Post('operations/quantities')
+  @HttpCode(200)
+  quantities(
+    @Body(new ZodValidationPipe(financeOperatingQuantitiesRequestSchema)) body: { month: string },
+    @CurrentPrincipal() p: Principal,
+  ): Promise<FinanceOperatingQuantities> {
+    require(p, 'finance:cost_rates_read');
+    return operatingQuantities(this.prisma, body.month);
   }
 
   // --- sales commissions (doc 069 §4, PR 2a) --------------------------------------------------
