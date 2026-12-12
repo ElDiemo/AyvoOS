@@ -1,5 +1,5 @@
 import { COST_RATE_KINDS, costRatesOverviewSchema, type CostRateRow } from '@ayvo/types';
-import { CostRateForm } from '@/components/finance/cost-rate-form';
+import { CostRateForm, NewOverheadForm } from '@/components/finance/cost-rate-form';
 import { financeAmount, financeDate } from '@/components/finance/finance-format';
 import { FinanceHeader } from '@/components/finance/finance-header';
 import { Card } from '@/components/ui';
@@ -29,17 +29,36 @@ export default async function CostRatesPage() {
       </p>
       {COST_RATE_KINDS.map((kind) => {
         const rows = o.rows.filter((r) => r.kind === kind);
-        if (rows.length === 0) return null;
+        if (rows.length === 0 && kind !== 'OVERHEAD_MONTH') return null;
         return (
           <Card key={kind} title={t.groups[kind]} testId={`cost-rates-${kind}`}>
             {kind === 'OVERHEAD_MONTH' && (
-              <p className="mb-3 text-xs text-stone-500">{t.overhead}</p>
+              <div className="mb-3 flex flex-col gap-1">
+                <p className="text-sm font-medium text-stone-900" data-testid="overhead-total">
+                  {rows.length === 0
+                    ? t.overheadNone
+                    : t.overheadTotal(financeAmount(o.overhead.amount, 'CZK'), o.overhead.items)}
+                </p>
+                <p className="text-xs text-stone-500">
+                  {t.overhead} {t.overheadEnd}
+                </p>
+              </div>
             )}
             <ul className="divide-y divide-stone-100 text-sm">
               {rows.map((r) => (
                 <RateRow key={r.subjectKey} r={r} day={o.day} manage={manage} />
               ))}
             </ul>
+            {kind === 'OVERHEAD_MONTH' && manage && (
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer font-medium text-emerald-900">
+                  {t.newOverhead}
+                </summary>
+                <div className="mt-2">
+                  <NewOverheadForm today={o.day} />
+                </div>
+              </details>
+            )}
           </Card>
         );
       })}

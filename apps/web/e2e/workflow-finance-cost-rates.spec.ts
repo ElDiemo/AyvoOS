@@ -49,6 +49,20 @@ test('a new product is "Chybí cena" until a rate is recorded; the rate shows wi
   await expect(form.getByRole('alert')).toContainText('nejvýše 4 desetinnými místy');
   await expect(row.getByText('Historie (1)')).toBeVisible();
 
+  // Overhead: a named item (rent) in one block, the firm's monthly sum shown once.
+  const overhead = page.getByTestId('cost-rates-OVERHEAD_MONTH');
+  await overhead.getByText('Přidat položku režie').click();
+  const item = overhead.getByTestId('overhead-new');
+  const name = `Nájem E2E ${randomUUID().slice(0, 4)}`;
+  await item.getByLabel('Název položky (např. Nájem, Účetní)').fill(name);
+  await item.getByLabel('Částka v CZK bez DPH').fill('60000');
+  await item.getByLabel('Důvod (zdroj ceny)').fill('nájemní smlouva (fiktivní)');
+  await item.getByRole('button', { name: 'Uložit novou verzi' }).click();
+  await expect(overhead.locator('[data-testid=cost-rate-row]', { hasText: name })).toContainText(
+    '60 000,00 CZK za měsíc',
+  );
+  await expect(page.getByTestId('overhead-total')).toContainText('Režie AYVO celkem');
+
   // Navigation: the view is in Finance → Nastavení.
   await expect(page.getByRole('link', { name: 'Nákladové sazby' }).first()).toBeVisible();
 });

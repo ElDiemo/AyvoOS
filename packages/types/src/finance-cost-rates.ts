@@ -15,7 +15,10 @@ export const COST_RATE_KINDS = [
   'COMPONENT_PIECE',
   /** CZK per piece of a processing step (filling, washing, labelling). */
   'PROCESSING_PIECE',
-  /** CZK per month, once for the whole of AYVO (rent, accountant …); never per hotel. */
+  /**
+   * CZK per month of one named overhead item (rent, accountant …). Every item is its own subject
+   * (`OH-…`); AYVO's overhead is their sum, once for the company — never per hotel.
+   */
   'OVERHEAD_MONTH',
 ] as const;
 export const costRateKindSchema = z.enum(COST_RATE_KINDS);
@@ -23,8 +26,8 @@ export type CostRateKind = z.infer<typeof costRateKindSchema>;
 
 export const PROCESSING_STEPS = ['FILLING', 'WASHING', 'LABELLING'] as const;
 export const processingStepSchema = z.enum(PROCESSING_STEPS);
-/** The one subject of the overhead: AYVO as a whole. */
-export const OVERHEAD_SUBJECT = 'AYVO' as const;
+/** The key of a named overhead item: `OH-` + upper-case letters, digits or dashes (e.g. OH-NAJEM). */
+export const overheadKeySchema = z.string().regex(/^OH-[A-Z0-9-]{1,40}$/, 'e.g. OH-NAJEM');
 
 /** CZK, exact, ≥ 0, at most 4 decimals — a decimal string, never a float, never rounded. */
 export const costRateAmountSchema = z
@@ -34,8 +37,13 @@ export const costRateAmountSchema = z
 export const newCostRateVersionSchema = z.strictObject({
   requestId: z.uuid(),
   kind: costRateKindSchema,
-  /** Product code (FILL_LITRE), component code (COMPONENT_PIECE), step (PROCESSING_PIECE), AYVO. */
+  /** Product code (FILL_LITRE), component code (COMPONENT_PIECE), step (PROCESSING_PIECE), OH-… */
   subjectKey: z.string().min(1).max(80),
+  /**
+   * The name of an overhead item (OVERHEAD_MONTH only: "Nájem", "Účetní"); the other kinds take
+   * their name from the catalogue or the fixed list and must not send one.
+   */
+  subjectName: z.string().trim().min(1).max(200).nullable().default(null),
   amount: costRateAmountSchema,
   /** The first day the amount applies (Europe/Prague calendar day). */
   effectiveFrom: isoDateSchema,
@@ -86,6 +94,8 @@ export const costRatesOverviewSchema = z.object({
   day: isoDateSchema,
   rows: z.array(costRateRowSchema),
   missing: z.int().min(0),
+  /** AYVO's monthly overhead on `day`: the sum of the items in force, counted once for the firm. */
+  overhead: z.object({ amount: z.string(), items: z.int().min(0) }),
 });
 export type CostRatesOverview = z.infer<typeof costRatesOverviewSchema>;
 
@@ -109,6 +119,11 @@ export const financeCostSubjectsSchema = z.object({
       name: z.string(),
       kind: z.string(),
       unit: z.string(),
+      /**
+       * Priced per piece: a unit of the COUNT dimension and not a bulk liquid. A liquid (e.g. in ml)
+       * is priced only as its product's fill per litre (FILL_LITRE), never a second time per piece.
+       */
+      perPiece: z.boolean(),
       active: z.boolean(),
     }),
   ),

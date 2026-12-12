@@ -28,11 +28,13 @@ The boundary of ADR 0039 stays:
      - `FILL_LITRE`: per litre of a catalogue product's fill;
      - `COMPONENT_PIECE`: per catalogue component;
      - `PROCESSING_PIECE`: per processing step — `FILLING`, `WASHING`, `LABELLING`;
-     - `OVERHEAD_MONTH`: subject `AYVO` only (DB CHECK) — once for the company, never per hotel and never added again as a flat operating cost.
+     - `OVERHEAD_MONTH`: one **named overhead item** per subject (`OH-…`, DB CHECK; e.g. rent, accountant), each with its own versions. AYVO's monthly overhead is the sum of the items in force — counted once for the company, never per hotel and never added again as a flat operating cost. An item ends with a version of an explicit 0.
+     - Components are priced per piece only when their unit is of the COUNT dimension and they are not a bulk liquid; a liquid is covered once, by its product's `FILL_LITRE` (never a second rate in another unit).
 2. **Validity and reproducibility.** Every version carries the calendar day it applies from (`effective_from`) and its recording moment (`recorded_at`, revision from a locked counter = commit order).
    - The rate of a day is the version with the latest `effective_from` ≤ day, then the highest revision, among versions recorded by `asOf` (the existing `effectiveAt` rule of the price list).
    - So a future rate never rewrites an earlier month, and a closed month is reproduced exactly from the versions recorded by its closing.
    - A correction is a new version, auditable with its author and reason.
+   - A safe retry of a request already carried out returns its stored result first (the same payload, else IDEMPOTENCY_CONFLICT), even if the catalogue changed since; a new write still needs an active subject.
 3. **The catalogue names the subjects; it never holds a price.**
    - Finance reads the products and components through the internal contract `GET /api/internal/v1/finance/catalog/cost-subjects` (service token + forwarded session; the core checks `finance:cost_rates_read` again).
    - An active product or component without a rate in force is `MISSING` ("Chybí cena"), never 0. A new product appears there automatically.

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  OVERHEAD_SUBJECT,
+  overheadKeySchema,
   PROCESSING_STEPS,
   type CostRateKind,
   type CostRateRow,
@@ -44,8 +44,16 @@ interface Subject {
   active: boolean;
 }
 
-/** The subjects to price: the catalogue's products and components (core), the fixed ones here. */
-export function costSubjects(catalogue: FinanceCostSubjects): Subject[] {
+/**
+ * The subjects to price: the catalogue's products (fill per litre) and components priced per piece
+ * (core), the fixed processing steps, and the named overhead items already recorded. A component
+ * not priced per piece — a bulk liquid, a unit of volume or mass — is never a second rate for the
+ * same fill: its product's FILL_LITRE covers it (review of #245).
+ */
+export function costSubjects(
+  catalogue: FinanceCostSubjects,
+  overheadItems: ReadonlyMap<string, string> = new Map(),
+): Subject[] {
   return [
     ...catalogue.products.map((p) => ({
       kind: 'FILL_LITRE' as const,
@@ -53,19 +61,26 @@ export function costSubjects(catalogue: FinanceCostSubjects): Subject[] {
       name: p.name,
       active: p.active,
     })),
-    ...catalogue.components.map((c) => ({
-      kind: 'COMPONENT_PIECE' as const,
-      key: c.code,
-      name: c.name,
-      active: c.active,
-    })),
+    ...catalogue.components
+      .filter((c) => c.perPiece)
+      .map((c) => ({
+        kind: 'COMPONENT_PIECE' as const,
+        key: c.code,
+        name: c.name,
+        active: c.active,
+      })),
     ...PROCESSING_STEPS.map((s) => ({
       kind: 'PROCESSING_PIECE' as const,
       key: s,
       name: PROCESSING_NAMES[s],
       active: true,
     })),
-    { kind: 'OVERHEAD_MONTH' as const, key: OVERHEAD_SUBJECT, name: 'Režie AYVO', active: true },
+    ...[...overheadItems].map(([key, name]) => ({
+      kind: 'OVERHEAD_MONTH' as const,
+      key,
+      name,
+      active: true,
+    })),
   ];
 }
 
@@ -108,7 +123,7 @@ export class CostRatesService {
       byKey.set(k, [...(byKey.get(k) ?? []), v]);
     }
     const rows: CostRateRow[] = [];
-    for (const s of costSubjects(catalogue)) {
+    for (const s of costSubjects(catalogue, overheadNames(versions))) {
       const history = byKey.get(`${s.kind}|${s.key}`) ?? [];
       if (!s.active && history.length === 0) continue; // an archived subject never priced
       const current = rateOn(history, day, now);
@@ -127,7 +142,15 @@ export class CostRatesService {
         history: history.map(version),
       });
     }
-    return { day, rows, missing: rows.filter((r) => r.status === 'MISSING').length };
+    // AYVO's overhead: the items in force on the day, summed once for the whole company.
+    const inForce = rows.filter((r) => r.kind === 'OVERHEAD_MONTH' && r.current);
+    const overhead = inForce.reduce((sum, r) => sum.plus(r.current!.amount), new Prisma.Decimal(0));
+    return {
+      day,
+      rows,
+      missing: rows.filter((r) => r.status === 'MISSING').length,
+      overhead: { amount: overhead.toFixed(), items: inForce.length },
+    };
   }
 
   async newVersion(
@@ -135,28 +158,40 @@ export class CostRatesService {
     caller: FinanceCaller,
   ): Promise<CostRateVersion> {
     const { userId, displayName } = caller.principal;
-    // The subject must be an ACTIVE subject today (a product or component from the core contract).
-    const catalogue = await this.core.costSubjects(caller.sessionToken);
-    const subject = costSubjects(catalogue).find(
-      (s) => s.kind === req.kind && s.key === req.subjectKey,
-    );
-    if (!subject || !subject.active)
-      throw domainErrorWithDetails(422, 'COST_SUBJECT_UNKNOWN', 'Unknown or inactive subject', {
-        kind: req.kind,
-        subjectKey: req.subjectKey,
-      });
+    const payload = {
+      kind: req.kind,
+      subjectKey: req.subjectKey,
+      subjectName: req.subjectName,
+      amount: req.amount,
+      effectiveFrom: req.effectiveFrom,
+      reason: req.reason,
+      expectedRevision: req.expectedRevision,
+      actorId: userId,
+    };
+    // A safe retry of a request already carried out returns its stored result first (the same
+    // payload, or IDEMPOTENCY_CONFLICT) — whatever the catalogue says now (review of #245).
+    const done = await this.prisma.operationRequest.findUnique({
+      where: { requestId: req.requestId },
+      select: { result: true },
+    });
+    if (done?.result) {
+      const { result } = await this.operations.run(
+        'COST_RATE_VERSION',
+        req.requestId,
+        payload,
+        async (): Promise<{ id: string }> => {
+          throw concurrentChange(); // never reached: a stored result is replayed
+        },
+      );
+      return version(
+        await this.prisma.costRateVersion.findUniqueOrThrow({ where: { id: result.id } }),
+      );
+    }
+    const subjectName = await this.subjectNameForWrite(req, caller);
     const { result } = await this.operations.run(
       'COST_RATE_VERSION',
       req.requestId,
-      {
-        kind: req.kind,
-        subjectKey: req.subjectKey,
-        amount: req.amount,
-        effectiveFrom: req.effectiveFrom,
-        reason: req.reason,
-        expectedRevision: req.expectedRevision,
-        actorId: userId,
-      },
+      payload,
       async (tx) => {
         // The counter row is locked until commit: the check below sees every committed revision.
         const revision = await allocateFinanceSerial(tx, 'cost_rate_revision');
@@ -176,7 +211,7 @@ export class CostRatesService {
             revision,
             kind: req.kind,
             subjectKey: req.subjectKey,
-            subjectName: subject.name,
+            subjectName,
             amount: new Prisma.Decimal(req.amount),
             effectiveFrom: dayDate(req.effectiveFrom),
             reason: req.reason,
@@ -192,6 +227,49 @@ export class CostRatesService {
       await this.prisma.costRateVersion.findUniqueOrThrow({ where: { id: result.id } }),
     );
   }
+
+  /**
+   * A new write needs an ACTIVE subject now: a product or a per-piece component of the catalogue
+   * (core contract), a processing step, or a named overhead item (its own key and name).
+   */
+  private async subjectNameForWrite(
+    req: NewCostRateVersionRequest,
+    caller: FinanceCaller,
+  ): Promise<string> {
+    const refuse = () =>
+      domainErrorWithDetails(422, 'COST_SUBJECT_UNKNOWN', 'Unknown or inactive subject', {
+        kind: req.kind,
+        subjectKey: req.subjectKey,
+      });
+    if (req.kind === 'OVERHEAD_MONTH') {
+      if (!overheadKeySchema.safeParse(req.subjectKey).success || !req.subjectName) throw refuse();
+      return req.subjectName;
+    }
+    if (req.subjectName !== null) throw refuse(); // only overhead items are named by the user
+    if (req.kind === 'PROCESSING_PIECE') {
+      const step = PROCESSING_STEPS.find((s) => s === req.subjectKey);
+      if (!step) throw refuse();
+      return PROCESSING_NAMES[step];
+    }
+    const catalogue = await this.core.costSubjects(caller.sessionToken);
+    const subject = costSubjects(catalogue).find(
+      (s) => s.kind === req.kind && s.key === req.subjectKey,
+    );
+    if (!subject || !subject.active) throw refuse();
+    return subject.name;
+  }
+}
+
+/** The named overhead items recorded so far: key → the name of its newest version. */
+function overheadNames(versions: readonly Row[]): Map<string, string> {
+  const out = new Map<string, { name: string; revision: bigint }>();
+  for (const v of versions)
+    if (v.kind === 'OVERHEAD_MONTH') {
+      const known = out.get(v.subjectKey);
+      if (!known || v.revision > known.revision)
+        out.set(v.subjectKey, { name: v.subjectName, revision: v.revision });
+    }
+  return new Map([...out].map(([k, v]) => [k, v.name]));
 }
 
 function version(r: Row): CostRateVersion {

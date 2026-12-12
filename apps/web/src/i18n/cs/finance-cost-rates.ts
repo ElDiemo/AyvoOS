@@ -7,7 +7,7 @@ export const costRatesCs = {
     FILL_LITRE: 'Náplň (za litr) – produkty katalogu',
     COMPONENT_PIECE: 'Komponenty (za kus) – katalog',
     PROCESSING_PIECE: 'Zpracování (za kus)',
-    OVERHEAD_MONTH: 'Režie AYVO (za měsíc, jednou za celou firmu)',
+    OVERHEAD_MONTH: 'Režie AYVO (položky za měsíc, součet jednou za celou firmu)',
   } as Record<string, string>,
   unit: { LITRE: 'za litr', PIECE: 'za kus', MONTH: 'za měsíc' } as Record<string, string>,
   status: {
@@ -30,6 +30,13 @@ export const costRatesCs = {
   save: 'Uložit novou verzi',
   saved: 'Uloženo.',
   overhead: 'Režie se počítá jednou za AYVO a měsíc, nikdy do hotelu ani znovu jako paušál.',
+  overheadTotal: (amount: string, n: number) =>
+    `Režie AYVO celkem: ${amount} za měsíc (${n} položek v platnosti).`,
+  overheadNone: 'Zatím žádná položka režie.',
+  newOverhead: 'Přidat položku režie',
+  overheadName: 'Název položky (např. Nájem, Účetní)',
+  overheadEnd: 'Položku ukončíte novou verzí s částkou 0 od data konce.',
+  overheadNameInvalid: 'Zadejte název položky (písmena nebo číslice).',
   decimalInvalid: 'Zadejte částku ≥ 0 s nejvýše 4 desetinnými místy.',
   errors: {
     COST_SUBJECT_UNKNOWN: 'Položka už není v katalogu aktivní – obnovte stránku.',

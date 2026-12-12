@@ -207,10 +207,12 @@ export class FinanceContractController {
   @Get('catalog/cost-subjects')
   async costSubjects(@CurrentPrincipal() p: Principal): Promise<FinanceCostSubjects> {
     require(p, 'finance:cost_rates_read');
-    const [products, components] = await Promise.all([
+    const [products, components, units] = await Promise.all([
       this.catalog.products(),
       this.catalog.components(),
+      this.catalog.units(),
     ]);
+    const counted = new Set(units.filter((u) => u.dimension === 'COUNT').map((u) => u.code));
     return {
       products: products.map((x) => ({
         code: x.code,
@@ -224,6 +226,7 @@ export class FinanceContractController {
         name: c.name,
         kind: c.kind,
         unit: c.unit.code,
+        perPiece: c.kind !== 'BULK_LIQUID' && counted.has(c.unit.code),
         active: !c.archived,
       })),
     };

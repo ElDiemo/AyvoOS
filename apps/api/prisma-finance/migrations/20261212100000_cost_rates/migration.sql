@@ -39,9 +39,10 @@ CREATE TABLE "finance"."cost_rate_versions" (
   -- The subject keys each kind may name (products and components are checked by the service
   -- against the catalogue contract; the fixed ones here).
   CONSTRAINT "cost_rate_versions_subject_check" CHECK (
-    ("kind" = 'OVERHEAD_MONTH' AND "subject_key" = 'AYVO')
+    -- A named overhead item (rent, accountant …): its own key; AYVO's overhead is their sum.
+    ("kind" = 'OVERHEAD_MONTH' AND "subject_key" ~ '^OH-[A-Z0-9-]{1,40}$')
     OR ("kind" = 'PROCESSING_PIECE' AND "subject_key" IN ('FILLING', 'WASHING', 'LABELLING'))
-    OR ("kind" IN ('FILL_LITRE', 'COMPONENT_PIECE') AND "subject_key" <> 'AYVO')
+    OR ("kind" IN ('FILL_LITRE', 'COMPONENT_PIECE') AND "subject_key" !~ '^OH-')
   )
 );
 CREATE INDEX "cost_rate_versions_lookup_idx"

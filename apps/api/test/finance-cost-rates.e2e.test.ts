@@ -36,6 +36,8 @@ const shiftDay = (day: string, days: number) => {
 describe.skipIf(!hasDatabase)('Finance cost rates', () => {
   let f: FinanceTestApp;
   let product: { code: string; name: string };
+  let pieceComponent = '';
+  let liquidComponent = '';
   const today = pragueDay();
   const core = () => request(f.core.app.getHttpServer());
   const overview = async (): Promise<CostRatesOverview> => {
@@ -70,6 +72,25 @@ describe.skipIf(!hasDatabase)('Finance cost rates', () => {
       });
     expect(made.status, JSON.stringify(made.body)).toBe(201);
     product = made.body as { code: string; name: string };
+    const component = async (kind: string, unitCode: string, code: string) => {
+      const res = await core()
+        .post('/api/admin/catalog/components')
+        .send({
+          requestId: randomUUID(),
+          reason: 'test nákladových sazeb',
+          packageCapacity: null,
+          kind,
+          code,
+          name: `${kind} ${sfx} (fiktivní)`,
+          unitCode,
+          lotTracked: kind === 'BULK_LIQUID',
+          categoryCode: 'SHOWER_GEL',
+        });
+      expect(res.status, JSON.stringify(res.body)).toBe(201);
+      return code;
+    };
+    pieceComponent = await component('PUMP', 'pcs', `PMP-CR-${sfx}`);
+    liquidComponent = await component('BULK_LIQUID', 'ml', `LIQ-CR-${sfx}`);
   });
   afterAll(async () => {
     await f?.close();
@@ -83,8 +104,23 @@ describe.skipIf(!hasDatabase)('Finance cost rates', () => {
     expect(fill.subjectName).toBe(product.name);
     for (const step of ['FILLING', 'WASHING', 'LABELLING'])
       expect(row(o, 'PROCESSING_PIECE', step)?.unit).toBe('PIECE');
-    expect(row(o, 'OVERHEAD_MONTH', 'AYVO')?.unit).toBe('MONTH');
     expect(o.missing).toBe(o.rows.filter((r) => r.status === 'MISSING').length);
+  });
+
+  it('a bulk liquid in ml is never a per-piece rate: only the fill per litre of its product prices it', async () => {
+    const o = await overview();
+    expect(row(o, 'COMPONENT_PIECE', pieceComponent)).toMatchObject({
+      status: 'MISSING',
+      unit: 'PIECE',
+    });
+    expect(row(o, 'COMPONENT_PIECE', liquidComponent)).toBeUndefined();
+    expect(o.rows.filter((r) => r.subjectKey === liquidComponent)).toEqual([]);
+    const refused = await record({
+      kind: 'COMPONENT_PIECE',
+      subjectKey: liquidComponent,
+      amount: '0.01',
+    });
+    expect([refused.status, refused.body.code]).toEqual([422, 'COST_SUBJECT_UNKNOWN']);
   });
 
   it('a rate: exact decimals in CZK, priced from its day; a later day is "upcoming" and changes nothing today', async () => {
@@ -111,11 +147,96 @@ describe.skipIf(!hasDatabase)('Finance cost rates', () => {
     expect(r.current!.amount).toBe('12.3456'); // a future rate never rewrites today
     expect(r.upcoming).toMatchObject({ amount: '13', effectiveFrom: later });
     expect(r.history).toHaveLength(2);
+  });
 
-    // Overhead: once for AYVO, per month.
-    const overhead = await record({ kind: 'OVERHEAD_MONTH', subjectKey: 'AYVO', amount: '100000' });
-    expect(overhead.status, JSON.stringify(overhead.body)).toBe(201);
-    expect(row(await overview(), 'OVERHEAD_MONTH', 'AYVO')!.current!.amount).toBe('100000');
+  it('overhead: named items (rent, accountant) with their own versions, summed once for AYVO; reproducible', async () => {
+    const empty = await overview();
+    expect(empty.overhead).toEqual({ amount: '0', items: 0 });
+    const rent = await record({
+      kind: 'OVERHEAD_MONTH',
+      subjectKey: 'OH-NAJEM',
+      subjectName: 'Nájem',
+      amount: '60000',
+    });
+    expect(rent.status, JSON.stringify(rent.body)).toBe(201);
+    const accountant = await record({
+      kind: 'OVERHEAD_MONTH',
+      subjectKey: 'OH-UCETNI',
+      subjectName: 'Účetní',
+      amount: '15000.50',
+    });
+    expect(accountant.status, JSON.stringify(accountant.body)).toBe(201);
+    let o = await overview();
+    expect(o.overhead).toEqual({ amount: '75000.5', items: 2 });
+    expect(row(o, 'OVERHEAD_MONTH', 'OH-NAJEM')).toMatchObject({
+      subjectName: 'Nájem',
+      unit: 'MONTH',
+      status: 'PRICED',
+    });
+    // A rent change from a later day: today's sum unchanged; the item keeps one row.
+    const later = await record({
+      kind: 'OVERHEAD_MONTH',
+      subjectKey: 'OH-NAJEM',
+      subjectName: 'Nájem',
+      amount: '65000',
+      effectiveFrom: shiftDay(today, 20),
+    });
+    expect(later.status, JSON.stringify(later.body)).toBe(201);
+    o = await overview();
+    expect(o.overhead.amount).toBe('75000.5');
+    expect(o.rows.filter((r) => r.subjectKey === 'OH-NAJEM')).toHaveLength(1);
+    // Refused: a key outside OH-…, an item without a name, a name on a catalogue subject.
+    for (const body of [
+      { kind: 'OVERHEAD_MONTH', subjectKey: 'AYVO', subjectName: 'Režie', amount: '1' },
+      { kind: 'OVERHEAD_MONTH', subjectKey: 'OH-X', amount: '1' },
+      { kind: 'FILL_LITRE', subjectKey: product.code, subjectName: 'jiný název', amount: '1' },
+    ]) {
+      const r = await record(body);
+      expect([r.status, r.body.code], JSON.stringify(body)).toEqual([422, 'COST_SUBJECT_UNKNOWN']);
+    }
+  });
+
+  it('a lost answer: retrying the same request after the product was archived returns the stored version; a new write is refused', async () => {
+    const sfx = randomUUID().slice(0, 6).toUpperCase();
+    const made = await core()
+      .post('/api/admin/catalog/products')
+      .send({
+        requestId: randomUUID(),
+        code: `P-CR-R-${sfx}`,
+        name: `Mýdlo ${sfx} (fiktivní)`,
+        categoryCode: 'HAND_SOAP',
+        nominalQuantity: '330',
+        nominalUnitCode: 'ml',
+        reason: 'test opakování',
+      });
+    expect(made.status, JSON.stringify(made.body)).toBe(201);
+    const code = (made.body as { code: string }).code;
+    const body = {
+      requestId: randomUUID(),
+      kind: 'FILL_LITRE',
+      subjectKey: code,
+      subjectName: null,
+      amount: '9.5',
+      effectiveFrom: today,
+      reason: 'nabídka (fiktivní)',
+      expectedRevision: null,
+    };
+    const first = await f.post(R).send(body); // its answer "lost" by the client
+    expect(first.status, JSON.stringify(first.body)).toBe(201);
+    const archived = await core()
+      .post(`/api/admin/catalog/products/${code}/archive`)
+      .send({ requestId: randomUUID(), reason: 'konec produktu (fiktivní)' });
+    expect(archived.status, JSON.stringify(archived.body)).toBe(200);
+    const retry = await f.post(R).send(body);
+    expect(retry.status, JSON.stringify(retry.body)).toBe(201);
+    expect((retry.body as CostRateVersion).id).toBe((first.body as CostRateVersion).id);
+    // The same request id with another payload: still a conflict, never a second version.
+    const other = await f.post(R).send({ ...body, amount: '9.6' });
+    expect([other.status, other.body.code]).toEqual([409, 'IDEMPOTENCY_CONFLICT']);
+    // A new write for the archived product: refused; the row is kept for the record.
+    const fresh = await record({ kind: 'FILL_LITRE', subjectKey: code, amount: '10' });
+    expect([fresh.status, fresh.body.code]).toEqual([422, 'COST_SUBJECT_UNKNOWN']);
+    expect(row(await overview(), 'FILL_LITRE', code)).toMatchObject({ status: 'INACTIVE' });
   });
 
   it('an earlier day is reproducible: a correction recorded later never changes an answer given before it', async () => {
@@ -149,8 +270,6 @@ describe.skipIf(!hasDatabase)('Finance cost rates', () => {
   it('refuses an unknown subject, a wrong overhead, bad amounts and a stale revision; a replay returns the same version', async () => {
     const unknown = await record({ kind: 'FILL_LITRE', subjectKey: 'P-NOPE', amount: '1' });
     expect([unknown.status, unknown.body.code]).toEqual([422, 'COST_SUBJECT_UNKNOWN']);
-    const overhead = await record({ kind: 'OVERHEAD_MONTH', subjectKey: 'HOTEL', amount: '1' });
-    expect([overhead.status, overhead.body.code]).toEqual([422, 'COST_SUBJECT_UNKNOWN']);
     for (const amount of ['-1', '1.23456', '1,5', 'abc'])
       expect(
         (await record({ kind: 'PROCESSING_PIECE', subjectKey: 'FILLING', amount })).status,
@@ -169,6 +288,7 @@ describe.skipIf(!hasDatabase)('Finance cost rates', () => {
       requestId,
       kind: 'PROCESSING_PIECE',
       subjectKey: 'LABELLING',
+      subjectName: null,
       amount: '0.40',
       effectiveFrom: today,
       reason: 'nabídka (fiktivní)',
@@ -200,7 +320,7 @@ describe.skipIf(!hasDatabase)('Finance cost rates', () => {
           `INSERT INTO finance.cost_rate_versions (revision, kind, subject_key, subject_name, amount, effective_from, reason, recorded_by, recorded_by_name, request_id)
            VALUES (999999, 'OVERHEAD_MONTH', 'HOTEL', 'x', 1, '2026-12-01', 'x', gen_random_uuid(), 'x', gen_random_uuid())`,
         ),
-      ).rejects.toThrow(); // the overhead names AYVO only
+      ).rejects.toThrow(); // an overhead item's key is OH-…
     } finally {
       await owner.$disconnect();
     }
