@@ -12,6 +12,7 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import {
+  type FinanceCostSubjects,
   financeCommissionAttributionsRequestSchema,
   financeHotelLookupSchema,
   financePrincipalRequestSchema,
@@ -56,6 +57,7 @@ import { ENV, type Env } from '../config/env.js';
 import { ServiceAccess } from '../identity/access.decorators.js';
 import { CurrentPrincipal, forbidden, sameOriginRequest } from '../identity/access.guard.js';
 import type { Principal } from '../identity/principal.js';
+import { CatalogService } from '../catalog/catalog.service.js';
 import { HotelAttributionService } from '../commissions/hotel-attribution.service.js';
 import { HotelsService } from '../customers/hotels.service.js';
 import { PortalFencesService } from '../portal-grants/portal-fences.service.js';
@@ -84,6 +86,7 @@ export class FinanceContractController {
     private readonly portalGrants: PortalGrantsService,
     private readonly portalFences: PortalFencesService,
     private readonly attributions: HotelAttributionService,
+    private readonly catalog: CatalogService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -191,6 +194,42 @@ export class FinanceContractController {
   ): Promise<FinanceContractHotel[]> {
     require(p, 'finance:billing_read');
     return this.hotels.financeContractHotels(body.ids);
+  }
+
+  // --- cost rates (ADR 0050) ------------------------------------------------------------------
+
+  /**
+   * The catalogue subjects Finance prices: products (its fill) and components, with names and
+   * whether they are active — never a price (Finance owns the rates). The forwarded user must hold
+   * finance:cost_rates_read (ADMIN only in the first version).
+   */
+  @ServiceAccess('finance')
+  @Get('catalog/cost-subjects')
+  async costSubjects(@CurrentPrincipal() p: Principal): Promise<FinanceCostSubjects> {
+    require(p, 'finance:cost_rates_read');
+    const [products, components, units] = await Promise.all([
+      this.catalog.products(),
+      this.catalog.components(),
+      this.catalog.units(),
+    ]);
+    const counted = new Set(units.filter((u) => u.dimension === 'COUNT').map((u) => u.code));
+    return {
+      products: products.map((x) => ({
+        code: x.code,
+        name: x.name,
+        active: x.status === 'ACTIVE',
+        nominalQuantity: x.nominalQuantity,
+        nominalUnit: x.nominalUnit.code,
+      })),
+      components: components.map((c) => ({
+        code: c.code,
+        name: c.name,
+        kind: c.kind,
+        unit: c.unit.code,
+        perPiece: c.kind !== 'BULK_LIQUID' && counted.has(c.unit.code),
+        active: !c.archived,
+      })),
+    };
   }
 
   // --- sales commissions (doc 069 §4, PR 2a) --------------------------------------------------

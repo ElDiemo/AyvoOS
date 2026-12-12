@@ -1,5 +1,7 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
+  financeCostSubjectsSchema,
+  type FinanceCostSubjects,
   COMMISSION_CONTRACT_BATCH,
   financeCommissionAttributionsSchema,
   financeContractHotelSchema,
@@ -85,6 +87,11 @@ export class CoreClient {
       { ids: unique },
     );
     return new Map(rows.map((r) => [r.id, r]));
+  }
+
+  /** The catalogue subjects Finance prices (ADR 0050): products and components, names only. */
+  costSubjects(sessionToken: string): Promise<FinanceCostSubjects> {
+    return this.json('GET', 'catalog/cost-subjects', sessionToken, financeCostSubjectsSchema);
   }
 
   /** Hotels to bill (doc 040): identity and address only. */
