@@ -75,7 +75,9 @@ function RateRow({ r, day, manage }: { r: CostRateRow; day: string; manage: bool
         : 'bg-stone-100 text-stone-600';
   return (
     <li
-      className="flex flex-col gap-1 py-3"
+      // An anchor for direct links from Výsledek AYVO ("Doplnit": the exact rate to enter).
+      id={`rate-${r.kind}-${r.subjectKey}`}
+      className="flex scroll-mt-24 flex-col gap-1 py-3 target:rounded-md target:bg-amber-50 target:px-2"
       data-testid="cost-rate-row"
       data-subject={r.subjectKey}
     >

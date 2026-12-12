@@ -1,4 +1,5 @@
 import { financeResultSchema, type FinanceResult, type FinanceResultLine } from '@ayvo/types';
+import Link from 'next/link';
 import { financeAmount } from '@/components/finance/finance-format';
 import { FinanceHeader } from '@/components/finance/finance-header';
 import { Card } from '@/components/ui';
@@ -14,11 +15,27 @@ const pragueMonth = () =>
     .format(new Date())
     .slice(0, 7);
 const czk = (v: string | null) => (v === null ? null : financeAmount(v, 'CZK'));
+/** The cost rate a missing line needs (the anchor on Nákladové sazby), or none (no such page). */
+const RATE_KIND: Partial<Record<FinanceResultLine['kind'], string>> = {
+  FILL: 'FILL_LITRE',
+  COMPONENT: 'COMPONENT_PIECE',
+  PROCESSING: 'PROCESSING_PIECE',
+};
+/** Exact 2-decimal strings (the API's totals) added as integer hundredths — never a float. */
+const plus = (a: string, b: string) => {
+  const h = (v: string) => BigInt(v.replace('.', ''));
+  const sum = h(a) + h(b);
+  const neg = sum < 0n;
+  const s = (neg ? -sum : sum).toString().padStart(3, '0');
+  return `${neg ? '-' : ''}${s.slice(0, -2)}.${s.slice(-2)}`;
+};
 
 /**
- * Finance → Výsledek AYVO (ADR 0050 §5): one month, read only. finance:cost_rates_read (ADMIN).
- * Revenue (invoiced), direct costs (rate × measured quantity), contribution, overhead once for the
- * company, operating result and %. A missing amount is shown as missing, never as 0.
+ * Finance → Výsledek AYVO (ADR 0050 §5), read only, finance:cost_rates_read (ADMIN). The same
+ * figures as before, laid out for a decision: the month, three main figures (revenue, costs,
+ * operating result with %), one completeness line, one short "Doplnit" group linking to the exact
+ * missing rate, then the breakdown; TEST invoices under the breakdown. An unknown figure is never
+ * shown as a number — a partial sum is labelled as such.
  */
 export default async function ResultPage({
   searchParams,
@@ -29,119 +46,194 @@ export default async function ResultPage({
   const params = await searchParams;
   const month = params.month && MONTH.test(params.month) ? params.month : pragueMonth();
   const r = await apiGet(`admin/finance/result?month=${month}`, financeResultSchema);
+  const missing = r.lines.filter((l) => l.amount === null);
   return (
     <>
       <FinanceHeader active="result" title={t.title} subtitle={t.subtitle} />
-      <form method="get" className="flex flex-wrap items-end gap-2" data-testid="result-filter">
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-stone-600">{t.month}</span>
-          <input
-            type="month"
-            name="month"
-            defaultValue={month}
-            className="rounded-md border border-stone-300 bg-white px-2 py-1.5"
-          />
-        </label>
-        <button
-          type="submit"
-          className="rounded-md bg-emerald-900 px-3 py-1.5 text-sm font-semibold text-white"
+      <div className="flex flex-col gap-4">
+        <form method="get" className="flex flex-wrap items-end gap-2" data-testid="result-filter">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-stone-600">{t.month}</span>
+            <input
+              type="month"
+              name="month"
+              defaultValue={month}
+              className="rounded-md border border-stone-300 bg-white px-2 py-1.5"
+            />
+          </label>
+          <button
+            type="submit"
+            className="rounded-md bg-emerald-900 px-3 py-1.5 text-sm font-semibold text-white"
+          >
+            {t.show}
+          </button>
+        </form>
+        <MainFigures r={r} />
+        <p
+          className={`text-sm font-medium ${r.complete ? 'text-emerald-900' : 'text-amber-900'}`}
+          data-testid="result-status"
         >
-          {t.show}
-        </button>
-      </form>
-      <div className="flex flex-col gap-1 text-sm" data-testid="result-flags">
-        {r.hasTestInvoices && <p className="text-amber-900">{t.testApart}</p>}
-        <p className={r.complete ? 'text-stone-600' : 'font-medium text-amber-900'}>
-          {r.complete ? t.complete : t.incomplete}
+          {r.complete ? t.status.complete : t.status.incomplete(missing.length)}
         </p>
-        <p className="text-stone-500">{t.plan}</p>
+        {missing.length > 0 && <FillIn lines={missing} />}
+        <Card title={t.breakdown} testId="result-breakdown">
+          {(['REVENUE', 'DIRECT', 'OVERHEAD'] as const).map((g) => {
+            const lines = r.lines.filter((l) => l.group === g);
+            if (lines.length === 0) return null;
+            return (
+              <section key={g} className="mb-4 last:mb-0" data-testid={`result-${g}`}>
+                <h3 className="mb-1 text-xs font-semibold tracking-wide text-stone-500 uppercase">
+                  {t.groups[g]}
+                </h3>
+                <Lines lines={lines} />
+                {g === 'REVENUE' && r.otherCurrencies.length > 0 && (
+                  <p className="mt-1 text-xs text-stone-600">
+                    {t.otherCurrencies}{' '}
+                    {r.otherCurrencies.map((c) => financeAmount(c.amount, c.currency)).join(', ')}
+                  </p>
+                )}
+              </section>
+            );
+          })}
+        </Card>
+        {r.hasTestInvoices && (
+          <section
+            className="rounded-lg border border-dashed border-amber-300 bg-amber-50/60 p-4 text-sm"
+            data-testid="result-TEST_REVENUE"
+          >
+            <p className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="font-semibold text-amber-950">{t.test.title}</span>
+              <span className="font-medium tabular-nums">{czk(r.totals.testRevenue)}</span>
+            </p>
+            <p className="text-xs text-amber-900">{t.test.note}</p>
+          </section>
+        )}
       </div>
-      <Totals r={r} />
-      {(['REVENUE', 'TEST_REVENUE', 'DIRECT', 'OVERHEAD'] as const)
-        .filter((g) => g !== 'TEST_REVENUE' || r.hasTestInvoices)
-        .map((g) => (
-          <Card key={g} title={t.groups[g]} testId={`result-${g}`}>
-            <Lines lines={r.lines.filter((l) => l.group === g)} />
-            {g === 'REVENUE' && r.otherCurrencies.length > 0 && (
-              <p className="mt-2 text-xs text-stone-600">
-                {t.otherCurrencies}{' '}
-                {r.otherCurrencies.map((c) => financeAmount(c.amount, c.currency)).join(', ')}
-              </p>
-            )}
-          </Card>
-        ))}
     </>
   );
 }
 
-function Totals({ r }: { r: FinanceResult }) {
-  const k = t.totals;
-  // An unknown figure (null) is never shown as a number: "Neúplné" — with the partial sum of the
-  // amounts that are known, labelled as partial (review of #246).
-  const rows: [string, string | null, string | null][] = [
-    [k.revenue, czk(r.totals.revenue), null],
-    [k.direct, czk(r.totals.direct), t.partial(czk(r.totals.directAvailable)!)],
-    [k.contribution, czk(r.totals.contribution), null],
-    [k.overhead, czk(r.totals.overhead), null],
-    [k.operatingResult, czk(r.totals.operatingResult), null],
-    [
-      k.operatingPercent,
-      r.totals.operatingPercent === null
-        ? null
-        : `${r.totals.operatingPercent.replace('.', ',')} %`,
-      null,
-    ],
-  ];
+/** Revenue, costs (direct + overhead) and the operating result with its % — three, not six. */
+function MainFigures({ r }: { r: FinanceResult }) {
+  const tot = r.totals;
+  const costs = tot.direct === null ? null : plus(tot.direct, tot.overhead);
+  const costsPartial = plus(tot.directAvailable, tot.overhead);
   return (
-    <dl
-      className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6"
-      data-testid="result-totals"
-    >
-      {rows.map(([label, value, partial]) => (
-        <div
-          key={label}
-          className="rounded-xl border border-stone-200 bg-white p-3"
-          data-testid="result-total"
-          data-unknown={value === null ? 'true' : undefined}
-        >
-          <dt className="text-xs font-medium text-stone-600">{label}</dt>
-          {value !== null ? (
-            <dd className="text-lg font-semibold text-stone-900 tabular-nums">{value}</dd>
-          ) : (
-            <>
-              <dd className="text-sm font-semibold text-amber-900">{t.unknown}</dd>
-              {partial && <dd className="text-xs text-stone-600">{partial}</dd>}
-            </>
-          )}
-        </div>
-      ))}
+    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="result-totals">
+      <Figure label={t.main.revenue} value={czk(tot.revenue)} testId="result-revenue" />
+      <Figure
+        label={t.main.costs}
+        hint={t.costsHint}
+        value={czk(costs)}
+        partial={costs === null ? t.partial(czk(costsPartial)!) : null}
+        testId="result-costs"
+      />
+      <Figure
+        label={t.main.result}
+        value={czk(tot.operatingResult)}
+        extra={tot.operatingPercent === null ? null : t.percent(tot.operatingPercent)}
+        partial={tot.operatingResult === null ? t.resultUnknown : null}
+        testId="result-operating"
+        strong
+      />
     </dl>
   );
 }
 
+function Figure({
+  label,
+  hint,
+  value,
+  extra = null,
+  partial = null,
+  testId,
+  strong = false,
+}: {
+  label: string;
+  hint?: string;
+  value: string | null;
+  extra?: string | null;
+  partial?: string | null;
+  testId: string;
+  strong?: boolean;
+}) {
+  return (
+    <div
+      className={`flex flex-col gap-1 rounded-lg border p-4 ${strong ? 'border-emerald-200 bg-emerald-50/50' : 'border-stone-200 bg-white'}`}
+      data-testid={testId}
+      data-unknown={value === null ? 'true' : undefined}
+    >
+      <dt className="text-xs font-medium text-stone-600">
+        {label}
+        {hint && <span className="font-normal text-stone-500"> · {hint}</span>}
+      </dt>
+      {value !== null ? (
+        <dd className="text-2xl font-semibold text-stone-900 tabular-nums">{value}</dd>
+      ) : (
+        <dd className="text-lg font-semibold text-amber-900">{t.unknown}</dd>
+      )}
+      {extra && <dd className="text-sm text-stone-700">{extra}</dd>}
+      {partial && <dd className="text-xs text-stone-600">{partial}</dd>}
+    </div>
+  );
+}
+
+/** One short list of what is missing: a link to the exact rate, or a plain note (no such page). */
+function FillIn({ lines }: { lines: FinanceResultLine[] }) {
+  return (
+    <section
+      className="rounded-lg border border-amber-200 bg-white p-4"
+      aria-labelledby="result-fill-title"
+      data-testid="result-fill"
+    >
+      <h2 id="result-fill-title" className="mb-2 text-sm font-semibold text-stone-900">
+        {t.fill.title}
+      </h2>
+      <ul className="flex flex-col gap-1 text-sm">
+        {lines.map((l) => {
+          const kind = RATE_KIND[l.kind];
+          return (
+            <li key={`${l.kind}-${l.key}`} data-testid="result-fill-item" data-key={l.key}>
+              {kind ? (
+                <Link
+                  href={`/finance/settings/cost-rates#rate-${kind}-${l.key}`}
+                  className="font-medium text-emerald-900 underline-offset-2 hover:underline"
+                >
+                  {t.fill.rate(l.label)}
+                </Link>
+              ) : (
+                <span className="text-stone-700">{t.fill.transport}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function Lines({ lines }: { lines: FinanceResultLine[] }) {
-  if (lines.length === 0) return <p className="text-sm text-stone-500">{t.none}</p>;
   return (
     <ul className="divide-y divide-stone-100 text-sm">
       {lines.map((l) => (
         <li
           key={`${l.kind}-${l.key}`}
-          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2"
+          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-1.5"
           data-testid="result-line"
           data-key={l.key}
         >
           <span className="min-w-0">
-            <span className="font-medium text-stone-900">{l.label}</span>{' '}
+            <span className="text-stone-900">{l.label}</span>{' '}
             <span className="text-xs text-stone-500">
               {l.quantity !== null && `${l.quantity.replace('.', ',')} ${l.unit} · `}
-              {t.origin[l.origin]}
+              {l.status === 'NOT_AVAILABLE' ? null : t.origin[l.origin]}
             </span>
           </span>
           {l.amount !== null ? (
-            <span className="tabular-nums font-medium">{czk(l.amount)}</span>
+            <span className="tabular-nums">{czk(l.amount)}</span>
           ) : (
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
-              {t.status[l.status]}
+              {t.lineStatus[l.status]}
             </span>
           )}
         </li>
