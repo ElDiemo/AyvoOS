@@ -12,6 +12,7 @@ import {
   useFocusFirstError,
 } from '@/components/catalog/form-kit';
 import { orderErrorText } from '@/components/dispatch/order-errors';
+import { CountryCombobox } from '@/components/country-combobox';
 import { buttonClass, Card } from '@/components/ui';
 import { hotelsCs } from '@/i18n/cs/hotels';
 import { apiSend } from '@/lib/client-api';
@@ -75,13 +76,8 @@ export function HotelForm({ sites }: { sites: FulfillmentSiteOption[] }) {
         name={name}
         type={opts.type ?? 'text'}
         value={v[name]}
-        maxLength={name === 'countryCode' ? 2 : 200}
-        onChange={(e) =>
-          setV({
-            ...v,
-            [name]: name === 'countryCode' ? e.target.value.toUpperCase() : e.target.value,
-          })
-        }
+        maxLength={200}
+        onChange={(e) => setV({ ...v, [name]: e.target.value })}
         aria-invalid={!!errors[name]}
         aria-describedby={describedBy(`${id}-${name}`, !!opts.help, !!errors[name])}
         className={fieldClass(!!errors[name])}
@@ -127,7 +123,28 @@ export function HotelForm({ sites }: { sites: FulfillmentSiteOption[] }) {
           {input('addressLine2', t.addressLine2)}
           {input('postalCode', t.postalCode)}
           {input('city', t.city)}
-          {input('countryCode', t.country, { help: t.countryHelp })}
+          <FormField
+            id={`${id}-countryCode`}
+            label={t.country}
+            help={t.countryHelp}
+            error={errors.countryCode}
+          >
+            {/* Only the country changes: the site, contact and everything else stay as entered. */}
+            <CountryCombobox
+              id={`${id}-countryCode`}
+              name="countryCode"
+              value={v.countryCode}
+              onChange={(code) => setV((prev) => ({ ...prev, countryCode: code }))}
+              invalid={!!errors.countryCode}
+              describedBy={describedBy(`${id}-countryCode`, true, !!errors.countryCode)}
+              className={fieldClass(!!errors.countryCode)}
+              texts={{
+                legacy: t.countryLegacy,
+                noMatch: t.countryNoMatch,
+                placeholder: t.countryPlaceholder,
+              }}
+            />
+          </FormField>
           {input('contactName', t.contactName)}
           {input('contactPhone', t.contactPhone, { type: 'tel' })}
           {input('contactEmail', t.contactEmail, { type: 'email' })}
