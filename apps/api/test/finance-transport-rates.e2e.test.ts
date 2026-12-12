@@ -312,6 +312,44 @@ describe.skipIf(!hasDatabase)('Finance transport rates (synthetic)', () => {
     });
   });
 
+  it('a volumetric rule needs the whole pallet: a missing height is refused by the server and by the database', async () => {
+    const pallet = (height: number | null) =>
+      line({
+        service: `PPL Pallet objem ${height ?? 'bez výšky'}`,
+        countryCode: 'SE',
+        model: 'PALLET_BAND',
+        palletUnit: 'PER_PALLET',
+        version: { ...swedishPalletVersion, volumetricKgPerM3: '250', palletHeightMm: height },
+      });
+    const refused = await f.post(R).send(pallet(null));
+    expect([refused.status, refused.body.code]).toEqual([422, 'TRANSPORT_RATE_INVALID']);
+    const ok = await create(pallet(1600));
+    // 25 crates: 1.2 × 0.8 × 1.6 m × 250 = 384 → 390 (step) per pallet, all in band 2.
+    expect(await quote({ rateCode: ok.code, crates: 25, productCode: product })).toMatchObject({
+      status: 'OK',
+      chargeableKg: '1170',
+      base: '10200.00',
+    });
+    const owner = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: financeOwnerDatabaseUrl! }),
+    });
+    try {
+      const rate = await f.prisma.transportRate.findUniqueOrThrow({ where: { code: ok.code } });
+      // The owner role bypasses the service: the CHECK still refuses a volumetric rule without a height.
+      await expect(
+        owner.$executeRawUnsafe(
+          `INSERT INTO finance.transport_rate_versions
+             (revision, rate_id, effective_from, source, volumetric_kg_per_m3,
+              pallet_length_mm, pallet_width_mm, reason, recorded_by, recorded_by_name, request_id)
+           VALUES (999999, '${rate.id}', '2027-01-01', 'TEST', 250,
+                   1200, 800, 'x', gen_random_uuid(), 'x', gen_random_uuid())`,
+        ),
+      ).rejects.toThrow(/volumetric_dims/);
+    } finally {
+      await owner.$disconnect();
+    }
+  });
+
   it('two new versions from the same revision at once: exactly one is recorded, the other CONCURRENT_CHANGE', async () => {
     const own = await create(
       line({ service: 'PPL souběh', version: version({ cratePrice: '100' }) }),

@@ -69,7 +69,12 @@ CREATE TABLE "finance"."transport_rate_versions" (
   "recorded_at" timestamptz(3) NOT NULL DEFAULT clock_timestamp(),
   "recorded_by" uuid NOT NULL,
   "recorded_by_name" text NOT NULL,
-  "request_id" uuid NOT NULL UNIQUE
+  "request_id" uuid NOT NULL UNIQUE,
+  -- A volumetric rule needs the tariff's whole pallet: never a volumetric weight from part of it.
+  CONSTRAINT "transport_rate_versions_volumetric_dims_check" CHECK (
+    "volumetric_kg_per_m3" IS NULL OR "volumetric_kg_per_m3" = 0
+    OR ("pallet_length_mm" IS NOT NULL AND "pallet_width_mm" IS NOT NULL AND "pallet_height_mm" IS NOT NULL)
+  )
 );
 CREATE INDEX "transport_rate_versions_lookup_idx"
   ON "finance"."transport_rate_versions" ("rate_id", "effective_from", "revision");

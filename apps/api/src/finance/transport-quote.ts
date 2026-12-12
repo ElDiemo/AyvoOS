@@ -85,6 +85,13 @@ export function quoteTransport(input: QuoteInput): TransportQuote {
   const confirmed = input.confirmedChargeableKg === null ? null : D(input.confirmedChargeableKg);
   if (!confirmed && !physical) return { ...withUnits, status: 'MISSING_WEIGHT' };
 
+  // A volumetric rule without the whole pallet (length, width, height) is an incomplete tariff:
+  // never priced by the rule (no silent fall-back to the physical weight); a confirmed kg is the
+  // separate explicit path.
+  const volumetric = v.volumetricKgPerM3 !== null && !D(v.volumetricKgPerM3).isZero();
+  const wholePallet = Boolean(v.palletLengthMm && v.palletWidthMm && v.palletHeightMm);
+  if (volumetric && !wholePallet && !confirmed) return { ...withUnits, status: 'MISSING_RATE' };
+
   const m3 =
     v.palletLengthMm && v.palletWidthMm && v.palletHeightMm
       ? D(v.palletLengthMm).times(v.palletWidthMm).times(v.palletHeightMm).div(1e9)

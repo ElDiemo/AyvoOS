@@ -76,6 +76,9 @@ export const transportRatesCs = {
     min: 'Minimum účtovaných kg (nepovinné)',
     step: 'Zaokrouhlení nahoru po kg (nepovinné)',
     ruleScope: 'Pravidla účtovaných kg platí',
+    dimsRequired:
+      'Objemová hmotnost potřebuje celou paletu: vyplňte délku, šířku i výšku (nebo koeficient smažte).',
+    dimRequired: 'Povinné při objemové hmotnosti.',
     ruleScopeNone: '— (u ceny za paletu za každou paletu)',
     bands: 'Pásma účtovaných kg',
     bandFrom: 'Od kg',

@@ -241,6 +241,52 @@ describe('transport quote (synthetic rates)', () => {
     });
   });
 
+  it('volumetric rule: the whole pallet gives 384 kg from 150 physical; a missing height is never priced by the rule', () => {
+    const v = (height: number | null) =>
+      version({
+        cratesPerPallet: 10,
+        palletTareKg: '25',
+        palletLengthMm: 1200,
+        palletWidthMm: 800,
+        palletHeightMm: height,
+        volumetricKgPerM3: '250',
+        bands: [{ fromKg: '0', toKg: '500', price: '1000' }],
+      });
+    // 10 × 12.5 kg + 25 kg = 150 kg physical; 1.2 × 0.8 × 1.6 m = 1.536 m³ × 250 = 384 kg.
+    const whole = q({
+      rate: pallet('PER_PALLET'),
+      crates: 10,
+      crateGrossG: '12500',
+      version: v(1600),
+    });
+    expect(whole).toMatchObject({
+      status: 'OK',
+      physicalKg: '150',
+      chargeableKg: '384',
+      base: '1000.00',
+    });
+    const noHeight = q({
+      rate: pallet('PER_PALLET'),
+      crates: 10,
+      crateGrossG: '12500',
+      version: v(null),
+    });
+    expect(noHeight).toMatchObject({ status: 'MISSING_RATE', chargeableKg: null, total: null });
+    // A confirmed chargeable kg stays the separate explicit path.
+    const confirmed = q({
+      rate: pallet('PER_PALLET'),
+      crates: 10,
+      crateGrossG: '12500',
+      version: v(null),
+      confirmedChargeableKg: '384',
+    });
+    expect(confirmed).toMatchObject({
+      status: 'OK',
+      chargeableBasis: 'CONFIRMED',
+      base: '1000.00',
+    });
+  });
+
   it('missing rate, weight or band: a status, never a price of 0', () => {
     expect(q({ version: null })).toMatchObject({ status: 'MISSING_RATE', total: null });
     const noWeight = q({

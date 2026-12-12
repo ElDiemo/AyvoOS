@@ -147,6 +147,26 @@ test('Dopravní sazby: entering a crate line and a pallet line by the form, then
   await expect(pallet).toContainText('Kapacita: 12 beden na paletu');
   await expect(pallet).toContainText('0–300 kg: 2 500,00 CZK');
 
+  // A volumetric rule without the height: the field is marked and nothing is sent.
+  await page.goto('/finance/settings/transport-rates');
+  await box.getByText('Přidat dopravní sazbu').click();
+  await form.getByLabel('Služba (např. PPL Parcel CZ Business)').fill('E2E objem bez výšky');
+  await form.getByLabel('Provozovna (kód, např. CZ-PREROV-01)').fill('CZ-PREROV-01');
+  await form.getByRole('combobox', { name: /^Cena/ }).selectOption('PALLET_BAND');
+  await form.getByLabel('Beden na paletu (doložená kapacita)').fill('12');
+  await form.getByLabel('Délka palety (mm)').fill('1200');
+  await form.getByLabel('Šířka palety (mm)').fill('800');
+  await form.getByLabel('Objemová hmotnost (kg/m³, nepovinné)').fill('250');
+  await expect(form.getByLabel('Výška palety (mm)')).toHaveAttribute('aria-invalid', 'true');
+  await form.getByTestId('transport-band-row').first().getByLabel('Do kg').fill('300');
+  await form.getByTestId('transport-band-row').first().getByLabel('Cena (CZK bez DPH)').fill('1');
+  await form.getByLabel('Důvod (zdroj ceny)').fill('chyba');
+  await form.getByRole('button', { name: 'Uložit dopravní sazbu' }).click();
+  await expect(form.getByRole('alert')).toContainText('celou paletu');
+  await expect(
+    page.getByTestId('transport-rate').filter({ hasText: 'E2E objem bez výšky' }),
+  ).toHaveCount(0);
+
   // A wrong number is refused in the form, nothing sent.
   await page.goto('/finance/settings/transport-rates');
   await box.getByText('Přidat dopravní sazbu').click();

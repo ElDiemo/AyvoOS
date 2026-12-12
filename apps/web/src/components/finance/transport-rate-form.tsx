@@ -68,6 +68,16 @@ const emptyVersion = (today: string): VersionState => ({
  * The version fields as the API takes them — exact decimals (comma or dot), never a float; an
  * empty optional field is null; a wrong number refuses the form (the message names the field).
  */
+/** A volumetric rule needs the whole pallet: the dimension fields still empty (marked in the form). */
+function missingDims(v: VersionState): ('palletLengthMm' | 'palletWidthMm' | 'palletHeightMm')[] {
+  const volumetric =
+    v.volumetricKgPerM3.trim() !== '' && !/^0+([.,]0*)?$/.test(v.volumetricKgPerM3.trim());
+  if (!volumetric) return [];
+  return (['palletLengthMm', 'palletWidthMm', 'palletHeightMm'] as const).filter(
+    (k) => !v[k].trim(),
+  );
+}
+
 function toInput(model: Model, v: VersionState): TransportRateVersionInput | string {
   const dec = (s: string, places: number, name: string) => {
     if (!s.trim()) return null;
@@ -80,6 +90,7 @@ function toInput(model: Model, v: VersionState): TransportRateVersionInput | str
     if (!/^\d+$/.test(s.trim())) throw new Error(t.form.invalid(name));
     return Number(s.trim());
   };
+  if (model === 'PALLET_BAND' && missingDims(v).length > 0) return t.form.dimsRequired;
   try {
     const pallet = model === 'PALLET_BAND';
     return {
@@ -167,19 +178,25 @@ function VersionFields({
   set: (next: VersionState) => void;
 }) {
   const id = useId();
-  const input = (key: keyof VersionState, text: string, type = 'text') => (
-    <label className={label} htmlFor={`${id}-${key}`}>
-      {text}
-      <input
-        id={`${id}-${key}`}
-        type={type}
-        inputMode={type === 'text' ? 'decimal' : undefined}
-        value={v[key] as string}
-        onChange={(e) => set({ ...v, [key]: e.target.value })}
-        className={field}
-      />
-    </label>
-  );
+  const missing = model === 'PALLET_BAND' ? missingDims(v) : [];
+  const input = (key: keyof VersionState, text: string, type = 'text') => {
+    const invalid = (missing as string[]).includes(key);
+    return (
+      <label className={label} htmlFor={`${id}-${key}`}>
+        {text}
+        <input
+          id={`${id}-${key}`}
+          type={type}
+          inputMode={type === 'text' ? 'decimal' : undefined}
+          value={v[key] as string}
+          onChange={(e) => set({ ...v, [key]: e.target.value })}
+          aria-invalid={invalid || undefined}
+          className={`${field} ${invalid ? 'border-red-500' : ''}`}
+        />
+        {invalid && <span className="font-normal text-red-700">{t.form.dimRequired}</span>}
+      </label>
+    );
+  };
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

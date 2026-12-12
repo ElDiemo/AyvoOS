@@ -40,6 +40,12 @@ function checkVersion(model: string, palletUnit: string | null, v: TransportRate
   if (v.cratePrice !== null) throw invalid('A pallet rate has no price per crate');
   if (v.cratesPerPallet === null) throw invalid('The documented crates per pallet are required');
   if (v.bands.length === 0) throw invalid('At least one chargeable-kg band is required');
+  if (
+    v.volumetricKgPerM3 !== null &&
+    !D(v.volumetricKgPerM3).isZero() &&
+    (v.palletLengthMm === null || v.palletWidthMm === null || v.palletHeightMm === null)
+  )
+    throw invalid('A volumetric rule needs the pallet length, width and height');
   const rules = Boolean(v.volumetricKgPerM3 || v.minChargeableKg || v.chargeableStepKg);
   if (palletUnit === 'PER_SHIPMENT' && rules && v.chargeableRuleScope === null)
     throw invalid('A price per shipment with chargeable-kg rules must say where they apply');
