@@ -125,6 +125,8 @@ export const hotelsCs = {
     submit: 'Založit hotel',
     required: 'Vyplňte prosím.',
     countryInvalid: 'Vyberte zemi ze seznamu.',
+    countryPending:
+      'Napsaná země není vybraná – vyberte ji ze seznamu, nebo stiskněte Escape pro návrat k předchozí.',
     phoneInvalid: 'Zadejte telefonní číslo.',
     emailInvalid: 'Zadejte platný e-mail.',
     noSites: 'Žádná aktivní provozovna se skladem – hotel teď nelze založit.',

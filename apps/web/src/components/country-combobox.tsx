@@ -9,6 +9,11 @@ import { countryByCode, countryLabel, searchCountries } from '@/lib/country-sear
  * Escape to go back. The value is always the stored ISO 3166-1 alpha-2 code; only a choice from
  * the list (or an exact code typed by hand) changes it. A legacy stored value outside the list
  * is shown as it is and kept until the user chooses another country.
+ *
+ * Typed text that is not resolved to a country is PENDING (`onPendingChange(true)`): it stays in
+ * the field, Enter never submits the form with it, and leaving the field keeps it (never silently
+ * falls back to the previous country) — the form refuses to submit until it is chosen, cleared or
+ * abandoned with Escape (review of #244).
  */
 export function CountryCombobox({
   id,
@@ -19,6 +24,7 @@ export function CountryCombobox({
   describedBy,
   className,
   texts,
+  onPendingChange,
 }: {
   id: string;
   name: string;
@@ -28,6 +34,8 @@ export function CountryCombobox({
   describedBy?: string;
   className: string;
   texts: { legacy: (code: string) => string; noMatch: string; placeholder: string };
+  /** True while typed text is not yet a chosen country (the form must not submit then). */
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
@@ -49,14 +57,14 @@ export function CountryCombobox({
       ?.scrollIntoView({ block: 'nearest' });
   });
 
+  function settle() {
+    setEditing(false);
+    setOpen(false);
+    onPendingChange?.(false);
+  }
   function choose(code: string) {
     if (code !== value) onChange(code);
-    setEditing(false);
-    setOpen(false);
-  }
-  function restore() {
-    setEditing(false);
-    setOpen(false);
+    settle();
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -74,11 +82,17 @@ export function CountryCombobox({
       if (open && options[active]) {
         e.preventDefault(); // choosing a country never submits the form
         choose(options[active]!.code);
+      } else if (editing) {
+        // Typed text without a choice: never submit the form with the previous country.
+        e.preventDefault();
+        const exact = countryByCode(text);
+        if (exact) choose(exact.code);
+        else setOpen(true);
       }
     } else if (e.key === 'Escape') {
       if (open || editing) {
         e.preventDefault();
-        restore();
+        settle(); // back to the chosen country, value unchanged
       }
     } else if (e.key === 'Home' && open) {
       e.preventDefault();
@@ -90,14 +104,16 @@ export function CountryCombobox({
   }
 
   function onBlur() {
-    if (!editing) return setOpen(false);
-    // An exact ISO code typed by hand ("cz") is a choice; anything else goes back to the value.
+    setOpen(false);
+    if (!editing) return;
+    // An exact ISO code typed by hand ("cz") is a choice; an emptied field clears the value;
+    // anything else stays PENDING in the field (never silently back to the previous country).
     const exact = countryByCode(text);
     if (exact) choose(exact.code);
-    else if (!text.trim() && value) {
-      onChange('');
-      restore();
-    } else restore();
+    else if (!text.trim()) {
+      if (value) onChange('');
+      settle();
+    }
   }
 
   return (
@@ -122,6 +138,7 @@ export function CountryCombobox({
           setEditing(true);
           setOpen(true);
           setActive(0);
+          onPendingChange?.(true);
         }}
         onFocus={(e) => e.currentTarget.select()}
         onClick={() => setOpen(true)}
@@ -130,6 +147,7 @@ export function CountryCombobox({
         className={className}
         data-testid="country-combobox"
         data-value={value}
+        data-pending={editing ? 'true' : undefined}
       />
       <ul
         ref={listRef}

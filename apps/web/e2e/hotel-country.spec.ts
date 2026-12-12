@@ -141,3 +141,49 @@ test('an exact ISO code typed by hand is accepted on leaving the field ("cz" →
   await expect(country).toHaveAttribute('data-value', 'CZ');
   await expect(country).toHaveValue('Česko (CZ)');
 });
+
+test('a filled form with CZ chosen and unresolved typed text: neither Enter nor the button submits the old CZ', async ({
+  page,
+}) => {
+  const form = await openForm(page);
+  await fillRest(form, 'Hotel Nedokončená země (E2E)');
+  const country = form.getByRole('combobox', { name: 'Země' });
+  await country.click();
+  await page.keyboard.type('Česko');
+  await page.keyboard.press('Enter');
+  await expect(country).toHaveAttribute('data-value', 'CZ');
+  let posts = 0;
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().endsWith('/api/admin/hotels')) posts++;
+  });
+
+  // Typed text without a match, then Enter: no submit, the text stays pending.
+  await country.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('xyzzy');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/hotels\/new$/);
+  await expect(country).toHaveAttribute('data-pending', 'true');
+  await expect(country).toHaveValue('xyzzy');
+
+  // The button: leaving the field keeps the text (never back to CZ silently); the form refuses.
+  await form.getByRole('button', { name: 'Založit hotel' }).click();
+  await expect(page).toHaveURL(/\/hotels\/new$/);
+  await expect(page.getByTestId('form-errors')).toBeVisible();
+  await expect(form).toContainText('Napsaná země není vybraná'); // at the field
+  await expect(country).toHaveAttribute('aria-invalid', 'true');
+  await expect(country).toHaveValue('xyzzy');
+  expect(posts).toBe(0);
+
+  // Escape returns to CZ; then the form submits with CZ.
+  await country.focus();
+  await page.keyboard.press('Escape');
+  await expect(country).toHaveValue('Česko (CZ)');
+  await expect(country).not.toHaveAttribute('data-pending', 'true');
+  const posted = page.waitForRequest(
+    (r) => r.method() === 'POST' && r.url().endsWith('/api/admin/hotels'),
+  );
+  await form.getByRole('button', { name: 'Založit hotel' }).click();
+  expect((await posted).postDataJSON().countryCode).toBe('CZ');
+  await expect(page).toHaveURL(/\/hotels\/HT-\d{6}$/);
+});

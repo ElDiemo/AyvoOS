@@ -44,12 +44,15 @@ export function HotelForm({ sites }: { sites: FulfillmentSiteOption[] }) {
   const [errors, setErrors] = useState<Partial<Record<FieldName, string | null>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const { busy, run } = useAttempt();
+  /** Typed country text not yet chosen from the list: the form must not submit (review of #244). */
+  const countryPending = useRef(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const next: Partial<Record<FieldName, string | null>> = {};
     for (const f of FIELDS) if (f !== 'addressLine2' && !v[f].trim()) next[f] = t.required;
-    if (v.countryCode && !/^[A-Z]{2}$/.test(v.countryCode.trim()))
+    if (countryPending.current) next.countryCode = t.countryPending;
+    else if (v.countryCode && !/^[A-Z]{2}$/.test(v.countryCode.trim()))
       next.countryCode = t.countryInvalid;
     if (v.contactPhone && !/^\+?[0-9 ()/-]{6,30}$/.test(v.contactPhone.trim()))
       next.contactPhone = t.phoneInvalid;
@@ -135,6 +138,9 @@ export function HotelForm({ sites }: { sites: FulfillmentSiteOption[] }) {
               name="countryCode"
               value={v.countryCode}
               onChange={(code) => setV((prev) => ({ ...prev, countryCode: code }))}
+              onPendingChange={(pending) => {
+                countryPending.current = pending;
+              }}
               invalid={!!errors.countryCode}
               describedBy={describedBy(`${id}-countryCode`, true, !!errors.countryCode)}
               className={fieldClass(!!errors.countryCode)}
