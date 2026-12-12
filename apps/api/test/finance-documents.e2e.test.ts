@@ -546,6 +546,8 @@ describe.skipIf(!hasDatabase)('finance received documents (Finance unit)', () =>
         { roleCode: 'ADMIN', permissionCode: 'finance:billing_manage' },
         { roleCode: 'ADMIN', permissionCode: 'finance:billing_read' },
         { roleCode: 'ADMIN', permissionCode: 'finance:commissions_manage' },
+        { roleCode: 'ADMIN', permissionCode: 'finance:cost_rates_manage' },
+        { roleCode: 'ADMIN', permissionCode: 'finance:cost_rates_read' },
         { roleCode: 'ADMIN', permissionCode: 'finance:documents_manage' },
         { roleCode: 'ADMIN', permissionCode: 'finance:documents_read' },
         { roleCode: 'ADMIN', permissionCode: 'finance:exports_manage' },
