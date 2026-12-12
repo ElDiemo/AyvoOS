@@ -16,6 +16,7 @@ const version = (o: Partial<TransportRateVersion> = {}): TransportRateVersion =>
   palletHeightMm: null,
   stackable: null,
   volumetricKgPerM3: null,
+  chargeableRuleScope: null,
   minChargeableKg: null,
   chargeableStepKg: null,
   bands: [],
@@ -119,9 +120,111 @@ describe('transport quote (synthetic rates)', () => {
     expect(r).toMatchObject({ base: '10200.00', total: '12036.00' });
   });
 
-  it('per shipment: one band price for the total chargeable kg, once', () => {
-    const r = q({ rate: pallet('PER_SHIPMENT'), crates: 25, version: swedishPallet() });
+  it('per shipment: one band price for the total chargeable kg, once (rules once per shipment)', () => {
+    const r = q({
+      rate: pallet('PER_SHIPMENT'),
+      crates: 25,
+      version: swedishPallet({ chargeableRuleScope: 'PER_SHIPMENT' }),
+    });
     expect(r).toMatchObject({ units: 3, chargeableKg: '460', base: '3400.00' });
+  });
+
+  it('per shipment, a minimum PER PALLET vs PER SHIPMENT: two pallets of 150 kg, minimum 250 kg', () => {
+    const v = (scope: 'PER_PALLET' | 'PER_SHIPMENT' | null) =>
+      version({
+        cratesPerPallet: 10,
+        palletTareKg: '25',
+        minChargeableKg: '250',
+        chargeableRuleScope: scope,
+        bands: [
+          { fromKg: '0', toKg: '400', price: '1000' },
+          { fromKg: '400.001', toKg: '1000', price: '1800' },
+        ],
+      });
+    // 10 crates × 12.5 kg + 25 kg tare = 150 kg per pallet, two pallets.
+    const at = (scope: 'PER_PALLET' | 'PER_SHIPMENT' | null) =>
+      q({ rate: pallet('PER_SHIPMENT'), crates: 20, crateGrossG: '12500', version: v(scope) });
+    expect(at('PER_PALLET')).toMatchObject({
+      physicalKg: '300',
+      chargeableKg: '500',
+      base: '1800.00',
+    });
+    expect(at('PER_SHIPMENT')).toMatchObject({
+      physicalKg: '300',
+      chargeableKg: '300',
+      base: '1000.00',
+    });
+    // A rule whose scope the tariff does not state: only a confirmed kg prices it.
+    expect(at(null)).toMatchObject({ status: 'MISSING_WEIGHT', total: null });
+    expect(
+      q({
+        rate: pallet('PER_SHIPMENT'),
+        crates: 20,
+        crateGrossG: '12500',
+        version: v(null),
+        confirmedChargeableKg: '520',
+      }),
+    ).toMatchObject({ status: 'OK', chargeableBasis: 'CONFIRMED', base: '1800.00' });
+  });
+
+  it('stacking is informational: the documented crates per pallet carry the capacity, the price is the same', () => {
+    const a = q({
+      rate: pallet('PER_PALLET'),
+      crates: 25,
+      version: swedishPallet({ stackable: true }),
+    });
+    const b = q({
+      rate: pallet('PER_PALLET'),
+      crates: 25,
+      version: swedishPallet({ stackable: false }),
+    });
+    expect(a.total).toBe(b.total);
+    expect(a.units).toBe(3);
+  });
+
+  it('a return never uses the full packed crate: MISSING_WEIGHT unless a chargeable kg is confirmed', () => {
+    const back = { ...pallet('PER_PALLET'), direction: 'RETURN' as const };
+    expect(q({ rate: back, crates: 25, version: swedishPallet() })).toMatchObject({
+      status: 'MISSING_WEIGHT',
+      physicalKg: null,
+    });
+    expect(
+      q({ rate: back, crates: 25, version: swedishPallet(), confirmedChargeableKg: '200' }),
+    ).toMatchObject({ status: 'OK', physicalKg: null, base: '7500.00' });
+    // By crate the return needs no weight; the physical weight stays unknown.
+    expect(
+      q({
+        rate: perCrate('TR-000002', 'RETURN'),
+        crates: 2,
+        version: version({ cratePrice: '149' }),
+      }),
+    ).toMatchObject({ status: 'OK', physicalKg: null, total: '298.00' });
+  });
+
+  it('an unknown pallet tare is unknown, never 0; an explicit 0 is a real zero', () => {
+    const noTare = q({
+      rate: pallet('PER_PALLET'),
+      crates: 12,
+      version: swedishPallet({ palletTareKg: null }),
+    });
+    expect(noTare).toMatchObject({ status: 'MISSING_WEIGHT', physicalKg: null });
+    const confirmed = q({
+      rate: pallet('PER_PALLET'),
+      crates: 12,
+      version: swedishPallet({ palletTareKg: null }),
+      confirmedChargeableKg: '200',
+    });
+    expect(confirmed).toMatchObject({
+      status: 'OK',
+      physicalKg: null,
+      chargeableBasis: 'CONFIRMED',
+    });
+    const zero = q({
+      rate: pallet('PER_PALLET'),
+      crates: 12,
+      version: swedishPallet({ palletTareKg: '0' }),
+    });
+    expect(zero.physicalKg).toBe('182.4'); // 12 × 15.2, no tare
   });
 
   it('a confirmed chargeable kg from the carrier replaces the rule and is labelled CONFIRMED', () => {

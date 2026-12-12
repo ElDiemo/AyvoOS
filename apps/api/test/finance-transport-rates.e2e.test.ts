@@ -258,6 +258,77 @@ describe.skipIf(!hasDatabase)('Finance transport rates (synthetic)', () => {
     expect([stale.status, stale.body.code]).toEqual([409, 'CONCURRENT_CHANGE']);
   });
 
+  it('a return never uses W1 full crates: MISSING_WEIGHT without a documented weight; a confirmed kg prices it', async () => {
+    const back = await create(
+      line({
+        service: 'PPL Connect Pallet SE (svoz)',
+        countryCode: 'SE',
+        direction: 'RETURN',
+        model: 'PALLET_BAND',
+        palletUnit: 'PER_PALLET',
+        version: swedishPalletVersion,
+      }),
+    );
+    expect(await quote({ rateCode: back.code, crates: 25, productCode: product })).toMatchObject({
+      status: 'MISSING_WEIGHT',
+      crateGrossG: null,
+      physicalKg: null,
+      total: null,
+    });
+    expect(
+      await quote({
+        rateCode: back.code,
+        crates: 25,
+        productCode: product,
+        confirmedChargeableKg: '200',
+      }),
+    ).toMatchObject({ status: 'OK', chargeableBasis: 'CONFIRMED', physicalKg: null });
+    // By crate: priced without a weight, the physical weight unknown.
+    expect(await quote({ rateCode: rates.czBack, crates: 2, productCode: product })).toMatchObject({
+      status: 'OK',
+      physicalKg: null,
+      total: '298.00',
+    });
+  });
+
+  it('a price per shipment with chargeable-kg rules must state where they apply', async () => {
+    const shipment = (scope: string | null) =>
+      line({
+        service: `PPL Pallet SE zásilka ${scope ?? 'bez rozsahu'}`,
+        countryCode: 'SE',
+        model: 'PALLET_BAND',
+        palletUnit: 'PER_SHIPMENT',
+        version: { ...swedishPalletVersion, chargeableRuleScope: scope },
+      });
+    const refused = await f.post(R).send(shipment(null));
+    expect([refused.status, refused.body.code]).toEqual([422, 'TRANSPORT_RATE_INVALID']);
+    const ok = await create(shipment('PER_PALLET'));
+    expect(ok.current?.chargeableRuleScope).toBe('PER_PALLET');
+    // 25 crates: per pallet 210, 210, 100 (minimum) = 520 → band 2 → 3 400 once, + 18 %
+    expect(await quote({ rateCode: ok.code, crates: 25, productCode: product })).toMatchObject({
+      chargeableKg: '520',
+      base: '3400.00',
+      total: '4012.00',
+    });
+  });
+
+  it('two new versions from the same revision at once: exactly one is recorded, the other CONCURRENT_CHANGE', async () => {
+    const own = await create(
+      line({ service: 'PPL souběh', version: version({ cratePrice: '100' }) }),
+    );
+    const send = (price: string) =>
+      f.post(`${R}/${own.code}/versions`).send({
+        requestId: randomUUID(),
+        expectedRevision: own.history[0]!.revision,
+        version: version({ cratePrice: price, effectiveFrom: shift(5) }),
+      });
+    const results = await Promise.all([send('110'), send('120')]);
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(results.find((r) => r.status === 409)!.body.code).toBe('CONCURRENT_CHANGE');
+    const after = ((await f.get(R)).body as TransportRate[]).find((x) => x.code === own.code)!;
+    expect(after.history).toHaveLength(2);
+  });
+
   it('refuses inconsistent lines: a per-crate rate without its price, a pallet without bands, overlapping bands, half a zone', async () => {
     for (const [body, why] of [
       [line({ version: version() }), 'per crate without price'],

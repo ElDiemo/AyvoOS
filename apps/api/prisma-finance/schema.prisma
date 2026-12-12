@@ -304,6 +304,7 @@ model TransportRateVersion {
   palletHeightMm     Int?     @map("pallet_height_mm")
   stackable          Boolean?
   volumetricKgPerM3  Decimal? @map("volumetric_kg_per_m3") @db.Decimal(12, 3)
+  chargeableRuleScope String? @map("chargeable_rule_scope")
   minChargeableKg    Decimal? @map("min_chargeable_kg") @db.Decimal(12, 3)
   chargeableStepKg   Decimal? @map("chargeable_step_kg") @db.Decimal(12, 3)
   reason             String

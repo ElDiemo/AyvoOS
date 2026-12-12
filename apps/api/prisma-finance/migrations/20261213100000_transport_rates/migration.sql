@@ -60,6 +60,9 @@ CREATE TABLE "finance"."transport_rate_versions" (
   "pallet_height_mm" integer CHECK ("pallet_height_mm" > 0),
   "stackable" boolean,
   "volumetric_kg_per_m3" numeric(12, 3) CHECK ("volumetric_kg_per_m3" >= 0),
+  -- Where the chargeable-kg rules apply (per pallet or once per shipment); the service requires it
+  -- for a price per shipment with rules.
+  "chargeable_rule_scope" text CHECK ("chargeable_rule_scope" IN ('PER_PALLET', 'PER_SHIPMENT')),
   "min_chargeable_kg" numeric(12, 3) CHECK ("min_chargeable_kg" >= 0),
   "chargeable_step_kg" numeric(12, 3) CHECK ("chargeable_step_kg" >= 0),
   "reason" text NOT NULL CHECK (length(btrim("reason")) BETWEEN 1 AND 500),

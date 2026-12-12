@@ -38,6 +38,14 @@ export const transportRateVersionInputSchema = z.strictObject({
   stackable: z.boolean().nullable(),
   /** The tariff's rules for chargeable kg: kg per m³ (volumetric), a minimum, a rounding step. */
   volumetricKgPerM3: kg.nullable(),
+  /**
+   * Where those rules apply: PER_PALLET (each pallet: max(physical, volumetric, minimum), then the
+   * step) or PER_SHIPMENT (once on the whole shipment). Required for a price per shipment when any
+   * rule is set — the tariff must say it; a price per pallet takes them per pallet. Pallet
+   * STACKING is informational: the documented crates per pallet already carry the capacity, and a
+   * tariff priced by loading metres is not supported (use a confirmed chargeable kg).
+   */
+  chargeableRuleScope: z.enum(['PER_PALLET', 'PER_SHIPMENT']).nullable().default(null),
   minChargeableKg: kg.nullable(),
   chargeableStepKg: kg.nullable(),
   /** PALLET_BAND only: price per chargeable-kg band [fromKg, toKg]. */
@@ -138,7 +146,11 @@ export const transportQuoteSchema = z.object({
   crates: z.int(),
   /** Parcels (PER_CRATE) or pallets (PALLET_BAND). */
   units: z.int().nullable(),
-  /** The physical gross weight from W1 (crates × crate reference + pallet tare), kg. */
+  /**
+   * The physical gross weight (crates × crate reference + pallet tare), kg — OUTBOUND only, from
+   * W1's full packed crate; null for a return (W1 has no weight of returned content) or when the
+   * pallet tare is unknown. Never a guess.
+   */
   physicalKg: z.string().nullable(),
   /** What the tariff charges (per pallet summed, or the shipment), kg; CONFIRMED when given. */
   chargeableKg: z.string().nullable(),

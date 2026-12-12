@@ -38,6 +38,7 @@ interface VersionState {
   palletHeightMm: string;
   stackable: '' | 'yes' | 'no';
   volumetricKgPerM3: string;
+  ruleScope: '' | 'PER_PALLET' | 'PER_SHIPMENT';
   minChargeableKg: string;
   chargeableStepKg: string;
   bands: Band[];
@@ -55,6 +56,7 @@ const emptyVersion = (today: string): VersionState => ({
   palletHeightMm: '',
   stackable: '',
   volumetricKgPerM3: '',
+  ruleScope: '',
   minChargeableKg: '',
   chargeableStepKg: '',
   bands: [{ fromKg: '0', toKg: '', price: '' }],
@@ -91,6 +93,7 @@ function toInput(model: Model, v: VersionState): TransportRateVersionInput | str
       palletHeightMm: pallet ? int(v.palletHeightMm, t.form.dims) : null,
       stackable: pallet && v.stackable ? v.stackable === 'yes' : null,
       volumetricKgPerM3: pallet ? dec(v.volumetricKgPerM3, 3, t.form.volumetric) : null,
+      chargeableRuleScope: pallet && v.ruleScope ? v.ruleScope : null,
       minChargeableKg: pallet ? dec(v.minChargeableKg, 3, t.form.min) : null,
       chargeableStepKg: pallet ? dec(v.chargeableStepKg, 3, t.form.step) : null,
       bands: pallet
@@ -222,6 +225,21 @@ function VersionFields({
               </select>
             </label>
             {input('volumetricKgPerM3', t.form.volumetric)}
+            <label className={label} htmlFor={`${id}-ruleScope`}>
+              {t.form.ruleScope}
+              <select
+                id={`${id}-ruleScope`}
+                value={v.ruleScope}
+                onChange={(e) =>
+                  set({ ...v, ruleScope: e.target.value as VersionState['ruleScope'] })
+                }
+                className={field}
+              >
+                <option value="">{t.form.ruleScopeNone}</option>
+                <option value="PER_PALLET">{t.ruleScope.PER_PALLET}</option>
+                <option value="PER_SHIPMENT">{t.ruleScope.PER_SHIPMENT}</option>
+              </select>
+            </label>
             {input('minChargeableKg', t.form.min)}
             {input('chargeableStepKg', t.form.step)}
           </div>

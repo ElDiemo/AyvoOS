@@ -28,6 +28,14 @@ export const transportRatesCs = {
   dims: (l: number, w: number, h: number) => `Rozměry palety ${l} × ${w} × ${h} mm`,
   stackable: (s: boolean) => (s ? 'stohovatelná' : 'nestohovatelná'),
   rules: 'Účtované kg',
+  ruleScope: {
+    PER_PALLET: 'pravidla za každou paletu',
+    PER_SHIPMENT: 'pravidla jednou za zásilku',
+  } as Record<string, string>,
+  stackingNote:
+    'Stohovatelnost je jen informace: kapacitu nese doložený počet beden na paletu; tarify podle ložných metrů výpočet nepodporuje (zadejte potvrzené účtované kg).',
+  returnNote:
+    'Svoz nepoužívá hmotnost plné zabalené bedny z W1: bez doložené hmotnosti vraceného obsahu je hmotnost neznámá (u palet je pak potřeba potvrzené účtované kg).',
   volumetric: (v: string) => `objemová ${v} kg/m³`,
   min: (v: string) => `minimum ${v} kg`,
   step: (v: string) => `zaokrouhlení nahoru po ${v} kg`,
@@ -67,6 +75,8 @@ export const transportRatesCs = {
     volumetric: 'Objemová hmotnost (kg/m³, nepovinné)',
     min: 'Minimum účtovaných kg (nepovinné)',
     step: 'Zaokrouhlení nahoru po kg (nepovinné)',
+    ruleScope: 'Pravidla účtovaných kg platí',
+    ruleScopeNone: '— (u ceny za paletu za každou paletu)',
     bands: 'Pásma účtovaných kg',
     bandFrom: 'Od kg',
     bandTo: 'Do kg',

@@ -29,7 +29,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const dec = (d: Prisma.Decimal | null) => (d === null ? null : d.toFixed());
 
 /** The model's own fields only: a price per crate, or a pallet tariff with bands (never both). */
-function checkVersion(model: string, v: TransportRateVersionInput) {
+function checkVersion(model: string, palletUnit: string | null, v: TransportRateVersionInput) {
   const invalid = (why: string) => domainError(422, 'TRANSPORT_RATE_INVALID', why);
   if (model === 'PER_CRATE') {
     if (v.cratePrice === null) throw invalid('A price per crate is required');
@@ -40,6 +40,11 @@ function checkVersion(model: string, v: TransportRateVersionInput) {
   if (v.cratePrice !== null) throw invalid('A pallet rate has no price per crate');
   if (v.cratesPerPallet === null) throw invalid('The documented crates per pallet are required');
   if (v.bands.length === 0) throw invalid('At least one chargeable-kg band is required');
+  const rules = Boolean(v.volumetricKgPerM3 || v.minChargeableKg || v.chargeableStepKg);
+  if (palletUnit === 'PER_SHIPMENT' && rules && v.chargeableRuleScope === null)
+    throw invalid('A price per shipment with chargeable-kg rules must say where they apply');
+  if (palletUnit === 'PER_PALLET' && v.chargeableRuleScope === 'PER_SHIPMENT')
+    throw invalid('A price per pallet takes its rules per pallet');
   const sorted = [...v.bands].sort((a, b) => D(a.fromKg).comparedTo(D(b.fromKg)));
   for (let i = 0; i < sorted.length; i++) {
     if (!D(sorted[i]!.toKg).greaterThan(sorted[i]!.fromKg))
@@ -83,7 +88,7 @@ export class TransportRatesService {
         'TRANSPORT_RATE_INVALID',
         'A postal zone needs both bounds, from ≤ to',
       );
-    checkVersion(req.model, req.version);
+    checkVersion(req.model, req.palletUnit, req.version);
     const { result } = await this.operations.run(
       'TRANSPORT_RATE_CREATE',
       req.requestId,
@@ -108,7 +113,16 @@ export class TransportRatesService {
             requestId: req.requestId,
           },
         });
-        await this.insertVersion(tx, row.id, req.version, userId, displayName, req.requestId);
+        const revision = await allocateFinanceSerial(tx, 'transport_rate_revision');
+        await this.insertVersion(
+          tx,
+          revision,
+          row.id,
+          req.version,
+          userId,
+          displayName,
+          req.requestId,
+        );
         return { code: row.code };
       },
     );
@@ -123,19 +137,30 @@ export class TransportRatesService {
     const { userId, displayName } = caller.principal;
     const line = await this.prisma.transportRate.findUnique({ where: { code } });
     if (!line) throw new NotFoundException('Transport rate not found');
-    checkVersion(line.model, req.version);
+    checkVersion(line.model, line.palletUnit, req.version);
     await this.operations.run(
       'TRANSPORT_RATE_VERSION',
       req.requestId,
       { code, ...req, requestId: undefined, actorId: userId },
       async (tx) => {
+        // Lock the counter first (its row stays locked until commit), then compare: two writers
+        // from the same revision can never both pass (as the cost rates of #245).
+        const revision = await allocateFinanceSerial(tx, 'transport_rate_revision');
         const newest = await tx.transportRateVersion.findFirst({
           where: { rateId: line.id },
           orderBy: { revision: 'desc' },
           select: { revision: true },
         });
         if (Number(newest?.revision ?? 0) !== req.expectedRevision) throw concurrentChange();
-        await this.insertVersion(tx, line.id, req.version, userId, displayName, req.requestId);
+        await this.insertVersion(
+          tx,
+          revision,
+          line.id,
+          req.version,
+          userId,
+          displayName,
+          req.requestId,
+        );
         return { code };
       },
     );
@@ -152,7 +177,8 @@ export class TransportRatesService {
     const day = req.day ?? pragueDay();
     const version = effectiveAt(row.versions, dayDate(day), new Date());
     let crateGrossG: string | null = null;
-    if (req.productCode) {
+    // W1 is the full packed crate — an OUTBOUND weight only; a return has no documented weight.
+    if (req.productCode && row.direction === 'OUTBOUND') {
       const [ref] = await this.core.shippingReferences(caller.sessionToken, [req.productCode]);
       crateGrossG = ref?.expectedPackageG ?? null;
     }
@@ -178,13 +204,13 @@ export class TransportRatesService {
 
   private async insertVersion(
     tx: Prisma.TransactionClient,
+    revision: bigint,
     rateId: string,
     v: TransportRateVersionInput,
     userId: string,
     displayName: string,
     requestId: string,
   ) {
-    const revision = await allocateFinanceSerial(tx, 'transport_rate_revision');
     const num = (x: string | null) => (x === null ? null : D(x));
     const row = await tx.transportRateVersion.create({
       data: {
@@ -200,6 +226,7 @@ export class TransportRatesService {
         palletHeightMm: v.palletHeightMm,
         stackable: v.stackable,
         volumetricKgPerM3: num(v.volumetricKgPerM3),
+        chargeableRuleScope: v.chargeableRuleScope,
         minChargeableKg: num(v.minChargeableKg),
         chargeableStepKg: num(v.chargeableStepKg),
         reason: v.reason,
@@ -244,6 +271,7 @@ function toVersion(v: VersionRow): TransportRateVersion {
     palletHeightMm: v.palletHeightMm,
     stackable: v.stackable,
     volumetricKgPerM3: dec(v.volumetricKgPerM3),
+    chargeableRuleScope: v.chargeableRuleScope as TransportRateVersion['chargeableRuleScope'],
     minChargeableKg: dec(v.minChargeableKg),
     chargeableStepKg: dec(v.chargeableStepKg),
     bands: [...v.bands]

@@ -25,7 +25,12 @@ export interface QuoteInput {
  * or band is a status with no price — never 0.
  * - PER_CRATE: one crate = one parcel = the crate price; PER_UNIT surcharges per crate.
  * - PALLET_BAND + PER_PALLET: each pallet priced by the band of its chargeable kg.
- * - PALLET_BAND + PER_SHIPMENT: one band price for the shipment's total chargeable kg.
+ * - PALLET_BAND + PER_SHIPMENT: one band price for the shipment's total chargeable kg, the rules
+ *   applied per pallet or once per shipment as the tariff's `chargeableRuleScope` says (without a
+ *   scope only a confirmed kg prices it).
+ * A return never uses W1's full packed crate; an unknown pallet tare is unknown, never 0. Pallet
+ * stacking is informational (the documented crates per pallet carry the capacity; no loading
+ * metres).
  * Surcharges: PERCENT of the base, PER_UNIT × units, PER_SHIPMENT once.
  */
 export function quoteTransport(input: QuoteInput): TransportQuote {
@@ -47,7 +52,12 @@ export function quoteTransport(input: QuoteInput): TransportQuote {
     crateGrossG: input.crateGrossG,
   };
   if (!v) return { ...out, status: 'MISSING_RATE' };
-  const crateKg = input.crateGrossG === null ? null : D(input.crateGrossG).div(1000);
+  // A return never uses W1's full packed crate (it carries no returned content): without a
+  // documented weight the return is MISSING_WEIGHT unless a chargeable kg is confirmed.
+  const crateKg =
+    rate.direction === 'RETURN' || input.crateGrossG === null
+      ? null
+      : D(input.crateGrossG).div(1000);
 
   if (rate.model === 'PER_CRATE') {
     if (v.cratePrice === null) return { ...out, status: 'MISSING_RATE' };
@@ -67,46 +77,54 @@ export function quoteTransport(input: QuoteInput): TransportQuote {
   const loads = Array.from({ length: pallets }, (_, i) =>
     i < pallets - 1 ? perPallet : crates - perPallet * (pallets - 1),
   );
-  const tare = v.palletTareKg === null ? D(0) : D(v.palletTareKg);
-  const physical = crateKg ? loads.map((n) => crateKg.times(n).plus(tare)) : null;
-  const withUnits = {
-    ...out,
-    units: pallets,
-    physicalKg: physical ? kg3(physical.reduce((s, x) => s.plus(x), D(0))) : null,
-  };
+  // An unknown pallet tare is unknown — never 0 (an explicit 0 is a real zero).
+  const tare = v.palletTareKg === null ? null : D(v.palletTareKg);
+  const physical = crateKg && tare ? loads.map((n) => crateKg.times(n).plus(tare)) : null;
+  const physicalSum = physical ? physical.reduce((s, x) => s.plus(x), D(0)) : null;
+  const withUnits = { ...out, units: pallets, physicalKg: physicalSum ? kg3(physicalSum) : null };
   const confirmed = input.confirmedChargeableKg === null ? null : D(input.confirmedChargeableKg);
   if (!confirmed && !physical) return { ...withUnits, status: 'MISSING_WEIGHT' };
-  const chargeable = (physicalKg: Prisma.Decimal) => {
+
+  const m3 =
+    v.palletLengthMm && v.palletWidthMm && v.palletHeightMm
+      ? D(v.palletLengthMm).times(v.palletWidthMm).times(v.palletHeightMm).div(1e9)
+      : null;
+  /** The tariff's rule on a weight that stands for `count` pallets (1 = per pallet). */
+  const rule = (physicalKg: Prisma.Decimal, count: number) => {
     let c = physicalKg;
-    if (v.volumetricKgPerM3 && v.palletLengthMm && v.palletWidthMm && v.palletHeightMm) {
-      const m3 = D(v.palletLengthMm).times(v.palletWidthMm).times(v.palletHeightMm).div(1e9);
-      c = Prisma.Decimal.max(c, m3.times(v.volumetricKgPerM3));
-    }
+    if (v.volumetricKgPerM3 && m3)
+      c = Prisma.Decimal.max(c, m3.times(count).times(v.volumetricKgPerM3));
     if (v.minChargeableKg) c = Prisma.Decimal.max(c, D(v.minChargeableKg));
     if (v.chargeableStepKg && !D(v.chargeableStepKg).isZero())
       c = c.div(v.chargeableStepKg).ceil().times(v.chargeableStepKg);
     return c;
   };
+  const hasRules = Boolean(v.volumetricKgPerM3 || v.minChargeableKg || v.chargeableStepKg);
   const band = (c: Prisma.Decimal) =>
     v.bands.find((b) => c.greaterThanOrEqualTo(b.fromKg) && c.lessThanOrEqualTo(b.toKg)) ?? null;
+  const basis = confirmed ? ('CONFIRMED' as const) : ('TARIFF_RULE' as const);
 
   if (rate.palletUnit === 'PER_SHIPMENT') {
-    const total = confirmed ?? chargeable(physical!.reduce((s, x) => s.plus(x), D(0)));
+    let total: Prisma.Decimal;
+    if (confirmed) total = confirmed;
+    else if (!hasRules) total = physicalSum!;
+    else if (v.chargeableRuleScope === 'PER_PALLET')
+      // e.g. a minimum per pallet: each pallet is charged first, the shipment is their sum.
+      total = physical!.map((x) => rule(x, 1)).reduce((s, x) => s.plus(x), D(0));
+    else if (v.chargeableRuleScope === 'PER_SHIPMENT') total = rule(physicalSum!, pallets);
+    // A rule without its scope cannot be applied safely: only a confirmed kg prices it.
+    else return { ...withUnits, status: 'MISSING_WEIGHT' };
+    const at = { ...withUnits, chargeableKg: kg3(total), chargeableBasis: basis };
     const b = band(total);
-    const at = {
-      ...withUnits,
-      chargeableKg: kg3(total),
-      chargeableBasis: confirmed ? ('CONFIRMED' as const) : ('TARIFF_RULE' as const),
-    };
     if (!b) return { ...at, status: 'NO_BAND' };
     return finish(at, v, D(b.price), pallets);
   }
-  // PER_PALLET
-  const charged = confirmed ? loads.map(() => confirmed) : physical!.map(chargeable);
+  // PER_PALLET: each pallet by its own band; the rules apply per pallet.
+  const charged = confirmed ? loads.map(() => confirmed) : physical!.map((x) => rule(x, 1));
   const at = {
     ...withUnits,
     chargeableKg: kg3(charged.reduce((s, x) => s.plus(x), D(0))),
-    chargeableBasis: confirmed ? ('CONFIRMED' as const) : ('TARIFF_RULE' as const),
+    chargeableBasis: basis,
   };
   let base = D(0);
   for (const c of charged) {

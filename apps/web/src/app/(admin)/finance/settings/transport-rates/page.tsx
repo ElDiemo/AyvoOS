@@ -33,7 +33,9 @@ export default async function TransportRatesPage() {
         title={t.title}
         subtitle={t.subtitle}
       />
-      <p className="text-xs text-stone-500">{t.weightNote}</p>
+      <p className="text-xs text-stone-500">
+        {t.weightNote} {t.returnNote} {t.stackingNote}
+      </p>
       {manage && (
         <Card testId="transport-rate-create">
           <details>
@@ -132,6 +134,7 @@ function Version({ v, model }: { v: TransportRateVersion; model: TransportRate['
               v.volumetricKgPerM3 && t.volumetric(kg(v.volumetricKgPerM3)),
               v.minChargeableKg && t.min(kg(v.minChargeableKg)),
               v.chargeableStepKg && t.step(kg(v.chargeableStepKg)),
+              v.chargeableRuleScope && t.ruleScope[v.chargeableRuleScope],
             ]
               .filter(Boolean)
               .join(' · ') || '—'}
