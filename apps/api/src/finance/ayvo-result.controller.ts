@@ -33,7 +33,8 @@ export class AyvoResultService {
         },
       }),
       this.prisma.costRateVersion.findMany({ where: { recordedAt: { lte: asOf } } }),
-      this.core.operatingQuantities(caller.sessionToken, q.month),
+      // The same cutoff for the core's quantities as for Finance's invoices and rates.
+      this.core.operatingQuantities(caller.sessionToken, q.month, asOf),
     ]);
     return computeResult({
       month: q.month,

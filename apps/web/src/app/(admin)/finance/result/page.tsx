@@ -50,41 +50,46 @@ export default async function ResultPage({
         </button>
       </form>
       <div className="flex flex-col gap-1 text-sm" data-testid="result-flags">
-        {r.testInvoicesOnly && <p className="text-amber-900">{t.testOnly}</p>}
+        {r.hasTestInvoices && <p className="text-amber-900">{t.testApart}</p>}
         <p className={r.complete ? 'text-stone-600' : 'font-medium text-amber-900'}>
           {r.complete ? t.complete : t.incomplete}
         </p>
         <p className="text-stone-500">{t.plan}</p>
       </div>
       <Totals r={r} />
-      {(['REVENUE', 'DIRECT', 'OVERHEAD'] as const).map((g) => (
-        <Card key={g} title={t.groups[g]} testId={`result-${g}`}>
-          <Lines lines={r.lines.filter((l) => l.group === g)} />
-          {g === 'REVENUE' && r.otherCurrencies.length > 0 && (
-            <p className="mt-2 text-xs text-stone-600">
-              {t.otherCurrencies}{' '}
-              {r.otherCurrencies.map((c) => financeAmount(c.amount, c.currency)).join(', ')}
-            </p>
-          )}
-        </Card>
-      ))}
+      {(['REVENUE', 'TEST_REVENUE', 'DIRECT', 'OVERHEAD'] as const)
+        .filter((g) => g !== 'TEST_REVENUE' || r.hasTestInvoices)
+        .map((g) => (
+          <Card key={g} title={t.groups[g]} testId={`result-${g}`}>
+            <Lines lines={r.lines.filter((l) => l.group === g)} />
+            {g === 'REVENUE' && r.otherCurrencies.length > 0 && (
+              <p className="mt-2 text-xs text-stone-600">
+                {t.otherCurrencies}{' '}
+                {r.otherCurrencies.map((c) => financeAmount(c.amount, c.currency)).join(', ')}
+              </p>
+            )}
+          </Card>
+        ))}
     </>
   );
 }
 
 function Totals({ r }: { r: FinanceResult }) {
   const k = t.totals;
-  const rows: [string, string | null][] = [
-    [k.revenue, czk(r.totals.revenue)],
-    [k.direct, czk(r.totals.direct)],
-    [k.contribution, czk(r.totals.contribution)],
-    [k.overhead, czk(r.totals.overhead)],
-    [k.operatingResult, czk(r.totals.operatingResult)],
+  // An unknown figure (null) is never shown as a number: "Neúplné" — with the partial sum of the
+  // amounts that are known, labelled as partial (review of #246).
+  const rows: [string, string | null, string | null][] = [
+    [k.revenue, czk(r.totals.revenue), null],
+    [k.direct, czk(r.totals.direct), t.partial(czk(r.totals.directAvailable)!)],
+    [k.contribution, czk(r.totals.contribution), null],
+    [k.overhead, czk(r.totals.overhead), null],
+    [k.operatingResult, czk(r.totals.operatingResult), null],
     [
       k.operatingPercent,
       r.totals.operatingPercent === null
         ? null
         : `${r.totals.operatingPercent.replace('.', ',')} %`,
+      null,
     ],
   ];
   return (
@@ -92,10 +97,22 @@ function Totals({ r }: { r: FinanceResult }) {
       className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6"
       data-testid="result-totals"
     >
-      {rows.map(([label, value]) => (
-        <div key={label} className="rounded-xl border border-stone-200 bg-white p-3">
+      {rows.map(([label, value, partial]) => (
+        <div
+          key={label}
+          className="rounded-xl border border-stone-200 bg-white p-3"
+          data-testid="result-total"
+          data-unknown={value === null ? 'true' : undefined}
+        >
           <dt className="text-xs font-medium text-stone-600">{label}</dt>
-          <dd className="text-lg font-semibold text-stone-900 tabular-nums">{value ?? t.none}</dd>
+          {value !== null ? (
+            <dd className="text-lg font-semibold text-stone-900 tabular-nums">{value}</dd>
+          ) : (
+            <>
+              <dd className="text-sm font-semibold text-amber-900">{t.unknown}</dd>
+              {partial && <dd className="text-xs text-stone-600">{partial}</dd>}
+            </>
+          )}
         </div>
       ))}
     </dl>

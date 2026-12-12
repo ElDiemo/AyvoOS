@@ -29,7 +29,8 @@ export type FinanceResultQuery = z.infer<typeof financeResultQuerySchema>;
 export const FINANCE_RESULT_ORIGINS = ['INVOICED', 'CALCULATED', 'CONFIRMED', 'PLANNED'] as const;
 
 export const financeResultLineSchema = z.object({
-  group: z.enum(['REVENUE', 'DIRECT', 'OVERHEAD']),
+  /** TEST_REVENUE: TEST invoices — shown apart, never part of the result (review of #246). */
+  group: z.enum(['REVENUE', 'TEST_REVENUE', 'DIRECT', 'OVERHEAD']),
   origin: z.enum(FINANCE_RESULT_ORIGINS),
   /** What the line is: a product's fill, a component, a processing step, an overhead item … */
   kind: z.enum(['INVOICES', 'FILL', 'COMPONENT', 'PROCESSING', 'OVERHEAD_ITEM', 'TRANSPORT']),
@@ -49,19 +50,28 @@ export const financeResultSchema = z.object({
   asOf: z.iso.datetime({ offset: true }),
   /** True only when every line has an amount (no missing rate, nothing not available). */
   complete: z.boolean(),
-  /** DEV: revenue comes only from TEST invoices — never a real margin. */
-  testInvoicesOnly: z.boolean(),
+  /** The month has TEST invoices: shown apart (TEST_REVENUE), never in revenue or the result. */
+  hasTestInvoices: z.boolean(),
   lines: z.array(financeResultLineSchema),
   /** Invoiced in another currency than CZK: shown apart, never converted (no FX). */
   otherCurrencies: z.array(z.object({ currency: z.string(), amount: decimal })),
   totals: z.object({
+    /** Invoiced revenue in CZK without VAT, TEST invoices excluded. */
     revenue: decimal,
-    /** Direct costs of the lines that have an amount (incomplete when `complete` is false). */
-    direct: decimal,
-    contribution: decimal,
+    /** TEST invoices in CZK — apart, never added to revenue or any margin. */
+    testRevenue: decimal,
+    /**
+     * Direct costs: the full sum when every direct line has an amount, else null. The sum of the
+     * lines that do have one is `directAvailable` — a partial figure, labelled as such.
+     */
+    direct: decimal.nullable(),
+    directAvailable: decimal,
+    /** Revenue − direct; null while direct costs are incomplete (never a partial margin). */
+    contribution: decimal.nullable(),
     overhead: decimal,
-    operatingResult: decimal,
-    /** Operating result in % of revenue (2 decimals); null without revenue. */
+    /** Contribution − overhead; null while anything is missing. */
+    operatingResult: decimal.nullable(),
+    /** In % of revenue (2 decimals); null while incomplete or without revenue. */
     operatingPercent: decimal.nullable(),
   }),
 });
@@ -69,7 +79,11 @@ export type FinanceResult = z.infer<typeof financeResultSchema>;
 
 // --- core → Finance: measured operating quantities of a month (POST …/finance/operations/quantities)
 
-export const financeOperatingQuantitiesRequestSchema = z.strictObject({ month });
+export const financeOperatingQuantitiesRequestSchema = z.strictObject({
+  month,
+  /** Only what the core had recorded by this moment (ledger and events `recorded_at`). */
+  asOf: z.iso.datetime({ offset: true }),
+});
 
 /**
  * What the core measured in a month (Europe/Prague days), from its ledger and events — quantities

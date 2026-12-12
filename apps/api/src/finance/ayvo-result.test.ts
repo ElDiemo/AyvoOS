@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Prisma } from '../generated/finance-prisma/client.js';
-import { computeResult, type ResultInput } from './ayvo-result.js';
+import { computeResult, margins, type ResultInput } from './ayvo-result.js';
 
 let revision = 0n;
 const rate = (
@@ -30,8 +30,8 @@ const base = (o: Partial<ResultInput> = {}): ResultInput => ({
   month: '2027-03',
   asOf: new Date('2027-04-10T00:00:00Z'),
   invoices: [
-    { currency: 'CZK', amount: '91000.00', kind: 'TEST' },
-    { currency: 'EUR', amount: '2850.00', kind: 'TEST' },
+    { currency: 'CZK', amount: '91000.00', kind: 'LIVE' },
+    { currency: 'EUR', amount: '2850.00', kind: 'LIVE' },
   ],
   quantities: {
     month: '2027-03',
@@ -61,7 +61,7 @@ const line = (r: ReturnType<typeof computeResult>, key: string) =>
   r.lines.find((l) => l.key === key)!;
 
 describe('Výsledek AYVO (computeResult)', () => {
-  it('prices each day with its own rate; overhead once from named items; CZK revenue; EUR apart, never converted', () => {
+  it('prices each day with its own rate; overhead once from named items; EUR apart; an incomplete result has no margin', () => {
     const r = computeResult(base());
     expect(line(r, 'P-SOAP')).toMatchObject({
       origin: 'CALCULATED',
@@ -76,26 +76,26 @@ describe('Výsledek AYVO (computeResult)', () => {
       ['Nájem', '60000.00'],
       ['Účetní', '15000.00'],
     ]); // the ended item (an explicit 0) is not counted
-    expect(r.otherCurrencies).toEqual([{ currency: 'EUR', amount: '2850' }]);
+    expect(r.otherCurrencies).toEqual([{ currency: 'EUR', amount: '2850.00' }]);
+    // Transport has no rates yet: direct, contribution, operating result and % are unknown; the
+    // known part is only `directAvailable` (never a partial margin presented as the result).
     expect(r.totals).toEqual({
       revenue: '91000.00',
-      direct: '1682.00',
-      contribution: '89318.00',
+      testRevenue: '0.00',
+      direct: null,
+      directAvailable: '1682.00',
+      contribution: null,
       overhead: '75000.00',
-      operatingResult: '14318.00',
-      operatingPercent: '15.73',
+      operatingResult: null,
+      operatingPercent: null,
     });
-    expect(line(r, 'CZK').origin).toBe('INVOICED');
-    expect(r.testInvoicesOnly).toBe(true);
-  });
-
-  it('transport has no rates yet: NOT_AVAILABLE, so the result is never complete', () => {
-    const r = computeResult(base());
     expect(line(r, 'TRANSPORT')).toMatchObject({ amount: null, status: 'NOT_AVAILABLE' });
     expect(r.complete).toBe(false);
+    expect(line(r, 'CZK').origin).toBe('INVOICED');
+    expect(r.hasTestInvoices).toBe(false);
   });
 
-  it('a rate missing on one day makes the whole line MISSING_RATE (null, never 0) and leaves it out of the sums', () => {
+  it('a rate missing on one day: the whole line MISSING_RATE (null, never 0); totals unknown, the rest partial', () => {
     const r = computeResult(
       base({
         rates: base().rates.filter((x) => !(x.kind === 'FILL_LITRE' && x.amount.equals(50))),
@@ -106,7 +106,31 @@ describe('Výsledek AYVO (computeResult)', () => {
       status: 'MISSING_RATE',
       quantity: '26.4',
     });
-    expect(r.totals.direct).toBe('230.00');
+    expect(r.totals.direct).toBeNull();
+    expect(r.totals.directAvailable).toBe('230.00');
+    expect(r.totals.operatingResult).toBeNull();
+    expect(r.totals.operatingPercent).toBeNull();
+  });
+
+  it('TEST invoices never raise the result: a mixed month keeps them apart (line and total)', () => {
+    const r = computeResult(
+      base({
+        invoices: [
+          { currency: 'CZK', amount: '91000.00', kind: 'LIVE' },
+          { currency: 'CZK', amount: '50000.00', kind: 'TEST' },
+        ],
+      }),
+    );
+    expect(r.totals.revenue).toBe('91000.00');
+    expect(r.totals.testRevenue).toBe('50000.00');
+    expect(r.hasTestInvoices).toBe(true);
+    expect(line(r, 'TEST')).toMatchObject({ group: 'TEST_REVENUE', amount: '50000.00' });
+    expect(line(r, 'CZK').amount).toBe('91000.00');
+    const onlyTest = computeResult(
+      base({ invoices: [{ currency: 'CZK', amount: '50000.00', kind: 'TEST' }] }),
+    );
+    expect(onlyTest.totals.revenue).toBe('0.00');
+    expect(onlyTest.totals.testRevenue).toBe('50000.00');
   });
 
   it('asOf reproduces an earlier answer: a rate recorded later does not count', () => {
@@ -119,7 +143,18 @@ describe('Výsledek AYVO (computeResult)', () => {
     expect(line(now, 'P-SOAP').amount).not.toBe('1452.00');
   });
 
-  it('no revenue: no percent; nothing measured: only revenue, transport and overhead lines', () => {
+  it('the margins of complete figures: contribution, operating result and % (2 decimals)', () => {
+    const D = (v: string) => new Prisma.Decimal(v);
+    const m = margins(D('91000'), D('1682'), D('75000'));
+    expect([m.contribution.toFixed(2), m.operating.toFixed(2), m.percent]).toEqual([
+      '89318.00',
+      '14318.00',
+      '15.73',
+    ]);
+    expect(margins(D('0'), D('1'), D('0')).percent).toBeNull();
+  });
+
+  it('nothing measured: only revenue, transport and overhead lines', () => {
     const r = computeResult(
       base({
         invoices: [],

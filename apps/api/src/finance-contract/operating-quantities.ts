@@ -12,11 +12,14 @@ const LITRE_UNITS = ['ml', 'l'];
  * - components: LABEL_APPLICATION and FILL entries in a COUNT unit, per item (no bulk liquid);
  * - processing: FILLED (filling), REUSE_READY (washing), LABEL_APPLIED (labelling) events.
  * A ledger entry counts by its own `occurred_at`; consumption is the negated delta, so a positive
- * correction entry reduces it (never hidden).
+ * correction entry reduces it (never hidden). Only entries and events recorded by `asOf` count, so
+ * an earlier answer is reproduced exactly (a later entry — also a correction dated in the month —
+ * never changes it).
  */
 export async function operatingQuantities(
   db: Prisma.TransactionClient,
   month: string,
+  asOf: Date,
 ): Promise<FinanceOperatingQuantities> {
   const [b] = await db.$queryRaw<{ start: Date; end: Date }[]>`
     SELECT ((${month} || '-01')::date::timestamp AT TIME ZONE 'Europe/Prague') AS "start",
@@ -34,6 +37,7 @@ export async function operatingQuantities(
       JOIN "crate_cycles" c ON c."id" = e."crate_cycle_id"
       JOIN "products" p ON p."id" = c."product_id"
      WHERE m."type" = 'FILL' AND m."occurred_at" >= ${start} AND m."occurred_at" < ${end}
+       AND m."recorded_at" <= ${asOf}
      GROUP BY 1, 2, 3
      ORDER BY 1, 2`;
   const components = await db.$queryRaw<
@@ -47,6 +51,7 @@ export async function operatingQuantities(
       JOIN "inventory_items" i ON i."id" = m."item_id" AND i."kind" <> 'BULK_LIQUID'
      WHERE m."type" IN ('LABEL_APPLICATION', 'FILL')
        AND m."occurred_at" >= ${start} AND m."occurred_at" < ${end}
+       AND m."recorded_at" <= ${asOf}
      GROUP BY 1, 2, 3, 4
      ORDER BY 1, 2`;
   const processing = await db.$queryRaw<{ day: Date; type: string; count: number }[]>`
@@ -55,6 +60,7 @@ export async function operatingQuantities(
       FROM "bottle_events" e
      WHERE e."type" IN ('FILLED', 'REUSE_READY', 'LABEL_APPLIED')
        AND e."occurred_at" >= ${start} AND e."occurred_at" < ${end}
+       AND e."recorded_at" <= ${asOf}
      GROUP BY 1, 2
      ORDER BY 1, 2`;
   const iso = (d: Date) => d.toISOString().slice(0, 10);

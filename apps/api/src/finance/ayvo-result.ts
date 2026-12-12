@@ -17,8 +17,9 @@ export interface ResultInput {
 }
 
 /**
- * Finance → Výsledek AYVO for one month (pure; unit tested). Revenue = the month's invoices in CZK
- * (INVOICED; another currency is listed apart, never converted). Direct costs = each measured
+ * Finance → Výsledek AYVO for one month (pure; unit tested). Revenue = the month's regular
+ * invoices in CZK (INVOICED; TEST invoices apart and never in a result; another currency apart,
+ * never converted). Direct costs = each measured
  * quantity × the rate in force on its own day as known at `asOf` (CALCULATED) — one missing day
  * makes the whole line MISSING_RATE (amount null, never 0). Overhead = the named items in force on
  * the 1st of the month, once for AYVO. Transport has no rates yet: NOT_AVAILABLE. `complete` only
@@ -35,10 +36,18 @@ export function computeResult(input: ResultInput): FinanceResult {
 
   const lines: FinanceResultLine[] = [];
 
-  // Revenue.
-  const cur = new Map<string, Prisma.Decimal>();
-  for (const i of input.invoices) cur.set(i.currency, (cur.get(i.currency) ?? D(0)).plus(i.amount));
-  const revenue = cur.get('CZK') ?? D(0);
+  // Revenue: regular invoices only. TEST invoices are a separate line, never in any result; an
+  // invoice in another currency is listed apart, never converted (review of #246).
+  const regular = new Map<string, Prisma.Decimal>();
+  let testRevenue = D(0);
+  for (const i of input.invoices) {
+    if (i.kind === 'TEST') {
+      if (i.currency === 'CZK') testRevenue = testRevenue.plus(i.amount);
+      continue;
+    }
+    regular.set(i.currency, (regular.get(i.currency) ?? D(0)).plus(i.amount));
+  }
+  const revenue = regular.get('CZK') ?? D(0);
   lines.push({
     group: 'REVENUE',
     origin: 'INVOICED',
@@ -47,9 +56,22 @@ export function computeResult(input: ResultInput): FinanceResult {
     label: 'Fakturovaný výnos bez DPH',
     quantity: null,
     unit: null,
-    amount: revenue.toFixed(),
+    amount: revenue.toFixed(2),
     status: 'OK',
   });
+  const hasTestInvoices = input.invoices.some((i) => i.kind === 'TEST');
+  if (hasTestInvoices)
+    lines.push({
+      group: 'TEST_REVENUE',
+      origin: 'INVOICED',
+      kind: 'INVOICES',
+      key: 'TEST',
+      label: 'TESTOVACÍ faktury (CZK) – nezapočítávají se do výnosu ani výsledku',
+      quantity: null,
+      unit: null,
+      amount: testRevenue.toFixed(2),
+      status: 'OK',
+    });
 
   // Direct costs: per subject, priced day by day.
   const direct = <T extends { day: string }>(
@@ -149,26 +171,45 @@ export function computeResult(input: ResultInput): FinanceResult {
     lines
       .filter((l) => l.group === g && l.amount !== null)
       .reduce((s, l) => s.plus(l.amount!), D(0));
-  const directSum = sum('DIRECT');
+  const directAvailable = sum('DIRECT');
   const overhead = sum('OVERHEAD');
-  const contribution = revenue.minus(directSum);
-  const operating = contribution.minus(overhead);
+  // A margin only from complete figures: any direct line without an amount (a missing rate, no
+  // transport rate yet) leaves contribution, operating result and % unknown — never a partial
+  // margin presented as the result (review of #246).
+  const directComplete = lines.filter((l) => l.group === 'DIRECT').every((l) => l.amount !== null);
+  const complete = lines.every((l) => l.amount !== null);
+  const m = margins(revenue, directAvailable, overhead);
+  const contribution = directComplete ? m.contribution : null;
+  const operating = complete ? m.operating : null;
   return {
     month: input.month,
     asOf: input.asOf.toISOString(),
-    complete: lines.every((l) => l.amount !== null),
-    testInvoicesOnly: input.invoices.every((i) => i.kind === 'TEST'),
+    complete,
+    hasTestInvoices,
     lines,
-    otherCurrencies: [...cur]
+    otherCurrencies: [...regular]
       .filter(([c]) => c !== 'CZK')
-      .map(([currency, amount]) => ({ currency, amount: amount.toFixed() })),
+      .map(([currency, amount]) => ({ currency, amount: amount.toFixed(2) })),
     totals: {
       revenue: revenue.toFixed(2),
-      direct: directSum.toFixed(2),
-      contribution: contribution.toFixed(2),
+      testRevenue: testRevenue.toFixed(2),
+      direct: directComplete ? directAvailable.toFixed(2) : null,
+      directAvailable: directAvailable.toFixed(2),
+      contribution: contribution?.toFixed(2) ?? null,
       overhead: overhead.toFixed(2),
-      operatingResult: operating.toFixed(2),
-      operatingPercent: revenue.isZero() ? null : operating.div(revenue).times(100).toFixed(2),
+      operatingResult: operating?.toFixed(2) ?? null,
+      operatingPercent: operating ? m.percent : null,
     },
+  };
+}
+
+/** The margins of complete figures (exact; % with 2 decimals, none without revenue). */
+export function margins(revenue: Prisma.Decimal, direct: Prisma.Decimal, overhead: Prisma.Decimal) {
+  const contribution = revenue.minus(direct);
+  const operating = contribution.minus(overhead);
+  return {
+    contribution,
+    operating,
+    percent: revenue.isZero() ? null : operating.div(revenue).times(100).toFixed(2),
   };
 }

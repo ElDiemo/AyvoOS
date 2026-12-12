@@ -92,13 +92,17 @@ export class CoreClient {
   }
 
   /** The operating quantities measured in a month (ADR 0050 §5): ledger and events, no price. */
-  operatingQuantities(sessionToken: string, month: string): Promise<FinanceOperatingQuantities> {
+  operatingQuantities(
+    sessionToken: string,
+    month: string,
+    asOf: Date,
+  ): Promise<FinanceOperatingQuantities> {
     return this.json(
       'POST',
       'operations/quantities',
       sessionToken,
       financeOperatingQuantitiesSchema,
-      { month },
+      { month, asOf: asOf.toISOString() },
     );
   }
 

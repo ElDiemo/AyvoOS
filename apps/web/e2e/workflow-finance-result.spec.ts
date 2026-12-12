@@ -16,10 +16,23 @@ test('Výsledek AYVO: totals, origins and an honest "incomplete" (transport not 
   const transport = page.locator('[data-testid=result-line][data-key=TRANSPORT]');
   await expect(transport).toContainText('Nedostupné');
   await expect(page.getByTestId('result-REVENUE')).toContainText('fakturováno');
+  // Incomplete (transport has no rates): no operating result or % as a number — "Neúplné".
+  for (const label of ['Provozní výsledek', 'Provozní výsledek v % výnosu', 'Příspěvek']) {
+    const tile = page
+      .getByTestId('result-total')
+      .filter({ has: page.getByText(label, { exact: true }) });
+    await expect(tile).toHaveAttribute('data-unknown', 'true');
+    await expect(tile).toContainText('Neúplné');
+  }
+  await expect(
+    page
+      .getByTestId('result-total')
+      .filter({ has: page.getByText('Přímé náklady', { exact: true }) }),
+  ).toContainText('Dostupné částky (neúplné)');
   // Another month through the filter (keyboard).
   await page.getByLabel('Měsíc').fill('2001-01');
   await page.getByLabel('Měsíc').press('Enter');
   await expect(page).toHaveURL(/month=2001-01/);
-  await expect(page.getByTestId('result-totals')).toContainText('0,00 CZK');
+  await expect(page.getByTestId('result-totals')).toContainText('0,00 CZK'); // revenue
   await expect(page.getByRole('link', { name: 'Výsledek AYVO' }).first()).toBeVisible();
 });

@@ -245,11 +245,12 @@ export class FinanceContractController {
   @Post('operations/quantities')
   @HttpCode(200)
   quantities(
-    @Body(new ZodValidationPipe(financeOperatingQuantitiesRequestSchema)) body: { month: string },
+    @Body(new ZodValidationPipe(financeOperatingQuantitiesRequestSchema))
+    body: { month: string; asOf: string },
     @CurrentPrincipal() p: Principal,
   ): Promise<FinanceOperatingQuantities> {
     require(p, 'finance:cost_rates_read');
-    return operatingQuantities(this.prisma, body.month);
+    return operatingQuantities(this.prisma, body.month, new Date(body.asOf));
   }
 
   // --- sales commissions (doc 069 §4, PR 2a) --------------------------------------------------

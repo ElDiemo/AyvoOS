@@ -16,6 +16,7 @@ describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
   let f: FinanceTestApp;
   let productCode = '';
   let pumpCode = '';
+  let factory: Awaited<ReturnType<typeof crateFactory>>;
   const month = pragueDay().slice(0, 7);
   const result = async (): Promise<FinanceResult> => {
     const res = await f.get(`/api/admin/finance/result?month=${month}`);
@@ -38,7 +39,7 @@ describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
 
   beforeAll(async () => {
     f = await createFinanceTestApp();
-    const factory = await crateFactory(f.core, { capacity: 2 });
+    factory = await crateFactory(f.core, { capacity: 2 });
     await factory.make(); // labelled and filled: 2 bottles × 330 ml, 2 pumps
     productCode = factory.kit.productCode;
     pumpCode = (
@@ -67,6 +68,31 @@ describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
     });
     expect(r.complete).toBe(false);
     expect(r.lines.find((l) => l.group === 'REVENUE')!.origin).toBe('INVOICED');
+    // Incomplete: no margin is presented — only the partial sum of the known amounts.
+    expect(r.totals).toMatchObject({ direct: null, contribution: null, operatingResult: null });
+    expect(r.totals.operatingPercent).toBeNull();
+    expect(r.totals.directAvailable).toMatch(/^\d+\.\d{2}$/);
+  });
+
+  it('asOf reproduces an earlier answer: a crate filled later in the same month is not counted', async () => {
+    const before = new Date();
+    await new Promise((r) => setTimeout(r, 20));
+    await factory.make(); // two more bottles of the same product, recorded after `before`
+    const then = financeResultSchema.parse(
+      (
+        await f.get(
+          `/api/admin/finance/result?month=${month}&asOf=${encodeURIComponent(before.toISOString())}`,
+        )
+      ).body,
+    );
+    const now = await result();
+    const litres = (x: FinanceResult) =>
+      x.lines.find((l) => l.kind === 'FILL' && l.key === productCode)!.quantity;
+    expect(litres(then)).toBe('0.66');
+    expect(litres(now)).toBe('1.32');
+    const pumps = (x: FinanceResult) =>
+      x.lines.find((l) => l.kind === 'COMPONENT' && l.key === pumpCode)!.quantity;
+    expect([pumps(then), pumps(now)]).toEqual(['2', '4']);
   });
 
   it('a rate recorded in Finance prices the measured quantity (exact decimals)', async () => {
@@ -74,11 +100,11 @@ describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
     await rate('COMPONENT_PIECE', pumpCode, '4.25');
     const r = await result();
     expect(r.lines.find((l) => l.kind === 'FILL' && l.key === productCode)).toMatchObject({
-      amount: '33.33', // 0.66 l × 50.50
+      amount: '66.66', // 1.32 l × 50.50
       status: 'OK',
     });
     expect(r.lines.find((l) => l.kind === 'COMPONENT' && l.key === pumpCode)).toMatchObject({
-      amount: '8.50',
+      amount: '17.00', // 4 × 4.25
       status: 'OK',
     });
   });
