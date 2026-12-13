@@ -22,7 +22,29 @@ export const resultCs = {
   fill: {
     title: 'Doplnit',
     rate: (label: string) => `Zadat sazbu: ${label}`,
-    transport: 'Doprava – dopravní sazby zatím nejsou k dispozici (výpočet dopravy je nedostupný).',
+    transport: 'Doprava – pohyby dopravy nejsou k dispozici (výpočet dopravy je nedostupný).',
+    transportLine: (label: string) => `${label}: doplnit trasu nebo sazbu`,
+  },
+  transport: {
+    title: 'Doprava podle zásilek',
+    summary: (n: number, unpriced: number) =>
+      unpriced === 0 ? `${n} pohybů, všechny oceněné` : `${n} pohybů, neoceněno ${unpriced}`,
+    direction: { OUTBOUND: 'Tam', RETURN: 'Svoz' } as Record<string, string>,
+    source: { HOTEL: 'výjimka hotelu', ZONE: 'výchozí trasa' } as Record<string, string>,
+    crates: (n: number) => `${n} ${n === 1 ? 'bedna' : n >= 2 && n <= 4 ? 'bedny' : 'beden'}`,
+    test: 'TEST',
+    status: {
+      OK: '',
+      NO_ROUTE: 'Chybí trasa',
+      AMBIGUOUS: 'Více tras – nejednoznačné',
+      RATE_ELSEWHERE: 'Sazba výjimky je pro jinou provozovnu nebo zemi',
+      MISSING_RATE: 'Chybí platná sazba',
+      MISSING_WEIGHT: 'Chybí hmotnost (paleta)',
+      NO_BAND: 'Mimo pásma sazby',
+      TEST_RATE: 'Jen TESTOVACÍ sazba – nezapočteno',
+      UNCONFIRMED_RETURN: 'Svoz bez dokladu přepravy – nezapočteno',
+    } as Record<string, string>,
+    estimate: (amount: string) => `odhad ${amount}`,
   },
   breakdown: 'Rozpis',
   groups: {

@@ -178,3 +178,72 @@ export const financeShippingReferencesSchema = z.array(
   }),
 );
 export type FinanceShippingReferences = z.infer<typeof financeShippingReferencesSchema>;
+
+/**
+ * Finance → Dopravní trasy (ADR 0051): which rate prices a movement, per direction. A HOTEL
+ * exception goes first; else the ZONE default of the serving site + the delivery country (+ an
+ * optional postal range — a range beats the whole country). What a route points to is an
+ * append-only version from a day, so a later change never reprices an earlier month.
+ */
+export const TRANSPORT_ROUTE_SCOPES = ['ZONE', 'HOTEL'] as const;
+
+export const transportRouteVersionInputSchema = z.strictObject({
+  effectiveFrom: isoDateSchema,
+  rateCode: z.string().regex(/^TR-\d{6,}$/),
+  reason: z.string().trim().min(1).max(500),
+});
+
+export const createTransportRouteRequestSchema = z.strictObject({
+  requestId: z.uuid(),
+  scope: z.enum(TRANSPORT_ROUTE_SCOPES),
+  direction: z.enum(TRANSPORT_DIRECTIONS),
+  /** ZONE only: the serving site and the delivery country (+ optional postal range). */
+  siteCode: z
+    .string()
+    .regex(/^[A-Z0-9-]{2,40}$/)
+    .nullable(),
+  countryCode: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .nullable(),
+  postalFrom: postal.nullable(),
+  postalTo: postal.nullable(),
+  /** HOTEL only: the core's hotel id. */
+  hotelId: z.uuid().nullable(),
+  version: transportRouteVersionInputSchema,
+});
+export type CreateTransportRouteRequest = z.infer<typeof createTransportRouteRequestSchema>;
+
+export const newTransportRouteVersionRequestSchema = z.strictObject({
+  requestId: z.uuid(),
+  /** The newest revision the user saw (CONCURRENT_CHANGE otherwise). */
+  expectedRevision: z.int().min(0),
+  version: transportRouteVersionInputSchema,
+});
+export type NewTransportRouteVersionRequest = z.infer<typeof newTransportRouteVersionRequestSchema>;
+
+export const transportRouteVersionSchema = z.object({
+  id: z.uuid(),
+  revision: z.int(),
+  effectiveFrom: isoDateSchema,
+  rateCode: z.string(),
+  reason: z.string(),
+  recordedAt: z.iso.datetime({ offset: true }),
+  recordedByName: z.string(),
+});
+
+export const transportRouteSchema = z.object({
+  code: z.string(),
+  scope: z.enum(TRANSPORT_ROUTE_SCOPES),
+  direction: z.enum(TRANSPORT_DIRECTIONS),
+  siteCode: z.string().nullable(),
+  countryCode: z.string().nullable(),
+  postalFrom: z.string().nullable(),
+  postalTo: z.string().nullable(),
+  hotelId: z.string().nullable(),
+  hotelCode: z.string().nullable(),
+  /** The version in force today, or null (not yet / no version). */
+  current: transportRouteVersionSchema.nullable(),
+  history: z.array(transportRouteVersionSchema),
+});
+export type TransportRoute = z.infer<typeof transportRouteSchema>;

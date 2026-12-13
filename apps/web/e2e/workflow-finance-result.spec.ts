@@ -4,8 +4,8 @@ import { filledCrate, labelledCrate, labelingSetup, lotIdOf, receiveStock } from
 
 /**
  * Finance → Výsledek AYVO (ADR 0050 §5): the month, three main figures, one completeness line and
- * one short "Doplnit" group — a link to the exact missing rate, transport as not available without
- * a link; an incomplete result never shows a margin as a number; the breakdown below.
+ * one short "Doplnit" group — a link to the exact missing rate; transport per direction (ADR 0051);
+ * an incomplete result never shows a margin as a number; the breakdown below.
  */
 test.use({ storageState: 'e2e/.auth/admin.json', timezoneId: 'Europe/Prague' });
 
@@ -37,7 +37,7 @@ test.beforeAll(async ({ browser }) => {
   await context.close();
 });
 
-test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transport without a link', async ({
+test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transport by direction', async ({
   page,
 }) => {
   await page.goto('/finance/result');
@@ -45,16 +45,18 @@ test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transpo
   const totals = page.getByTestId('result-totals');
   await expect(totals.locator(':scope > div')).toHaveCount(3);
   await expect(page.getByTestId('result-revenue')).toContainText('Výnos bez DPH');
-  // Incomplete (transport has no rates): costs and the operating result are never a number.
+  // Incomplete (the product above has no rate): costs and the operating result are never a number.
   await expect(page.getByTestId('result-costs')).toHaveAttribute('data-unknown', 'true');
   await expect(page.getByTestId('result-costs')).toContainText('dílčí součet');
   await expect(page.getByTestId('result-operating')).toHaveAttribute('data-unknown', 'true');
   await expect(page.getByTestId('result-operating')).not.toContainText('%');
   await expect(page.getByTestId('result-status')).toContainText('Neúplné – chybí');
   const fill = page.getByTestId('result-fill');
-  const transport = fill.locator('[data-testid=result-fill-item][data-key=TRANSPORT]');
-  await expect(transport).toContainText('dopravní sazby zatím nejsou k dispozici');
-  await expect(transport.getByRole('link')).toHaveCount(0);
+  // Transport by direction from the core's movements (ADR 0051), never the old placeholder.
+  await expect(fill.locator('[data-testid=result-fill-item][data-key=TRANSPORT]')).toHaveCount(0);
+  const breakdown = page.getByTestId('result-DIRECT');
+  await expect(breakdown).toContainText('Doprava tam (předáno dopravci)');
+  await expect(breakdown).toContainText('Svoz zpět – bez dokladu přepravy');
   // The product filled above has no rate: its "Doplnit" link — a real click, the URL checked.
   const month = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Prague',

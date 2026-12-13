@@ -45,6 +45,47 @@ export const financeResultLineSchema = z.object({
 });
 export type FinanceResultLine = z.infer<typeof financeResultLineSchema>;
 
+/**
+ * How one transport movement was priced (ADR 0051): the route chosen (a hotel exception or the
+ * zone default), the rate and its source, or why it stays unpriced — NO_ROUTE (no route in force),
+ * AMBIGUOUS (several zone routes fit), RATE_ELSEWHERE (the exception's rate does not serve the
+ * movement's site, country or postal code), the quote's own MISSING_RATE / MISSING_WEIGHT /
+ * NO_BAND, TEST_RATE (only a TEST price — an estimate apart) or UNCONFIRMED_RETURN (a scanned
+ * return, no documented transport — an estimate apart). Never a price of 0.
+ */
+export const financeTransportDetailSchema = z.object({
+  direction: z.enum(['OUTBOUND', 'RETURN']),
+  day: isoDateSchema,
+  ref: z.string(),
+  hotelCode: z.string(),
+  siteCode: z.string(),
+  zone: z.string(),
+  crates: z.int(),
+  routeSource: z.enum(['HOTEL', 'ZONE']).nullable(),
+  routeCode: z.string().nullable(),
+  rateCode: z.string().nullable(),
+  test: z.boolean(),
+  status: z.enum([
+    'OK',
+    'NO_ROUTE',
+    'AMBIGUOUS',
+    'RATE_ELSEWHERE',
+    'MISSING_RATE',
+    'MISSING_WEIGHT',
+    'NO_BAND',
+    'TEST_RATE',
+    'UNCONFIRMED_RETURN',
+  ]),
+  /** Counted in the economics: only a handed-over OUTBOUND movement priced by a non-TEST rate. */
+  amount: decimal.nullable(),
+  /**
+   * An explicit estimate never counted (no line, total or completeness): the price by a TEST rate
+   * (TEST_RATE), or a return without proof of a paid transport (UNCONFIRMED_RETURN).
+   */
+  estimate: decimal.nullable(),
+});
+export type FinanceTransportDetail = z.infer<typeof financeTransportDetailSchema>;
+
 export const financeResultSchema = z.object({
   month,
   asOf: z.iso.datetime({ offset: true }),
@@ -55,6 +96,8 @@ export const financeResultSchema = z.object({
   lines: z.array(financeResultLineSchema),
   /** Invoiced in another currency than CZK: shown apart, never converted (no FX). */
   otherCurrencies: z.array(z.object({ currency: z.string(), amount: decimal })),
+  /** How each transport movement was priced (ADR 0051); empty while not available. */
+  transport: z.array(financeTransportDetailSchema).default([]),
   totals: z.object({
     /** Invoiced revenue in CZK without VAT, TEST invoices excluded. */
     revenue: decimal,
@@ -83,6 +126,43 @@ export const financeOperatingQuantitiesRequestSchema = z.strictObject({
   month,
   /** Only what the core had recorded by this moment (ledger and events `recorded_at`). */
   asOf: z.iso.datetime({ offset: true }),
+});
+
+/**
+ * One transport consignment the core recorded (ADR 0051), never a price:
+ * - OUTBOUND: a shipment (not cancelled) whose order was handed to the carrier in the month
+ *   (the order's first HANDED_TO_CARRIER event, by its recording moment ≤ asOf); crates = its parcels;
+ * - RETURN: the crates of one return receipt scanned in the month that complete a delivered order's
+ *   allocation (the crate cycle → its order); crates = those lines.
+ * The hotel, the serving site and the delivery zone are the ORDER's own record (the address snapshot
+ * of the order) — a hotel that moves later never changes an earlier movement.
+ */
+export const financeTransportMovementSchema = z.object({
+  direction: z.enum(['OUTBOUND', 'RETURN']),
+  day: isoDateSchema,
+  /** The shipment code (OUTBOUND) or the return receipt code (RETURN). */
+  ref: z.string(),
+  hotelId: z.uuid(),
+  hotelCode: z.string(),
+  /** OUTBOUND: the shipment's site; RETURN: the site that received the return. */
+  siteCode: z.string(),
+  countryCode: z.string(),
+  postalCode: z.string(),
+  crates: z.int().min(1),
+});
+export type FinanceTransportMovement = z.infer<typeof financeTransportMovementSchema>;
+
+/**
+ * Returned containers the core cannot tie to a delivered order: a box without a crate QR
+ * (CONTAINER) or a crate line without an allocation. Counted, never priced (no zone of that time).
+ */
+export const financeUnattributedReturnSchema = z.object({
+  day: isoDateSchema,
+  ref: z.string(),
+  siteCode: z.string(),
+  hotelId: z.uuid().nullable(),
+  kind: z.enum(['CONTAINER', 'CRATE_WITHOUT_ORDER']),
+  count: z.int().min(1),
 });
 
 /**
@@ -117,5 +197,15 @@ export const financeOperatingQuantitiesSchema = z.object({
       count: z.int().min(0),
     }),
   ),
+  /**
+   * Transport movements (ADR 0051). Optional on purpose: a core without it is "not available" for
+   * Finance — never read as "no transport".
+   */
+  transport: z
+    .object({
+      movements: z.array(financeTransportMovementSchema),
+      unattributedReturns: z.array(financeUnattributedReturnSchema),
+    })
+    .optional(),
 });
 export type FinanceOperatingQuantities = z.infer<typeof financeOperatingQuantitiesSchema>;

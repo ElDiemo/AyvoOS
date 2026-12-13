@@ -63,6 +63,7 @@ export async function operatingQuantities(
        AND e."recorded_at" <= ${asOf}
      GROUP BY 1, 2
      ORDER BY 1, 2`;
+  const transport = await transportMovements(db, start, end, asOf);
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const STEP = { FILLED: 'FILLING', REUSE_READY: 'WASHING', LABEL_APPLIED: 'LABELLING' } as const;
   return {
@@ -84,6 +85,115 @@ export async function operatingQuantities(
       day: iso(r.day),
       step: STEP[r.type as keyof typeof STEP],
       count: r.count,
+    })),
+    transport,
+  };
+}
+
+type Movement = {
+  day: Date;
+  ref: string;
+  hotel_id: string;
+  hotel_code: string;
+  site_code: string;
+  country_code: string;
+  postal_code: string;
+  crates: number;
+};
+
+/**
+ * Transport movements of the month (ADR 0051) — quantities only, read from the order history,
+ * shipments and return receipts; never a price, never a write.
+ * - OUTBOUND: parcels of a shipment not cancelled by asOf, on the day of the order's first
+ *   HANDED_TO_CARRIER event recorded by asOf. order_events has no recorded_at column: its uuidv7
+ *   id carries the insertion moment, so a carrier event written later with an earlier carrier time
+ *   never changes an earlier answer.
+ * - RETURN: CRATE lines completing a delivered allocation, on their scan day (scanned_at is the
+ *   recording moment); the zone is the delivered order's address snapshot.
+ * - Anything else returned (a box without a QR, a crate without an allocation) is counted apart.
+ */
+async function transportMovements(
+  db: Prisma.TransactionClient,
+  start: Date,
+  end: Date,
+  asOf: Date,
+): Promise<NonNullable<FinanceOperatingQuantities['transport']>> {
+  const outbound = await db.$queryRaw<Movement[]>`
+    SELECT (h."occurred_at" AT TIME ZONE 'Europe/Prague')::date AS "day", s."code" AS "ref",
+           o."hotel_id"::text AS "hotel_id", ho."code" AS "hotel_code", st."code" AS "site_code",
+           o."country_code"::text AS "country_code", o."postal_code" AS "postal_code",
+           count(p."id")::int AS "crates"
+      FROM "shipments" s
+      JOIN "orders" o ON o."id" = s."order_id"
+      JOIN "hotels" ho ON ho."id" = o."hotel_id"
+      JOIN "sites" st ON st."id" = s."site_id"
+      JOIN LATERAL (
+        SELECT e."occurred_at" FROM "order_events" e
+         WHERE e."order_id" = o."id" AND e."type" = 'HANDED_TO_CARRIER'
+           AND uuid_extract_timestamp(e."id") <= ${asOf}
+         ORDER BY e."occurred_at" LIMIT 1) h ON true
+      JOIN "shipment_parcels" p ON p."shipment_id" = s."id"
+     WHERE h."occurred_at" >= ${start} AND h."occurred_at" < ${end}
+       AND (s."cancelled_at" IS NULL OR s."cancelled_at" > ${asOf})
+     GROUP BY 1, 2, 3, 4, 5, 6, 7
+     ORDER BY 1, 2`;
+  const returns = await db.$queryRaw<Movement[]>`
+    SELECT (l."scanned_at" AT TIME ZONE 'Europe/Prague')::date AS "day", r."code" AS "ref",
+           o."hotel_id"::text AS "hotel_id", ho."code" AS "hotel_code", st."code" AS "site_code",
+           o."country_code"::text AS "country_code", o."postal_code" AS "postal_code",
+           count(*)::int AS "crates"
+      FROM "return_receipt_lines" l
+      JOIN "return_receipts" r ON r."id" = l."receipt_id"
+      JOIN "sites" st ON st."id" = r."site_id"
+      JOIN "order_crate_allocations" a ON a."id" = l."allocation_id"
+      JOIN "orders" o ON o."id" = a."order_id"
+      JOIN "hotels" ho ON ho."id" = o."hotel_id"
+     WHERE l."kind" = 'CRATE' AND l."scanned_at" >= ${start} AND l."scanned_at" < ${end}
+       AND l."scanned_at" <= ${asOf}
+     GROUP BY 1, 2, 3, 4, 5, 6, 7
+     ORDER BY 1, 2`;
+  const other = await db.$queryRaw<
+    {
+      day: Date;
+      ref: string;
+      site_code: string;
+      hotel_id: string | null;
+      kind: string;
+      count: number;
+    }[]
+  >`
+    SELECT (l."scanned_at" AT TIME ZONE 'Europe/Prague')::date AS "day", r."code" AS "ref",
+           st."code" AS "site_code", r."hotel_id"::text AS "hotel_id",
+           CASE WHEN l."kind" = 'CONTAINER' THEN 'CONTAINER' ELSE 'CRATE_WITHOUT_ORDER' END AS "kind",
+           count(*)::int AS "count"
+      FROM "return_receipt_lines" l
+      JOIN "return_receipts" r ON r."id" = l."receipt_id"
+      JOIN "sites" st ON st."id" = r."site_id"
+     WHERE (l."kind" = 'CONTAINER' OR (l."kind" = 'CRATE' AND l."allocation_id" IS NULL))
+       AND l."scanned_at" >= ${start} AND l."scanned_at" < ${end} AND l."scanned_at" <= ${asOf}
+     GROUP BY 1, 2, 3, 4, 5
+     ORDER BY 1, 2`;
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const movement = (direction: 'OUTBOUND' | 'RETURN') => (m: Movement) => ({
+    direction,
+    day: iso(m.day),
+    ref: m.ref,
+    hotelId: m.hotel_id,
+    hotelCode: m.hotel_code,
+    siteCode: m.site_code,
+    countryCode: m.country_code,
+    postalCode: m.postal_code,
+    crates: m.crates,
+  });
+  return {
+    movements: [...outbound.map(movement('OUTBOUND')), ...returns.map(movement('RETURN'))],
+    unattributedReturns: other.map((u) => ({
+      day: iso(u.day),
+      ref: u.ref,
+      siteCode: u.site_code,
+      hotelId: u.hotel_id,
+      kind: u.kind as 'CONTAINER' | 'CRATE_WITHOUT_ORDER',
+      count: u.count,
     })),
   };
 }

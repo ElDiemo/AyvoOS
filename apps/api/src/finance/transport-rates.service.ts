@@ -18,10 +18,10 @@ import { allocateFinanceSerial, FinanceOperations } from './finance-operations.j
 import { FinancePrismaService } from './finance-prisma.service.js';
 import { quoteTransport } from './transport-quote.js';
 
-const include = {
+export const rateInclude = {
   versions: { include: { bands: true, surcharges: true }, orderBy: { revision: 'desc' as const } },
 };
-type RateRow = Prisma.TransportRateGetPayload<{ include: typeof include }>;
+export type RateRow = Prisma.TransportRateGetPayload<{ include: typeof rateInclude }>;
 type VersionRow = RateRow['versions'][number];
 const D = (v: string) => new Prisma.Decimal(v);
 const dayDate = (d: string) => new Date(`${d}T00:00:00.000Z`);
@@ -73,7 +73,10 @@ export class TransportRatesService {
   ) {}
 
   async list(now: Date = new Date()): Promise<TransportRate[]> {
-    const rows = await this.prisma.transportRate.findMany({ include, orderBy: { serial: 'asc' } });
+    const rows = await this.prisma.transportRate.findMany({
+      include: rateInclude,
+      orderBy: { serial: 'asc' },
+    });
     return rows.map((r) => rate(r, pragueDay(now), now));
   }
 
@@ -177,7 +180,7 @@ export class TransportRatesService {
   async quote(req: TransportQuoteRequest, caller: FinanceCaller): Promise<TransportQuote> {
     const row = await this.prisma.transportRate.findUnique({
       where: { code: req.rateCode },
-      include,
+      include: rateInclude,
     });
     if (!row) throw new NotFoundException('Transport rate not found');
     const day = req.day ?? pragueDay();
@@ -204,7 +207,10 @@ export class TransportRatesService {
 
   private async byCode(code: string): Promise<TransportRate> {
     const now = new Date();
-    const row = await this.prisma.transportRate.findUniqueOrThrow({ where: { code }, include });
+    const row = await this.prisma.transportRate.findUniqueOrThrow({
+      where: { code },
+      include: rateInclude,
+    });
     return rate(row, pragueDay(now), now);
   }
 
@@ -263,7 +269,7 @@ export class TransportRatesService {
   }
 }
 
-function toVersion(v: VersionRow): TransportRateVersion {
+export function toVersion(v: VersionRow): TransportRateVersion {
   return {
     id: v.id,
     revision: Number(v.revision),

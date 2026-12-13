@@ -283,7 +283,8 @@ model TransportRate {
   createdByName String   @map("created_by_name")
   requestId     String   @unique @map("request_id") @db.Uuid
 
-  versions TransportRateVersion[]
+  versions       TransportRateVersion[]
+  routeVersions  TransportRouteVersion[]
 
   @@map("transport_rates")
   @@schema("finance")
@@ -968,5 +969,50 @@ model CommissionSalespersonInvoice {
 
   @@unique([mode, salespersonId, invoiceNumber], map: "commission_salesperson_invoices_number_key")
   @@map("commission_salesperson_invoices")
+  @@schema("finance")
+}
+
+/// ADR 0051: which rate prices a movement — a ZONE default (site + country + optional postal
+/// range) or a HOTEL exception, per direction. Append-only; what it points to is a version.
+model TransportRoute {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial        BigInt   @unique
+  code          String   @unique
+  scope         String
+  direction     String
+  siteCode      String?  @map("site_code")
+  countryCode   String?  @map("country_code") @db.Char(2)
+  postalFrom    String?  @map("postal_from")
+  postalTo      String?  @map("postal_to")
+  hotelId       String?  @map("hotel_id") @db.Uuid
+  hotelCode     String?  @map("hotel_code")
+  createdAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  createdBy     String   @map("created_by") @db.Uuid
+  createdByName String   @map("created_by_name")
+  requestId     String   @unique @map("request_id") @db.Uuid
+
+  versions TransportRouteVersion[]
+
+  @@map("transport_routes")
+  @@schema("finance")
+}
+
+/// The rate a route uses from a day (append-only, bitemporal like every Finance rate version).
+model TransportRouteVersion {
+  id             String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision       BigInt         @unique
+  routeId        String         @map("route_id") @db.Uuid
+  route          TransportRoute @relation(fields: [routeId], references: [id], onDelete: Restrict)
+  effectiveFrom  DateTime       @map("effective_from") @db.Date
+  rateId         String         @map("rate_id") @db.Uuid
+  rate           TransportRate  @relation(fields: [rateId], references: [id], onDelete: Restrict)
+  reason         String
+  recordedAt     DateTime       @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String         @map("recorded_by") @db.Uuid
+  recordedByName String         @map("recorded_by_name")
+  requestId      String         @unique @map("request_id") @db.Uuid
+
+  @@index([routeId, effectiveFrom, revision], map: "transport_route_versions_lookup_idx")
+  @@map("transport_route_versions")
   @@schema("finance")
 }

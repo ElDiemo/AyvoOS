@@ -32,6 +32,8 @@ export type FinanceOperationKind =
   | 'COST_RATE_VERSION'
   | 'TRANSPORT_RATE_CREATE'
   | 'TRANSPORT_RATE_VERSION'
+  | 'TRANSPORT_ROUTE_CREATE'
+  | 'TRANSPORT_ROUTE_VERSION'
   | 'COMMISSION_SALESPERSON_INVOICE';
 
 /**
@@ -86,7 +88,9 @@ export async function allocateFinanceSerial(
     | 'incoming_payment'
     | 'cost_rate_revision'
     | 'transport_rate'
-    | 'transport_rate_revision',
+    | 'transport_rate_revision'
+    | 'transport_route'
+    | 'transport_route_revision',
 ): Promise<bigint> {
   const rows = await tx.$queryRaw<{ last_value: bigint }[]>`
     UPDATE "finance"."code_counters" SET "last_value" = "last_value" + 1

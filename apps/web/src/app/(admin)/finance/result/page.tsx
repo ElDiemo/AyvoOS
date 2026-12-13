@@ -1,4 +1,9 @@
-import { financeResultSchema, type FinanceResult, type FinanceResultLine } from '@ayvo/types';
+import {
+  financeResultSchema,
+  type FinanceResult,
+  type FinanceResultLine,
+  type FinanceTransportDetail,
+} from '@ayvo/types';
 import Link from 'next/link';
 import { financeAmount } from '@/components/finance/finance-format';
 import { FinanceHeader } from '@/components/finance/finance-header';
@@ -96,6 +101,7 @@ export default async function ResultPage({
             );
           })}
         </Card>
+        {r.transport.length > 0 && <TransportDetails details={r.transport} />}
         {r.hasTestInvoices && (
           <section
             className="rounded-lg border border-dashed border-amber-300 bg-amber-50/60 p-4 text-sm"
@@ -202,6 +208,13 @@ function FillIn({ lines, month }: { lines: FinanceResultLine[]; month: string })
                 >
                   {t.fill.rate(l.label)}
                 </Link>
+              ) : l.kind === 'TRANSPORT' && l.key !== 'TRANSPORT' ? (
+                <a
+                  href="#result-transport"
+                  className="font-medium text-emerald-900 underline-offset-2 hover:underline"
+                >
+                  {t.fill.transportLine(l.label)}
+                </a>
               ) : (
                 <span className="text-stone-700">{t.fill.transport}</span>
               )}
@@ -240,5 +253,73 @@ function Lines({ lines }: { lines: FinanceResultLine[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * How each transport movement was priced (ADR 0051): the route (hotel exception or zone default),
+ * the rate and its TEST flag, or why it stays unpriced. Open while anything is unpriced.
+ */
+function TransportDetails({ details }: { details: FinanceTransportDetail[] }) {
+  const unpriced = details.filter((d) => d.amount === null).length;
+  const sorted = [...details].sort(
+    (a, b) => Number(a.amount !== null) - Number(b.amount !== null) || a.day.localeCompare(b.day),
+  );
+  return (
+    <section
+      id="result-transport"
+      className="scroll-mt-4 rounded-lg border border-stone-200 bg-white p-4 text-sm"
+      data-testid="result-transport"
+    >
+      <details open={unpriced > 0 || undefined}>
+        <summary className="cursor-pointer font-semibold text-stone-900">
+          {t.transport.title}{' '}
+          <span className="font-normal text-stone-600">
+            · {t.transport.summary(details.length, unpriced)}
+          </span>
+        </summary>
+        <ul className="mt-2 divide-y divide-stone-100">
+          {sorted.map((d) => (
+            <li
+              key={`${d.direction}-${d.ref}-${d.hotelCode}`}
+              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-1.5"
+              data-testid="result-transport-item"
+              data-ref={d.ref}
+            >
+              <span className="min-w-0">
+                <span className="text-stone-900">
+                  {t.transport.direction[d.direction]} · {d.ref} · {d.hotelCode}
+                </span>{' '}
+                <span className="text-xs text-stone-500">
+                  {d.day} · {d.siteCode} → {d.zone} · {t.transport.crates(d.crates)}
+                  {d.routeSource && ` · ${t.transport.source[d.routeSource]} ${d.routeCode ?? ''}`}
+                  {d.rateCode && ` · ${d.rateCode}`}
+                </span>
+                {d.test && (
+                  <span className="ml-1 rounded border border-stone-900 px-1 text-xs font-semibold">
+                    {t.transport.test}
+                  </span>
+                )}
+              </span>
+              {d.amount !== null ? (
+                <span className="tabular-nums">{czk(d.amount)}</span>
+              ) : (
+                <span className="flex flex-wrap items-baseline gap-2">
+                  {d.estimate !== null && (
+                    // An estimate is never counted: shown apart, in muted text.
+                    <span className="text-xs text-stone-500 tabular-nums">
+                      {t.transport.estimate(czk(d.estimate)!)}
+                    </span>
+                  )}
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                    {t.transport.status[d.status]}
+                  </span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
   );
 }
