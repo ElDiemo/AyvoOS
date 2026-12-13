@@ -1,4 +1,12 @@
-import { transportRateSchema, type TransportRate, type TransportRateVersion } from '@ayvo/types';
+import {
+  TRANSPORT_CARRIERS,
+  TRANSPORT_DIRECTIONS,
+  transportRateSchema,
+  type TransportRate,
+  type TransportRateVersion,
+} from '@ayvo/types';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { financeAmount, financeDate } from '@/components/finance/finance-format';
 import { FinanceHeader } from '@/components/finance/finance-header';
@@ -9,22 +17,94 @@ import {
 import { Card } from '@/components/ui';
 import { transportRatesCs as t } from '@/i18n/cs/finance-transport-rates';
 import { apiGet } from '@/lib/api';
+import { COUNTRY_OPTIONS } from '@/lib/country-options';
 import { hasPermission, requirePermission } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
 const kg = (v: string) => v.replace('.', ',');
+const PATH = '/finance/settings/transport-rates';
+const control = 'rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm text-stone-900';
+const COUNTRY_ORDER = new Map(COUNTRY_OPTIONS.map((c, i) => [c.code, i]));
+const countryName = (code: string) => COUNTRY_OPTIONS.find((c) => c.code === code)?.label ?? code;
+/** Columns of a row from lg up (below that a row is a stack of short lines). */
+const COLUMNS =
+  'lg:grid lg:grid-cols-[minmax(14rem,2fr)_6rem_minmax(12rem,1.6fr)_minmax(9rem,1fr)_8rem_10rem] lg:items-baseline lg:gap-x-4';
+
+interface Filter {
+  country: string;
+  carrier: string;
+  direction: string;
+  site: string;
+  q: string;
+}
+
+/** Only values the list can contain; anything else means "all" (never an error). */
+function readFilter(p: Record<string, string | undefined>, sites: string[]): Filter {
+  const one = (v: string | undefined, allowed: readonly string[]) =>
+    v && allowed.includes(v) ? v : '';
+  return {
+    country: /^[A-Z]{2}$/.test(p.country ?? '') ? p.country! : '',
+    carrier: one(p.carrier, TRANSPORT_CARRIERS),
+    direction: one(p.direction, TRANSPORT_DIRECTIONS),
+    site: one(p.site, sites),
+    q: (p.q ?? '').trim().slice(0, 80),
+  };
+}
+
+function matches(r: TransportRate, f: Filter) {
+  const q = f.q.toLocaleLowerCase('cs');
+  return (
+    (!f.country || r.countryCode === f.country) &&
+    (!f.carrier || r.carrier === f.carrier) &&
+    (!f.direction || r.direction === f.direction) &&
+    (!f.site || r.siteCode === f.site) &&
+    (!q ||
+      r.service.toLocaleLowerCase('cs').includes(q) ||
+      r.code.toLocaleLowerCase('cs').includes(q))
+  );
+}
 
 /**
- * Finance → Nastavení → Dopravní sazby (ADR 0050 §5), read only in this cut:
- * finance:cost_rates_read (ADMIN). Every line with the version in force today, its bands,
- * surcharges and history; a line without a version in force says "Chybí sazba".
+ * Finance → Nastavení → Dopravní sazby (ADR 0050 §5): finance:cost_rates_read (ADMIN). A compact
+ * list grouped by country — one row per line (carrier and service, direction, site → zone, price,
+ * validity, TEST / no rate today), filtered in the URL (country, carrier, direction, site, search;
+ * all countries by default). A row opens its bands, dimensions, surcharges, history and the new
+ * version form. `?open=<code>` opens and scrolls to one line (the link after "Přidat").
+ * Display only: the same DTO, no new API or calculation.
  */
-export default async function TransportRatesPage() {
+export default async function TransportRatesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const me = await requirePermission('finance:cost_rates_read');
   const manage = hasPermission(me, 'finance:cost_rates_manage');
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
+  const params = await searchParams;
   const rates = await apiGet('admin/finance/transport-rates', z.array(transportRateSchema));
+  const sites = [...new Set(rates.map((r) => r.siteCode))].sort();
+  const countries = [...new Set(rates.map((r) => r.countryCode))].sort(
+    (a, b) => (COUNTRY_ORDER.get(a) ?? 999) - (COUNTRY_ORDER.get(b) ?? 999),
+  );
+  const f = readFilter(params, sites);
+  const open = params.open ?? '';
+  const shown = rates.filter((r) => matches(r, f));
+  const groups = countries
+    .map((c) => ({
+      country: c,
+      rates: shown
+        .filter((r) => r.countryCode === c)
+        .sort(
+          (a, b) =>
+            a.carrier.localeCompare(b.carrier) ||
+            a.service.localeCompare(b.service, 'cs') ||
+            a.direction.localeCompare(b.direction) ||
+            a.code.localeCompare(b.code),
+        ),
+    }))
+    .filter((g) => g.rates.length > 0);
+  const filtered = Object.values(f).some(Boolean);
   return (
     <>
       <FinanceHeader
@@ -39,7 +119,7 @@ export default async function TransportRatesPage() {
       {manage && (
         <Card testId="transport-rate-create">
           <details>
-            <summary className="cursor-pointer text-sm font-medium text-emerald-900">
+            <summary className="cursor-pointer text-sm font-semibold text-stone-900">
               {t.newRate}
             </summary>
             <div className="mt-3">
@@ -51,34 +131,243 @@ export default async function TransportRatesPage() {
       {rates.length === 0 ? (
         <p className="text-sm text-stone-500">{t.none}</p>
       ) : (
-        rates.map((r) => <RateCard key={r.code} r={r} manage={manage} today={today} />)
+        <div className="mt-4 flex flex-col gap-4">
+          <form
+            method="get"
+            action={PATH}
+            role="search"
+            aria-label={t.list.filter}
+            className="flex flex-wrap items-end gap-2"
+            data-testid="transport-rate-filter"
+          >
+            <Select name="country" label={t.list.country} value={f.country}>
+              <option value="">{t.list.allCountries}</option>
+              {countries.map((c) => (
+                <option key={c} value={c}>
+                  {countryName(c)}
+                </option>
+              ))}
+            </Select>
+            <Select name="carrier" label={t.list.carrier} value={f.carrier}>
+              <option value="">{t.list.allCarriers}</option>
+              {TRANSPORT_CARRIERS.filter((c) => rates.some((r) => r.carrier === c)).map((c) => (
+                <option key={c} value={c}>
+                  {carrierName(c)}
+                </option>
+              ))}
+            </Select>
+            <Select name="direction" label={t.list.direction} value={f.direction}>
+              <option value="">{t.list.allDirections}</option>
+              {TRANSPORT_DIRECTIONS.map((d) => (
+                <option key={d} value={d}>
+                  {t.directionShort[d]}
+                </option>
+              ))}
+            </Select>
+            {sites.length > 1 && (
+              <Select name="site" label={t.list.site} value={f.site}>
+                <option value="">{t.list.allSites}</option>
+                {sites.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <label className="flex min-w-0 grow basis-48 flex-col gap-1 text-xs font-medium text-stone-700 sm:grow-0">
+              {t.list.search}
+              <input type="search" name="q" defaultValue={f.q} maxLength={80} className={control} />
+            </label>
+            <button
+              type="submit"
+              className="rounded-md bg-stone-900 px-3 py-1.5 text-sm font-semibold text-white"
+            >
+              {t.list.apply}
+            </button>
+            {filtered && (
+              <Link href={PATH} className="px-1 py-1.5 text-sm text-stone-700 underline">
+                {t.list.clear}
+              </Link>
+            )}
+          </form>
+          <p className="text-xs text-stone-600" data-testid="transport-rate-shown">
+            {t.list.shown(shown.length, rates.length)}
+          </p>
+          {groups.length === 0 ? (
+            <p className="text-sm text-stone-600">{t.list.noMatch}</p>
+          ) : (
+            groups.map((g) => (
+              <section
+                key={g.country}
+                aria-labelledby={`country-${g.country}`}
+                className="overflow-hidden rounded-lg border border-stone-200 bg-white"
+                data-testid="transport-country"
+                data-country={g.country}
+              >
+                <h2
+                  id={`country-${g.country}`}
+                  className="flex items-baseline justify-between gap-2 border-b border-stone-200 bg-stone-50 px-3 py-2 text-sm font-semibold text-stone-900"
+                >
+                  <span>{countryName(g.country)}</span>
+                  <span className="text-xs font-normal text-stone-600">
+                    {t.list.count(g.rates.length)}
+                  </span>
+                </h2>
+                <div
+                  aria-hidden="true"
+                  className={`hidden border-b border-stone-100 py-1 pr-3 pl-8 text-xs text-stone-500 ${COLUMNS}`}
+                >
+                  <span>{t.list.head.service}</span>
+                  <span>{t.list.head.direction}</span>
+                  <span>{t.list.head.zone}</span>
+                  <span>{t.list.head.price}</span>
+                  <span>{t.list.head.valid}</span>
+                  <span>{t.list.head.state}</span>
+                </div>
+                <ul className="divide-y divide-stone-100">
+                  {g.rates.map((r) => (
+                    <li key={r.code}>
+                      <RateRow r={r} manage={manage} today={today} open={open === r.code} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
       )}
     </>
   );
 }
 
-function RateCard({ r, manage, today }: { r: TransportRate; manage: boolean; today: string }) {
+function carrierName(c: TransportRate['carrier']) {
+  return c === 'OTHER' ? t.form.other : c === 'GEIS' ? 'Geis' : c;
+}
+
+function Select({
+  name,
+  label,
+  value,
+  children,
+}: {
+  name: string;
+  label: string;
+  value: string;
+  children: ReactNode;
+}) {
   return (
-    <Card
-      title={`${r.carrier} · ${r.service} · ${t.direction[r.direction]}`}
-      testId="transport-rate"
+    <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-stone-700">
+      {label}
+      <select name={name} defaultValue={value} className={control}>
+        {children}
+      </select>
+    </label>
+  );
+}
+
+/** The price in one phrase: the crate price, or how many pallet bands the version has. */
+function priceSummary(r: TransportRate) {
+  const v = r.current;
+  if (!v) return '—';
+  if (r.model === 'PER_CRATE')
+    return v.cratePrice === null ? '—' : financeAmount(v.cratePrice, 'CZK');
+  return t.list.bandCount(v.bands.length);
+}
+
+/** One line of the tariff: a compact summary row; opening it shows everything else. */
+function RateRow({
+  r,
+  manage,
+  today,
+  open,
+}: {
+  r: TransportRate;
+  manage: boolean;
+  today: string;
+  open: boolean;
+}) {
+  const v = r.current;
+  return (
+    <details
+      id={`rate-${r.code}`}
+      className="group scroll-mt-4"
+      data-testid="transport-rate"
+      data-code={r.code}
+      open={open || undefined}
     >
-      <div className="flex flex-col gap-2 text-sm" data-code={r.code}>
+      <summary
+        className={`flex cursor-pointer list-none flex-col gap-0.5 px-3 py-2 text-sm hover:bg-stone-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stone-900 [&::-webkit-details-marker]:hidden ${COLUMNS}`}
+        data-testid="transport-rate-row"
+      >
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span
+            aria-hidden="true"
+            className="w-3 shrink-0 text-stone-500 transition-transform group-open:rotate-90"
+          >
+            ›
+          </span>
+          <span className="min-w-0 break-words">
+            <span className="font-semibold text-stone-900">
+              {carrierName(r.carrier)} · {r.service}
+            </span>{' '}
+            <span className="text-xs whitespace-nowrap text-stone-500">{r.code}</span>
+          </span>
+        </span>
+        <span className="pl-5 text-stone-700 lg:pl-0">{t.directionShort[r.direction]}</span>
+        <span className="pl-5 break-words text-stone-700 lg:pl-0">
+          {r.siteCode} → {t.zone(r.countryCode, r.postalFrom, r.postalTo)}
+        </span>
+        <span
+          className="pl-5 text-stone-900 tabular-nums lg:pl-0"
+          data-testid="transport-rate-price"
+        >
+          {priceSummary(r)}
+        </span>
+        <span className="pl-5 text-xs text-stone-600 lg:pl-0">
+          {v ? t.list.since(financeDate(v.effectiveFrom)) : '—'}
+        </span>
+        <span className="pl-5 lg:pl-0" data-testid="transport-rate-state">
+          {!v ? (
+            <span className="rounded border border-amber-700 px-1.5 py-0.5 text-xs font-semibold text-amber-900">
+              {t.list.noRate}
+            </span>
+          ) : v.source === 'TEST' ? (
+            <span className="rounded border border-stone-900 px-1.5 py-0.5 text-xs font-semibold text-stone-900">
+              {t.list.test}
+            </span>
+          ) : (
+            <span className="text-xs text-stone-600">{t.source[v.source]}</span>
+          )}
+        </span>
+      </summary>
+      <div className="flex flex-col gap-2 border-t border-stone-100 bg-stone-50/60 py-3 pr-3 pl-8 text-sm">
         <p className="text-stone-600">
-          {r.code} · {r.siteCode} → {t.zone(r.countryCode, r.postalFrom, r.postalTo)} ·{' '}
-          {t.model[r.model]}
+          {r.code} · {t.direction[r.direction]} · {t.model[r.model]}
           {r.palletUnit ? ` (${t.palletUnit[r.palletUnit]})` : ''}
         </p>
-        {r.current ? (
-          <Version v={r.current} model={r.model} />
+        {v ? (
+          <Version v={v} model={r.model} />
         ) : (
           <p className="font-medium text-amber-900" data-testid="transport-rate-missing">
             {t.missing}
           </p>
         )}
+        {r.history.length > 0 && (
+          <details className="text-xs text-stone-600">
+            <summary className="cursor-pointer">{t.history(r.history.length)}</summary>
+            <ul className="mt-1 space-y-0.5">
+              {r.history.map((h) => (
+                <li key={h.id}>
+                  r{h.revision} · {t.from(financeDate(h.effectiveFrom))} · {t.source[h.source]} ·{' '}
+                  {h.reason} · {h.recordedByName}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {manage && (
           <details className="text-sm">
-            <summary className="cursor-pointer font-medium text-emerald-900">
+            <summary className="cursor-pointer font-semibold text-stone-900">
               {t.newVersion}
             </summary>
             <div className="mt-2">
@@ -86,21 +375,8 @@ function RateCard({ r, manage, today }: { r: TransportRate; manage: boolean; tod
             </div>
           </details>
         )}
-        {r.history.length > 0 && (
-          <details className="text-xs text-stone-600">
-            <summary className="cursor-pointer">{t.history(r.history.length)}</summary>
-            <ul className="mt-1 space-y-0.5">
-              {r.history.map((v) => (
-                <li key={v.id}>
-                  r{v.revision} · {t.from(financeDate(v.effectiveFrom))} · {t.source[v.source]} ·{' '}
-                  {v.reason} · {v.recordedByName}
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
       </div>
-    </Card>
+    </details>
   );
 }
 
@@ -109,7 +385,7 @@ function Version({ v, model }: { v: TransportRateVersion; model: TransportRate['
     <div className="flex flex-col gap-1">
       <p className="text-xs text-stone-500">
         {t.from(financeDate(v.effectiveFrom))} ·{' '}
-        <span className={v.source === 'TEST' ? 'font-semibold text-amber-900' : ''}>
+        <span className={v.source === 'TEST' ? 'font-semibold text-stone-900' : ''}>
           {t.source[v.source]}
         </span>
       </p>
