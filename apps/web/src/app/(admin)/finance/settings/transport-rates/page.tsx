@@ -27,9 +27,13 @@ const PATH = '/finance/settings/transport-rates';
 const control = 'rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm text-stone-900';
 const COUNTRY_ORDER = new Map(COUNTRY_OPTIONS.map((c, i) => [c.code, i]));
 const countryName = (code: string) => COUNTRY_OPTIONS.find((c) => c.code === code)?.label ?? code;
-/** Columns of a row from lg up (below that a row is a stack of short lines). */
+/**
+ * Columns of a row once the country section itself is ≥ 56rem wide (a container query — not the
+ * window: the sidebar takes part of it). The minimum of the columns (~50rem with gaps and padding)
+ * fits that width; narrower, a row is a stack of short lines.
+ */
 const COLUMNS =
-  'lg:grid lg:grid-cols-[minmax(14rem,2fr)_6rem_minmax(12rem,1.6fr)_minmax(9rem,1fr)_8rem_10rem] lg:items-baseline lg:gap-x-4';
+  '@4xl:grid @4xl:grid-cols-[minmax(10rem,2fr)_4.5rem_minmax(9rem,1.5fr)_minmax(7rem,1fr)_6.5rem_minmax(7.5rem,auto)] @4xl:items-baseline @4xl:gap-x-3';
 
 interface Filter {
   country: string;
@@ -39,16 +43,20 @@ interface Filter {
   q: string;
 }
 
+type Params = Record<string, string | string[] | undefined>;
+/** A repeated parameter (?q=a&q=b) counts once: its first value, the same for every field. */
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
+
 /** Only values the list can contain; anything else means "all" (never an error). */
-function readFilter(p: Record<string, string | undefined>, sites: string[]): Filter {
-  const one = (v: string | undefined, allowed: readonly string[]) =>
-    v && allowed.includes(v) ? v : '';
+function readFilter(p: Params, sites: string[]): Filter {
+  const one = (v: string, allowed: readonly string[]) => (allowed.includes(v) ? v : '');
+  const country = first(p.country);
   return {
-    country: /^[A-Z]{2}$/.test(p.country ?? '') ? p.country! : '',
-    carrier: one(p.carrier, TRANSPORT_CARRIERS),
-    direction: one(p.direction, TRANSPORT_DIRECTIONS),
-    site: one(p.site, sites),
-    q: (p.q ?? '').trim().slice(0, 80),
+    country: /^[A-Z]{2}$/.test(country) ? country : '',
+    carrier: one(first(p.carrier), TRANSPORT_CARRIERS),
+    direction: one(first(p.direction), TRANSPORT_DIRECTIONS),
+    site: one(first(p.site), sites),
+    q: first(p.q).trim().slice(0, 80),
   };
 }
 
@@ -76,7 +84,7 @@ function matches(r: TransportRate, f: Filter) {
 export default async function TransportRatesPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Params>;
 }) {
   const me = await requirePermission('finance:cost_rates_read');
   const manage = hasPermission(me, 'finance:cost_rates_manage');
@@ -88,7 +96,7 @@ export default async function TransportRatesPage({
     (a, b) => (COUNTRY_ORDER.get(a) ?? 999) - (COUNTRY_ORDER.get(b) ?? 999),
   );
   const f = readFilter(params, sites);
-  const open = params.open ?? '';
+  const open = first(params.open);
   const shown = rates.filter((r) => matches(r, f));
   const groups = countries
     .map((c) => ({
@@ -200,7 +208,7 @@ export default async function TransportRatesPage({
               <section
                 key={g.country}
                 aria-labelledby={`country-${g.country}`}
-                className="overflow-hidden rounded-lg border border-stone-200 bg-white"
+                className="@container overflow-hidden rounded-lg border border-stone-200 bg-white"
                 data-testid="transport-country"
                 data-country={g.country}
               >
@@ -313,20 +321,20 @@ function RateRow({
             <span className="text-xs whitespace-nowrap text-stone-500">{r.code}</span>
           </span>
         </span>
-        <span className="pl-5 text-stone-700 lg:pl-0">{t.directionShort[r.direction]}</span>
-        <span className="pl-5 break-words text-stone-700 lg:pl-0">
+        <span className="pl-5 text-stone-700 @4xl:pl-0">{t.directionShort[r.direction]}</span>
+        <span className="pl-5 break-words text-stone-700 @4xl:pl-0">
           {r.siteCode} → {t.zone(r.countryCode, r.postalFrom, r.postalTo)}
         </span>
         <span
-          className="pl-5 text-stone-900 tabular-nums lg:pl-0"
+          className="pl-5 text-stone-900 tabular-nums @4xl:pl-0"
           data-testid="transport-rate-price"
         >
           {priceSummary(r)}
         </span>
-        <span className="pl-5 text-xs text-stone-600 lg:pl-0">
+        <span className="pl-5 text-xs text-stone-600 @4xl:pl-0">
           {v ? t.list.since(financeDate(v.effectiveFrom)) : '—'}
         </span>
-        <span className="pl-5 lg:pl-0" data-testid="transport-rate-state">
+        <span className="pl-5 @4xl:pl-0" data-testid="transport-rate-state">
           {!v ? (
             <span className="rounded border border-amber-700 px-1.5 py-0.5 text-xs font-semibold text-amber-900">
               {t.list.noRate}

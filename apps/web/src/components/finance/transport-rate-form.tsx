@@ -542,47 +542,50 @@ export function NewTransportRateForm({ today }: { today: string }) {
             palletUnit: line.model === 'PALLET_BAND' ? line.palletUnit : null,
             version,
           },
-          // A clean form again (the shared site, country and direction stay for the next line).
+          // Only the saved carrier's draft is cleared; another carrier's draft stays as it was
+          // (the form is disabled while saving, so nothing typed meanwhile is lost).
           () => {
-            setDrafts(emptyDrafts(today));
-            setCommon({ ...common, effectiveFrom: today });
+            setDrafts((d) => ({ ...d, [carrier]: emptyDraft(carrier, today) }));
+            setCommon((c) => ({ ...c, effectiveFrom: today }));
           },
         );
       }}
     >
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {sel('carrier', t.form.carrier, [
-          ['PPL', 'PPL'],
-          ['GEIS', t.form.geis],
-          ['OTHER', t.form.other],
-        ])}
-        {txt('service', t.form.service)}
-        {txt('siteCode', t.form.siteCode)}
-        {sel(
-          'countryCode',
-          t.form.country,
-          COUNTRY_OPTIONS.map((c) => [c.code, c.label]),
-        )}
-        {txt('postalFrom', t.form.postalFrom)}
-        {txt('postalTo', t.form.postalTo)}
-        {sel('direction', t.form.direction, [
-          ['OUTBOUND', t.direction.OUTBOUND!],
-          ['RETURN', t.direction.RETURN!],
-        ])}
-        {sel('model', t.form.model, [
-          ['PER_CRATE', t.model.PER_CRATE!],
-          ['PALLET_BAND', t.model.PALLET_BAND!],
-        ])}
-        {line.model === 'PALLET_BAND' &&
-          sel('palletUnit', t.form.palletUnit, [
-            ['PER_PALLET', t.palletUnit.PER_PALLET!],
-            ['PER_SHIPMENT', t.palletUnit.PER_SHIPMENT!],
+      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {sel('carrier', t.form.carrier, [
+            ['PPL', 'PPL'],
+            ['GEIS', t.form.geis],
+            ['OTHER', t.form.other],
           ])}
-      </div>
-      <p className="text-xs text-stone-600" data-testid="transport-carrier-note">
-        {t.form.carrierNote}
-      </p>
-      <VersionFields model={line.model} v={v} set={setV} />
+          {txt('service', t.form.service)}
+          {txt('siteCode', t.form.siteCode)}
+          {sel(
+            'countryCode',
+            t.form.country,
+            COUNTRY_OPTIONS.map((c) => [c.code, c.label]),
+          )}
+          {txt('postalFrom', t.form.postalFrom)}
+          {txt('postalTo', t.form.postalTo)}
+          {sel('direction', t.form.direction, [
+            ['OUTBOUND', t.direction.OUTBOUND!],
+            ['RETURN', t.direction.RETURN!],
+          ])}
+          {sel('model', t.form.model, [
+            ['PER_CRATE', t.model.PER_CRATE!],
+            ['PALLET_BAND', t.model.PALLET_BAND!],
+          ])}
+          {line.model === 'PALLET_BAND' &&
+            sel('palletUnit', t.form.palletUnit, [
+              ['PER_PALLET', t.palletUnit.PER_PALLET!],
+              ['PER_SHIPMENT', t.palletUnit.PER_SHIPMENT!],
+            ])}
+        </div>
+        <p className="text-xs text-stone-600" data-testid="transport-carrier-note">
+          {t.form.carrierNote}
+        </p>
+        <VersionFields model={line.model} v={v} set={setV} />
+      </fieldset>
       <Feedback error={error} saved={saved} savedCode={savedCode} />
       <div>
         <button type="submit" disabled={busy} className={buttonClass.primary}>

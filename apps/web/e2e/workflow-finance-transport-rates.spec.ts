@@ -288,6 +288,44 @@ test('Dopravní sazby: 12 countries, two carriers, both directions — filter, g
   await expect(fresh).toHaveAttribute('open', '');
   await expect(fresh.getByText('Cena za bednu: 321,00 CZK')).toBeInViewport();
 
+  // A repeated parameter counts once (its first value) — the page never fails on ?q=a&q=b.
+  await page.goto(
+    `/finance/settings/transport-rates?q=${encodeURIComponent(tag)}&q=nic&country=FI&country=AT&carrier=GEIS&carrier=PPL`,
+  );
+  await expect(filter.getByLabel('Hledat službu nebo kód')).toHaveValue(tag);
+  await expect(filter.getByLabel('Země')).toHaveValue('FI');
+  await expect(page.getByTestId('transport-rate')).toHaveCount(1);
+  await expect(page.getByTestId('transport-rate')).toHaveAttribute(
+    'data-code',
+    codes.get('GEIS-FI')!,
+  );
+
+  // Laptop widths with the sidebar: every cell of a row stays inside its country section
+  // (the section clips its overflow, so the page's own scroll width would not show it).
+  for (const width of [1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/finance/settings/transport-rates?q=${encodeURIComponent(tag)}`);
+    const outside = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-testid="transport-country"]')].flatMap((section) => {
+        const box = section.getBoundingClientRect();
+        return [...section.querySelectorAll('summary > span')]
+          .map((cell) => cell.getBoundingClientRect())
+          .filter((c) => c.width > 0 && (c.right > box.right + 0.5 || c.left < box.left - 0.5))
+          .map((c) => `${Math.round(c.left)}–${Math.round(c.right)} of ${Math.round(box.right)}`);
+      }),
+    );
+    expect(outside, `cells outside their section at ${width}px`).toEqual([]);
+    // Columns only where they fit (1024 with the sidebar: stacked lines).
+    await expect(ppl.getByTestId('transport-rate-row')).toHaveCSS(
+      'display',
+      width === 1024 ? 'flex' : 'grid',
+    );
+    const state = ppl.getByTestId('transport-rate-state');
+    await state.scrollIntoViewIfNeeded();
+    await expect(state).toBeInViewport({ ratio: 1 });
+    await expect(state).toHaveText('TEST');
+  }
+
   // Phone 390 and 320: no horizontal scroll, the rows and the filter still usable.
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
@@ -354,4 +392,39 @@ test('Dopravní sazby: switching PPL → Geis → PPL keeps the shared fields an
   await expect(form.getByLabel('Platí od')).toHaveValue(from);
   await carrier.selectOption('GEIS');
   await expect(form.getByLabel('Cena za bednu (CZK bez DPH)')).toHaveValue('777');
+});
+
+test('Dopravní sazby: saving a Geis line keeps the PPL draft typed before it', async ({ page }) => {
+  await page.goto('/finance/settings/transport-rates');
+  await page.getByTestId('transport-rate-create').getByText('Přidat dopravní sazbu').click();
+  const form = page.getByTestId('transport-rate-new');
+  const carrier = form.getByRole('combobox', { name: 'Dopravce' });
+  const service = `E2E Geis ${randomUUID().slice(0, 4)}`;
+
+  // PPL started, not saved.
+  await form.getByLabel('Provozovna (kód, např. CZ-PREROV-01)').fill('CZ-PREROV-01');
+  await form.getByLabel('Služba (např. PPL Parcel CZ Business)').fill('PPL rozepsaná');
+  await form.getByLabel('Cena za bednu (CZK bez DPH)').fill('188');
+
+  // Geis filled and saved.
+  await carrier.selectOption('GEIS');
+  await form.getByLabel('Služba (např. PPL Parcel CZ Business)').fill(service);
+  await form.getByLabel('Beden na paletu (doložená kapacita)').fill('12');
+  const band = form.getByTestId('transport-band-row').first();
+  await band.getByLabel('Do kg').fill('300');
+  await band.getByLabel('Cena (CZK bez DPH)').fill('2500');
+  await form.getByLabel('Důvod (zdroj ceny)').fill('nabídka (e2e, fiktivní)');
+  await form.getByRole('button', { name: 'Uložit dopravní sazbu' }).click();
+  await expect(form.getByTestId('transport-rate-saved')).toContainText('Uloženo jako TR-');
+  await expect(page.getByTestId('transport-rate').filter({ hasText: service })).toHaveCount(1);
+
+  // Geis is clean again; PPL still has its own draft.
+  await expect(form.getByLabel('Služba (např. PPL Parcel CZ Business)')).toHaveValue('');
+  await expect(form.getByLabel('Beden na paletu (doložená kapacita)')).toHaveValue('');
+  await carrier.selectOption('PPL');
+  await expect(form.getByLabel('Služba (např. PPL Parcel CZ Business)')).toHaveValue(
+    'PPL rozepsaná',
+  );
+  await expect(form.getByLabel('Cena za bednu (CZK bez DPH)')).toHaveValue('188');
+  await expect(form.getByLabel('Provozovna (kód, např. CZ-PREROV-01)')).toHaveValue('CZ-PREROV-01');
 });
