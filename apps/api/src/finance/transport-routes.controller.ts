@@ -1,19 +1,28 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import {
   createTransportRouteRequestSchema,
   newTransportRouteVersionRequestSchema,
   type CreateTransportRouteRequest,
   type NewTransportRouteVersionRequest,
   type TransportRoute,
+  type TransportRouteEffective,
 } from '@ayvo/types';
 import { z } from 'zod';
 import { ADMIN_PREFIX } from '../common/routes.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { RequirePermission } from '../identity/access.decorators.js';
+import { pragueDay } from './cost-rates.service.js';
 import { Caller, type FinanceCaller } from './finance-access.guard.js';
 import { TransportRoutesService } from './transport-routes.service.js';
 
 const CODE = new ZodValidationPipe(z.string().regex(/^RT-\d{6,}$/));
+const effectiveQuery = z.strictObject({
+  hotelId: z.uuid(),
+  day: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+});
 
 /**
  * Finance → Dopravní trasy (ADR 0051): read with finance:cost_rates_read, record with
@@ -27,6 +36,16 @@ export class TransportRoutesController {
   @Get()
   list(): Promise<TransportRoute[]> {
     return this.routes.list();
+  }
+
+  /** What prices a hotel's transport on a day, per direction (read only). */
+  @RequirePermission('finance:cost_rates_read')
+  @Get('effective')
+  effective(
+    @Query(new ZodValidationPipe(effectiveQuery)) q: z.infer<typeof effectiveQuery>,
+    @Caller() caller: FinanceCaller,
+  ): Promise<TransportRouteEffective> {
+    return this.routes.effective(q.hotelId, q.day ?? pragueDay(), caller);
   }
 
   @RequirePermission('finance:cost_rates_manage')

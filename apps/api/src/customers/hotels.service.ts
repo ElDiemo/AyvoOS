@@ -291,11 +291,11 @@ export class HotelsService implements OnModuleInit {
    * simply absent).
    */
   /** `db`: a caller's own client (the hotel portal reads through its reserved pool). */
-  financeContractHotels(
+  async financeContractHotels(
     ids?: readonly string[],
     db: Prisma.TransactionClient = this.prisma,
   ): Promise<FinanceContractHotel[]> {
-    return db.hotel.findMany({
+    const rows = await db.hotel.findMany({
       where: ids ? { id: { in: [...ids] } } : undefined,
       orderBy: { serial: 'asc' },
       select: {
@@ -307,8 +307,13 @@ export class HotelsService implements OnModuleInit {
         postalCode: true,
         city: true,
         countryCode: true,
+        fulfillmentSite: { select: { code: true } },
       },
     });
+    return rows.map(({ fulfillmentSite, ...h }) => ({
+      ...h,
+      fulfillmentSiteCode: fulfillmentSite.code,
+    }));
   }
 
   byCode(code: string, db: Prisma.TransactionClient = this.prisma): Promise<HotelRecord | null> {
