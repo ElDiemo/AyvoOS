@@ -39,7 +39,7 @@ What returns do **not** give:
 3. **The choice for one movement, per direction:**
    - It uses the versions in force on the movement's day as recorded by `asOf` (the `effectiveAt` rule of every Finance rate).
    - The hotel's exception goes first.
-     - Its rate must serve the movement's site and country, otherwise `RATE_ELSEWHERE`. This happens, for example, when the hotel is later served from another site.
+     - Its rate must serve the movement's site, country and postal code, otherwise `RATE_ELSEWHERE`. This happens, for example, when the hotel is later served from another site or moved within the country.
      - It never falls back silently to the zone default.
    - Else the zone routes of the movement's site and country:
      - a postal range beats the whole country;
@@ -47,11 +47,19 @@ What returns do **not** give:
      - none is `NO_ROUTE`.
    - The rate version of the day is then priced by the shared `quoteTransport`.
    - A missing version is `MISSING_RATE`; the quote's own `MISSING_WEIGHT` and `NO_BAND` stay as they are.
-4. **Výsledek AYVO** has one line per direction.
-   - The amount is shown only when every movement of that direction is priced. Otherwise the line is `MISSING_RATE` and the result stays incomplete; a partial 0 is never shown.
-   - The unattributed returns are a separate unpriced line.
-   - A TEST rate is flagged on the line and per movement.
-   - Every movement's choice is listed (`transport` details).
+4. **What is counted (Codex review of #250).**
+   - **TEST rates:** a movement priced only by a TEST rate is `TEST_RATE`.
+     - Its price is an `estimate` in the breakdown, never in a line, a total or the completeness.
+     - In the regular economics the movement is unpriced.
+   - **Returns:** a scanned crate is not proof of a paid transport; the hotel may have brought it.
+     - A RETURN movement is `UNCONFIRMED_RETURN`, priced only as an explicit `estimate`.
+     - The RETURN line keeps the crate count and stays `NOT_AVAILABLE` until a transport is documented or confirmed (a later step). It is 0.00 only when nothing came back.
+   - **Postal code of an exception:** the rate of a hotel exception must also cover the order's postal code (the rate's own range, the zone rule). Otherwise it is `RATE_ELSEWHERE`, for example when the hotel moved within one country and site.
+   - **Výsledek AYVO:** one OUTBOUND line.
+     - Its amount is shown only when every movement has a counted amount. Otherwise it is `MISSING_RATE` and the result stays incomplete; a partial 0 is never shown.
+     - The RETURN line is as above.
+     - Returns without an order are a separate unpriced line.
+     - Every movement's choice and estimate are listed (`transport` details).
 5. **History is never repriced.** A movement keeps its order's zone and its day. A later exception, route version or rate version applies only from its own day and is invisible to an earlier `asOf`.
 
 ## Not in this cut

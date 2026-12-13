@@ -48,7 +48,16 @@ export class AyvoResultService {
               versions: {
                 where: { recordedAt: { lte: asOf } },
                 include: {
-                  rate: { select: { id: true, code: true, siteCode: true, countryCode: true } },
+                  rate: {
+                    select: {
+                      id: true,
+                      code: true,
+                      siteCode: true,
+                      countryCode: true,
+                      postalFrom: true,
+                      postalTo: true,
+                    },
+                  },
                 },
               },
             },

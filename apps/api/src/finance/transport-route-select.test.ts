@@ -71,6 +71,8 @@ const rateOf = (r: RateRow) => ({
   code: r.code,
   siteCode: r.siteCode,
   countryCode: r.countryCode,
+  postalFrom: r.postalFrom,
+  postalTo: r.postalTo,
 });
 function routeRow(
   code: string,
@@ -157,6 +159,21 @@ describe('selectRoute (ADR 0051)', () => {
     ).toMatchObject({ source: 'ZONE', rateCode: 'TR-000001' });
   });
 
+  it('a hotel moved within one country and site: the exception rate of 75000–75099 never prices 110 00', () => {
+    const ranged = rateRow('TR-000060', { postalFrom: '75000', postalTo: '75099' });
+    const exc = routeRow('RT-000060', ranged, hotelKey);
+    expect(selectRoute(move(), [zoneAll, exc], '2027-03-10', NOW)).toMatchObject({
+      status: 'OK',
+      source: 'HOTEL',
+    });
+    expect(selectRoute(move({ postalCode: '110 00' }), [zoneAll, exc], '2027-03-10', NOW)).toEqual({
+      status: 'RATE_ELSEWHERE',
+      source: 'HOTEL',
+      routeCode: 'RT-000060',
+      rateCode: 'TR-000060',
+    });
+  });
+
   it("an exception whose rate serves another site: RATE_ELSEWHERE, never the zone's rate", () => {
     const de = rateRow('TR-000009', { siteCode: 'E2E-DE' });
     const moved = routeRow('RT-000006', de, { ...hotelKey });
@@ -224,14 +241,21 @@ describe('priceTransport (ADR 0051)', () => {
       rates: [...rates, rateRow('TR-000011', { direction: 'RETURN', price: '40' })],
       asOf: NOW,
     });
-    expect(details.map((d) => [d.ref, d.routeSource, d.rateCode, d.amount])).toEqual([
-      ['SHP-1', 'HOTEL', 'TR-000002', '750.00'],
-      ['SHP-2', 'ZONE', 'TR-000001', '300.00'],
-      ['RR-1', 'ZONE', 'TR-000011', '40.00'],
+    expect(details.map((d) => [d.ref, d.routeSource, d.rateCode, d.amount, d.estimate])).toEqual([
+      ['SHP-1', 'HOTEL', 'TR-000002', '750.00', null],
+      ['SHP-2', 'ZONE', 'TR-000001', '300.00', null],
+      // A scanned return with an active rate but no proof of a paid transport: an estimate only.
+      ['RR-1', 'ZONE', 'TR-000011', null, '40.00'],
     ]);
+    expect(details[2]!.status).toBe('UNCONFIRMED_RETURN');
     expect(lines).toEqual([
       expect.objectContaining({ key: 'OUTBOUND', quantity: '5', amount: '1050.00', status: 'OK' }),
-      expect.objectContaining({ key: 'RETURN', quantity: '1', amount: '40.00', status: 'OK' }),
+      expect.objectContaining({
+        key: 'RETURN',
+        quantity: '1',
+        amount: null,
+        status: 'NOT_AVAILABLE',
+      }),
     ]);
   });
 
@@ -277,8 +301,13 @@ describe('priceTransport (ADR 0051)', () => {
       rates: [test],
       asOf: NOW,
     });
-    expect(r2.details[0]).toMatchObject({ test: true, amount: '300.00' });
-    expect(r2.lines[0]!.label).toContain('TESTOVACÍ sazby');
+    expect(r2.details[0]).toMatchObject({
+      status: 'TEST_RATE',
+      test: true,
+      amount: null,
+      estimate: '300.00',
+    });
+    expect(r2.lines[0]).toMatchObject({ amount: null, status: 'MISSING_RATE' });
   });
 
   it('a pallet tariff without W1 weights stays MISSING_WEIGHT (visible, not 0)', () => {
@@ -334,5 +363,66 @@ describe('priceTransport (ADR 0051)', () => {
     ]);
     expect(r.transport).toHaveLength(1);
     expect(r.totals.direct).toBe('450.00');
+  });
+
+  it('a live and a TEST rate in one month: the TEST price never reaches a line, total or completeness', () => {
+    const test = rateRow('TR-000040', { source: 'TEST', price: '999' });
+    const priced = priceTransport({
+      movements: [move({ ref: 'SHP-LIVE', hotelId: 'x' }), move({ ref: 'SHP-TEST' })],
+      unattributedReturns: [],
+      routes: [zoneAll, routeRow('RT-000040', test, hotelKey)],
+      rates: [ppl, test],
+      asOf: NOW,
+    });
+    expect(priced.details.map((d) => [d.ref, d.status, d.amount, d.estimate])).toEqual([
+      ['SHP-LIVE', 'OK', '450.00', null],
+      ['SHP-TEST', 'TEST_RATE', null, '2997.00'],
+    ]);
+    const r = computeResult({
+      month: '2027-03',
+      asOf: NOW,
+      invoices: [{ currency: 'CZK', amount: '10000.00', kind: 'LIVE' }],
+      quantities: { month: '2027-03', fill: [], components: [], processing: [] },
+      rates: [],
+      transport: priced,
+    });
+    expect(r.complete).toBe(false);
+    expect(r.totals).toMatchObject({
+      direct: null,
+      operatingResult: null,
+      directAvailable: '0.00',
+    });
+    expect(JSON.stringify(r.totals)).not.toContain('2997');
+  });
+
+  it('returned crates with an active rate but no proof of transport: the month is not complete', () => {
+    const back = rateRow('TR-000050', { direction: 'RETURN', price: '40' });
+    const priced = priceTransport({
+      movements: [move({ ref: 'RR-9', direction: 'RETURN', hotelId: 'x', crates: 4 })],
+      unattributedReturns: [],
+      routes: [routeRow('RT-000050', back, { direction: 'RETURN' })],
+      rates: [back],
+      asOf: NOW,
+    });
+    expect(priced.details[0]).toMatchObject({
+      status: 'UNCONFIRMED_RETURN',
+      amount: null,
+      estimate: '160.00',
+    });
+    const r = computeResult({
+      month: '2027-03',
+      asOf: NOW,
+      invoices: [],
+      quantities: { month: '2027-03', fill: [], components: [], processing: [] },
+      rates: [],
+      transport: priced,
+    });
+    expect(r.lines.find((l) => l.key === 'RETURN')).toMatchObject({
+      quantity: '4',
+      amount: null,
+      status: 'NOT_AVAILABLE',
+    });
+    expect(r.complete).toBe(false);
+    expect(r.totals.direct).toBeNull();
   });
 });

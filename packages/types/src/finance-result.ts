@@ -48,8 +48,10 @@ export type FinanceResultLine = z.infer<typeof financeResultLineSchema>;
 /**
  * How one transport movement was priced (ADR 0051): the route chosen (a hotel exception or the
  * zone default), the rate and its source, or why it stays unpriced — NO_ROUTE (no route in force),
- * AMBIGUOUS (several zone routes fit), RATE_ELSEWHERE (the exception's rate is for another site or
- * country), or the quote's own MISSING_RATE / MISSING_WEIGHT / NO_BAND. Never a price of 0.
+ * AMBIGUOUS (several zone routes fit), RATE_ELSEWHERE (the exception's rate does not serve the
+ * movement's site, country or postal code), the quote's own MISSING_RATE / MISSING_WEIGHT /
+ * NO_BAND, TEST_RATE (only a TEST price — an estimate apart) or UNCONFIRMED_RETURN (a scanned
+ * return, no documented transport — an estimate apart). Never a price of 0.
  */
 export const financeTransportDetailSchema = z.object({
   direction: z.enum(['OUTBOUND', 'RETURN']),
@@ -71,8 +73,16 @@ export const financeTransportDetailSchema = z.object({
     'MISSING_RATE',
     'MISSING_WEIGHT',
     'NO_BAND',
+    'TEST_RATE',
+    'UNCONFIRMED_RETURN',
   ]),
+  /** Counted in the economics: only a handed-over OUTBOUND movement priced by a non-TEST rate. */
   amount: decimal.nullable(),
+  /**
+   * An explicit estimate never counted (no line, total or completeness): the price by a TEST rate
+   * (TEST_RATE), or a return without proof of a paid transport (UNCONFIRMED_RETURN).
+   */
+  estimate: decimal.nullable(),
 });
 export type FinanceTransportDetail = z.infer<typeof financeTransportDetailSchema>;
 

@@ -56,7 +56,7 @@ test('Výsledek AYVO: three figures, completeness, "Doplnit" with links; transpo
   await expect(fill.locator('[data-testid=result-fill-item][data-key=TRANSPORT]')).toHaveCount(0);
   const breakdown = page.getByTestId('result-DIRECT');
   await expect(breakdown).toContainText('Doprava tam (předáno dopravci)');
-  await expect(breakdown).toContainText('Svoz zpět (vrácené bedny)');
+  await expect(breakdown).toContainText('Svoz zpět – bez dokladu přepravy');
   // The product filled above has no rate: its "Doplnit" link — a real click, the URL checked.
   const month = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Prague',

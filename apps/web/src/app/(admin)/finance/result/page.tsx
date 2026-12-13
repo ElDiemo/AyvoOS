@@ -304,8 +304,16 @@ function TransportDetails({ details }: { details: FinanceTransportDetail[] }) {
               {d.amount !== null ? (
                 <span className="tabular-nums">{czk(d.amount)}</span>
               ) : (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
-                  {t.transport.status[d.status]}
+                <span className="flex flex-wrap items-baseline gap-2">
+                  {d.estimate !== null && (
+                    // An estimate is never counted: shown apart, in muted text.
+                    <span className="text-xs text-stone-500 tabular-nums">
+                      {t.transport.estimate(czk(d.estimate)!)}
+                    </span>
+                  )}
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                    {t.transport.status[d.status]}
+                  </span>
                 </span>
               )}
             </li>

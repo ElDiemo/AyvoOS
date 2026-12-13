@@ -41,7 +41,10 @@ export const resultCs = {
       MISSING_RATE: 'Chybí platná sazba',
       MISSING_WEIGHT: 'Chybí hmotnost (paleta)',
       NO_BAND: 'Mimo pásma sazby',
+      TEST_RATE: 'Jen TESTOVACÍ sazba – nezapočteno',
+      UNCONFIRMED_RETURN: 'Svoz bez dokladu přepravy – nezapočteno',
     } as Record<string, string>,
+    estimate: (amount: string) => `odhad ${amount}`,
   },
   breakdown: 'Rozpis',
   groups: {

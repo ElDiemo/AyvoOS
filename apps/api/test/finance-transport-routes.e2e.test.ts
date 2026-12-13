@@ -38,7 +38,8 @@ describe.skipIf(!hasDatabase)('Finance → Dopravní trasy: the rate of a moveme
       ...o,
       version: {
         effectiveFrom: from,
-        source: 'TEST',
+        // A synthetic quote in this run's own database (never a shared price list).
+        source: 'QUOTE',
         cratePrice: null,
         cratesPerPallet: null,
         palletTareKg: null,
@@ -149,11 +150,21 @@ describe.skipIf(!hasDatabase)('Finance → Dopravní trasy: the rate of a moveme
       routeCode: zoneOut.code,
       rateCode: outRate,
       amount: '150.00',
-      test: true,
+      test: false,
     });
     expect(d.b).toMatchObject({ status: 'OK', routeSource: 'ZONE', amount: '150.00' });
-    expect(d.back).toMatchObject({ status: 'OK', rateCode: backRate, amount: '90.00' });
-    expect(d.r.lines.find((l) => l.key === 'OUTBOUND')!.label).toContain('TESTOVACÍ');
+    // A scanned return is no proof of a paid transport: only an explicit estimate, the RETURN line
+    // keeps the crates and stays NOT_AVAILABLE (the month incomplete).
+    expect(d.back).toMatchObject({
+      status: 'UNCONFIRMED_RETURN',
+      rateCode: backRate,
+      amount: null,
+      estimate: '90.00',
+    });
+    const ret = d.r.lines.find((l) => l.kind === 'TRANSPORT' && l.key === 'RETURN')!;
+    expect(ret).toMatchObject({ amount: null, status: 'NOT_AVAILABLE' });
+    expect(Number(ret.quantity)).toBeGreaterThanOrEqual(1);
+    expect(d.r.complete).toBe(false);
 
     const beforeException = new Date();
     await new Promise((r) => setTimeout(r, 20));
@@ -264,5 +275,31 @@ describe.skipIf(!hasDatabase)('Finance → Dopravní trasy: the rate of a moveme
     expect((await details()).a).toMatchObject({ status: 'AMBIGUOUS', amount: null });
     // B keeps its hotel exception.
     expect((await details()).b).toMatchObject({ routeSource: 'HOTEL', amount: '250.00' });
+  });
+
+  it('a TEST rate next to a live one in the same month: only an estimate apart, never in a line or total', async () => {
+    // Hotel A's exception now points to a TEST rate of its own zone.
+    const testHere = await rate({ version: { cratePrice: '999', source: 'TEST' } });
+    await created({
+      scope: 'HOTEL',
+      siteCode: null,
+      countryCode: null,
+      postalFrom: null,
+      postalTo: null,
+      hotelId: hotels.a.id,
+      version: { rateCode: testHere },
+    });
+    const d = await details();
+    expect(d.a).toMatchObject({
+      status: 'TEST_RATE',
+      test: true,
+      amount: null,
+      estimate: '999.00',
+    });
+    expect(d.b).toMatchObject({ status: 'OK', amount: '250.00' }); // the live one stays priced
+    const out = d.r.lines.find((l) => l.kind === 'TRANSPORT' && l.key === 'OUTBOUND')!;
+    expect(out).toMatchObject({ amount: null, status: 'MISSING_RATE' });
+    // 999 is nowhere in the economics.
+    expect(JSON.stringify(d.r.totals)).not.toContain('999');
   });
 });

@@ -19,7 +19,14 @@ export interface RouteVersionRow {
   effectiveFrom: Date;
   recordedAt: Date;
   revision: bigint;
-  rate: { id: string; code: string; siteCode: string; countryCode: string };
+  rate: {
+    id: string;
+    code: string;
+    siteCode: string;
+    countryCode: string;
+    postalFrom: string | null;
+    postalTo: string | null;
+  };
 }
 export interface RouteRow {
   code: string;
@@ -47,8 +54,11 @@ type Where = Pick<
   'direction' | 'hotelId' | 'siteCode' | 'countryCode' | 'postalCode'
 >;
 
-/** A zone route covers the postal code: the whole country, or a range of the same length. */
-function covers(r: RouteRow, postal: string) {
+/**
+ * A zone route or a rate covers the postal code: the whole country, or a range of the same length
+ * (one rule for both).
+ */
+function covers(r: { postalFrom: string | null; postalTo: string | null }, postal: string) {
   if (r.postalFrom === null || r.postalTo === null) return true;
   const p = postalDigits(postal);
   return p.length === r.postalFrom.length && r.postalFrom <= p && p <= r.postalTo;
@@ -57,8 +67,9 @@ function covers(r: RouteRow, postal: string) {
 /**
  * The route of one movement on its day, as known at `asOf` (ADR 0051; pure):
  * 1. the hotel's exception for the direction, when a version of it is in force on the day — its
- *    rate must serve the movement's site and country, else RATE_ELSEWHERE (e.g. the hotel moved to
- *    another site): never a silent fall-back to the zone default;
+ *    rate must serve the movement's site, country AND the order's postal code (the rate's own
+ *    range, the zone rule), else RATE_ELSEWHERE (e.g. the hotel moved within the country): never
+ *    a silent fall-back to the zone default;
  * 2. else the zone routes of the movement's site + country in force on the day: a postal range
  *    beats the whole country; several at the most specific level are AMBIGUOUS, none NO_ROUTE.
  */
@@ -75,7 +86,10 @@ export function selectRoute(
   );
   const hv = hotel ? inForce(hotel) : null;
   if (hotel && hv) {
-    const ok = hv.rate.siteCode === m.siteCode && hv.rate.countryCode === m.countryCode;
+    const ok =
+      hv.rate.siteCode === m.siteCode &&
+      hv.rate.countryCode === m.countryCode &&
+      covers(hv.rate, m.postalCode);
     return ok
       ? { status: 'OK', source: 'HOTEL', routeCode: hotel.code, rateCode: hv.rate.code }
       : {
@@ -112,16 +126,23 @@ export function selectRoute(
 
 const LABEL = {
   OUTBOUND: 'Doprava tam (předáno dopravci)',
-  RETURN: 'Svoz zpět (vrácené bedny)',
+  RETURN: 'Svoz zpět – bez dokladu přepravy (nepotvrzeno)',
 } as const;
 
 /**
- * The transport lines of a month (pure; unit tested): each movement by its own route and the rate
- * version in force on its day as known at `asOf`, priced by the shared `quoteTransport`. One line
- * per direction — its amount only when every movement is priced (else MISSING_RATE, amount null);
- * returned containers without an order are a separate unpriced line. A TEST rate is flagged on the
- * line's label and in the details, never presented as a production price. W1 weights are not read
- * here, so a pallet tariff stays MISSING_WEIGHT (visible) until a later step.
+ * The transport lines of a month (pure; unit tested). Each movement by its own route and the rate
+ * version in force on its day as known at `asOf`, priced by the shared `quoteTransport`:
+ * - only an OUTBOUND movement handed to the carrier, priced by a non-TEST rate, has an `amount`
+ *   counted in the economics;
+ * - a TEST rate gives only an `estimate` (status TEST_RATE): shown in the breakdown, never in a
+ *   line, a total or the completeness — the movement counts as unpriced;
+ * - a RETURN is a scanned crate, not a proven paid transport (the hotel may have brought it): its
+ *   price is only an explicit `estimate` (UNCONFIRMED_RETURN); the RETURN line keeps the crate
+ *   count and stays NOT_AVAILABLE until a transport is documented (a later step) — 0.00 only
+ *   when nothing came back.
+ * One OUTBOUND line: its amount only when every movement has one (else MISSING_RATE). Returned
+ * containers without an order are a separate unpriced line. W1 weights are not read here, so a
+ * pallet tariff stays MISSING_WEIGHT (visible) until a later step.
  */
 export function priceTransport(input: {
   movements: readonly FinanceTransportMovement[];
@@ -146,6 +167,7 @@ export function priceTransport(input: {
       rateCode: choice.rateCode,
       test: false,
       amount: null,
+      estimate: null,
     };
     if (choice.status !== 'OK') return { ...base, status: choice.status };
     const row = rateByCode.get(choice.rateCode);
@@ -163,36 +185,47 @@ export function priceTransport(input: {
       crateGrossG: null,
       confirmedChargeableKg: null,
     });
-    return {
-      ...base,
-      test: version.source === 'TEST',
-      status: q.status,
-      amount: q.status === 'OK' && q.total !== null ? q.total : null,
-    };
+    const test = version.source === 'TEST';
+    if (q.status !== 'OK' || q.total === null) return { ...base, test, status: q.status };
+    if (m.direction === 'RETURN')
+      return { ...base, test, status: 'UNCONFIRMED_RETURN' as const, estimate: q.total };
+    if (test) return { ...base, test, status: 'TEST_RATE' as const, estimate: q.total };
+    return { ...base, status: 'OK' as const, amount: q.total };
   });
 
-  const lines: FinanceResultLine[] = (['OUTBOUND', 'RETURN'] as const).map((direction) => {
-    const mine = details.filter((d) => d.direction === direction);
-    const priced = mine.every((d) => d.amount !== null);
-    const test = mine.some((d) => d.test);
-    const crates = mine.reduce((s, d) => s + d.crates, 0);
-    return {
+  const out = details.filter((d) => d.direction === 'OUTBOUND');
+  const back = details.filter((d) => d.direction === 'RETURN');
+  const crates = (ds: FinanceTransportDetail[]) => String(ds.reduce((s, d) => s + d.crates, 0));
+  const outPriced = out.every((d) => d.amount !== null);
+  const lines: FinanceResultLine[] = [
+    {
       group: 'DIRECT',
       origin: 'CALCULATED',
       kind: 'TRANSPORT',
-      key: direction,
-      label: test ? `${LABEL[direction]} – TESTOVACÍ sazby` : LABEL[direction],
-      quantity: String(crates),
+      key: 'OUTBOUND',
+      label: LABEL.OUTBOUND,
+      quantity: crates(out),
       unit: 'bedna',
-      amount: priced
-        ? mine
+      amount: outPriced
+        ? out
             .reduce((s, d) => s.plus(d.amount!), D(0))
             .toDecimalPlaces(2)
             .toFixed(2)
         : null,
-      status: priced ? 'OK' : 'MISSING_RATE',
-    };
-  });
+      status: outPriced ? 'OK' : 'MISSING_RATE',
+    },
+    {
+      group: 'DIRECT',
+      origin: 'CALCULATED',
+      kind: 'TRANSPORT',
+      key: 'RETURN',
+      label: LABEL.RETURN,
+      quantity: crates(back),
+      unit: 'bedna',
+      amount: back.length === 0 ? '0.00' : null,
+      status: back.length === 0 ? 'OK' : 'NOT_AVAILABLE',
+    },
+  ];
   const other = input.unattributedReturns.reduce((s, u) => s + u.count, 0);
   if (other > 0)
     lines.push({
