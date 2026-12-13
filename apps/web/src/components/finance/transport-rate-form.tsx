@@ -5,6 +5,7 @@ import {
   type TransportRate,
   type TransportRateVersionInput,
 } from '@ayvo/types';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
 import { buttonClass } from '@/components/ui';
@@ -135,19 +136,26 @@ function useSend() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  /** The line just saved: the confirmation links to its row (whatever filter is on). */
+  const [savedCode, setSavedCode] = useState<string | null>(null);
   const requestId = useRef(crypto.randomUUID());
   const fresh = () => {
     requestId.current = crypto.randomUUID();
     setSaved(false);
+    setSavedCode(null);
   };
   async function send(path: string, body: Record<string, unknown>, done: () => void) {
     setBusy(true);
     setError(null);
     try {
-      await apiSend('POST', path, transportRateSchema, { requestId: requestId.current, ...body });
+      const rate = await apiSend('POST', path, transportRateSchema, {
+        requestId: requestId.current,
+        ...body,
+      });
       fresh();
       done();
       setSaved(true);
+      setSavedCode(rate.code);
       router.refresh();
     } catch (err) {
       setError(
@@ -164,7 +172,7 @@ function useSend() {
       setBusy(false);
     }
   }
-  return { busy, error, saved, send, fresh, setError };
+  return { busy, error, saved, savedCode, send, fresh, setError };
 }
 
 /** The version fields of one model (shared by a new line and a new version). */
@@ -373,7 +381,15 @@ function VersionFields({
   );
 }
 
-function Feedback({ error, saved }: { error: string | null; saved: boolean }) {
+function Feedback({
+  error,
+  saved,
+  savedCode = null,
+}: {
+  error: string | null;
+  saved: boolean;
+  savedCode?: string | null;
+}) {
   return (
     <>
       {error && (
@@ -381,40 +397,105 @@ function Feedback({ error, saved }: { error: string | null; saved: boolean }) {
           {error}
         </p>
       )}
-      {saved && <p className="text-xs text-emerald-800">{t.form.saved}</p>}
+      {saved && savedCode ? (
+        <p className="text-sm text-stone-900" role="status" data-testid="transport-rate-saved">
+          {t.form.savedRate(savedCode)}{' '}
+          <Link
+            // Without the filter, opened and scrolled to: the new line is found whatever was set.
+            href={`/finance/settings/transport-rates?open=${encodeURIComponent(savedCode)}#rate-${savedCode}`}
+            className="font-semibold underline underline-offset-2"
+          >
+            {t.form.showSaved}
+          </Link>
+        </p>
+      ) : (
+        saved && <p className="text-xs text-emerald-800">{t.form.saved}</p>
+      )}
     </>
   );
 }
 
-/** A new rate line with its first version (finance:cost_rates_manage). */
+type Carrier = TransportRate['carrier'];
+/**
+ * The model a new line of a carrier starts with (owner 2026-12-13, a starting point only — the
+ * user may change it): PPL a crate parcel, Geis a pallet by bands; another carrier a crate.
+ */
+const DEFAULT_MODEL: Record<Carrier, Model> = {
+  PPL: 'PER_CRATE',
+  GEIS: 'PALLET_BAND',
+  OTHER: 'PER_CRATE',
+};
+/** What belongs to one carrier's tariff: never carried over to another carrier. */
+interface CarrierDraft {
+  service: string;
+  model: Model;
+  palletUnit: NonNullable<TransportRate['palletUnit']>;
+  v: Omit<VersionState, 'effectiveFrom'>;
+}
+const emptyDraft = (carrier: Carrier, today: string): CarrierDraft => {
+  const v: Partial<VersionState> = emptyVersion(today);
+  delete v.effectiveFrom; // shared by all carriers, kept outside the draft
+  return {
+    service: '',
+    model: DEFAULT_MODEL[carrier],
+    palletUnit: 'PER_PALLET',
+    v: v as CarrierDraft['v'],
+  };
+};
+const emptyDrafts = (today: string) =>
+  Object.fromEntries(
+    (['PPL', 'GEIS', 'OTHER'] as const).map((c) => [c, emptyDraft(c, today)]),
+  ) as Record<Carrier, CarrierDraft>;
+const shared = (today: string) => ({
+  siteCode: '',
+  countryCode: 'CZ',
+  postalFrom: '',
+  postalTo: '',
+  direction: 'OUTBOUND' as TransportRate['direction'],
+  effectiveFrom: today,
+});
+
+/**
+ * A new rate line with its first version (finance:cost_rates_manage). The site, country, zone,
+ * direction and "Platí od" are shared; the service, model, prices, surcharges and pallet data are
+ * kept apart per carrier, so switching PPL → Geis → PPL brings back each one's own draft and never
+ * takes over a price as another carrier's rate.
+ */
 export function NewTransportRateForm({ today }: { today: string }) {
   const id = useId();
-  const [line, setLine] = useState({
-    carrier: 'PPL' as TransportRate['carrier'],
-    service: '',
-    siteCode: '',
-    countryCode: 'CZ',
-    postalFrom: '',
-    postalTo: '',
-    direction: 'OUTBOUND' as TransportRate['direction'],
-    model: 'PER_CRATE' as Model,
-    palletUnit: 'PER_PALLET' as NonNullable<TransportRate['palletUnit']>,
-  });
-  const [v, setV] = useState(emptyVersion(today));
-  const { busy, error, saved, send, fresh, setError } = useSend();
-  const edit =
-    <T,>(f: (x: T) => void) =>
-    (x: T) => {
-      f(x);
+  const [carrier, setCarrier] = useState<Carrier>('PPL');
+  const [common, setCommon] = useState(shared(today));
+  const [drafts, setDrafts] = useState(() => emptyDrafts(today));
+  const draft = drafts[carrier];
+  const line = { carrier, ...common, ...draft };
+  const v: VersionState = { ...draft.v, effectiveFrom: common.effectiveFrom };
+  const { busy, error, saved, savedCode, send, fresh, setError } = useSend();
+  const setDraft = (d: Partial<CarrierDraft>) => {
+    setDrafts({ ...drafts, [carrier]: { ...draft, ...d } });
+    fresh();
+  };
+  const setV = ({ effectiveFrom, ...rest }: VersionState) => {
+    setCommon({ ...common, effectiveFrom });
+    setDraft({ v: rest });
+  };
+  const set = (key: string, value: string) => {
+    if (key === 'carrier') {
+      setCarrier(value as Carrier);
       fresh();
-    };
+    } else if (key === 'service' || key === 'model' || key === 'palletUnit')
+      setDraft({ [key]: value } as Partial<CarrierDraft>);
+    else {
+      setCommon({ ...common, [key]: value });
+      fresh();
+    }
+  };
   const sel = (key: keyof typeof line, text: string, options: [string, string][]) => (
     <label className={label} htmlFor={`${id}-${key}`}>
       {text}
       <select
         id={`${id}-${key}`}
-        value={line[key]}
-        onChange={(e) => edit(setLine)({ ...line, [key]: e.target.value })}
+        value={String(line[key])}
+        onChange={(e) => set(key, e.target.value)}
         className={field}
       >
         {options.map(([value, text]) => (
@@ -432,10 +513,7 @@ export function NewTransportRateForm({ today }: { today: string }) {
         id={`${id}-${key}`}
         value={line[key]}
         onChange={(e) =>
-          edit(setLine)({
-            ...line,
-            [key]: key === 'siteCode' ? e.target.value.toUpperCase() : e.target.value,
-          })
+          set(key, key === 'siteCode' ? e.target.value.toUpperCase() : e.target.value)
         }
         className={field}
       />
@@ -453,7 +531,7 @@ export function NewTransportRateForm({ today }: { today: string }) {
         void send(
           'admin/finance/transport-rates',
           {
-            carrier: line.carrier,
+            carrier,
             service: line.service.trim(),
             siteCode: line.siteCode.trim(),
             countryCode: line.countryCode,
@@ -464,41 +542,51 @@ export function NewTransportRateForm({ today }: { today: string }) {
             palletUnit: line.model === 'PALLET_BAND' ? line.palletUnit : null,
             version,
           },
-          () => setV(emptyVersion(today)),
+          // Only the saved carrier's draft is cleared; another carrier's draft stays as it was
+          // (the form is disabled while saving, so nothing typed meanwhile is lost).
+          () => {
+            setDrafts((d) => ({ ...d, [carrier]: emptyDraft(carrier, today) }));
+            setCommon((c) => ({ ...c, effectiveFrom: today }));
+          },
         );
       }}
     >
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {sel('carrier', t.form.carrier, [
-          ['PPL', 'PPL'],
-          ['GEIS', t.form.geis],
-          ['OTHER', t.form.other],
-        ])}
-        {txt('service', t.form.service)}
-        {txt('siteCode', t.form.siteCode)}
-        {sel(
-          'countryCode',
-          t.form.country,
-          COUNTRY_OPTIONS.map((c) => [c.code, c.label]),
-        )}
-        {txt('postalFrom', t.form.postalFrom)}
-        {txt('postalTo', t.form.postalTo)}
-        {sel('direction', t.form.direction, [
-          ['OUTBOUND', t.direction.OUTBOUND!],
-          ['RETURN', t.direction.RETURN!],
-        ])}
-        {sel('model', t.form.model, [
-          ['PER_CRATE', t.model.PER_CRATE!],
-          ['PALLET_BAND', t.model.PALLET_BAND!],
-        ])}
-        {line.model === 'PALLET_BAND' &&
-          sel('palletUnit', t.form.palletUnit, [
-            ['PER_PALLET', t.palletUnit.PER_PALLET!],
-            ['PER_SHIPMENT', t.palletUnit.PER_SHIPMENT!],
+      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {sel('carrier', t.form.carrier, [
+            ['PPL', 'PPL'],
+            ['GEIS', t.form.geis],
+            ['OTHER', t.form.other],
           ])}
-      </div>
-      <VersionFields model={line.model} v={v} set={edit(setV)} />
-      <Feedback error={error} saved={saved} />
+          {txt('service', t.form.service)}
+          {txt('siteCode', t.form.siteCode)}
+          {sel(
+            'countryCode',
+            t.form.country,
+            COUNTRY_OPTIONS.map((c) => [c.code, c.label]),
+          )}
+          {txt('postalFrom', t.form.postalFrom)}
+          {txt('postalTo', t.form.postalTo)}
+          {sel('direction', t.form.direction, [
+            ['OUTBOUND', t.direction.OUTBOUND!],
+            ['RETURN', t.direction.RETURN!],
+          ])}
+          {sel('model', t.form.model, [
+            ['PER_CRATE', t.model.PER_CRATE!],
+            ['PALLET_BAND', t.model.PALLET_BAND!],
+          ])}
+          {line.model === 'PALLET_BAND' &&
+            sel('palletUnit', t.form.palletUnit, [
+              ['PER_PALLET', t.palletUnit.PER_PALLET!],
+              ['PER_SHIPMENT', t.palletUnit.PER_SHIPMENT!],
+            ])}
+        </div>
+        <p className="text-xs text-stone-600" data-testid="transport-carrier-note">
+          {t.form.carrierNote}
+        </p>
+        <VersionFields model={line.model} v={v} set={setV} />
+      </fieldset>
+      <Feedback error={error} saved={saved} savedCode={savedCode} />
       <div>
         <button type="submit" disabled={busy} className={buttonClass.primary}>
           {t.form.create}
