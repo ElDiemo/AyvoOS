@@ -17,6 +17,7 @@ export * from './finance-billing.js';
 export * from './finance-cost-rates.js';
 export * from './finance-result.js';
 export * from './finance-transport-rates.js';
+export * from './finance-acquisition.js';
 export * from './finance-commissions.js';
 export * from './finance-issuer.js';
 export * from './finance-invoices.js';
