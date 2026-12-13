@@ -6,6 +6,8 @@ import { Prisma } from '../generated/finance-prisma/client.js';
 import { RequirePermission } from '../identity/access.decorators.js';
 import { computeResult } from './ayvo-result.js';
 import { CoreClient } from './core-client.js';
+import { priceTransport } from './transport-route-select.js';
+import { rateInclude } from './transport-rates.service.js';
 import { Caller, type FinanceCaller } from './finance-access.guard.js';
 import { FinancePrismaService } from './finance-prisma.service.js';
 
@@ -36,6 +38,25 @@ export class AyvoResultService {
       // The same cutoff for the core's quantities as for Finance's invoices and rates.
       this.core.operatingQuantities(caller.sessionToken, q.month, asOf),
     ]);
+    // Routes and transport rates as known at asOf (versions recorded later are left out).
+    const transport = quantities.transport
+      ? priceTransport({
+          movements: quantities.transport.movements,
+          unattributedReturns: quantities.transport.unattributedReturns,
+          routes: await this.prisma.transportRoute.findMany({
+            include: {
+              versions: {
+                where: { recordedAt: { lte: asOf } },
+                include: {
+                  rate: { select: { id: true, code: true, siteCode: true, countryCode: true } },
+                },
+              },
+            },
+          }),
+          rates: await this.prisma.transportRate.findMany({ include: rateInclude }),
+          asOf,
+        })
+      : null;
     return computeResult({
       month: q.month,
       asOf,
@@ -48,6 +69,7 @@ export class AyvoResultService {
         })),
       quantities,
       rates,
+      transport,
     });
   }
 }

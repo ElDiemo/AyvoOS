@@ -9,7 +9,7 @@ import { hasDatabase } from './support/test-app.js';
 /**
  * Finance → Výsledek AYVO (ADR 0050 §5) against the real core: a crate filled through the official
  * steps gives measured litres and pieces; without a rate the line is MISSING_RATE (never 0); with a
- * rate recorded in Finance it is priced; transport stays NOT_AVAILABLE. Test files share the
+ * rate recorded in Finance it is priced; transport by direction (ADR 0051, own e2e). Test files share the
  * database, so only this file's own product and pump are asserted exactly. Synthetic data only.
  */
 describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
@@ -50,7 +50,7 @@ describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
     await f?.close();
   });
 
-  it('measured litres and pieces; no rate yet: MISSING_RATE, never 0; transport not available', async () => {
+  it('measured litres and pieces; no rate yet: MISSING_RATE, never 0; transport by direction', async () => {
     const r = await result();
     const fill = r.lines.find((l) => l.kind === 'FILL' && l.key === productCode)!;
     expect(fill).toMatchObject({
@@ -62,10 +62,12 @@ describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
     });
     const pump = r.lines.find((l) => l.kind === 'COMPONENT' && l.key === pumpCode)!;
     expect(pump).toMatchObject({ quantity: '2', amount: null, status: 'MISSING_RATE' });
-    expect(r.lines.find((l) => l.kind === 'TRANSPORT')).toMatchObject({
-      amount: null,
-      status: 'NOT_AVAILABLE',
-    });
+    // Transport comes per direction from the core's movements (never the placeholder).
+    expect(
+      r.lines
+        .filter((l) => l.kind === 'TRANSPORT' && l.key !== 'RETURN_UNATTRIBUTED')
+        .map((l) => l.key),
+    ).toEqual(['OUTBOUND', 'RETURN']);
     expect(r.complete).toBe(false);
     expect(r.lines.find((l) => l.group === 'REVENUE')!.origin).toBe('INVOICED');
     // Incomplete: no margin is presented — only the partial sum of the known amounts.
@@ -113,7 +115,12 @@ describe.skipIf(!hasDatabase)('Finance → Výsledek AYVO', () => {
     const res = await f.get('/api/admin/finance/result?month=2001-01');
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     const r = financeResultSchema.parse(res.body);
-    expect(r.lines.filter((l) => l.group === 'DIRECT').map((l) => l.kind)).toEqual(['TRANSPORT']);
+    // No movement: each direction an explicit 0 crates / 0.00, nothing invented.
+    expect(r.lines.filter((l) => l.group === 'DIRECT')).toEqual([
+      expect.objectContaining({ key: 'OUTBOUND', quantity: '0', amount: '0.00', status: 'OK' }),
+      expect.objectContaining({ key: 'RETURN', quantity: '0', amount: '0.00', status: 'OK' }),
+    ]);
+    expect(r.transport).toEqual([]);
     expect(r.totals.revenue).toBe('0.00');
   });
 

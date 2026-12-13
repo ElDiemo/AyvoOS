@@ -12,6 +12,8 @@ import { AccountingExportsService } from './accounting-exports.service.js';
 import { AyvoResultController, AyvoResultService } from './ayvo-result.controller.js';
 import { TransportRatesController } from './transport-rates.controller.js';
 import { TransportRatesService } from './transport-rates.service.js';
+import { TransportRoutesController } from './transport-routes.controller.js';
+import { TransportRoutesService } from './transport-routes.service.js';
 import { CostRatesController } from './cost-rates.controller.js';
 import { CostRatesService } from './cost-rates.service.js';
 import { BillingSettingsController } from './billing-settings.controller.js';
@@ -60,6 +62,7 @@ import { FinancePrismaService } from './finance-prisma.service.js';
     BillingSettingsController,
     CostRatesController,
     TransportRatesController,
+    TransportRoutesController,
     AyvoResultController,
     CommissionsController,
     IssuerSettingsController,
@@ -81,6 +84,7 @@ import { FinancePrismaService } from './finance-prisma.service.js';
     BillingSettingsService,
     CostRatesService,
     TransportRatesService,
+    TransportRoutesService,
     AyvoResultService,
     CommissionClosingService,
     BillingTermsService,

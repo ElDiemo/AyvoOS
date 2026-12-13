@@ -1,4 +1,9 @@
-import type { FinanceOperatingQuantities, FinanceResult, FinanceResultLine } from '@ayvo/types';
+import type {
+  FinanceOperatingQuantities,
+  FinanceResult,
+  FinanceResultLine,
+  FinanceTransportDetail,
+} from '@ayvo/types';
 import { Prisma } from '../generated/finance-prisma/client.js';
 import { rateOn } from './cost-rates.service.js';
 
@@ -14,6 +19,11 @@ export interface ResultInput {
   invoices: { currency: string; amount: string; kind: string }[];
   quantities: FinanceOperatingQuantities;
   rates: readonly Rate[];
+  /**
+   * The priced transport (ADR 0051, `priceTransport`), or null when the core gave no transport
+   * movements (an older core): then one NOT_AVAILABLE line — never read as "no transport".
+   */
+  transport?: { lines: FinanceResultLine[]; details: FinanceTransportDetail[] } | null;
 }
 
 /**
@@ -22,7 +32,8 @@ export interface ResultInput {
  * never converted). Direct costs = each measured
  * quantity × the rate in force on its own day as known at `asOf` (CALCULATED) — one missing day
  * makes the whole line MISSING_RATE (amount null, never 0). Overhead = the named items in force on
- * the 1st of the month, once for AYVO. Transport has no rates yet: NOT_AVAILABLE. `complete` only
+ * the 1st of the month, once for AYVO. Transport: per direction by its route (ADR 0051), or
+ * NOT_AVAILABLE without the core's movements. `complete` only
  * when every line has an amount.
  */
 export function computeResult(input: ResultInput): FinanceResult {
@@ -134,17 +145,19 @@ export function computeResult(input: ResultInput): FinanceResult {
     'PROCESSING',
     () => 'ks',
   );
-  lines.push({
-    group: 'DIRECT',
-    origin: 'CALCULATED',
-    kind: 'TRANSPORT',
-    key: 'TRANSPORT',
-    label: 'Doprava tam a svoz zpět – dopravní sazby zatím nejsou zadané',
-    quantity: null,
-    unit: null,
-    amount: null,
-    status: 'NOT_AVAILABLE',
-  });
+  if (input.transport) lines.push(...input.transport.lines);
+  else
+    lines.push({
+      group: 'DIRECT',
+      origin: 'CALCULATED',
+      kind: 'TRANSPORT',
+      key: 'TRANSPORT',
+      label: 'Doprava tam a svoz zpět – pohyby dopravy nejsou k dispozici',
+      quantity: null,
+      unit: null,
+      amount: null,
+      status: 'NOT_AVAILABLE',
+    });
 
   // Overhead: the named items in force on the 1st of the month, once for AYVO.
   const first = `${input.month}-01`;
@@ -190,6 +203,7 @@ export function computeResult(input: ResultInput): FinanceResult {
     otherCurrencies: [...regular]
       .filter(([c]) => c !== 'CZK')
       .map(([currency, amount]) => ({ currency, amount: amount.toFixed(2) })),
+    transport: input.transport?.details ?? [],
     totals: {
       revenue: revenue.toFixed(2),
       testRevenue: testRevenue.toFixed(2),
