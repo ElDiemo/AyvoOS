@@ -204,11 +204,17 @@ export const MODULES: readonly NavModule[] = [
         permission: 'finance:documents_read',
       },
       {
+        id: 'result',
+        href: '/finance/result',
+        label: f.pages.result,
+        permission: 'finance:cost_rates_read',
+      },
+      {
         id: 'settings',
         href: '/finance/settings/company',
         prefixes: ['/finance/settings'],
         label: f.pages.settings,
-        anyOf: ['finance:issuer_manage', 'finance:billing_read'],
+        anyOf: ['finance:issuer_manage', 'finance:billing_read', 'finance:cost_rates_read'],
         views: [
           {
             id: 'company',
@@ -221,6 +227,24 @@ export const MODULES: readonly NavModule[] = [
             href: '/finance/settings/prices',
             label: f.views.prices,
             permission: 'finance:billing_read',
+          },
+          {
+            id: 'costRates',
+            href: '/finance/settings/cost-rates',
+            label: f.views.costRates,
+            permission: 'finance:cost_rates_read',
+          },
+          {
+            id: 'transportRates',
+            href: '/finance/settings/transport-rates',
+            label: f.views.transportRates,
+            permission: 'finance:cost_rates_read',
+          },
+          {
+            id: 'transportRoutes',
+            href: '/finance/settings/transport-routes',
+            label: f.views.transportRoutes,
+            permission: 'finance:cost_rates_read',
           },
         ],
         aside: true,
@@ -455,9 +479,19 @@ export type ProductionPageId =
 export type AdminPageId = 'users' | 'roles' | 'sites' | 'carriers';
 export type HotelsPageId = 'list' | 'new' | 'users';
 /** Finance (doc 042): one strip of work pages, the settings apart; views inside two pages. */
-export type FinancePageId = 'overview' | 'invoices' | 'documents' | 'bank' | 'exports' | 'settings';
+export type FinancePageId =
+  'overview' | 'invoices' | 'documents' | 'bank' | 'exports' | 'result' | 'settings';
 export type FinanceViewId =
-  'invoices' | 'billing' | 'customers' | 'bank' | 'payments' | 'company' | 'prices';
+  | 'invoices'
+  | 'billing'
+  | 'customers'
+  | 'bank'
+  | 'payments'
+  | 'company'
+  | 'prices'
+  | 'costRates'
+  | 'transportRates'
+  | 'transportRoutes';
 export type DispatchPageId = 'orders' | 'new' | 'pickups';
 export type SalesPageId =
   'overview' | 'prospects' | 'tasks' | 'calendar' | 'results' | 'commissions';

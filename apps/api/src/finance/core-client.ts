@@ -1,5 +1,11 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
+  financeShippingReferencesSchema,
+  type FinanceShippingReferences,
+  financeOperatingQuantitiesSchema,
+  type FinanceOperatingQuantities,
+  financeCostSubjectsSchema,
+  type FinanceCostSubjects,
   COMMISSION_CONTRACT_BATCH,
   financeCommissionAttributionsSchema,
   financeContractHotelSchema,
@@ -85,6 +91,40 @@ export class CoreClient {
       { ids: unique },
     );
     return new Map(rows.map((r) => [r.id, r]));
+  }
+
+  /** The operating quantities measured in a month (ADR 0050 §5): ledger and events, no price. */
+  operatingQuantities(
+    sessionToken: string,
+    month: string,
+    asOf: Date,
+  ): Promise<FinanceOperatingQuantities> {
+    return this.json(
+      'POST',
+      'operations/quantities',
+      sessionToken,
+      financeOperatingQuantitiesSchema,
+      { month, asOf: asOf.toISOString() },
+    );
+  }
+
+  /** The W1 reference gross weight of one shipping package per product (ADR 0050 §5). */
+  shippingReferences(
+    sessionToken: string,
+    productCodes: string[],
+  ): Promise<FinanceShippingReferences> {
+    return this.json(
+      'POST',
+      'catalog/shipping-references',
+      sessionToken,
+      financeShippingReferencesSchema,
+      { productCodes },
+    );
+  }
+
+  /** The catalogue subjects Finance prices (ADR 0050): products and components, names only. */
+  costSubjects(sessionToken: string): Promise<FinanceCostSubjects> {
+    return this.json('GET', 'catalog/cost-subjects', sessionToken, financeCostSubjectsSchema);
   }
 
   /** Hotels to bill (doc 040): identity and address only. */
