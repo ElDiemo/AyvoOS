@@ -12,6 +12,7 @@ import { SalesHeader } from '@/components/sales/sales-header';
 import { TaskList } from '@/components/sales/task-list';
 import { SuccessNote } from '@/components/catalog/form-kit';
 import { Card, EmptyState, Field, FieldList, Notice } from '@/components/ui';
+import { calculationCs as calc } from '@/i18n/cs/sales-calculation';
 import { salesCs as t } from '@/i18n/cs/sales';
 import { apiGet } from '@/lib/api';
 import { currentUser, hasPermission } from '@/lib/session';
@@ -221,6 +222,18 @@ export default async function ProspectPage({
             <ContactsCard code={p.code} contacts={p.contacts} readOnly={!!archived} />
             {/* Contract drafts (ADR 0043): only by an explicit click; none for an archived one. */}
             <ContractDraftsCard prospect={p.code} canPrepare={!archived} />
+            {/* Interní kalkulace (first cut): read only, only where Finance's rates may be read. */}
+            {hasPermission(me, 'finance:cost_rates_read') && (
+              <Card title={calc.link} testId="prospect-calculation">
+                <p className="text-sm text-stone-600">{calc.linkHint}</p>
+                <Link
+                  href={`/sales/prospects/${p.code}/calculation`}
+                  className="mt-2 inline-block text-sm font-semibold text-stone-900 underline underline-offset-2"
+                >
+                  {calc.link}
+                </Link>
+              </Card>
+            )}
             <Card
               title={d.profile}
               testId="prospect-profile"
