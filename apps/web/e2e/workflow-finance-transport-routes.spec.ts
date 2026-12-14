@@ -16,6 +16,7 @@ const later = (() => {
   return d.toISOString().slice(0, 10);
 })();
 const tag = randomUUID().slice(0, 4);
+const OWN_SITE = `ZZ-E2E-${tag.toUpperCase()}`;
 const R = { live: '', special: '', back: '', sk: '', next: '', de: '' };
 const H = { a: { id: '', code: '' }, b: { id: '', code: '' } };
 
@@ -69,9 +70,10 @@ test.beforeAll(async ({ browser }) => {
   R.back = await rate({ direction: 'RETURN', service: `E2E svoz ${tag}` }, { source: 'TEST' });
   R.sk = await rate({ countryCode: 'SK', postalFrom: '80000', postalTo: '80099' });
   R.next = await rate({ service: `E2E nový ceník ${tag}` });
-  // The second (fictional) site delivers to AT only and collects nothing: another offer of sites
-  // per direction and of countries per site.
-  R.de = await rate({ siteCode: 'E2E-DE', countryCode: 'AT', service: `E2E DE ${tag}` });
+  // This run's own fictional site code (a rate names a site by code; no other spec uses it):
+  // delivers to AT only and collects nothing — another offer of sites per direction and of
+  // countries per site, whatever other specs add to the shared e2e database.
+  R.de = await rate({ siteCode: OWN_SITE, countryCode: 'AT', service: `E2E vlastní ${tag}` });
   const sites = await json<{ id: string; code: string }[]>(
     await admin.request.get('/api/admin/hotels/fulfillment-sites'),
   );
@@ -240,17 +242,17 @@ test('Dopravní trasy: a changed direction or site never keeps a choice from the
   const site = form.getByLabel('Provozovna');
   const country = form.getByLabel('Země');
 
-  // Dodání from the second site (AT only) → Svoz, which that site does not offer: the site shown
+  // Dodání from the own site (AT only) → Svoz, which that site does not offer: the site shown
   // is the site used — a rate is offered, no false "no rate".
   await form.getByLabel('Směr').selectOption('OUTBOUND');
-  await site.selectOption('E2E-DE');
+  await site.selectOption(OWN_SITE);
   await expect(country).toHaveValue('AT');
   await form.getByLabel('Směr').selectOption('RETURN');
-  await expect(site.locator('option[value="E2E-DE"]')).toHaveCount(0);
+  await expect(site.locator(`option[value="${OWN_SITE}"]`)).toHaveCount(0);
   await expect(form.getByTestId('route-no-rate')).toHaveCount(0);
   const shownSite = await site.inputValue();
   const shownCountry = await country.inputValue();
-  expect(shownSite).not.toBe('E2E-DE');
+  expect(shownSite).not.toBe(OWN_SITE);
   await form.getByLabel('PSČ od (nepovinné)').fill('61000');
   await form.getByLabel('PSČ do (nepovinné)').fill('61099');
   const rateSelect = form.getByLabel('Dopravní sazba');
@@ -265,12 +267,12 @@ test('Dopravní trasy: a changed direction or site never keeps a choice from the
     countryCode: shownCountry,
   });
 
-  // Dodání, CZ chosen at the first site → the second site, which offers only AT: the country
+  // Dodání, CZ chosen at the first site → the own site, which offers only AT: the country
   // follows the new offer, its rate is offered and stored with AT.
   await form.getByLabel('Směr').selectOption('OUTBOUND');
   await site.selectOption('CZ-PREROV-01');
   await country.selectOption('CZ');
-  await site.selectOption('E2E-DE');
+  await site.selectOption(OWN_SITE);
   await expect(country).toHaveValue('AT');
   await expect(form.getByTestId('route-no-rate')).toHaveCount(0);
   await form.getByLabel('PSČ od (nepovinné)').fill('');
@@ -281,7 +283,7 @@ test('Dopravní trasy: a changed direction or site never keeps a choice from the
   await expect(form.getByTestId('route-saved')).toContainText('Uloženo: RT-');
   expect(await savedRoute(page, form)).toMatchObject({
     direction: 'OUTBOUND',
-    siteCode: 'E2E-DE',
+    siteCode: OWN_SITE,
     countryCode: 'AT',
   });
 });
