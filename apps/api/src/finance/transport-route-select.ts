@@ -47,6 +47,8 @@ export type RouteChoice =
       source: 'HOTEL' | 'ZONE' | null;
       routeCode: string | null;
       rateCode: string | null;
+      /** AMBIGUOUS: the zone routes that all fit (for the settings screen). */
+      candidates?: string[];
     };
 
 type Where = Pick<
@@ -115,7 +117,13 @@ export function selectRoute(
   if (best.length === 0)
     return { status: 'NO_ROUTE', source: null, routeCode: null, rateCode: null };
   if (best.length > 1)
-    return { status: 'AMBIGUOUS', source: 'ZONE', routeCode: null, rateCode: null };
+    return {
+      status: 'AMBIGUOUS',
+      source: 'ZONE',
+      routeCode: null,
+      rateCode: null,
+      candidates: best.map((x) => x.r.code).sort(),
+    };
   return {
     status: 'OK',
     source: 'ZONE',

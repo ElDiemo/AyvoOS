@@ -71,6 +71,17 @@ What returns do **not** give:
 - Confirmed carrier invoices.
 - No change to orders, shipments, carriers (PPL), returns or the hotel model.
 
+## Gap: no way back to the default (proposal, 2026-12-14)
+
+A hotel exception can only be pointed at another rate by a new version. There is no versioned "exception ended", so the hotel cannot return to the zone default from a day.
+
+**Proposal** (separate decision, needs a Finance migration):
+
+- a route version may carry no rate (`rate_id` NULL, a reason required), meaning "from this day no exception";
+- the choice skips it and takes the zone default;
+- the history stays: nothing is deleted or updated;
+- the settings screen offers "Ukončit výjimku od …".
+
 ## Consequences
 
 - Two Finance tables, two counters, two operation kinds and one Finance migration. No core migration.

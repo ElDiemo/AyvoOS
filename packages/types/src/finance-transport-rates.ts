@@ -247,3 +247,40 @@ export const transportRouteSchema = z.object({
   history: z.array(transportRouteVersionSchema),
 });
 export type TransportRoute = z.infer<typeof transportRouteSchema>;
+
+/**
+ * What prices a hotel's transport on a day, per direction (ADR 0051) — the same choice as the
+ * result: the hotel's exception first, else the zone default of its serving site and address.
+ * NO_SITE: the core did not say which site serves the hotel. `rateInForce` false: the route's rate
+ * has no version on that day (the result would say MISSING_RATE).
+ */
+export const transportRouteEffectiveSchema = z.object({
+  hotelId: z.uuid(),
+  hotelCode: z.string(),
+  hotelName: z.string(),
+  siteCode: z.string().nullable(),
+  countryCode: z.string(),
+  postalCode: z.string(),
+  day: isoDateSchema,
+  directions: z.array(
+    z.object({
+      direction: z.enum(TRANSPORT_DIRECTIONS),
+      status: z.enum(['OK', 'NO_ROUTE', 'AMBIGUOUS', 'RATE_ELSEWHERE', 'NO_SITE']),
+      source: z.enum(TRANSPORT_ROUTE_SCOPES).nullable(),
+      routeCode: z.string().nullable(),
+      /** AMBIGUOUS: the zone routes that all fit. */
+      candidates: z.array(z.string()),
+      rate: z
+        .object({
+          code: z.string(),
+          carrier: z.enum(TRANSPORT_CARRIERS),
+          service: z.string(),
+          model: z.enum(TRANSPORT_MODELS),
+          rateInForce: z.boolean(),
+          test: z.boolean(),
+        })
+        .nullable(),
+    }),
+  ),
+});
+export type TransportRouteEffective = z.infer<typeof transportRouteEffectiveSchema>;
