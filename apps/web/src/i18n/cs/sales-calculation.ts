@@ -27,6 +27,10 @@ export const calculationCs = {
       : `z podmínek vlastníka: ${fromTerms.replace('.', ',')} %`,
   compute: 'Spočítat',
   result: 'Výsledek',
+  previousResult: 'Předchozí výsledek',
+  stale:
+    'Vstupy se od výpočtu změnily: výsledek níže patří k předchozím vstupům. Pro aktuální nabídku klikněte na Spočítat.',
+  noPercent: '% nelze (obrat 0)',
   lines: {
     REVENUE: 'Měsíční obrat bez DPH',
     DIRECT: 'Přímé náklady',
@@ -50,6 +54,7 @@ export const calculationCs = {
     MISSING_WEIGHT: 'Chybí hmotnost (paleta)',
     NO_BAND: 'Mimo pásma',
     TEST_RATE: 'Jen TESTOVACÍ sazba',
+    SHIPMENTS_UNKNOWN: 'Chybí počet zásilek',
   } as Record<string, string>,
   estimate: (a: string) => `odhad ${a} (nezapočteno)`,
   revenue: 'Obrat',
@@ -57,5 +62,6 @@ export const calculationCs = {
   contribution: 'Očekávaný příspěvek',
   incomplete: 'Neúplné – doplňte chybějící vstupy; příspěvek se z neúplných dat neuvádí.',
   incomparable: 'Obrat je v jiné měně než náklady (Kč): bez přepočtu měn se příspěvek nepočítá.',
-  invalid: 'Zkontrolujte čísla (desetinná čárka nebo tečka, nejvýše 4 desetinná místa).',
+  invalid:
+    'Zkontrolujte čísla: pokoje (1–100 000) a bedny (0–100 000) jako celá čísla, částky s desetinnou čárkou nebo tečkou a nejvýše 4 desetinnými místy, provize nejvýše 100 %.',
 };

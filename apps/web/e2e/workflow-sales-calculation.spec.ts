@@ -179,6 +179,10 @@ test('Interní kalkulace: price list revenue, origins, "Chybí" until complete, 
   await form.getByLabel('Přímé náklady za měsíc, Kč (ruční odhad)').fill('12abc');
   await form.getByRole('button', { name: 'Spočítat' }).click();
   await expect(form.getByRole('alert')).toContainText('Zkontrolujte čísla');
+  // The result on screen belongs to the previous inputs: marked as such, never read as current.
+  await expect(page.getByTestId('calc-result')).toHaveAttribute('data-stale', 'true');
+  await expect(page.getByTestId('calc-stale')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Předchozí výsledek' })).toBeVisible();
 
   // Nothing was created: no hotel (and contracts stay as they are — no call touches them).
   expect((await json<unknown[]>(await page.request.get('/api/admin/hotels'))).length).toBe(
@@ -201,4 +205,53 @@ test('Interní kalkulace: desktop and phone widths without horizontal scroll', a
         fullPage: true,
       });
   }
+});
+
+test('Interní kalkulace: whole numbers only, a manual price 0, the previous result marked', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/sales/prospects/${prospect}/calculation`);
+  const form = page.getByTestId('calc-inputs');
+  const compute = form.getByRole('button', { name: 'Spočítat' });
+  await expect(page.getByTestId('calc-result')).toBeVisible();
+
+  // Every input complete, then the result is current.
+  await form.getByLabel('Přímé náklady za měsíc, Kč (ruční odhad)').fill('4200,50');
+  await form.getByLabel('Provozovna').selectOption('CZ-PREROV-01');
+  await form.getByLabel('Beden za měsíc – dodání (odhad)').fill('6');
+  await form.getByLabel('Beden za měsíc – svoz (odhad)').fill('5');
+  await form.getByLabel('Provize, % z obratu').fill('10');
+  await compute.click();
+  await expect(page.getByTestId('calc-contribution')).toContainText('42,88 %');
+  await expect(page.getByTestId('calc-result')).not.toHaveAttribute('data-stale', 'true');
+
+  // Whole numbers typed in full: 2.5 and 2abc are refused (never rounded or cut to 2), as is
+  // a room count of 0; the shown result is marked as the previous one meanwhile.
+  for (const [label, value] of [
+    ['Beden za měsíc – dodání (odhad)', '2.5'],
+    ['Beden za měsíc – dodání (odhad)', '2abc'],
+    ['Beden za měsíc – svoz (odhad)', '-1'],
+    ['Pokoje', '0'],
+  ] as const) {
+    await form.getByLabel(label).fill(value);
+    await compute.click();
+    await expect(form.getByRole('alert')).toContainText('celá čísla');
+    await expect(page.getByTestId('calc-result')).toHaveAttribute('data-stale', 'true');
+    await expect(page.getByTestId('calc-contribution')).toContainText('42,88 %'); // the old one, dimmed
+  }
+  await form.getByLabel('Pokoje').fill('120');
+  await form.getByLabel('Beden za měsíc – dodání (odhad)').fill('6');
+  await form.getByLabel('Beden za měsíc – svoz (odhad)').fill('5');
+
+  // A manual price 0 is legal: the contribution in Kč, no percentage of a zero revenue.
+  await form.getByLabel('Cena za pokoj a měsíc (prázdné = výchozí ceník)').fill('0');
+  await compute.click();
+  await expect(line(page, 'REVENUE')).toContainText('0,00');
+  await expect(page.getByTestId('calc-contribution')).toContainText('−5 400,50');
+  await expect(page.getByTestId('calc-contribution')).toContainText('% nelze (obrat 0)');
+  await expect(page.getByTestId('calc-result')).not.toHaveAttribute('data-stale', 'true');
+  await expect(form.getByRole('alert')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

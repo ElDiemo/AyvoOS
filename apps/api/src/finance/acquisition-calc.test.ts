@@ -20,7 +20,12 @@ const price = (o: Partial<PriceRow> = {}): PriceRow => ({
 
 function rate(
   code: string,
-  o: { direction?: string; price?: string; source?: string } = {},
+  o: {
+    direction?: string;
+    price?: string;
+    source?: string;
+    surcharges?: { label: string; kind: string; value: string }[];
+  } = {},
 ): RateRow {
   return {
     id: `id-${code}`,
@@ -63,7 +68,13 @@ function rate(
         recordedByName: 'U',
         requestId: `rq-${code}`,
         bands: [],
-        surcharges: [],
+        surcharges: (o.surcharges ?? []).map((x, i) => ({
+          versionId: `v-${code}`,
+          lineNo: i + 1,
+          label: x.label,
+          kind: x.kind,
+          value: D(x.value),
+        })),
       },
     ],
   } as RateRow;
@@ -238,5 +249,47 @@ describe('computeAcquisition (internal calculation, first cut)', () => {
       data,
     );
     expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({ amount: '0.00', status: 'OK' });
+  });
+
+  it('a charge per shipment is never counted once for the whole month: the direction stays unpriced, no contribution', () => {
+    // Two pick-ups a month at 100 Kč each would be 200 Kč; one quote for all crates would say 100.
+    const fixed = rate('TR-5', {
+      surcharges: [{ label: 'Svozový poplatek', kind: 'PER_SHIPMENT', value: '100' }],
+    });
+    const r = computeAcquisition(req(), {
+      ...data,
+      routes: [route('RT-5', fixed), route('RT-2', back, 'RETURN')],
+      rates: [fixed, back],
+    });
+    expect(line(r, 'TRANSPORT_OUT')).toMatchObject({
+      status: 'SHIPMENTS_UNKNOWN',
+      amount: null,
+      estimate: null,
+    });
+    expect(line(r, 'TRANSPORT_OUT').detail).toContain('Svozový poplatek');
+    expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({ status: 'OK', amount: '300.00' });
+    expect(r).toMatchObject({ costs: null, contribution: null, complete: false });
+  });
+
+  it('per-crate surcharges (PER_UNIT, PERCENT) stay linear and are counted', () => {
+    const extra = rate('TR-6', {
+      surcharges: [
+        { label: 'Palivo', kind: 'PERCENT', value: '10' },
+        { label: 'Manipulace', kind: 'PER_UNIT', value: '5' },
+      ],
+    });
+    const r = computeAcquisition(req(), {
+      ...data,
+      routes: [route('RT-6', extra), route('RT-2', back, 'RETURN')],
+      rates: [extra, back],
+    });
+    // 6 × 150 = 900; + 10 % = 90; + 6 × 5 = 30.
+    expect(line(r, 'TRANSPORT_OUT')).toMatchObject({ status: 'OK', amount: '1020.00' });
+  });
+
+  it('a manual price of 0 is legal: a contribution in Kč, no percentage of a zero revenue', () => {
+    const r = computeAcquisition(req({ manualPricePerRoomMonth: '0' }), data);
+    expect(r).toMatchObject({ revenue: '0.00', complete: true, contributionPercent: null });
+    expect(r.contribution).toBe('-5400.50'); // 0 − (4200.50 + 900 + 300 + commission 0)
   });
 });

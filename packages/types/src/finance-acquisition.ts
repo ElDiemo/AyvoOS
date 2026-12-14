@@ -71,6 +71,8 @@ export const acquisitionLineSchema = z.object({
     'MISSING_WEIGHT',
     'NO_BAND',
     'TEST_RATE',
+    /** The rate charges per shipment or pallet: needs a shipment count the estimate does not have. */
+    'SHIPMENTS_UNKNOWN',
   ]),
 });
 export type AcquisitionLine = z.infer<typeof acquisitionLineSchema>;

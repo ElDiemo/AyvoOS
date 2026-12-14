@@ -22,7 +22,18 @@ export interface CalculationDefaults {
   termsPercent: string | null;
 }
 
-const intOrNull = (v: string) => (v.trim() === '' ? null : Number.parseInt(v, 10));
+/**
+ * A whole number typed in full (digits only, within the form's range); empty = missing. Anything
+ * else — 2.5, 2abc, -1 — is refused, never rounded or cut to a prefix.
+ */
+function intOrNull(v: string, min: number, max: number): number | null {
+  const x = v.trim();
+  if (x === '') return null;
+  if (!/^\d{1,6}$/.test(x)) throw new Error('invalid');
+  const n = Number(x);
+  if (n < min || n > max) throw new Error('invalid');
+  return n;
+}
 
 /**
  * The internal calculation of one prospect (read only): the inputs with their origin, then the
@@ -44,6 +55,8 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
     pct: d.termsPercent ?? '',
   });
   const [result, setResult] = useState<AcquisitionPreview | null>(null);
+  /** The inputs the shown result was computed from: any later change marks it as previous. */
+  const [computedFrom, setComputedFrom] = useState<typeof v | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -62,15 +75,15 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
       body = {
         month: d.month,
         currency: state.currency.trim().toUpperCase(),
-        rooms: intOrNull(state.rooms),
+        rooms: intOrNull(state.rooms, 1, 100000),
         manualPricePerRoomMonth: dec(state.price),
         directCostMonth: dec(state.direct),
         transport: {
           siteCode: state.site || null,
           countryCode: state.country.trim().toUpperCase() || null,
           postalCode: state.postal.trim() || null,
-          cratesPerMonth: intOrNull(state.crates),
-          returnCratesPerMonth: intOrNull(state.returnCrates),
+          cratesPerMonth: intOrNull(state.crates, 0, 100000),
+          returnCratesPerMonth: intOrNull(state.returnCrates, 0, 100000),
         },
         commission: {
           percent: parse(state.pct, 2),
@@ -91,6 +104,7 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
       setResult(
         await apiSend('POST', 'admin/finance/acquisition/preview', acquisitionPreviewSchema, body),
       );
+      setComputedFrom(state);
     } catch (err) {
       setError(
         err instanceof ClientApiError && err.status === 400
@@ -124,6 +138,7 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
   );
   const money = (a: string | null, currency: string) =>
     a === null ? null : financeAmount(a, currency);
+  const stale = result !== null && JSON.stringify(computedFrom) !== JSON.stringify(v);
 
   return (
     <div className="flex flex-col gap-4">
@@ -180,10 +195,21 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
         <section
           className="rounded-lg border border-stone-200 bg-white p-4"
           data-testid="calc-result"
+          data-stale={stale ? 'true' : undefined}
           aria-live="polite"
         >
-          <h2 className="mb-2 text-sm font-semibold text-stone-900">{t.result}</h2>
-          <ul className="divide-y divide-stone-100 text-sm">
+          <h2 className="mb-2 text-sm font-semibold text-stone-900">
+            {stale ? t.previousResult : t.result}
+          </h2>
+          {stale && (
+            <p
+              className="mb-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900"
+              data-testid="calc-stale"
+            >
+              {t.stale}
+            </p>
+          )}
+          <ul className={`divide-y divide-stone-100 text-sm ${stale ? 'opacity-50' : ''}`}>
             {result.lines.map((l) => (
               <li
                 key={l.key}
@@ -216,7 +242,9 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
               </li>
             ))}
           </ul>
-          <dl className="mt-3 grid grid-cols-1 gap-2 border-t border-stone-200 pt-3 sm:grid-cols-3">
+          <dl
+            className={`mt-3 grid grid-cols-1 gap-2 border-t border-stone-200 pt-3 sm:grid-cols-3 ${stale ? 'opacity-50' : ''}`}
+          >
             <Total
               label={t.revenue}
               value={money(result.revenue, result.currency)}
@@ -228,7 +256,10 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
               value={
                 result.contribution === null
                   ? null
-                  : `${money(result.contribution, 'CZK')} · ${result.contributionPercent!.replace('.', ',')} %`
+                  : result.contributionPercent === null
+                    ? // A zero revenue (a legal manual price 0) has no percentage.
+                      `${money(result.contribution, 'CZK')} · ${t.noPercent}`
+                    : `${money(result.contribution, 'CZK')} · ${result.contributionPercent.replace('.', ',')} %`
               }
               testId="calc-contribution"
               strong

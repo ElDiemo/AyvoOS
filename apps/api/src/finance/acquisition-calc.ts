@@ -155,6 +155,25 @@ export function computeAcquisition(
       });
       continue;
     }
+    // The estimate is crates per month, not shipments: only a plain price per crate is linear in
+    // it. A charge per shipment (a PER_SHIPMENT surcharge) or a pallet tariff depends on how many
+    // shipments (and pallets) the month has — unknown here, so the direction stays unpriced rather
+    // than counting one shipment for the whole month.
+    const perShipment = v.surcharges.filter((s) => s.kind === 'PER_SHIPMENT');
+    if (row.model !== 'PER_CRATE' || perShipment.length > 0) {
+      line({
+        key,
+        origin: 'ROUTE_RATE',
+        detail:
+          row.model !== 'PER_CRATE'
+            ? `${detail}: paletový tarif – cena závisí na počtu zásilek a palet v měsíci, který odhad beden neobsahuje`
+            : `${detail}: tarif účtuje i za zásilku (${perShipment.map((s) => s.label).join(', ')}) – bez odhadu počtu zásilek za měsíc se nepočítá`,
+        currency: 'CZK',
+        amount: null,
+        status: 'SHIPMENTS_UNKNOWN',
+      });
+      continue;
+    }
     const q = quoteTransport({
       rate: {
         code: row.code,
