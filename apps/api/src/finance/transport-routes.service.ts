@@ -3,6 +3,7 @@ import type {
   CreateTransportRouteRequest,
   NewTransportRouteVersionRequest,
   TransportRoute,
+  TransportRouteEffective,
 } from '@ayvo/types';
 import { domainError } from '../common/domain-error.js';
 import { Prisma } from '../generated/finance-prisma/client.js';
@@ -12,6 +13,8 @@ import { pragueDay } from './cost-rates.service.js';
 import type { FinanceCaller } from './finance-access.guard.js';
 import { allocateFinanceSerial, FinanceOperations } from './finance-operations.js';
 import { FinancePrismaService } from './finance-prisma.service.js';
+import { selectRoute } from './transport-route-select.js';
+import { rateInclude } from './transport-rates.service.js';
 
 const include = {
   versions: {
@@ -179,6 +182,94 @@ export class TransportRoutesService {
       },
     );
     return this.byCode(code);
+  }
+
+  /**
+   * What prices this hotel's transport on `day`, per direction — the very choice of the result
+   * (`selectRoute`) on the hotel's current serving site and address, as known now. Read only.
+   */
+  async effective(
+    hotelId: string,
+    day: string,
+    caller: FinanceCaller,
+  ): Promise<TransportRouteEffective> {
+    const hotel = (await this.core.lookupHotels(caller.sessionToken, [hotelId])).get(hotelId);
+    if (!hotel) throw new NotFoundException('Hotel not found');
+    const now = new Date();
+    const siteCode = hotel.fulfillmentSiteCode ?? null;
+    const routes = await this.prisma.transportRoute.findMany({
+      include: {
+        versions: {
+          include: {
+            rate: {
+              select: {
+                id: true,
+                code: true,
+                siteCode: true,
+                countryCode: true,
+                postalFrom: true,
+                postalTo: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    const rates = new Map(
+      (await this.prisma.transportRate.findMany({ include: rateInclude })).map((x) => [x.code, x]),
+    );
+    const directions = (['OUTBOUND', 'RETURN'] as const).map((direction) => {
+      if (siteCode === null)
+        return {
+          direction,
+          status: 'NO_SITE' as const,
+          source: null,
+          routeCode: null,
+          candidates: [],
+          rate: null,
+        };
+      const choice = selectRoute(
+        {
+          direction,
+          hotelId,
+          siteCode,
+          countryCode: hotel.countryCode,
+          postalCode: hotel.postalCode,
+        },
+        routes,
+        day,
+        now,
+      );
+      const row = choice.rateCode ? rates.get(choice.rateCode) : undefined;
+      const v = row ? effectiveAt(row.versions, dayDate(day), now) : null;
+      return {
+        direction,
+        status: choice.status,
+        source: choice.source,
+        routeCode: choice.routeCode,
+        candidates: choice.status === 'AMBIGUOUS' ? (choice.candidates ?? []) : [],
+        rate: row
+          ? {
+              code: row.code,
+              carrier: row.carrier as 'PPL',
+              service: row.service,
+              model: row.model as 'PER_CRATE',
+              rateInForce: v !== null,
+              test: v?.source === 'TEST',
+            }
+          : null,
+      };
+    });
+    return {
+      hotelId,
+      hotelCode: hotel.code,
+      hotelName: hotel.name,
+      siteCode,
+      countryCode: hotel.countryCode,
+      postalCode: hotel.postalCode,
+      day,
+      directions,
+    };
   }
 
   /**
