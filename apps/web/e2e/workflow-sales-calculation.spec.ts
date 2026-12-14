@@ -109,7 +109,8 @@ test.beforeAll(async ({ browser }) => {
         },
       }),
     );
-  // A second zone (791xx): Dodání with a fixed 100 Kč per shipment, Svoz a plain price per crate.
+  // A second zone (791xx): both directions with a fixed fee per shipment (Dodání 100 Kč, Svoz
+  // 50 Kč), each billed apart by its own rate.
   for (const [direction, code] of [
     [
       'OUTBOUND',
@@ -120,7 +121,15 @@ test.beforeAll(async ({ browser }) => {
         [{ label: 'Poplatek za zásilku', kind: 'PER_SHIPMENT', value: '100' }],
       ),
     ],
-    ['RETURN', await rate('RETURN', '60', ['79100', '79199'])],
+    [
+      'RETURN',
+      await rate(
+        'RETURN',
+        '60',
+        ['79100', '79199'],
+        [{ label: 'Poplatek za svoz', kind: 'PER_SHIPMENT', value: '50' }],
+      ),
+    ],
   ] as const)
     await json(
       await r.post('/api/admin/finance/transport-routes', {
@@ -293,12 +302,13 @@ test('Interní kalkulace: whole numbers only, a manual price 0, the previous res
   expect(errors).toEqual([]);
 });
 
-test('Interní kalkulace: a fee per shipment priced from the estimated shipments, each direction apart', async ({
+test('Interní kalkulace: visits per month — return with the delivery, a separate return, a missing count, one trip price', async ({
   page,
 }) => {
   await page.goto(`/sales/prospects/${prospect}/calculation`);
   const form = page.getByTestId('calc-inputs');
   const compute = form.getByRole('button', { name: 'Spočítat' });
+  const contribution = page.getByTestId('calc-contribution');
   await expect(page.getByTestId('calc-result')).toBeVisible();
   await form.getByLabel('Přímé náklady za měsíc, Kč (ruční odhad)').fill('4200,50');
   await form.getByLabel('Provozovna').selectOption('CZ-PREROV-01');
@@ -306,49 +316,75 @@ test('Interní kalkulace: a fee per shipment priced from the estimated shipments
   await form.getByLabel('Beden za měsíc – dodání (odhad)').fill('6');
   await form.getByLabel('Beden za měsíc – svoz (odhad)').fill('5');
   await form.getByLabel('Provize, % z obratu').fill('10');
+  const mode = form.getByRole('combobox', { name: /^Svoz/ });
+  await expect(mode).toHaveValue('WITH_DELIVERY'); // the default
+  await expect(form.getByLabel('Počet samostatných svozů za měsíc (odhad)')).toHaveCount(0);
+  await expect(form).toContainText('Sdílí se jen počet');
 
-  // No shipment count: Dodání stays unpriced, no contribution.
+  // No count: both fee directions "Chybí počet zásilek", no contribution.
   await compute.click();
   await expect(line(page, 'TRANSPORT_OUT')).toContainText('Chybí počet zásilek');
-  await expect(line(page, 'TRANSPORT_OUT')).toContainText('Poplatek za zásilku');
-  await expect(page.getByTestId('calc-contribution')).toHaveAttribute('data-unknown', 'true');
+  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('Chybí počet zásilek');
+  await expect(contribution).toHaveAttribute('data-unknown', 'true');
 
-  // 2 shipments: 6 × 150 + 2 × 100 = 1 100 Kč, a monthly estimate (never an invoiced amount);
-  // Svoz (no fee) unchanged without the mark.
-  await form.getByLabel('Zásilek za měsíc – dodání (odhad)').fill('2');
+  // Svoz při dodání: one count for both, each direction its own rate and fee — a monthly estimate.
+  await form.getByLabel('Počet návštěv za měsíc (odhad)').fill('2');
   await compute.click();
-  await expect(line(page, 'TRANSPORT_OUT')).toContainText('1 100,00');
-  await expect(line(page, 'TRANSPORT_OUT')).toHaveAttribute('data-monthly-estimate', 'true');
+  await expect(line(page, 'TRANSPORT_OUT')).toContainText('1 100,00'); // 6 × 150 + 2 × 100
+  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('400,00'); // 5 × 60 + 2 × 50
+  for (const key of ['TRANSPORT_OUT', 'TRANSPORT_RETURN'])
+    await expect(line(page, key)).toHaveAttribute('data-monthly-estimate', 'true');
   await expect(line(page, 'TRANSPORT_OUT')).toContainText(
     'měsíční odhad – není fakturovaná částka',
   );
-  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('300,00');
-  await expect(line(page, 'TRANSPORT_RETURN')).not.toHaveAttribute('data-monthly-estimate', 'true');
-  await expect(page.getByTestId('calc-costs')).toContainText('6 746,50');
-  await expect(page.getByTestId('calc-contribution')).toContainText('4 713,50');
-  await expect(page.getByTestId('calc-contribution')).toContainText('41,13 %');
+  await expect(contribution).toContainText('4 613,50');
+  await expect(contribution).toContainText('40,26 %');
+  if (process.env.AYVO_SHOTS)
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.screenshot({
+        path: `${process.env.AYVO_SHOTS}/calc-visits-${width}.png`,
+        fullPage: true,
+      });
+    }
 
-  // Counts that do not fit the crates, or are not whole numbers, are refused per direction.
-  for (const [label, value, text] of [
-    ['Zásilek za měsíc – dodání (odhad)', '7', 'Dodání: zásilek může být nejvýše tolik jako beden'],
-    ['Zásilek za měsíc – dodání (odhad)', '0', 'Dodání: bedny potřebují aspoň 1 zásilku'],
-    ['Zásilek za měsíc – dodání (odhad)', '2.5', 'celá čísla'],
-  ] as const) {
-    await form.getByLabel(label).fill(value);
-    await compute.click();
-    await expect(form.getByRole('alert')).toContainText(text);
-    await expect(page.getByTestId('calc-result')).toHaveAttribute('data-stale', 'true');
-  }
-  await form.getByLabel('Zásilek za měsíc – dodání (odhad)').fill('2');
+  // More visits than crates back while sharing the count: the return says to choose a separate one.
+  await form.getByLabel('Počet návštěv za měsíc (odhad)').fill('6');
+  await compute.click();
+  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('Počet neodpovídá bednám');
+  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('zvolte samostatný svoz');
+  await expect(contribution).toHaveAttribute('data-unknown', 'true');
+
+  // Samostatný svoz: its own count; missing → the return is missing; 1 → 5 × 60 + 50.
+  await form.getByLabel('Počet návštěv za měsíc (odhad)').fill('2');
+  await mode.selectOption('SEPARATE');
+  const separate = form.getByLabel('Počet samostatných svozů za měsíc (odhad)');
+  await compute.click();
+  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('Chybí počet zásilek');
+  await separate.fill('1');
+  await compute.click();
+  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('350,00');
+  await expect(line(page, 'TRANSPORT_OUT')).toContainText('1 100,00');
+  await expect(contribution).toContainText('40,69 %');
+  await separate.fill('2.5');
+  await compute.click();
+  await expect(form.getByRole('alert')).toContainText('celá čísla');
+
+  // One price for the whole trip (or unknown whether the return is in it): never a complete
+  // result from two rates — the return unpriced, the hint says not to enter the price twice.
+  await mode.selectOption('WITH_DELIVERY_JOINT_PRICE');
+  await expect(form).toContainText('nepatří do obou směrů');
+  await compute.click();
+  await expect(line(page, 'TRANSPORT_RETURN')).toContainText('Společná cena cesty');
+  await expect(line(page, 'TRANSPORT_RETURN')).not.toContainText('350,00');
+  await expect(contribution).toHaveAttribute('data-unknown', 'true');
+  await expect(page.getByTestId('calc-incomplete')).toContainText('Neúplné');
+
+  // No crates back: the return is 0 whatever the mode or the shared count.
+  await mode.selectOption('WITH_DELIVERY');
   await form.getByLabel('Beden za měsíc – svoz (odhad)').fill('0');
-  await form.getByLabel('Zásilek za měsíc – svoz (odhad)').fill('1');
   await compute.click();
-  await expect(form.getByRole('alert')).toContainText('Svoz: bez beden není zásilka');
-
-  // 0 crates back and no shipment: the return is 0.
-  await form.getByLabel('Zásilek za měsíc – svoz (odhad)').fill('');
-  await compute.click();
-  await expect(form.getByRole('alert')).toHaveCount(0);
   await expect(line(page, 'TRANSPORT_RETURN')).toContainText('0,00');
+  await expect(line(page, 'TRANSPORT_OUT')).toContainText('1 100,00');
   await expect(page.getByTestId('calc-result')).not.toHaveAttribute('data-stale', 'true');
 });

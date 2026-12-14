@@ -1,4 +1,5 @@
 import {
+  shipmentsByDirection,
   shipmentsFit,
   type AcquisitionLine,
   type AcquisitionPreview,
@@ -94,10 +95,12 @@ export function computeAcquisition(
   // Transport there and back: the zone default route of the site and the prospect's address.
   const tr = req.transport;
   const rateByCode = new Map(data.rates.map((r) => [r.code, r]));
-  for (const [key, direction, crates, shipments] of [
-    ['TRANSPORT_OUT', 'OUTBOUND', tr.cratesPerMonth, tr.shipmentsPerMonth],
-    ['TRANSPORT_RETURN', 'RETURN', tr.returnCratesPerMonth, tr.returnShipmentsPerMonth],
+  const visits = shipmentsByDirection(tr);
+  for (const [key, direction, crates] of [
+    ['TRANSPORT_OUT', 'OUTBOUND', tr.cratesPerMonth],
+    ['TRANSPORT_RETURN', 'RETURN', tr.returnCratesPerMonth],
   ] as const) {
+    const shipments = visits[direction];
     if (tr.siteCode === null || tr.countryCode === null || !tr.postalCode || crates === null) {
       line({
         key,
@@ -109,24 +112,6 @@ export function computeAcquisition(
       });
       continue;
     }
-    // The same rule for both directions as the form's: 1 … crates shipments, none for 0 crates.
-    const misfit = shipmentsFit(crates, shipments);
-    if (misfit) {
-      line({
-        key,
-        origin: 'MANUAL_ESTIMATE',
-        detail:
-          misfit === 'WITHOUT_CRATES'
-            ? `${shipments} zásilek při 0 bednách – bez beden není zásilka`
-            : misfit === 'NONE_FOR_CRATES'
-              ? `0 zásilek při ${crates} bednách – bedny potřebují aspoň 1 zásilku`
-              : `${shipments} zásilek při ${crates} bednách – zásilek může být nejvýše tolik jako beden`,
-        currency: 'CZK',
-        amount: null,
-        status: 'SHIPMENTS_INCONSISTENT',
-      });
-      continue;
-    }
     if (crates === 0) {
       line({
         key,
@@ -135,6 +120,20 @@ export function computeAcquisition(
         currency: 'CZK',
         amount: '0.00',
         status: 'OK',
+      });
+      continue;
+    }
+    // One price for the whole trip (or unknown whether the return is in it): the return is not
+    // priced from a second rate — never a complete result from two tariffs for one trip.
+    if (direction === 'RETURN' && tr.returnMode === 'WITH_DELIVERY_JOINT_PRICE') {
+      line({
+        key,
+        origin: 'MISSING',
+        detail:
+          'svoz při dodání za jednu cenu celé cesty (nebo nevíme, zda je svoz v ceně) – společný tarif zatím kalkulace neumí; cenu cesty nezadávejte do obou směrů',
+        currency: 'CZK',
+        amount: null,
+        status: 'JOINT_PRICE',
       });
       continue;
     }
@@ -190,7 +189,11 @@ export function computeAcquisition(
         detail:
           row.model !== 'PER_CRATE'
             ? `${detail}: paletový tarif – cena závisí na počtu zásilek a palet v měsíci, který odhad beden neobsahuje`
-            : `${detail}: tarif účtuje i za zásilku (${labels}) – zadejte odhad počtu zásilek za měsíc`,
+            : `${detail}: tarif účtuje i za zásilku (${labels}) – zadejte odhad počtu ${
+                direction === 'RETURN' && tr.returnMode === 'SEPARATE'
+                  ? 'samostatných svozů'
+                  : 'návštěv'
+              } za měsíc`,
         currency: 'CZK',
         amount: null,
         status: 'SHIPMENTS_UNKNOWN',
@@ -198,8 +201,27 @@ export function computeAcquisition(
       continue;
     }
     const byShipment = perShipment.length > 0;
+    // The same rule for both directions, where the count prices the fee: 1 … crates shipments.
+    const misfit = byShipment ? shipmentsFit(crates, shipments) : null;
+    if (misfit) {
+      const shared = direction === 'RETURN' && tr.returnMode === 'WITH_DELIVERY';
+      line({
+        key,
+        origin: 'ROUTE_RATE',
+        detail:
+          misfit === 'NONE_FOR_CRATES'
+            ? `${detail}: 0 návštěv při ${crates} bednách – bedny potřebují aspoň 1 zásilku`
+            : `${detail}: ${shipments} návštěv při ${crates} bednách – zásilek může být nejvýše tolik jako beden${
+                shared ? ' (svoz při dodání sdílí počet návštěv; jinak zvolte samostatný svoz)' : ''
+              }`,
+        currency: 'CZK',
+        amount: null,
+        status: 'SHIPMENTS_INCONSISTENT',
+      });
+      continue;
+    }
     const shown = byShipment
-      ? `${detail}, ${shipments} zásilek × ${labels} (měsíční odhad, rozložení beden nezadané – není fakturovaná částka)`
+      ? `${detail}, ${shipments} × ${labels} (rozložení beden mezi zásilky nezadané)`
       : detail;
     const q = quoteTransport({
       rate: {
