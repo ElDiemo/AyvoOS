@@ -1,6 +1,11 @@
 'use client';
 
-import { acquisitionPreviewSchema, type AcquisitionPreview } from '@ayvo/types';
+import {
+  acquisitionPreviewSchema,
+  shipmentsFit,
+  type AcquisitionPreview,
+  type ShipmentsMisfit,
+} from '@ayvo/types';
 import { useEffect, useId, useState } from 'react';
 import { financeAmount } from '@/components/finance/finance-format';
 import { buttonClass } from '@/components/ui';
@@ -52,6 +57,8 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
     postal: d.postalCode,
     crates: '',
     returnCrates: '',
+    shipments: '',
+    returnShipments: '',
     pct: d.termsPercent ?? '',
   });
   const [result, setResult] = useState<AcquisitionPreview | null>(null);
@@ -63,6 +70,7 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
   async function compute(state = v) {
     setError(null);
     let body;
+    let misfit: { direction: 'OUTBOUND' | 'RETURN'; why: ShipmentsMisfit } | null = null;
     try {
       const parse = (x: string, places: number) => {
         // An empty field is "missing"; a typed value must be a valid number (never silently 0).
@@ -84,6 +92,8 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
           postalCode: state.postal.trim() || null,
           cratesPerMonth: intOrNull(state.crates, 0, 100000),
           returnCratesPerMonth: intOrNull(state.returnCrates, 0, 100000),
+          shipmentsPerMonth: intOrNull(state.shipments, 0, 100000),
+          returnShipmentsPerMonth: intOrNull(state.returnShipments, 0, 100000),
         },
         commission: {
           percent: parse(state.pct, 2),
@@ -95,8 +105,21 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
                 : 'MANUAL',
         },
       };
+      // The shared rule (as the API's): 1 … crates shipments; none for 0 crates.
+      const tr = body.transport;
+      const out = shipmentsFit(tr.cratesPerMonth, tr.shipmentsPerMonth);
+      const back = shipmentsFit(tr.returnCratesPerMonth, tr.returnShipmentsPerMonth);
+      misfit = out
+        ? { direction: 'OUTBOUND', why: out }
+        : back
+          ? { direction: 'RETURN', why: back }
+          : null;
     } catch {
       setError(t.invalid);
+      return;
+    }
+    if (misfit) {
+      setError(t.shipmentsMisfit(misfit.direction, misfit.why));
       return;
     }
     setBusy(true);
@@ -177,6 +200,8 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
           {input('postal', t.postal)}
           {input('crates', t.crates, undefined, 'numeric')}
           {input('returnCrates', t.returnCrates, undefined, 'numeric')}
+          {input('shipments', t.shipments, t.shipmentsHint, 'numeric')}
+          {input('returnShipments', t.returnShipments, t.shipmentsHint, 'numeric')}
           {input('pct', t.commission, t.commissionHint(d.termsPercent), 'decimal')}
         </fieldset>
         {error && (
@@ -217,6 +242,7 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
                 data-testid="calc-line"
                 data-key={l.key}
                 data-origin={l.origin}
+                data-monthly-estimate={l.monthlyEstimate ? 'true' : undefined}
               >
                 <span className="min-w-0">
                   <span className="text-stone-900">{t.lines[l.key]}</span>{' '}
@@ -224,6 +250,11 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
                     {t.origin[l.origin]}
                     {l.detail && ` · ${l.detail}`}
                   </span>
+                  {l.monthlyEstimate && (
+                    <span className="ml-2 rounded border border-stone-900 px-1 text-xs font-semibold text-stone-900">
+                      {t.monthlyEstimate}
+                    </span>
+                  )}
                 </span>
                 {l.amount !== null ? (
                   <span className="tabular-nums">{money(l.amount, l.currency)}</span>

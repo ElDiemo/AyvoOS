@@ -1,8 +1,9 @@
-import type {
-  AcquisitionLine,
-  AcquisitionPreview,
-  AcquisitionPreviewRequest,
-  TransportRate,
+import {
+  shipmentsFit,
+  type AcquisitionLine,
+  type AcquisitionPreview,
+  type AcquisitionPreviewRequest,
+  type TransportRate,
 } from '@ayvo/types';
 import { Prisma } from '../generated/finance-prisma/client.js';
 import { effectiveAt } from './billing-settings.service.js';
@@ -43,8 +44,12 @@ export function computeAcquisition(
   const first = `${req.month}-01`;
   const firstDate = new Date(`${first}T00:00:00.000Z`);
   const lines: AcquisitionLine[] = [];
-  const line = (l: Omit<AcquisitionLine, 'estimate'> & { estimate?: string | null }) =>
-    lines.push({ estimate: null, ...l });
+  const line = (
+    l: Omit<AcquisitionLine, 'estimate' | 'monthlyEstimate'> & {
+      estimate?: string | null;
+      monthlyEstimate?: boolean;
+    },
+  ) => lines.push({ estimate: null, monthlyEstimate: false, ...l });
 
   // Revenue.
   const listed = effectiveAt(
@@ -89,9 +94,9 @@ export function computeAcquisition(
   // Transport there and back: the zone default route of the site and the prospect's address.
   const tr = req.transport;
   const rateByCode = new Map(data.rates.map((r) => [r.code, r]));
-  for (const [key, direction, crates] of [
-    ['TRANSPORT_OUT', 'OUTBOUND', tr.cratesPerMonth],
-    ['TRANSPORT_RETURN', 'RETURN', tr.returnCratesPerMonth],
+  for (const [key, direction, crates, shipments] of [
+    ['TRANSPORT_OUT', 'OUTBOUND', tr.cratesPerMonth, tr.shipmentsPerMonth],
+    ['TRANSPORT_RETURN', 'RETURN', tr.returnCratesPerMonth, tr.returnShipmentsPerMonth],
   ] as const) {
     if (tr.siteCode === null || tr.countryCode === null || !tr.postalCode || crates === null) {
       line({
@@ -101,6 +106,24 @@ export function computeAcquisition(
         currency: 'CZK',
         amount: null,
         status: 'MISSING',
+      });
+      continue;
+    }
+    // The same rule for both directions as the form's: 1 … crates shipments, none for 0 crates.
+    const misfit = shipmentsFit(crates, shipments);
+    if (misfit) {
+      line({
+        key,
+        origin: 'MANUAL_ESTIMATE',
+        detail:
+          misfit === 'WITHOUT_CRATES'
+            ? `${shipments} zásilek při 0 bednách – bez beden není zásilka`
+            : misfit === 'NONE_FOR_CRATES'
+              ? `0 zásilek při ${crates} bednách – bedny potřebují aspoň 1 zásilku`
+              : `${shipments} zásilek při ${crates} bednách – zásilek může být nejvýše tolik jako beden`,
+        currency: 'CZK',
+        amount: null,
+        status: 'SHIPMENTS_INCONSISTENT',
       });
       continue;
     }
@@ -155,25 +178,29 @@ export function computeAcquisition(
       });
       continue;
     }
-    // The estimate is crates per month, not shipments: only a plain price per crate is linear in
-    // it. A charge per shipment (a PER_SHIPMENT surcharge) or a pallet tariff depends on how many
-    // shipments (and pallets) the month has — unknown here, so the direction stays unpriced rather
-    // than counting one shipment for the whole month.
+    // A pallet tariff depends on the pallets and weights of each shipment — not in the estimate:
+    // unpriced. A price per crate is linear in the crates; a PER_SHIPMENT surcharge counts once
+    // per shipment, so it needs the month's estimated shipments (never one for the whole month).
     const perShipment = v.surcharges.filter((s) => s.kind === 'PER_SHIPMENT');
-    if (row.model !== 'PER_CRATE' || perShipment.length > 0) {
+    const labels = perShipment.map((s) => s.label).join(', ');
+    if (row.model !== 'PER_CRATE' || (perShipment.length > 0 && shipments === null)) {
       line({
         key,
         origin: 'ROUTE_RATE',
         detail:
           row.model !== 'PER_CRATE'
             ? `${detail}: paletový tarif – cena závisí na počtu zásilek a palet v měsíci, který odhad beden neobsahuje`
-            : `${detail}: tarif účtuje i za zásilku (${perShipment.map((s) => s.label).join(', ')}) – bez odhadu počtu zásilek za měsíc se nepočítá`,
+            : `${detail}: tarif účtuje i za zásilku (${labels}) – zadejte odhad počtu zásilek za měsíc`,
         currency: 'CZK',
         amount: null,
         status: 'SHIPMENTS_UNKNOWN',
       });
       continue;
     }
+    const byShipment = perShipment.length > 0;
+    const shown = byShipment
+      ? `${detail}, ${shipments} zásilek × ${labels} (měsíční odhad, rozložení beden nezadané – není fakturovaná částka)`
+      : detail;
     const q = quoteTransport({
       rate: {
         code: row.code,
@@ -185,24 +212,42 @@ export function computeAcquisition(
       crates,
       crateGrossG: null,
       confirmedChargeableKg: null,
+      // Finance's own quote: PER_SHIPMENT once per estimated shipment (only when the rate has one).
+      shipments: byShipment ? shipments! : 1,
     });
     if (q.status !== 'OK' || q.total === null) {
-      line({ key, origin: 'ROUTE_RATE', detail, currency: 'CZK', amount: null, status: q.status });
+      line({
+        key,
+        origin: 'ROUTE_RATE',
+        detail: shown,
+        currency: 'CZK',
+        amount: null,
+        status: q.status,
+      });
       continue;
     }
     if (v.source === 'TEST') {
       line({
         key,
         origin: 'ROUTE_RATE',
-        detail: `${detail} (TESTOVACÍ sazba)`,
+        detail: `${shown} (TESTOVACÍ sazba)`,
         currency: 'CZK',
         amount: null,
         estimate: q.total,
+        monthlyEstimate: byShipment,
         status: 'TEST_RATE',
       });
       continue;
     }
-    line({ key, origin: 'ROUTE_RATE', detail, currency: 'CZK', amount: q.total, status: 'OK' });
+    line({
+      key,
+      origin: 'ROUTE_RATE',
+      detail: shown,
+      currency: 'CZK',
+      amount: q.total,
+      monthlyEstimate: byShipment,
+      status: 'OK',
+    });
   }
 
   // Commission: % of revenue (in the revenue's currency).

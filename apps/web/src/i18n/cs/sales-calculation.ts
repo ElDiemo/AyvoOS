@@ -20,6 +20,18 @@ export const calculationCs = {
   postal: 'PSČ',
   crates: 'Beden za měsíc – dodání (odhad)',
   returnCrates: 'Beden za měsíc – svoz (odhad)',
+  shipments: 'Zásilek za měsíc – dodání (odhad)',
+  returnShipments: 'Zásilek za měsíc – svoz (odhad)',
+  shipmentsHint: 'jen pro tarif s poplatkem za zásilku; 1 až počet beden',
+  shipmentsMisfit: (direction: 'OUTBOUND' | 'RETURN', why: string) =>
+    `${direction === 'OUTBOUND' ? 'Dodání' : 'Svoz'}: ${
+      why === 'WITHOUT_CRATES'
+        ? 'bez beden není zásilka – zadejte 0 nebo nechte prázdné'
+        : why === 'NONE_FOR_CRATES'
+          ? 'bedny potřebují aspoň 1 zásilku'
+          : 'zásilek může být nejvýše tolik jako beden'
+    }.`,
+  monthlyEstimate: 'měsíční odhad – není fakturovaná částka',
   commission: 'Provize, % z obratu',
   commissionHint: (fromTerms: string | null) =>
     fromTerms === null
@@ -55,6 +67,7 @@ export const calculationCs = {
     NO_BAND: 'Mimo pásma',
     TEST_RATE: 'Jen TESTOVACÍ sazba',
     SHIPMENTS_UNKNOWN: 'Chybí počet zásilek',
+    SHIPMENTS_INCONSISTENT: 'Zásilky neodpovídají bednám',
   } as Record<string, string>,
   estimate: (a: string) => `odhad ${a} (nezapočteno)`,
   revenue: 'Obrat',

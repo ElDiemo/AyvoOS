@@ -34,6 +34,12 @@ export const acquisitionPreviewRequestSchema = z.strictObject({
     /** Manual estimates of crates per month delivered and collected back. */
     cratesPerMonth: z.int().min(0).max(100000).nullable(),
     returnCratesPerMonth: z.int().min(0).max(100000).nullable(),
+    /**
+     * Optional estimates of shipments per month (each direction apart): needed only by a rate with
+     * a PER_SHIPMENT surcharge; must fit the crates (see `shipmentsFit`). null = not estimated.
+     */
+    shipmentsPerMonth: z.int().min(0).max(100000).nullable().default(null),
+    returnShipmentsPerMonth: z.int().min(0).max(100000).nullable().default(null),
   }),
   /** The commission rate (% of revenue): from the owner's terms, or typed by the user. */
   commission: z.strictObject({
@@ -42,6 +48,25 @@ export const acquisitionPreviewRequestSchema = z.strictObject({
   }),
 });
 export type AcquisitionPreviewRequest = z.infer<typeof acquisitionPreviewRequestSchema>;
+export type AcquisitionPreviewInput = z.input<typeof acquisitionPreviewRequestSchema>;
+
+/** Why an estimated shipment count does not fit the crates of the same direction. */
+export type ShipmentsMisfit = 'NONE_FOR_CRATES' | 'MORE_THAN_CRATES' | 'WITHOUT_CRATES';
+
+/**
+ * The one rule for both directions (API and form): with crates > 0 the month has 1 … crates
+ * shipments (a crate is never split); with 0 crates there is no shipment (transport is 0). An
+ * unknown count (null) or unknown crates is not a misfit — it is missing where it is needed.
+ */
+export function shipmentsFit(
+  crates: number | null,
+  shipments: number | null,
+): ShipmentsMisfit | null {
+  if (shipments === null || crates === null) return null;
+  if (crates === 0) return shipments === 0 ? null : 'WITHOUT_CRATES';
+  if (shipments === 0) return 'NONE_FOR_CRATES';
+  return shipments > crates ? 'MORE_THAN_CRATES' : null;
+}
 
 export const ACQUISITION_ORIGINS = [
   'DEFAULT_PRICE_LIST',
@@ -62,6 +87,11 @@ export const acquisitionLineSchema = z.object({
   amount: z.string().nullable(),
   /** A price shown apart, never counted: a TEST rate. */
   estimate: z.string().nullable(),
+  /**
+   * The amount (or estimate) rests on an estimated shipment count with the split of crates among
+   * the shipments unknown: a monthly estimate, never an invoiced amount.
+   */
+  monthlyEstimate: z.boolean().default(false),
   status: z.enum([
     'OK',
     'MISSING',
@@ -73,6 +103,8 @@ export const acquisitionLineSchema = z.object({
     'TEST_RATE',
     /** The rate charges per shipment or pallet: needs a shipment count the estimate does not have. */
     'SHIPMENTS_UNKNOWN',
+    /** The estimated shipments do not fit the crates of the direction (`shipmentsFit`). */
+    'SHIPMENTS_INCONSISTENT',
   ]),
 });
 export type AcquisitionLine = z.infer<typeof acquisitionLineSchema>;
