@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import {
   createTransportRouteRequestSchema,
+  isoDateSchema,
   newTransportRouteVersionRequestSchema,
   type CreateTransportRouteRequest,
   type NewTransportRouteVersionRequest,
@@ -18,10 +19,8 @@ import { TransportRoutesService } from './transport-routes.service.js';
 const CODE = new ZodValidationPipe(z.string().regex(/^RT-\d{6,}$/));
 const effectiveQuery = z.strictObject({
   hotelId: z.uuid(),
-  day: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
+  /** A real calendar day (2026-02-31 is refused, never rolled into March). */
+  day: isoDateSchema.optional(),
 });
 
 /**

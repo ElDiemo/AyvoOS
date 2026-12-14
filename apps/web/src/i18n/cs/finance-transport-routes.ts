@@ -14,6 +14,11 @@ export const transportRoutesCs = {
   history: (n: number) => `Historie verzí (${n})`,
   effective: {
     title: 'Co platí pro hotel',
+    hint: 'Den vybírá verzi trasy a ceny pro dnešní adresu a obsluhující provozovnu hotelu. Odeslané zásilky se oceňují podle vlastního snapshotu adresy a provozovny ze dne odeslání.',
+    invalidDay: (d: string) => `„${d}“ není platný kalendářní den – vyberte den znovu.`,
+    unknownHotel:
+      'Vybraný hotel v seznamu hotelů není (neexistuje nebo k němu nemáte přístup) – vyberte hotel znovu.',
+    unavailable: 'Volbu teď nejde vyhodnotit (Finance nebo Core neodpovídá) – zkuste to znovu.',
     hotel: 'Hotel',
     choose: '— vyberte hotel —',
     day: 'Den',

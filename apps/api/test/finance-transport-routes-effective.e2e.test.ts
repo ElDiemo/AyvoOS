@@ -173,4 +173,18 @@ describe.skipIf(!hasDatabase)('Finance → Dopravní trasy: what applies to a ho
       (await f.get(`/api/admin/finance/transport-routes/effective?hotelId=${randomUUID()}`)).status,
     ).toBe(404);
   });
+
+  it('not a calendar day (31 February, 29 February of a common year, month 13): 400, never rolled over', async () => {
+    for (const day of ['2026-02-31', '2027-02-29', '2026-13-01', '2026-2-1'])
+      expect(
+        (
+          await f.get(
+            `/api/admin/finance/transport-routes/effective?hotelId=${hotels.a}&day=${day}`,
+          )
+        ).status,
+        day,
+      ).toBe(400);
+    // A real leap day is a day.
+    expect((await effective(hotels.a, '2028-02-29')).OUTBOUND).toBeDefined();
+  });
 });

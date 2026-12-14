@@ -179,13 +179,18 @@ export function NewZoneRouteForm({ rates, today }: { rates: TransportRate[]; tod
   const set = (k: keyof typeof z, value: string) => {
     const next = { ...z, [k]: value };
     if (k !== 'rateCode' && k !== 'effectiveFrom' && k !== 'reason') next.rateCode = '';
+    // Dependent choices start again: another direction offers other sites, another site other
+    // countries — a choice from the previous offer is never carried over.
+    if (k === 'direction') next.siteCode = '';
+    if (k === 'direction' || k === 'siteCode') next.countryCode = '';
     setZ(next);
     fresh();
   };
   const sites = [
     ...new Set(rates.filter((r) => r.direction === z.direction).map((r) => r.siteCode)),
   ].sort();
-  const site = z.siteCode || sites[0] || '';
+  // The value shown is the value used: a choice outside the current offer falls back to its first.
+  const site = sites.includes(z.siteCode) ? z.siteCode : (sites[0] ?? '');
   const countries = [
     ...new Set(
       rates
@@ -193,12 +198,13 @@ export function NewZoneRouteForm({ rates, today }: { rates: TransportRate[]; tod
         .map((r) => r.countryCode),
     ),
   ].sort();
-  const country = z.countryCode || countries[0] || '';
+  const country = countries.includes(z.countryCode) ? z.countryCode : (countries[0] ?? '');
   const { options, reason } = ratesForZone(rates, {
     ...z,
     siteCode: site,
     countryCode: country,
   });
+  const rateCode = options.some((o) => o.code === z.rateCode) ? z.rateCode : '';
   const select = (
     k: 'direction' | 'siteCode' | 'countryCode',
     text: string,
@@ -240,7 +246,7 @@ export function NewZoneRouteForm({ rates, today }: { rates: TransportRate[]; tod
             hotelId: null,
             version: {
               effectiveFrom: z.effectiveFrom,
-              rateCode: z.rateCode,
+              rateCode,
               reason: z.reason.trim(),
             },
           },
@@ -291,7 +297,7 @@ export function NewZoneRouteForm({ rates, today }: { rates: TransportRate[]; tod
             options={options}
             reason={reason}
             direction={z.direction}
-            value={z.rateCode}
+            value={rateCode}
             onChange={(v) => set('rateCode', v)}
           />
         )}
@@ -299,7 +305,7 @@ export function NewZoneRouteForm({ rates, today }: { rates: TransportRate[]; tod
       </fieldset>
       <Feedback error={error} saved={saved} />
       <div>
-        <button type="submit" disabled={busy || !z.rateCode} className={buttonClass.primary}>
+        <button type="submit" disabled={busy || !rateCode} className={buttonClass.primary}>
           {t.form.save}
         </button>
       </div>
@@ -344,6 +350,7 @@ export function NewHotelExceptionForm({
         h.direction,
       )
     : { options: [], reason: null };
+  const rateCode = options.some((o) => o.code === h.rateCode) ? h.rateCode : '';
   return (
     <form
       className="flex flex-col gap-3"
@@ -363,7 +370,7 @@ export function NewHotelExceptionForm({
             hotelId: h.hotelId,
             version: {
               effectiveFrom: h.effectiveFrom,
-              rateCode: h.rateCode,
+              rateCode,
               reason: h.reason.trim(),
             },
           },
@@ -406,7 +413,7 @@ export function NewHotelExceptionForm({
             options={options}
             reason={reason}
             direction={h.direction}
-            value={h.rateCode}
+            value={rateCode}
             onChange={(v) => set('rateCode', v)}
           />
         )}
@@ -416,7 +423,7 @@ export function NewHotelExceptionForm({
       <div>
         <button
           type="submit"
-          disabled={busy || !h.hotelId || !h.rateCode}
+          disabled={busy || !h.hotelId || !rateCode}
           className={buttonClass.primary}
         >
           {t.form.save}

@@ -16,7 +16,7 @@ const later = (() => {
   return d.toISOString().slice(0, 10);
 })();
 const tag = randomUUID().slice(0, 4);
-const R = { live: '', special: '', back: '', sk: '', next: '' };
+const R = { live: '', special: '', back: '', sk: '', next: '', de: '' };
 const H = { a: { id: '', code: '' }, b: { id: '', code: '' } };
 
 async function json<T>(res: APIResponse): Promise<T> {
@@ -69,6 +69,9 @@ test.beforeAll(async ({ browser }) => {
   R.back = await rate({ direction: 'RETURN', service: `E2E svoz ${tag}` }, { source: 'TEST' });
   R.sk = await rate({ countryCode: 'SK', postalFrom: '80000', postalTo: '80099' });
   R.next = await rate({ service: `E2E nový ceník ${tag}` });
+  // The second (fictional) site delivers to AT only and collects nothing: another offer of sites
+  // per direction and of countries per site.
+  R.de = await rate({ siteCode: 'E2E-DE', countryCode: 'AT', service: `E2E DE ${tag}` });
   const sites = await json<{ id: string; code: string }[]>(
     await admin.request.get('/api/admin/hotels/fulfillment-sites'),
   );
@@ -216,4 +219,94 @@ test('Dopravní trasy: desktop and phone widths without horizontal scroll', asyn
         fullPage: true,
       });
   }
+});
+
+/** The route a form saved, read back from the API: the target actually stored. */
+async function savedRoute(page: Page, form: ReturnType<typeof zoneForm>) {
+  const text = (await form.getByTestId('route-saved').textContent()) ?? '';
+  const code = /RT-\d+/.exec(text)![0];
+  const routes = await json<
+    { code: string; direction: string; siteCode: string; countryCode: string }[]
+  >(await page.request.get('/api/admin/finance/transport-routes'));
+  return routes.find((x) => x.code === code)!;
+}
+
+test('Dopravní trasy: a changed direction or site never keeps a choice from the previous offer', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('route-zones').getByText('Přidat výchozí trasu').click();
+  const form = zoneForm(page);
+  const site = form.getByLabel('Provozovna');
+  const country = form.getByLabel('Země');
+
+  // Dodání from the second site (AT only) → Svoz, which that site does not offer: the site shown
+  // is the site used — a rate is offered, no false "no rate".
+  await form.getByLabel('Směr').selectOption('OUTBOUND');
+  await site.selectOption('E2E-DE');
+  await expect(country).toHaveValue('AT');
+  await form.getByLabel('Směr').selectOption('RETURN');
+  await expect(site.locator('option[value="E2E-DE"]')).toHaveCount(0);
+  await expect(form.getByTestId('route-no-rate')).toHaveCount(0);
+  const shownSite = await site.inputValue();
+  const shownCountry = await country.inputValue();
+  expect(shownSite).not.toBe('E2E-DE');
+  await form.getByLabel('PSČ od (nepovinné)').fill('61000');
+  await form.getByLabel('PSČ do (nepovinné)').fill('61099');
+  const rateSelect = form.getByLabel('Dopravní sazba');
+  const firstRate = await rateSelect.locator('option').nth(1).getAttribute('value');
+  await rateSelect.selectOption(firstRate!);
+  await form.getByLabel('Důvod').fill('svoz po přepnutí směru (e2e)');
+  await form.getByRole('button', { name: 'Uložit trasu' }).click();
+  await expect(form.getByTestId('route-saved')).toContainText('Uloženo: RT-');
+  expect(await savedRoute(page, form)).toMatchObject({
+    direction: 'RETURN',
+    siteCode: shownSite,
+    countryCode: shownCountry,
+  });
+
+  // Dodání, CZ chosen at the first site → the second site, which offers only AT: the country
+  // follows the new offer, its rate is offered and stored with AT.
+  await form.getByLabel('Směr').selectOption('OUTBOUND');
+  await site.selectOption('CZ-PREROV-01');
+  await country.selectOption('CZ');
+  await site.selectOption('E2E-DE');
+  await expect(country).toHaveValue('AT');
+  await expect(form.getByTestId('route-no-rate')).toHaveCount(0);
+  await form.getByLabel('PSČ od (nepovinné)').fill('');
+  await form.getByLabel('PSČ do (nepovinné)').fill('');
+  await rateSelect.selectOption(R.de);
+  await form.getByLabel('Důvod').fill('AT po změně provozovny (e2e)');
+  await form.getByRole('button', { name: 'Uložit trasu' }).click();
+  await expect(form.getByTestId('route-saved')).toContainText('Uloženo: RT-');
+  expect(await savedRoute(page, form)).toMatchObject({
+    direction: 'OUTBOUND',
+    siteCode: 'E2E-DE',
+    countryCode: 'AT',
+  });
+});
+
+test('Dopravní trasy: an invalid day or an unavailable hotel in the link keeps the page usable', async ({
+  page,
+}) => {
+  // 31 February is not rolled into March: said next to the form, no answer for another day.
+  await page.goto(`/finance/settings/transport-routes?hotel=${H.b.id}&day=2026-02-31`);
+  await expect(page.getByTestId('route-effective-error')).toContainText(
+    '„2026-02-31“ není platný kalendářní den',
+  );
+  await expect(page.getByTestId('route-effective-result')).toHaveCount(0);
+  await expect(page.getByTestId('route-zones')).toBeVisible();
+  await expect(page.getByTestId('route-effective').getByLabel('Hotel')).toBeVisible();
+
+  // A direct link to a hotel not in the list: no 404 of the whole settings, the lists stay.
+  await page.goto(`/finance/settings/transport-routes?hotel=${randomUUID()}&day=${today}`);
+  await expect(page.getByTestId('route-effective-error')).toContainText('v seznamu hotelů není');
+  await expect(page.getByTestId('route-zones')).toBeVisible();
+  await expect(page.getByTestId('route-hotels')).toBeVisible();
+  await expect(page.getByTestId('route-effective').getByLabel('Hotel')).toHaveValue('');
+
+  // The hint: the day picks the version for today's address and site, not shipped history.
+  await expect(page.getByTestId('route-effective')).toContainText(
+    'Odeslané zásilky se oceňují podle vlastního snapshotu',
+  );
 });

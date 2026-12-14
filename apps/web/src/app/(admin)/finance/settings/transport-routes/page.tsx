@@ -1,5 +1,6 @@
 import {
   financeContractHotelSchema,
+  isoDateSchema,
   transportRateSchema,
   transportRouteEffectiveSchema,
   transportRouteSchema,
@@ -17,16 +18,14 @@ import {
   NewRouteVersionForm,
   NewZoneRouteForm,
 } from '@/components/finance/transport-route-form';
-import { Card } from '@/components/ui';
+import { Card, Notice } from '@/components/ui';
 import { transportRoutesCs as t } from '@/i18n/cs/finance-transport-routes';
-import { apiGet } from '@/lib/api';
+import { apiGet, apiGetResult } from '@/lib/api';
 import { rateLabel } from '@/lib/transport-route-options';
 import { hasPermission, requirePermission } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const UUID = /^[0-9a-f-]{36}$/i;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 const Test = () => (
   <span className="rounded border border-stone-900 px-1 text-xs font-semibold text-stone-900">
@@ -50,21 +49,41 @@ export default async function TransportRoutesPage({
   const manage = hasPermission(me, 'finance:cost_rates_manage');
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
   const params = await searchParams;
-  const hotelId = UUID.test(first(params.hotel)) ? first(params.hotel) : '';
-  const day = DAY.test(first(params.day)) ? first(params.day) : today;
   const [routes, rates, hotels] = await Promise.all([
     apiGet('admin/finance/transport-routes', z.array(transportRouteSchema)),
     apiGet('admin/finance/transport-rates', z.array(transportRateSchema)),
     apiGet('admin/finance/billing/hotels', z.array(financeContractHotelSchema)),
   ]);
-  const effective = hotelId
-    ? await apiGet(
-        `admin/finance/transport-routes/effective?hotelId=${hotelId}&day=${day}`,
-        transportRouteEffectiveSchema,
-      )
-    : null;
-  const rateByCode = new Map(rates.map((r) => [r.code, r]));
   const hotelById = new Map(hotels.map((h) => [h.id, h]));
+  // The choice from the URL is checked, never trusted: a real calendar day (2026-02-31 is not
+  // one — no silent roll into March) and a hotel of the list just read. Anything else is said
+  // next to the form; the routes below stay available.
+  const askedHotel = first(params.hotel);
+  const askedDay = first(params.day);
+  const dayValid = askedDay === '' || isoDateSchema.safeParse(askedDay).success;
+  const day = dayValid && askedDay !== '' ? askedDay : today;
+  const hotelKnown = askedHotel === '' || hotelById.has(askedHotel);
+  const hotelId = hotelKnown ? askedHotel : '';
+  const looked =
+    hotelId && dayValid
+      ? await apiGetResult(
+          'admin/finance/transport-routes/effective',
+          transportRouteEffectiveSchema,
+          {
+            hotelId,
+            day,
+          },
+        )
+      : null;
+  const effective = looked?.ok ? looked.data : null;
+  const choiceError = !dayValid
+    ? t.effective.invalidDay(askedDay)
+    : !hotelKnown || (looked && !looked.ok && looked.status === 404)
+      ? t.effective.unknownHotel
+      : looked && !looked.ok
+        ? t.effective.unavailable
+        : null;
+  const rateByCode = new Map(rates.map((r) => [r.code, r]));
   const zones = routes.filter((r) => r.scope === 'ZONE');
   const exceptions = routes.filter((r) => r.scope === 'HOTEL');
   return (
@@ -77,6 +96,7 @@ export default async function TransportRoutesPage({
       />
       <div className="flex flex-col gap-4">
         <Card title={t.effective.title} testId="route-effective">
+          <p className="mb-2 text-xs text-stone-600">{t.effective.hint}</p>
           <form method="get" className="flex flex-wrap items-end gap-2">
             <label className="flex min-w-0 grow basis-64 flex-col gap-1 text-xs font-medium text-stone-700">
               {t.effective.hotel}
@@ -109,6 +129,11 @@ export default async function TransportRoutesPage({
               {t.effective.show}
             </button>
           </form>
+          {choiceError && (
+            <div className="mt-3" data-testid="route-effective-error">
+              <Notice tone="warning">{choiceError}</Notice>
+            </div>
+          )}
           {effective && <Effective e={effective} rates={rateByCode} />}
         </Card>
 
