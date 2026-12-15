@@ -235,4 +235,67 @@ describe('ESG esgTotal', () => {
       litres: '0',
     });
   });
+
+  it('one hotel: a documented first fill and an undocumented bottle → not available, never 0 (review P2)', () => {
+    const mixed = figures({
+      delivered: { crates: 1, occurrences: 2 },
+      reuse: { occurrences: 0, litres: '0', litresOccurrences: 0, firstFill: 1, undocumented: 1 },
+    });
+    expect(reuseFigures(mixed, 0, new Prisma.Decimal(0))).toEqual({
+      occurrences: null,
+      litres: null,
+      litresOccurrences: 0,
+      firstFill: 1, // coverage kept
+      undocumented: 1,
+    });
+  });
+
+  it("the sum of one grant's hotels: first fills only + unknown only → not available; full coverage 0; a positive count is the documented minimum", () => {
+    const firstOnly = figures({
+      delivered: { crates: 1, occurrences: 2 },
+      reuse: { occurrences: 0, litres: '0', litresOccurrences: 0, firstFill: 2, undocumented: 0 },
+    });
+    const unknownOnly = figures({
+      delivered: { crates: 1, occurrences: 2 },
+      reuse: {
+        occurrences: null,
+        litres: null,
+        litresOccurrences: 0,
+        firstFill: 0,
+        undocumented: 2,
+      },
+    });
+    expect(esgTotal([hotel(firstOnly), hotel(unknownOnly)]).figures!.reuse).toEqual({
+      occurrences: null,
+      litres: null,
+      litresOccurrences: 0,
+      firstFill: 2,
+      undocumented: 2,
+    });
+    // Fully covered by first fills: a documented 0.
+    expect(esgTotal([hotel(firstOnly), hotel(firstOnly)]).figures!.reuse).toMatchObject({
+      occurrences: 0,
+      litres: '0',
+      firstFill: 4,
+      undocumented: 0,
+    });
+    // Positive reuse with partial coverage: the documented minimum and its coverage stay.
+    const reused = figures({
+      delivered: { crates: 1, occurrences: 2 },
+      reuse: {
+        occurrences: 2,
+        litres: '0.66',
+        litresOccurrences: 2,
+        firstFill: 0,
+        undocumented: 0,
+      },
+    });
+    expect(esgTotal([hotel(reused), hotel(unknownOnly)]).figures!.reuse).toEqual({
+      occurrences: 2,
+      litres: '0.66',
+      litresOccurrences: 2,
+      firstFill: 0,
+      undocumented: 2,
+    });
+  });
 });
