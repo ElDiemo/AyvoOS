@@ -328,10 +328,12 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
       unconverted: [],
       withoutFillLedger: 1,
     });
-    // The repacked bottle has no FILLED in X's cycle: not documented, never guessed as reused.
+    // The repacked bottle has no FILLED in X's cycle: not documented, never guessed as reused —
+    // and, with no documented reuse, never a 0 either: its reuse can be neither confirmed nor
+    // ruled out, so the count and the litres are not available (review P2), coverage kept.
     expect(dec.reuse).toEqual({
-      occurrences: 0,
-      litres: '0',
+      occurrences: null,
+      litres: null,
       litresOccurrences: 0,
       firstFill: 1,
       undocumented: 1,
