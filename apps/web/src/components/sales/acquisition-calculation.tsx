@@ -1,6 +1,10 @@
 'use client';
 
-import { acquisitionPreviewSchema, type AcquisitionPreview } from '@ayvo/types';
+import {
+  acquisitionPreviewSchema,
+  ACQUISITION_RETURN_MODES,
+  type AcquisitionPreview,
+} from '@ayvo/types';
 import { useEffect, useId, useState } from 'react';
 import { financeAmount } from '@/components/finance/finance-format';
 import { buttonClass } from '@/components/ui';
@@ -52,6 +56,9 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
     postal: d.postalCode,
     crates: '',
     returnCrates: '',
+    visits: '',
+    returnMode: 'WITH_DELIVERY' as (typeof ACQUISITION_RETURN_MODES)[number],
+    returnVisits: '',
     pct: d.termsPercent ?? '',
   });
   const [result, setResult] = useState<AcquisitionPreview | null>(null);
@@ -84,6 +91,11 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
           postalCode: state.postal.trim() || null,
           cratesPerMonth: intOrNull(state.crates, 0, 100000),
           returnCratesPerMonth: intOrNull(state.returnCrates, 0, 100000),
+          visitsPerMonth: intOrNull(state.visits, 0, 100000),
+          returnMode: state.returnMode,
+          // Only a separate return has its own count; otherwise it is not sent at all.
+          returnVisitsPerMonth:
+            state.returnMode === 'SEPARATE' ? intOrNull(state.returnVisits, 0, 100000) : null,
         },
         commission: {
           percent: parse(state.pct, 2),
@@ -177,6 +189,25 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
           {input('postal', t.postal)}
           {input('crates', t.crates, undefined, 'numeric')}
           {input('returnCrates', t.returnCrates, undefined, 'numeric')}
+          {input('visits', t.visits, t.visitsHint, 'numeric')}
+          <label className={label} htmlFor={`${id}-returnMode`}>
+            {t.returnMode}
+            <select
+              id={`${id}-returnMode`}
+              value={v.returnMode}
+              onChange={(e) => setV({ ...v, returnMode: e.target.value as typeof v.returnMode })}
+              className={field}
+            >
+              {ACQUISITION_RETURN_MODES.map((m) => (
+                <option key={m} value={m}>
+                  {t.returnModes[m]}
+                </option>
+              ))}
+            </select>
+            <span className="font-normal text-stone-500">{t.returnModeHint[v.returnMode]}</span>
+          </label>
+          {v.returnMode === 'SEPARATE' &&
+            input('returnVisits', t.returnVisits, t.returnVisitsHint, 'numeric')}
           {input('pct', t.commission, t.commissionHint(d.termsPercent), 'decimal')}
         </fieldset>
         {error && (
@@ -217,6 +248,7 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
                 data-testid="calc-line"
                 data-key={l.key}
                 data-origin={l.origin}
+                data-monthly-estimate={l.monthlyEstimate ? 'true' : undefined}
               >
                 <span className="min-w-0">
                   <span className="text-stone-900">{t.lines[l.key]}</span>{' '}
@@ -224,6 +256,11 @@ export function AcquisitionCalculation({ d }: { d: CalculationDefaults }) {
                     {t.origin[l.origin]}
                     {l.detail && ` · ${l.detail}`}
                   </span>
+                  {l.monthlyEstimate && (
+                    <span className="ml-2 rounded border border-stone-900 px-1 text-xs font-semibold text-stone-900">
+                      {t.monthlyEstimate}
+                    </span>
+                  )}
                 </span>
                 {l.amount !== null ? (
                   <span className="tabular-nums">{money(l.amount, l.currency)}</span>

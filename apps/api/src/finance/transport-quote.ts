@@ -14,6 +14,13 @@ export interface QuoteInput {
   crateGrossG: string | null;
   /** A chargeable kg confirmed by the carrier (per pallet, or the shipment with PER_SHIPMENT). */
   confirmedChargeableKg: string | null;
+  /**
+   * PER_CRATE only: the crates travel in this many shipments (default 1 — one real shipment), so a
+   * PER_SHIPMENT surcharge counts once per shipment. Base, PERCENT and PER_UNIT do not depend on
+   * how the crates are split (linear per crate); the total is rounded once at the end. A monthly
+   * estimate passes its estimated shipment count; the split of crates stays unknown.
+   */
+  shipments?: number;
 }
 
 /**
@@ -31,7 +38,8 @@ export interface QuoteInput {
  * A return never uses W1's full packed crate; an unknown pallet tare is unknown, never 0. Pallet
  * stacking is informational (the documented crates per pallet carry the capacity; no loading
  * metres).
- * Surcharges: PERCENT of the base, PER_UNIT × units, PER_SHIPMENT once.
+ * Surcharges: PERCENT of the base, PER_UNIT × units, PER_SHIPMENT once (PER_CRATE: once per
+ * shipment of `shipments`).
  */
 export function quoteTransport(input: QuoteInput): TransportQuote {
   const { rate, version: v, crates } = input;
@@ -67,6 +75,7 @@ export function quoteTransport(input: QuoteInput): TransportQuote {
       v,
       base,
       crates,
+      input.shipments ?? 1,
     );
   }
 
@@ -147,6 +156,7 @@ function finish(
   v: TransportRateVersion,
   base: Prisma.Decimal,
   units: number,
+  shipments = 1,
 ): TransportQuote {
   const surcharges = v.surcharges.map((s) => ({
     label: s.label,
@@ -155,7 +165,7 @@ function finish(
         ? base.times(s.value).div(100)
         : s.kind === 'PER_UNIT'
           ? D(s.value).times(units)
-          : D(s.value),
+          : D(s.value).times(shipments),
   }));
   const total = surcharges.reduce((sum, s) => sum.plus(s.amount), base);
   return {

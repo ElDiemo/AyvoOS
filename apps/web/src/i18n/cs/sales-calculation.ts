@@ -20,6 +20,25 @@ export const calculationCs = {
   postal: 'PSČ',
   crates: 'Beden za měsíc – dodání (odhad)',
   returnCrates: 'Beden za měsíc – svoz (odhad)',
+  visits: 'Počet návštěv za měsíc (odhad)',
+  visitsHint:
+    'Potřeba jen u tarifu s poplatkem za zásilku: 1 až počet beden. Při 0 bednách v některém směru je doprava toho směru 0.',
+  returnMode: 'Svoz',
+  returnModes: {
+    WITH_DELIVERY: 'Svoz při dodání',
+    WITH_DELIVERY_JOINT_PRICE: 'Svoz při dodání – jedna cena celé cesty / nevíme',
+    SEPARATE: 'Samostatný svoz',
+  } as Record<string, string>,
+  returnModeHint: {
+    WITH_DELIVERY:
+      'Tentýž závoz odveze vratky: svoz má stejný počet návštěv. Sdílí se jen počet – dodání i svoz se oceňují každý svou trasou a sazbou, jako dva směry účtované zvlášť.',
+    WITH_DELIVERY_JOINT_PRICE:
+      'Jedna sjednaná cena za celou cestu nepatří do obou směrů. Společný tarif kalkulace zatím neumí: svoz zůstane neoceněný a příspěvek se neuvede.',
+    SEPARATE: 'Svoz jezdí zvlášť: zadejte jeho vlastní počet.',
+  } as Record<string, string>,
+  returnVisits: 'Počet samostatných svozů za měsíc (odhad)',
+  returnVisitsHint: 'Jen u tarifu svozu s poplatkem za zásilku: 1 až počet vratných beden.',
+  monthlyEstimate: 'měsíční odhad – není fakturovaná částka',
   commission: 'Provize, % z obratu',
   commissionHint: (fromTerms: string | null) =>
     fromTerms === null
@@ -55,6 +74,8 @@ export const calculationCs = {
     NO_BAND: 'Mimo pásma',
     TEST_RATE: 'Jen TESTOVACÍ sazba',
     SHIPMENTS_UNKNOWN: 'Chybí počet zásilek',
+    SHIPMENTS_INCONSISTENT: 'Počet neodpovídá bednám',
+    JOINT_PRICE: 'Společná cena cesty – zatím neoceněno',
   } as Record<string, string>,
   estimate: (a: string) => `odhad ${a} (nezapočteno)`,
   revenue: 'Obrat',
