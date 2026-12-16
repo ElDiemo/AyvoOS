@@ -34,6 +34,17 @@ export const acquisitionPreviewRequestSchema = z.strictObject({
     /** Manual estimates of crates per month delivered and collected back. */
     cratesPerMonth: z.int().min(0).max(100000).nullable(),
     returnCratesPerMonth: z.int().min(0).max(100000).nullable(),
+    /**
+     * Optional estimate of the carrier's visits per month — the shipments of Dodání, needed only
+     * by a rate with a PER_SHIPMENT surcharge. null = not estimated.
+     */
+    visitsPerMonth: z.int().min(0).max(100000).nullable().default(null),
+    /** How returns travel and are billed (see ACQUISITION_RETURN_MODES). */
+    returnMode: z
+      .enum(['WITH_DELIVERY', 'WITH_DELIVERY_JOINT_PRICE', 'SEPARATE'])
+      .default('WITH_DELIVERY'),
+    /** SEPARATE only: the return's own visits per month (null = not estimated). */
+    returnVisitsPerMonth: z.int().min(0).max(100000).nullable().default(null),
   }),
   /** The commission rate (% of revenue): from the owner's terms, or typed by the user. */
   commission: z.strictObject({
@@ -42,6 +53,54 @@ export const acquisitionPreviewRequestSchema = z.strictObject({
   }),
 });
 export type AcquisitionPreviewRequest = z.infer<typeof acquisitionPreviewRequestSchema>;
+export type AcquisitionPreviewInput = z.input<typeof acquisitionPreviewRequestSchema>;
+
+/**
+ * Returns and the carrier (owner 2026-12-14: in ~99 % of cases the same visit delivers and takes
+ * the returns back):
+ * - WITH_DELIVERY (default): the return goes with Dodání — the same number of visits — and the
+ *   carrier bills both directions APART (each by its own route and rate). Only the count is
+ *   shared; a shared physical visit says nothing about the price.
+ * - WITH_DELIVERY_JOINT_PRICE: one price for the whole trip, or not known whether the return is
+ *   included: not modelled yet (a real price list and a decision first) — the return stays
+ *   unpriced, never the trip price entered twice and never a complete result from two rates.
+ * - SEPARATE: the return has its own visits (`returnVisitsPerMonth`).
+ */
+export const ACQUISITION_RETURN_MODES = [
+  'WITH_DELIVERY',
+  'WITH_DELIVERY_JOINT_PRICE',
+  'SEPARATE',
+] as const;
+
+/** The shipments per month of each direction from the visits and the return mode. */
+export function shipmentsByDirection(t: {
+  visitsPerMonth: number | null;
+  returnMode: (typeof ACQUISITION_RETURN_MODES)[number];
+  returnVisitsPerMonth: number | null;
+}): { OUTBOUND: number | null; RETURN: number | null } {
+  return {
+    OUTBOUND: t.visitsPerMonth,
+    RETURN: t.returnMode === 'SEPARATE' ? t.returnVisitsPerMonth : t.visitsPerMonth,
+  };
+}
+
+/** Why an estimated shipment count does not fit the crates of the same direction. */
+export type ShipmentsMisfit = 'NONE_FOR_CRATES' | 'MORE_THAN_CRATES';
+
+/**
+ * The one rule for both directions, applied where a count prices something (a PER_SHIPMENT
+ * surcharge): with crates > 0 the month has 1 … crates shipments (a crate is never split). With
+ * 0 crates the direction's transport is 0 whatever the count (a shared visit count may well be
+ * positive). An unknown count or unknown crates is not a misfit — it is missing where needed.
+ */
+export function shipmentsFit(
+  crates: number | null,
+  shipments: number | null,
+): ShipmentsMisfit | null {
+  if (shipments === null || crates === null || crates === 0) return null;
+  if (shipments === 0) return 'NONE_FOR_CRATES';
+  return shipments > crates ? 'MORE_THAN_CRATES' : null;
+}
 
 export const ACQUISITION_ORIGINS = [
   'DEFAULT_PRICE_LIST',
@@ -62,6 +121,11 @@ export const acquisitionLineSchema = z.object({
   amount: z.string().nullable(),
   /** A price shown apart, never counted: a TEST rate. */
   estimate: z.string().nullable(),
+  /**
+   * The amount (or estimate) rests on an estimated shipment count with the split of crates among
+   * the shipments unknown: a monthly estimate, never an invoiced amount.
+   */
+  monthlyEstimate: z.boolean().default(false),
   status: z.enum([
     'OK',
     'MISSING',
@@ -73,6 +137,10 @@ export const acquisitionLineSchema = z.object({
     'TEST_RATE',
     /** The rate charges per shipment or pallet: needs a shipment count the estimate does not have. */
     'SHIPMENTS_UNKNOWN',
+    /** The estimated shipments do not fit the crates of the direction (`shipmentsFit`). */
+    'SHIPMENTS_INCONSISTENT',
+    /** One price for the whole trip, or unknown whether the return is included: not modelled. */
+    'JOINT_PRICE',
   ]),
 });
 export type AcquisitionLine = z.infer<typeof acquisitionLineSchema>;

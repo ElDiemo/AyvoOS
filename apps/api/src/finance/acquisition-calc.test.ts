@@ -125,6 +125,9 @@ const req = (o: Partial<AcquisitionPreviewRequest> = {}): AcquisitionPreviewRequ
     postalCode: '750 02',
     cratesPerMonth: 6,
     returnCratesPerMonth: 5,
+    visitsPerMonth: null,
+    returnMode: 'WITH_DELIVERY',
+    returnVisitsPerMonth: null,
   },
   commission: { percent: '10', origin: 'TERMS' },
   ...o,
@@ -251,7 +254,7 @@ describe('computeAcquisition (internal calculation, first cut)', () => {
     expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({ amount: '0.00', status: 'OK' });
   });
 
-  it('a charge per shipment is never counted once for the whole month: the direction stays unpriced, no contribution', () => {
+  it('a charge per shipment without an estimated shipment count: the direction stays unpriced, no contribution', () => {
     // Two pick-ups a month at 100 Kč each would be 200 Kč; one quote for all crates would say 100.
     const fixed = rate('TR-5', {
       surcharges: [{ label: 'Svozový poplatek', kind: 'PER_SHIPMENT', value: '100' }],
@@ -269,6 +272,173 @@ describe('computeAcquisition (internal calculation, first cut)', () => {
     expect(line(r, 'TRANSPORT_OUT').detail).toContain('Svozový poplatek');
     expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({ status: 'OK', amount: '300.00' });
     expect(r).toMatchObject({ costs: null, contribution: null, complete: false });
+  });
+
+  describe('visits per month and the return mode (PER_SHIPMENT surcharge)', () => {
+    const fee = (code: string, o: { direction?: string; source?: string; price?: string } = {}) =>
+      rate(code, {
+        ...o,
+        surcharges: [{ label: 'Poplatek za zásilku', kind: 'PER_SHIPMENT', value: '100' }],
+      });
+    const backFee = fee('TR-FB', { direction: 'RETURN', price: '60' });
+    const withRates = (outRate: RateRow, backRate: RateRow) => ({
+      ...data,
+      routes: [route('RT-O', outRate), route('RT-B', backRate, 'RETURN')],
+      rates: [outRate, backRate],
+    });
+    const tr = (o: Partial<AcquisitionPreviewRequest['transport']>) =>
+      req({ transport: { ...req().transport, ...o } });
+
+    it('2 visits × 100 Kč fixed = 200 Kč plus the crates; a monthly estimate, counted', () => {
+      const r = computeAcquisition(tr({ visitsPerMonth: 2 }), withRates(fee('TR-F'), back));
+      // 6 × 150 = 900 + 2 × 100 = 200.
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({
+        status: 'OK',
+        amount: '1100.00',
+        monthlyEstimate: true,
+      });
+      expect(line(r, 'TRANSPORT_OUT').detail).toContain('2 × Poplatek za zásilku');
+      expect(line(r, 'TRANSPORT_OUT').detail).toContain('rozložení beden mezi zásilky nezadané');
+      expect(r).toMatchObject({ costs: '6746.50', contribution: '4713.50', complete: true });
+    });
+
+    it('Svoz při dodání (default): the one count serves both directions, each priced by its own rate', () => {
+      const r = computeAcquisition(tr({ visitsPerMonth: 2 }), withRates(fee('TR-F'), backFee));
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({ amount: '1100.00' }); // 900 + 2 × 100
+      expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({
+        amount: '500.00', // 5 × 60 + 2 × 100: the return's own rate, its own fee
+        monthlyEstimate: true,
+      });
+    });
+
+    it('Samostatný svoz: the return has its own count; without it the return is missing', () => {
+      const r = computeAcquisition(
+        tr({ visitsPerMonth: 3, returnMode: 'SEPARATE', returnVisitsPerMonth: 1 }),
+        withRates(fee('TR-F'), backFee),
+      );
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({ amount: '1200.00' }); // 900 + 3 × 100
+      expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({ amount: '400.00' }); // 300 + 1 × 100
+      const r2 = computeAcquisition(
+        tr({ visitsPerMonth: 3, returnMode: 'SEPARATE', returnVisitsPerMonth: null }),
+        withRates(fee('TR-F'), backFee),
+      );
+      expect(line(r2, 'TRANSPORT_RETURN')).toMatchObject({
+        status: 'SHIPMENTS_UNKNOWN',
+        amount: null,
+      });
+      expect(line(r2, 'TRANSPORT_RETURN').detail).toContain('samostatných svozů');
+      expect(r2.contribution).toBeNull();
+    });
+
+    it('no visits estimated: a rate with the fee stays "Chybí počet zásilek"; a fee-less direction unchanged', () => {
+      const r = computeAcquisition(tr({}), withRates(fee('TR-F'), back));
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({ status: 'SHIPMENTS_UNKNOWN', amount: null });
+      expect(line(r, 'TRANSPORT_OUT').detail).toContain('návštěv');
+      expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({
+        amount: '300.00',
+        monthlyEstimate: false,
+      });
+      expect(r).toMatchObject({ costs: null, contribution: null, complete: false });
+    });
+
+    it('one price for the whole trip, or unknown whether the return is in it: never a complete result from two rates', () => {
+      const r = computeAcquisition(
+        tr({ visitsPerMonth: 2, returnMode: 'WITH_DELIVERY_JOINT_PRICE' }),
+        withRates(fee('TR-F'), backFee),
+      );
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({ amount: '1100.00' });
+      expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({
+        status: 'JOINT_PRICE',
+        amount: null,
+        estimate: null,
+      });
+      expect(line(r, 'TRANSPORT_RETURN').detail).toContain('nezadávejte do obou směrů');
+      expect(r).toMatchObject({ costs: null, contribution: null, complete: false });
+      // No returned crates: the return is 0 whatever the mode.
+      const z = computeAcquisition(
+        tr({ visitsPerMonth: 2, returnMode: 'WITH_DELIVERY_JOINT_PRICE', returnCratesPerMonth: 0 }),
+        withRates(fee('TR-F'), backFee),
+      );
+      expect(line(z, 'TRANSPORT_RETURN')).toMatchObject({ status: 'OK', amount: '0.00' });
+    });
+
+    it('counts must fit the crates where they price the fee (1 … crates); 0 crates is transport 0', () => {
+      const d = withRates(fee('TR-F'), backFee);
+      for (const [o, key, text] of [
+        [{ visitsPerMonth: 7 }, 'TRANSPORT_OUT', 'nejvýše tolik jako beden'],
+        [{ visitsPerMonth: 0 }, 'TRANSPORT_OUT', 'aspoň 1 zásilku'],
+        // Shared: 6 visits but only 5 crates back — the hint says to choose a separate return.
+        [{ visitsPerMonth: 6 }, 'TRANSPORT_RETURN', 'zvolte samostatný svoz'],
+        [
+          { visitsPerMonth: 2, returnMode: 'SEPARATE', returnVisitsPerMonth: 9 },
+          'TRANSPORT_RETURN',
+          'nejvýše tolik jako beden',
+        ],
+      ] as const) {
+        const r = computeAcquisition(tr(o), d);
+        expect(line(r, key), text).toMatchObject({
+          status: 'SHIPMENTS_INCONSISTENT',
+          amount: null,
+        });
+        expect(line(r, key).detail).toContain(text);
+        expect(r.contribution).toBeNull();
+      }
+      // A shared count with no crates back: the return is 0, the delivery priced.
+      const z = computeAcquisition(tr({ visitsPerMonth: 2, returnCratesPerMonth: 0 }), d);
+      expect(line(z, 'TRANSPORT_RETURN')).toMatchObject({ status: 'OK', amount: '0.00' });
+      expect(line(z, 'TRANSPORT_OUT')).toMatchObject({ amount: '1100.00' });
+      const max = computeAcquisition(tr({ visitsPerMonth: 5 }), d);
+      expect(line(max, 'TRANSPORT_OUT')).toMatchObject({ amount: '1400.00' }); // 900 + 5 × 100
+    });
+
+    it('with % and per-crate surcharges: Finance quote, exact decimals, rounded once', () => {
+      const mixed = rate('TR-M', {
+        price: '33.333',
+        surcharges: [
+          { label: 'Palivo', kind: 'PERCENT', value: '7.5' },
+          { label: 'Manipulace', kind: 'PER_UNIT', value: '1.115' },
+          { label: 'Svoz', kind: 'PER_SHIPMENT', value: '49.995' },
+        ],
+      });
+      const r = computeAcquisition(
+        tr({ cratesPerMonth: 3, visitsPerMonth: 2 }),
+        withRates(mixed, back),
+      );
+      // base 99.999 + 7.5 % 7.499925 + 3 × 1.115 + 2 × 49.995 = 210.833925 → 210.83.
+      // (The % applies to the base only, never to the per-shipment fee.)
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({ amount: '210.83', monthlyEstimate: true });
+    });
+
+    it('a TEST rate with the fee stays outside the totals (an estimate only)', () => {
+      const r = computeAcquisition(
+        tr({ visitsPerMonth: 2 }),
+        withRates(fee('TR-T', { source: 'TEST' }), back),
+      );
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({
+        status: 'TEST_RATE',
+        amount: null,
+        estimate: '1100.00',
+        monthlyEstimate: true,
+      });
+      expect(r).toMatchObject({ costs: null, contribution: null });
+    });
+
+    it('plain per-crate rates are unchanged whatever the count (never checked against crates)', () => {
+      const r = computeAcquisition(tr({ visitsPerMonth: 40 }), data);
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({
+        amount: '900.00',
+        monthlyEstimate: false,
+        detail: '6 beden × RT-1 → TR-1',
+      });
+      expect(line(r, 'TRANSPORT_RETURN')).toMatchObject({ amount: '300.00' });
+    });
+
+    it('a pallet tariff stays unpriced even with visits', () => {
+      const pal = { ...rate('TR-P'), model: 'PALLET_BAND', palletUnit: 'PER_PALLET' } as RateRow;
+      const r = computeAcquisition(tr({ visitsPerMonth: 2 }), withRates(pal, back));
+      expect(line(r, 'TRANSPORT_OUT')).toMatchObject({ status: 'SHIPMENTS_UNKNOWN', amount: null });
+      expect(line(r, 'TRANSPORT_OUT').detail).toContain('paletový tarif');
+    });
   });
 
   it('per-crate surcharges (PER_UNIT, PERCENT) stay linear and are counted', () => {

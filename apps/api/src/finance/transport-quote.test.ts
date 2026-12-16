@@ -311,4 +311,25 @@ describe('transport quote (synthetic rates)', () => {
     });
     expect(heavy).toMatchObject({ status: 'NO_BAND', total: null });
   });
+
+  it('PER_CRATE across shipments: PER_SHIPMENT once per shipment; base, % and per-crate linear', () => {
+    const v = version({
+      cratePrice: '150',
+      surcharges: [
+        { label: 'Palivo', kind: 'PERCENT', value: '10' },
+        { label: 'Manipulace', kind: 'PER_UNIT', value: '5' },
+        { label: 'Svoz', kind: 'PER_SHIPMENT', value: '100' },
+      ],
+    });
+    // One real shipment (the default): the fee once — unchanged for Výsledek AYVO.
+    expect(q({ crates: 6, version: v }).total).toBe('1120.00'); // 900 + 90 + 30 + 100
+    expect(q({ crates: 6, version: v, shipments: 1 }).total).toBe('1120.00');
+    const two = q({ crates: 6, version: v, shipments: 2 });
+    expect(two.total).toBe('1220.00');
+    expect(two.surcharges).toEqual([
+      { label: 'Palivo', amount: '90.00' },
+      { label: 'Manipulace', amount: '30.00' },
+      { label: 'Svoz', amount: '200.00' },
+    ]);
+  });
 });
