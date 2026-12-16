@@ -6,18 +6,76 @@ import type {
   SupplyPlanResponse,
   SupplyPreview,
 } from '@ayvo/types';
+import { supplyPlanPreviewRequestSchema } from '@ayvo/types';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { testCarrierControl } from '../src/carriers/test-carrier.js';
-import { SupplyPlansService } from '../src/orders/supply-plans.service.js';
+import { SUPPLY_PREVIEW_DAYS, SupplyPlansService } from '../src/orders/supply-plans.service.js';
 import { crateFactory, createHotel, createOrder, scanCrate } from './support/order-fixtures.js';
 import { createTestApp, hasDatabase, type TestApp } from './support/test-app.js';
+
+/**
+ * The first date after `start` (YYYY-MM-DD, the preview's first day) inside the preview window whose
+ * day of the month is none of `avoid`. A fixed day (e.g. the 15th) can fall outside the window: on
+ * 16 December the 15th is past and 15 January is the window's 31st day (CI run 49758744404).
+ */
+function dateInsidePreview(start: string, avoid: number[]): string {
+  for (let k = 1; k < SUPPLY_PREVIEW_DAYS; k++) {
+    const d = new Date(`${start}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + k);
+    if (!avoid.includes(d.getUTCDate())) return d.toISOString().slice(0, 10);
+  }
+  throw new Error(`no day inside the preview from ${start}`);
+}
+
+/**
+ * The preview test's rules: on the manual order's day two rules of one product (merged into one
+ * line) plus the 31st, and the product without a recipe on its own day. Each day once per rule
+ * (the contract refuses a repeated day): on the 31st the first rule is just [31].
+ */
+function previewRules(product: string, noRecipe: string, manualDay: number, blockedDay: number) {
+  return [
+    { productCode: product, crates: 2, days: [...new Set([manualDay, 31])] },
+    { productCode: product, crates: 1, days: [manualDay] },
+    { productCode: noRecipe, crates: 1, days: [blockedDay] },
+  ];
+}
 
 const ENV = {
   CARRIER_PROVIDER: 'test',
   CARRIER_POLL_SECONDS: '0',
   SUPPLY_PLAN_SECONDS: '0',
 };
+
+describe('the preview test picks its blocked day inside the window', () => {
+  it('16 December: the 15th is outside (15 January is day 31), the 17th is inside', () => {
+    expect(dateInsidePreview('2026-12-16', [16, 31])).toBe('2026-12-17');
+    // The window of 30 days from 16 December ends on 14 January.
+    expect(new Date(Date.UTC(2026, 11, 16 + SUPPLY_PREVIEW_DAYS - 1)).toISOString()).toMatch(
+      /^2027-01-14/,
+    );
+  });
+  it('skips the manual day and the 31st across a month end', () => {
+    expect(dateInsidePreview('2026-12-30', [30, 31])).toBe('2027-01-01');
+    expect(dateInsidePreview('2027-01-31', [31])).toBe('2027-02-01');
+    expect(dateInsidePreview('2027-02-28', [28, 31])).toBe('2027-03-01');
+  });
+  it('a run on the 31st sends a valid preview request (each day once)', () => {
+    const blocked = Number(dateInsidePreview('2027-01-31', [31, 31]).slice(8, 10));
+    const body = (manualDay: number) => ({
+      validFrom: '2026-01-01',
+      validTo: null,
+      rules: previewRules('P', 'NR', manualDay, blocked),
+    });
+    expect(body(31).rules[0]!.days).toEqual([31]);
+    expect(supplyPlanPreviewRequestSchema.safeParse(body(31)).success).toBe(true);
+    expect(supplyPlanPreviewRequestSchema.safeParse(body(16)).success).toBe(true);
+    // The former payload with [31, 31] is what the contract refuses (400 before this fix).
+    const former = body(31);
+    former.rules[0]!.days = [31, 31];
+    expect(supplyPlanPreviewRequestSchema.safeParse(former).success).toBe(false);
+  });
+});
 
 /**
  * Hotel supply plans (doc 032) on a real database with synthetic data: the background round is
@@ -110,16 +168,18 @@ describe.skipIf(!hasDatabase)('hotel supply plans and automatic orders (doc 032)
       orders: await t.prisma.order.count(),
     };
     const day = manual.requestedShipDate.slice(8, 10);
+    // The product without a recipe: a concrete day inside this preview, apart from the manual
+    // order's day and the 31st rule (derived from the preview's start in Europe/Prague).
+    const previewStart = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(
+      today,
+    );
+    const blockedDate = dateInsidePreview(previewStart, [Number(day), 31]);
     const res = await http()
       .post(`${base(hotel)}/preview`)
       .send({
         validFrom: '2026-01-01',
         validTo: null,
-        rules: [
-          { productCode: product, crates: 2, days: [Number(day), 31] },
-          { productCode: product, crates: 1, days: [Number(day)] },
-          { productCode: noRecipe, crates: 1, days: [Number(day) === 15 ? 16 : 15] },
-        ],
+        rules: previewRules(product, noRecipe, Number(day), Number(blockedDate.slice(8, 10))),
       })
       .expect(200);
     const p = res.body as SupplyPreview;
@@ -131,6 +191,7 @@ describe.skipIf(!hasDatabase)('hotel supply plans and automatic orders (doc 032)
     expect(first.existingOrders.map((o) => o.code)).toEqual([manual.code]);
     expect(first.inHorizon).toBe(true);
     const blocked = p.days.find((d) => d.blockers.length > 0)!;
+    expect(blocked.shipDate).toBe(blockedDate);
     expect(blocked.blockers).toEqual([
       { code: 'PRODUCT_WITHOUT_RECIPE', product: noRecipe, detail: null },
     ]);
@@ -139,9 +200,7 @@ describe.skipIf(!hasDatabase)('hotel supply plans and automatic orders (doc 032)
     const short = p.skipped.filter((s) => s.day === 31);
     for (const s of short) expect(p.days.map((d) => d.shipDate)).not.toContain(`${s.month}-31`);
     expect(p.summary.blocked).toBeGreaterThan(0);
-    expect(p.from).toBe(
-      new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(today),
-    );
+    expect(p.from).toBe(previewStart);
     expect(p.days.every((d) => d.shipDate >= p.from && d.shipDate <= p.to)).toBe(true);
     expect({
       plans: await t.prisma.supplyPlan.count(),
