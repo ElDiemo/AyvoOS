@@ -6,6 +6,7 @@ import type {
   SupplyPlanResponse,
   SupplyPreview,
 } from '@ayvo/types';
+import { supplyPlanPreviewRequestSchema } from '@ayvo/types';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { testCarrierControl } from '../src/carriers/test-carrier.js';
@@ -27,6 +28,19 @@ function dateInsidePreview(start: string, avoid: number[]): string {
   throw new Error(`no day inside the preview from ${start}`);
 }
 
+/**
+ * The preview test's rules: on the manual order's day two rules of one product (merged into one
+ * line) plus the 31st, and the product without a recipe on its own day. Each day once per rule
+ * (the contract refuses a repeated day): on the 31st the first rule is just [31].
+ */
+function previewRules(product: string, noRecipe: string, manualDay: number, blockedDay: number) {
+  return [
+    { productCode: product, crates: 2, days: [...new Set([manualDay, 31])] },
+    { productCode: product, crates: 1, days: [manualDay] },
+    { productCode: noRecipe, crates: 1, days: [blockedDay] },
+  ];
+}
+
 const ENV = {
   CARRIER_PROVIDER: 'test',
   CARRIER_POLL_SECONDS: '0',
@@ -45,6 +59,21 @@ describe('the preview test picks its blocked day inside the window', () => {
     expect(dateInsidePreview('2026-12-30', [30, 31])).toBe('2027-01-01');
     expect(dateInsidePreview('2027-01-31', [31])).toBe('2027-02-01');
     expect(dateInsidePreview('2027-02-28', [28, 31])).toBe('2027-03-01');
+  });
+  it('a run on the 31st sends a valid preview request (each day once)', () => {
+    const blocked = Number(dateInsidePreview('2027-01-31', [31, 31]).slice(8, 10));
+    const body = (manualDay: number) => ({
+      validFrom: '2026-01-01',
+      validTo: null,
+      rules: previewRules('P', 'NR', manualDay, blocked),
+    });
+    expect(body(31).rules[0]!.days).toEqual([31]);
+    expect(supplyPlanPreviewRequestSchema.safeParse(body(31)).success).toBe(true);
+    expect(supplyPlanPreviewRequestSchema.safeParse(body(16)).success).toBe(true);
+    // The former payload with [31, 31] is what the contract refuses (400 before this fix).
+    const former = body(31);
+    former.rules[0]!.days = [31, 31];
+    expect(supplyPlanPreviewRequestSchema.safeParse(former).success).toBe(false);
   });
 });
 
@@ -150,11 +179,7 @@ describe.skipIf(!hasDatabase)('hotel supply plans and automatic orders (doc 032)
       .send({
         validFrom: '2026-01-01',
         validTo: null,
-        rules: [
-          { productCode: product, crates: 2, days: [Number(day), 31] },
-          { productCode: product, crates: 1, days: [Number(day)] },
-          { productCode: noRecipe, crates: 1, days: [Number(blockedDate.slice(8, 10))] },
-        ],
+        rules: previewRules(product, noRecipe, Number(day), Number(blockedDate.slice(8, 10))),
       })
       .expect(200);
     const p = res.body as SupplyPreview;
