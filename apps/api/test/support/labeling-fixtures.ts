@@ -28,7 +28,7 @@ export interface LabelingKit {
 
 export async function labelingKit(
   t: TestApp,
-  opts: { category?: string; capacity?: number; labelStock?: number } = {},
+  opts: { category?: string; capacity?: number; labelStock?: number; productName?: string } = {},
 ): Promise<LabelingKit> {
   const category = opts.category ?? 'HAND_SOAP';
   const api = '/api/admin/catalog';
@@ -87,7 +87,7 @@ export async function labelingKit(
       .send({
         requestId: randomUUID(),
         code: `P-${sfx()}`,
-        name: 'Tekuté mýdlo 330 ml',
+        name: opts.productName ?? 'Tekuté mýdlo 330 ml',
         categoryCode: category,
         nominalQuantity: '330',
         nominalUnitCode: 'ml',

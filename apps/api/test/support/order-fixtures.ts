@@ -36,9 +36,17 @@ export interface MadeCrate {
 }
 
 /** Makes crates of one product (capacity small for speed) up to the requested state. */
-export async function crateFactory(t: TestApp, opts: { capacity?: number } = {}) {
+export async function crateFactory(
+  t: TestApp,
+  opts: { capacity?: number; category?: string; productName?: string } = {},
+) {
   const capacity = opts.capacity ?? 2;
-  const kit: LabelingKit = await labelingKit(t, { capacity });
+  const category = opts.category ?? 'HAND_SOAP';
+  const kit: LabelingKit = await labelingKit(t, {
+    capacity,
+    category,
+    ...(opts.productName ? { productName: opts.productName } : {}),
+  });
   await receiveItem(t, kit.pumpItemId, 500);
   const bottleLot = (await receiveBottles(t, 200)).lines[0]!.lot!.id;
   const receiveLiquid = async () =>
@@ -79,7 +87,7 @@ export async function crateFactory(t: TestApp, opts: { capacity?: number } = {})
       expect(r.status, JSON.stringify(r.body)).toBe(200);
     }
     if (state !== 'READY_TO_FILL') {
-      const fs = await fillingSession(t, 'HAND_SOAP');
+      const fs = await fillingSession(t, category);
       expect((await fillLoadCrate(t, fs, crateUrl)).status).toBe(200);
       expect((await chooseLiquidLot(t, fs, lot)).status).toBe(200);
       for (const b of state === 'FILLING' ? bottles.slice(0, 1) : bottles) {
@@ -104,7 +112,7 @@ export async function crateFactory(t: TestApp, opts: { capacity?: number } = {})
 
   /** Fills every bottle of a READY_TO_FILL crate and finishes it (Hotovo). */
   async function fillAndFinish(made: MadeCrate, lot: string = liquidLot) {
-    const fs = await fillingSession(t, 'HAND_SOAP');
+    const fs = await fillingSession(t, category);
     expect((await fillLoadCrate(t, fs, made.crateUrl)).status).toBe(200);
     expect((await chooseLiquidLot(t, fs, lot)).status).toBe(200);
     for (const url of made.bottleUrls) {
