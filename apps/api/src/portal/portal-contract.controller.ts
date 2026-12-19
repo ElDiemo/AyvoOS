@@ -2,6 +2,7 @@ import type { ServerResponse } from 'node:http';
 import {
   PORTAL_SESSION_HEADER,
   portalActionRequestSchema,
+  portalEsgQuerySchema,
   portalForgotRequestSchema,
   portalHotelProfileRequestSchema,
   portalLogoutRequestSchema,
@@ -11,6 +12,8 @@ import {
   type PortalChallengeStep,
   type PortalContract,
   type PortalDeliveries,
+  type PortalEsg,
+  type PortalEsgQuery,
   type PortalClient,
   type PortalForgotRequest,
   type PortalHotel,
@@ -32,6 +35,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Res,
 } from '@nestjs/common';
 import QRCode from 'qrcode';
@@ -56,6 +60,7 @@ import { NativeAuthService } from '../identity/native-auth.service.js';
 import { PasswordWorkLimitError } from '../identity/native-credentials.js';
 import { SessionsService } from '../identity/sessions.service.js';
 import { PortalGrantsService } from '../portal-grants/portal-grants.service.js';
+import { esgReport } from './esg-read-model.js';
 import { PORTAL_AUDIT, PORTAL_NATIVE_AUTH, PORTAL_SESSIONS } from './portal-tokens.js';
 import { PortalPrismaService } from './portal-prisma.service.js';
 import { PortalRequestLimit } from './portal-request-limit.js';
@@ -357,6 +362,37 @@ export class PortalContractController {
       const orders = await this.orders.portalDeliveries(id, this.db);
       const upcoming = await this.plans.portalUpcoming(id, this.db);
       return { ...orders, upcoming };
+    });
+  }
+
+  // --- "ESG" (one named grant × one period, read only; DRAFT for review) ---------------
+
+  /**
+   * The ESG report of exactly ONE active grant of the session, named by the request, and one
+   * period of at most 12 months (Prague months). Per OPERATIONS hotel of that grant and the sum of
+   * its included hotels: delivered bottles and crates, documented litres with coverage, cycles
+   * completed in the period and the delivered cohort's returns so far. A grant that is not the
+   * session's active grant is "not found", exactly like a missing one; nothing is combined across
+   * grants or payers. No CO2e or other figure without a documented basis (`unavailable`).
+   */
+  @PortalServiceAccess()
+  @Get('esg')
+  esg(
+    @Query(new ZodValidationPipe(portalEsgQuerySchema)) query: PortalEsgQuery,
+    @Headers(PORTAL_SESSION_HEADER) token: string | undefined,
+  ): Promise<PortalEsg> {
+    return this.slots.run(async () => {
+      const session = await this.portalSession(token);
+      let report: PortalEsg | null;
+      try {
+        report = await esgReport(this.db, session.user.id, query);
+      } catch (e) {
+        if (e instanceof RangeError)
+          throw domainError(400, 'ESG_PERIOD_INVALID', 'Neplatné období (nejvýše 12 měsíců).');
+        throw e;
+      }
+      if (!report) throw domainError(404, 'GRANT_NOT_FOUND', 'No such grant');
+      return report;
     });
   }
 

@@ -640,6 +640,24 @@ describe.skipIf(!enabled)(
       await shoot('a-deliveries-H1', a.session, `/hotels/${d.H1.id}/deliveries`);
     });
 
+    it('3c. user A on ESG (draft): one grant, its operations hotel and the sum; no CO2e, nothing of B', async () => {
+      const a = users.a.browser;
+      const page = await html(a, '/esg');
+      expect(page.status).toBe(200);
+      expect(page.text).toContain('ESG přehled');
+      expect(page.text).toContain('Součet přístupu');
+      expect(page.text).toContain(d.H1.name);
+      expect(page.text).not.toContain(d.H3.name);
+      expect(page.text).toContain('Dokončené cykly v období');
+      expect(page.text).toContain('Doložené dodané litry');
+      expect(page.text).toContain('Co zatím neuvádíme');
+      expect(page.text).toContain('CO₂e – zatím bez schválené metodiky');
+      // A grant id that is not A's: the core answers "not found", the page says so.
+      const foreign = await html(a, `/esg?grant=${randomUUID()}`);
+      expect(foreign.status).toBe(200);
+      await shoot('a-esg', a.session, '/esg');
+    });
+
     it('4. user B sees H3 and B1 only; A’s invoice, its PDF and A’s hotel are not found for B', async () => {
       const b = users.b.browser;
       const home = await html(b, '/');

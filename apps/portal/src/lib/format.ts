@@ -17,11 +17,16 @@ export function formatters(locale: string) {
     timeZone: 'Europe/Prague',
   });
   const size = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const separator =
+    new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ??
+    '.';
   return {
     money: (amount: string, currency: string) => `${money.format(Number(amount))} ${currency}`,
     date: (iso: string) => day.format(new Date(`${iso}T12:00:00Z`)),
     dateTime: (iso: string) => moment.format(new Date(iso)),
     megabytes: (bytes: number) => size.format(bytes / (1024 * 1024)),
+    /** An exact decimal string ("12.500") in the language's notation — never through a float. */
+    decimal: (exact: string) => exact.replace('.', separator),
   };
 }
 
