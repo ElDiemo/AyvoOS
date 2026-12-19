@@ -208,8 +208,10 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await expect(result.getByTestId('offer-labour')).toContainText('161,7');
   await expect(result.getByTestId('offer-labour')).toContainText('1,01');
   await expect(result.getByTestId('offer-labour')).toContainText('50,5 %');
-  await expect(result.getByTestId('offer-cash-result')).not.toContainText('nedostupné');
-  await expect(result.getByTestId('offer-max-cash')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-operating-cash')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-paid-costs')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-cash-before')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-cash-assumptions')).toContainText('ne maximum');
   await expect(result.getByTestId('offer-simulation').locator('tbody tr')).toHaveCount(12);
   await page.screenshot({ path: 'test-results/offer-quote-p1-labour.png', fullPage: true });
 
@@ -341,4 +343,97 @@ test('a late answer, quick scenario switches, leaving stress and a bad import ne
   await expect(page.getByLabel(`Hotel / skupina ${ref.hotels.length}`)).toBeVisible();
   await expect(trust).toContainText('Vysoká');
   await expect(margin).toHaveText(expected.HIGH!);
+});
+
+test('an import replaces labour, working capital and the simulation length; a bad one changes nothing', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const T = (value: string, source: string) => ({ value, source, status: 'ESTIMATED' });
+  const steps = [
+    'RECEIVING',
+    'SORTING',
+    'WASHING',
+    'FILLING',
+    'ASSEMBLY',
+    'LABELLING',
+    'PACKING',
+    'DISPATCH',
+  ];
+  const base = ref as unknown as Record<string, unknown> & { estimates: Record<string, unknown> };
+  const withLabour = {
+    ...base,
+    estimates: { ...base.estimates, crateCapacity: T('24', 'přepravka po 24 (simulace)') },
+    labour: {
+      method: 'CAPACITY',
+      minutesPerExchange: Object.fromEntries(
+        steps.map((a) => [a, T('0.25', 'norma A (simulace)')]),
+      ),
+      ownerSharePercent: T('0', 'simulace'),
+      employeeSharePercent: T('100', 'simulace'),
+      externalSharePercent: T('0', 'simulace'),
+      employeeHourlyCzk: T('400', 'mzda zaměstnance A (simulace)'),
+      adminMonthCzk: T('20000', 'administrativa A (simulace)'),
+    },
+    workingCapital: {
+      supplierPaymentDays: T('60', 'splatnost dodavatele A'),
+      customerPaymentDays: T('30', 'splatnost odběratele A'),
+      stockDays: T('30', 'zásoba A'),
+      operatingReserveCzk: T('50000', 'rezerva A'),
+    },
+    simulationMonths: 6,
+  };
+  const load = async (json: string) => {
+    await page.getByLabel('Import celé kalkulace (JSON)').fill(json);
+    await page.getByRole('button', { name: 'Načíst' }).click();
+  };
+
+  await page.goto('/finance/offer-quote');
+  await page.getByText('Pokročilé: parametry simulace a import').click();
+  await load(JSON.stringify(withLabour));
+  await expect(page.getByLabel('Metoda práce', { exact: true })).toHaveValue('CAPACITY');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('0.25');
+  await expect(page.getByLabel('Zdroj Plnění (min/výměna)')).toHaveValue('norma A (simulace)');
+  await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('20000');
+  await expect(page.getByLabel('Zdroj Splatnost odběratele (dny)')).toHaveValue(
+    'splatnost odběratele A',
+  );
+  await expect(page.getByLabel('Délka simulace (měsíce, 1–36)')).toHaveValue('6');
+  const sent = page.waitForRequest((r) => r.url().includes('/offer-quote/preview'));
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  const body = (await sent).postDataJSON() as {
+    simulationMonths: number;
+    labour: { method: string; employeeHourlyCzk: { source: string } };
+    workingCapital: { customerPaymentDays: { source: string } };
+  };
+  expect(body.simulationMonths).toBe(6);
+  expect(body.labour.method).toBe('CAPACITY');
+  expect(body.labour.employeeHourlyCzk.source).toBe('mzda zaměstnance A (simulace)');
+  expect(body.workingCapital.customerPaymentDays.source).toBe('splatnost odběratele A');
+  await expect(
+    page.getByTestId('offer-result').getByTestId('offer-simulation').locator('tbody tr'),
+  ).toHaveCount(6);
+
+  // Another example without labour, working capital or a length: nothing carried over.
+  await load(JSON.stringify(ref));
+  await expect(page.getByTestId('offer-result')).toHaveCount(0);
+  await expect(page.getByLabel('Metoda práce', { exact: true })).toHaveValue('NORMATIVE');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Splatnost odběratele (dny)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Zdroj Splatnost odběratele (dny)')).toHaveValue('');
+  await expect(page.getByLabel('Provozní rezerva (Kč)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Délka simulace (měsíce, 1–36)')).toHaveValue('12');
+  await page.getByLabel('Metoda práce', { exact: true }).selectOption('CAPACITY');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('');
+
+  // A bad import (simulation length 37) changes nothing.
+  await page.getByLabel('Délka simulace (měsíce, 1–36)').fill('9');
+  await load(JSON.stringify({ ...withLabour, simulationMonths: 37 }));
+  await expect(page.getByTestId('offer-form').getByRole('alert')).toContainText(
+    'JSON nelze načíst.',
+  );
+  await expect(page.getByLabel('Délka simulace (měsíce, 1–36)')).toHaveValue('9');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('');
 });

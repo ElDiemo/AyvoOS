@@ -247,6 +247,31 @@ export const OFFER_LABOUR_ACTIVITIES = [
   'DISPATCH',
 ] as const;
 export type OfferLabourActivity = (typeof OFFER_LABOUR_ACTIVITIES)[number];
+export const OFFER_LABOUR_ACTIVITY_LABELS: Record<OfferLabourActivity, string> = {
+  RECEIVING: 'Příjem vratek',
+  SORTING: 'Třídění a kontrola',
+  WASHING: 'Obsluha mytí',
+  FILLING: 'Plnění',
+  ASSEMBLY: 'Kompletace',
+  LABELLING: 'Etiketování',
+  PACKING: 'Balení',
+  DISPATCH: 'Expedice',
+};
+
+/** Exact sum of non-negative decimal strings (no float), as a scaled integer and its scale. */
+export function exactDecimalSum(values: readonly string[]): { units: bigint; scale: number } {
+  const scale = Math.max(0, ...values.map((v) => (v.split('.')[1] ?? '').length));
+  const units = values.reduce((t, v) => {
+    const [i, f = ''] = v.split('.');
+    return t + BigInt(`${i}${f.padEnd(scale, '0')}`);
+  }, 0n);
+  return { units, scale };
+}
+/** True when the decimal strings add up to exactly `target` (an integer). */
+export const decimalsSumTo = (values: readonly string[], target: number) => {
+  const { units, scale } = exactDecimalSum(values);
+  return units === BigInt(target) * 10n ** BigInt(scale);
+};
 
 /**
  * How labour is costed — one method, never both for the same work: NORMATIVE (a summary rate per
@@ -282,10 +307,10 @@ export const offerLabourSchema = z
       !l.ownerSharePercent ||
       !l.employeeSharePercent ||
       !l.externalSharePercent ||
-      Number(l.ownerSharePercent.value) +
-        Number(l.employeeSharePercent.value) +
-        Number(l.externalSharePercent.value) ===
+      decimalsSumTo(
+        [l.ownerSharePercent.value, l.employeeSharePercent.value, l.externalSharePercent.value],
         100,
+      ),
     {
       message: 'Podíly majitele, zaměstnanců a externistů musí dát dohromady 100 %.',
       path: ['ownerSharePercent'],
@@ -461,15 +486,25 @@ export const offerQuoteSchema = z.object({
     totalCashCzk: decimal.nullable(),
     costPerBottleCzk: decimal.nullable(),
   }),
-  /** The cash result: the economic result + the owner's unpaid work (null while incomplete). */
-  cashResultMonthCzk: signed.nullable(),
-  /** Partial working capital and the maximum cash need before the first payments. */
+  /**
+   * Monthly operating cash: the economic result + the equipment allocation + the owner's unpaid
+   * work (after the commercial reserve) — the same basis as the payback (null while incomplete).
+   */
+  operatingCashMonthCzk: signed.nullable(),
+  /** Costs actually paid each month: excl. commission, equipment allocation and owner's work. */
+  paidCostsMonthCzk: decimal.nullable(),
+  /** Partial working capital and the cash before the customer's first payment (partial). */
   workingCapital: z.object({
     receivablesCzk: decimal.nullable(),
     payablesCzk: decimal.nullable(),
     stockCzk: decimal.nullable(),
     operatingReserveCzk: decimal.nullable(),
-    maxCashNeedCzk: decimal.nullable(),
+    costsInCustomerTermCzk: decimal.nullable(),
+    supplierCreditCzk: decimal.nullable(),
+    stockPaidBeforeFirstPaymentCzk: decimal.nullable(),
+    /** A partial estimate under the named assumptions — never the maximum. */
+    cashBeforeFirstPaymentCzk: decimal.nullable(),
+    assumptions: z.array(z.string()),
     partial: z.literal(true),
   }),
   /** Month by month from zero: whole crates delivered, consumption, stock, returns, washed. */

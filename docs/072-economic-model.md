@@ -214,7 +214,8 @@ Two methods are available. **Only one applies, never both for the same work.**
 - **A. NORMATIVE (default):** a summary rate per exchange (e.g. 15 Kč).
 - **B. CAPACITY:**
   - minutes per exchange, summed over the activities: receiving returns, sorting and inspection, washing operation, filling, assembly, labelling, packing, dispatch;
-  - × the hourly cost of whoever does the work, weighted by shares that must add up to 100 %;
+  - every step needs its time or a conscious 0 (a step not used); a missing step makes labour, and so the calculation, incomplete and lists the missing steps — no recommendation is derived from incomplete labour; each norm keeps its own source;
+  - × the hourly cost of whoever does the work, weighted by shares that must add up to exactly 100 % (decimal arithmetic, e.g. 0.02 + 67.82 + 32.16);
   - in B the summary rate is not an input.
 
 Who does the work under method B:
@@ -225,7 +226,18 @@ Who does the work under method B:
 | Employees | their hourly cost                         | the same  |
 | Externals | their hourly rate                         | the same  |
 
-The price includes the owner's economic value by default. The cash result shows the economic result plus the owner's unpaid work.
+The price includes the owner's economic value by default; the owner's replacement wage stays in economics only and is never paid out.
+
+### One cash basis
+
+```
+operating cash a month = economic result after overhead (after the commercial reserve)
+                       + equipment allocation + owner's unpaid work
+paid costs a month     = costs excl. commission − equipment allocation − owner's unpaid work
+payback (months)       = investment ÷ operating cash a month
+```
+
+The equipment is only an investment (bottles, pumps, labels, holders, crates, branding, installation, first fill); its monthly allocation is economic, not paid. The cash flow and the payback use the same basis.
 
 What the model reports:
 
@@ -243,11 +255,19 @@ Administration and management, including the managing director's pay, are compan
 receivables = revenue × customer payment days / 30
 payables    = cosmetics purchases × supplier payment days / 30
 stock       = cosmetics purchases × stock days / 30
-max cash need before the first payments
-            = investment + operating reserve + stock + max(0, costs × customer days / 30 − payables)
+cash before the customer's first payment (partial estimate)
+            = investment + operating reserve
+            + paid costs × customer days / 30
+            − cosmetics × min(supplier days, customer days) / 30
+            + stock, only when supplier days < customer days
 ```
 
-This is an approximation without a payment schedule or the first delivery. It is always labelled partial.
+Assumptions (also returned with the result): the investment and the reserve are paid up front;
+commission is paid out of the customer's payment and the commercial reserve is not paid out; the
+supplier's term defers only the cosmetics bought from him, at most until the customer's first
+payment — wages and other paid costs stay. Without a programme the cosmetics (stock, payables) are
+unknown, never 0. It is a partial estimate without a payment schedule or the first dispatch, never
+called a maximum.
 
 ### Stock simulation
 

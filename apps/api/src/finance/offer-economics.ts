@@ -542,6 +542,10 @@ export interface GroupResult {
   economics: OfferEconomics | null;
   payback: Dec | null;
   investment: Dec | null;
+  /** Monthly operating cash: result + equipment allocation + owner's unpaid work (reserve kept). */
+  operatingCashMonth: Dec | null;
+  /** Costs actually paid each month: costs excl. commission − equipment allocation − owner. */
+  paidCostsMonth: Dec | null;
   rateSumTooHigh: boolean;
 }
 
@@ -631,8 +635,20 @@ export function computeGroup(
   const amortisation = hotels.every((h) => h.amortisation)
     ? hotels.reduce((s, h, i) => s.plus(h.amortisation!.times(input.hotels[i]!.count)), ZERO)
     : null;
+  // One cash basis for the cash flow and the payback: the equipment is only an investment and the
+  // owner's replacement wage only economics — neither is paid out month by month.
+  const owner = hotels.reduce(
+    (s, h, i) => s.plus((h.labourSplit?.owner ?? ZERO).times(input.hotels[i]!.count)),
+    ZERO,
+  );
   const monthlyCash =
-    economics && amortisation ? D(economics.resultAfterOverheadMonthCzk).plus(amortisation) : null;
+    economics && amortisation
+      ? D(economics.resultAfterOverheadMonthCzk).plus(amortisation).plus(owner)
+      : null;
+  const paidCostsMonth =
+    direct && central && amortisation
+      ? direct.plus(central).minus(amortisation).minus(owner)
+      : null;
   const payback =
     investment && monthlyCash && monthlyCash.greaterThan(0)
       ? investment.div(monthlyCash).toDecimalPlaces(1, Prisma.Decimal.ROUND_UP)
@@ -648,7 +664,63 @@ export function computeGroup(
     economics,
     payback,
     investment,
+    operatingCashMonth: monthlyCash,
+    paidCostsMonth,
     rateSumTooHigh,
+  };
+}
+
+/**
+ * The cash needed before the customer's first payment — a PARTIAL estimate (no payment schedule,
+ * no first dispatch), never called a maximum. Its parts are separate and its assumptions named:
+ * the investment (equipment + first fill) and the operating reserve are paid up front; the costs
+ * actually paid (without the equipment allocation and the owner's unpaid work; commission paid
+ * with the customer's payment, the commercial reserve not paid out) run for the customer's payment
+ * term; the cosmetics supplier's term defers only the cosmetics bought from him (at most for the
+ * customer's term), and the cosmetics stock is paid before the first payment only when his term is
+ * shorter than the customer's. null when any input is unknown (never a false 0).
+ */
+export function cashBeforeFirstPayment(a: {
+  investment: Dec | null;
+  paidCostsMonth: Dec | null;
+  cosmeticsMonth: Dec | null;
+  customerDays: Dec | null;
+  supplierDays: Dec | null;
+  stockDays: Dec | null;
+  reserve: Dec | null;
+}) {
+  const assumptions = [
+    'Investice (vybavení a první náplně) a provozní rezerva se platí předem.',
+    'Placené náklady = náklady bez provize − rozpočítání vybavení − neplacená práce majitele; běží po dobu splatnosti odběratele.',
+    'Provize se platí až z úhrady odběratele, obchodní rezerva se nevyplácí.',
+    'Splatnost dodavatele odkládá jen nákup kosmetiky u něj, nejdéle do první úhrady odběratele.',
+    'Zásoba kosmetiky se před první úhradou platí, jen když je splatnost dodavatele kratší než odběratele.',
+    'Bez splátkového kalendáře a první expedice – dílčí odhad, ne maximum.',
+  ];
+  const { investment, paidCostsMonth, cosmeticsMonth, customerDays, supplierDays, stockDays } = a;
+  if (
+    !investment ||
+    !paidCostsMonth ||
+    !cosmeticsMonth ||
+    !customerDays ||
+    !supplierDays ||
+    !stockDays ||
+    !a.reserve
+  )
+    return { amount: null, costsInTerm: null, supplierCredit: null, stockPaid: null, assumptions };
+  const costsInTerm = paidCostsMonth.times(customerDays).div(30);
+  const supplierCredit = cosmeticsMonth
+    .times(Prisma.Decimal.min(supplierDays, customerDays))
+    .div(30);
+  const stockPaid = supplierDays.lessThan(customerDays)
+    ? cosmeticsMonth.times(stockDays).div(30)
+    : ZERO;
+  return {
+    amount: investment.plus(a.reserve).plus(stockPaid).plus(costsInTerm).minus(supplierCredit),
+    costsInTerm,
+    supplierCredit,
+    stockPaid,
+    assumptions,
   };
 }
 

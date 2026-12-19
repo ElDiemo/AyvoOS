@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, Injectable, Post } from '@nestjs/common';
 import {
   OFFER_LABOUR_ACTIVITIES,
+  OFFER_LABOUR_ACTIVITY_LABELS,
   OFFER_SCENARIOS,
   offerQuoteRequestSchema,
   type OfferEstimate,
@@ -18,6 +19,7 @@ import { pragueDay, rateOn } from './cost-rates.service.js';
 import { FinancePrismaService } from './finance-prisma.service.js';
 import {
   comparePrices,
+  cashBeforeFirstPayment,
   computeGroup,
   simulateGroup,
   type LabourCapacity,
@@ -366,10 +368,12 @@ export class OfferQuoteService {
     };
     let labour: LabourCapacity | null = null;
     if (L.method === 'CAPACITY') {
-      const given = OFFER_LABOUR_ACTIVITIES.filter((a) => L.minutesPerExchange[a]);
-      const minutes = given.length
-        ? given.reduce((t, a) => t.plus(L.minutesPerExchange[a]!.value), D(0))
-        : null;
+      // Every step needs its time or a conscious 0; a missing step makes labour incomplete (never
+      // silently dropped), and each norm keeps its own source.
+      const missingSteps = OFFER_LABOUR_ACTIVITIES.filter((a) => !L.minutesPerExchange[a]);
+      const minutes = missingSteps.length
+        ? null
+        : OFFER_LABOUR_ACTIVITIES.reduce((t, a) => t.plus(L.minutesPerExchange[a]!.value), D(0));
       out.push({
         key: 'labour.minutes',
         label: 'Časové normy na výměnu (min)',
@@ -377,12 +381,21 @@ export class OfferQuoteService {
         unit: 'min',
         origin: minutes ? 'SIMULATION' : 'MISSING',
         status: minutes
-          ? given.some((a) => L.minutesPerExchange[a]!.status === 'ESTIMATED')
+          ? OFFER_LABOUR_ACTIVITIES.some((a) => L.minutesPerExchange[a]!.status === 'ESTIMATED')
             ? 'ESTIMATED'
             : 'CONFIRMED'
           : 'MISSING',
-        source:
-          given.map((a) => `${a} ${L.minutesPerExchange[a]!.value}`).join(', ') || 'Nezadáno.',
+        source: [
+          ...(missingSteps.length
+            ? [
+                `Chybí čas (nebo vědomá 0): ${missingSteps.map((a) => OFFER_LABOUR_ACTIVITY_LABELS[a]).join(', ')}.`,
+              ]
+            : []),
+          ...OFFER_LABOUR_ACTIVITIES.filter((a) => L.minutesPerExchange[a]).map((a) => {
+            const n = L.minutesPerExchange[a]!;
+            return `${OFFER_LABOUR_ACTIVITY_LABELS[a]} ${n.value} min (${n.source})`;
+          }),
+        ].join(' · '),
         settingsHref: null,
       });
       const share = (v: Prisma.Decimal | null) => (v ? v.div(100) : null);
@@ -564,7 +577,7 @@ export class OfferQuoteService {
     });
     if (!incomplete && g.payback)
       warnings.push(
-        'Návratnost je orientační: investice obsahuje vybavení a první náplně, ale ne první expedici ani pracovní kapitál (splatnosti, zásoby) – cash flow je zatím jen částečný.',
+        'Návratnost je orientační: investice (vybavení a první náplně) ÷ provozní peněžní tok měsíčně (výsledek + rozpočítání vybavení + neplacená práce majitele, po obchodní rezervě); bez první expedice a pracovního kapitálu.',
       );
     if (req.hotels.some((h) => h.historicalUnitsPerYear !== null))
       warnings.push(
@@ -581,14 +594,17 @@ export class OfferQuoteService {
     const vol = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(3).toFixed() : null);
     const costsExcl = g.direct && g.centralAmount ? g.direct.plus(g.centralAmount) : null;
     const money = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(2).toFixed(2) : null);
-    // Partial working capital: receivables and payables by payment terms, the cosmetics stock,
-    // the reserve; the maximum cash need before the first payments (no payment schedule yet).
+    // Partial working capital (balances by payment terms, the cosmetics stock, the reserve) and
+    // the cash before the customer's first payment — a partial estimate with named assumptions.
     const W = req.workingCapital;
-    const cosmetics = byCount((h) =>
-      h.lines
-        .filter((l) => l.key.startsWith('COSMETICS:'))
-        .reduce<Prisma.Decimal | null>((t, l) => (t && l.amount ? t.plus(l.amount) : null), D(0)),
-    );
+    // Cosmetics per month; null without a programme or with an unknown line (never an empty-sum 0).
+    const cosmetics = byCount((h) => {
+      const c = h.lines.filter((l) => l.key.startsWith('COSMETICS:'));
+      return c.length && c.every((l) => l.amount)
+        ? c.reduce((t, l) => t.plus(l.amount!), D(0))
+        : null;
+    });
+    const dec = (v: OfferEstimate | null) => (v ? D(v.value) : null);
     const daysOf = (v: OfferEstimate | null) => (v ? D(v.value).div(30) : null);
     const revenueCzk = g.economics && !incomplete ? D(g.economics.revenueMonthCzk) : null;
     const receivables =
@@ -596,20 +612,16 @@ export class OfferQuoteService {
     const payables =
       cosmetics && W.supplierPaymentDays ? cosmetics.times(daysOf(W.supplierPaymentDays)!) : null;
     const stock = cosmetics && W.stockDays ? cosmetics.times(daysOf(W.stockDays)!) : null;
-    const reserveCash = W.operatingReserveCzk ? D(W.operatingReserveCzk.value) : null;
-    const costsMonth = !incomplete && costsExcl ? costsExcl : null;
-    const maxCash =
-      g.investment && costsMonth && W.customerPaymentDays && payables && stock && reserveCash
-        ? g.investment
-            .plus(reserveCash)
-            .plus(stock)
-            .plus(
-              Prisma.Decimal.max(
-                D(0),
-                costsMonth.times(daysOf(W.customerPaymentDays)!).minus(payables),
-              ),
-            )
-        : null;
+    const reserveCash = dec(W.operatingReserveCzk);
+    const cash = cashBeforeFirstPayment({
+      investment: incomplete ? null : g.investment,
+      paidCostsMonth: incomplete ? null : g.paidCostsMonth,
+      cosmeticsMonth: cosmetics,
+      customerDays: dec(W.customerPaymentDays),
+      supplierDays: dec(W.supplierPaymentDays),
+      stockDays: dec(W.stockDays),
+      reserve: reserveCash,
+    });
     const simulation = simulateGroup(
       g.hotels.map((h, i) => ({
         count: req.hotels[i]!.count,
@@ -621,19 +633,21 @@ export class OfferQuoteService {
     );
     return {
       labour: labourOut,
-      cashResultMonthCzk:
-        g.economics && !incomplete
-          ? D(g.economics.resultAfterOverheadMonthCzk)
-              .plus(split?.owner ?? D(0))
-              .toDecimalPlaces(2)
-              .toFixed(2)
+      operatingCashMonthCzk:
+        g.operatingCashMonth && !incomplete
+          ? g.operatingCashMonth.toDecimalPlaces(2).toFixed(2)
           : null,
+      paidCostsMonthCzk: m2(incomplete ? null : g.paidCostsMonth),
       workingCapital: {
         receivablesCzk: m2(receivables),
         payablesCzk: m2(payables),
         stockCzk: m2(stock),
         operatingReserveCzk: m2(reserveCash),
-        maxCashNeedCzk: m2(maxCash),
+        costsInCustomerTermCzk: m2(cash.costsInTerm),
+        supplierCreditCzk: m2(cash.supplierCredit),
+        stockPaidBeforeFirstPaymentCzk: m2(cash.stockPaid),
+        cashBeforeFirstPaymentCzk: m2(cash.amount),
+        assumptions: cash.assumptions,
         partial: true as const,
       },
       simulation,

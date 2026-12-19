@@ -200,6 +200,7 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
   const [wc, setWc] = useState<Record<string, Estimate>>(() =>
     Object.fromEntries(Object.keys(t.wcInputs).map((k) => [k, emptyEstimate()])),
   );
+  const [simMonths, setSimMonths] = useState('12');
   const [importText, setImportText] = useState('');
   const [result, setResult] = useState<OfferQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -309,6 +310,7 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
       workingCapital: Object.fromEntries(
         Object.keys(t.wcInputs).map((k) => [k, toEstimate(wc[k]!)]),
       ) as OfferQuoteInput['workingCapital'],
+      simulationMonths: Number(simMonths),
     };
   }
 
@@ -418,6 +420,21 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
         ESTIMATE_KEYS.map((k) => [k, e((x.estimates as Record<string, unknown> | undefined)?.[k])]),
       ),
     );
+    // Labour, working capital and the simulation length come only from the import: anything it
+    // leaves out goes back to the contract's default, never kept from the previous offer.
+    const lab = (x.labour ?? {}) as Record<string, unknown> & {
+      minutesPerExchange?: Record<string, unknown>;
+    };
+    setLabourMethod(x.labour?.method ?? 'NORMATIVE');
+    setLabourInputs(
+      Object.fromEntries([
+        ...OFFER_LABOUR_ACTIVITIES.map((a) => [a, e(lab.minutesPerExchange?.[a])]),
+        ...Object.keys(t.labourInputs).map((k) => [k, e(lab[k])]),
+      ]),
+    );
+    const wci = (x.workingCapital ?? {}) as Record<string, unknown>;
+    setWc(Object.fromEntries(Object.keys(t.wcInputs).map((k) => [k, e(wci[k])])));
+    setSimMonths(String(x.simulationMonths ?? 12));
     invalidate();
     setError(null);
   }
@@ -956,8 +973,27 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
                       edit(setWc, { ...wc, [k]: { ...wc[k]!, value: e.target.value } })
                     }
                   />
+                  <input
+                    className={field}
+                    aria-label={`${t.r.source} ${name}`}
+                    placeholder={t.r.source}
+                    value={wc[k]!.source}
+                    onChange={(e) =>
+                      edit(setWc, { ...wc, [k]: { ...wc[k]!, source: e.target.value } })
+                    }
+                  />
                 </label>
               ))}
+              <label className={label}>
+                {t.simMonths}
+                <input
+                  className={field}
+                  aria-label={t.simMonths}
+                  inputMode="numeric"
+                  value={simMonths}
+                  onChange={(e) => edit(setSimMonths, e.target.value)}
+                />
+              </label>
             </div>
 
             <h3 className="mt-4 text-xs font-semibold">{t.transportTitle}</h3>
@@ -1171,9 +1207,14 @@ function QuoteResult({ q }: { q: OfferQuote }) {
           <Figure name={t.res.totalEconomic} value={czk(q.labour.totalEconomicCzk)} />
           <Figure name={t.res.totalCash} value={czk(q.labour.totalCashCzk)} />
           <Figure
-            name={t.res.cashResult}
-            value={czk(q.cashResultMonthCzk)}
-            testId="offer-cash-result"
+            name={t.res.operatingCash}
+            value={czk(q.operatingCashMonthCzk)}
+            testId="offer-operating-cash"
+          />
+          <Figure
+            name={t.res.paidCosts}
+            value={czk(q.paidCostsMonthCzk)}
+            testId="offer-paid-costs"
           />
         </div>
       </Card>
@@ -1184,13 +1225,27 @@ function QuoteResult({ q }: { q: OfferQuote }) {
           <Figure name={t.res.payables} value={czk(q.workingCapital.payablesCzk)} />
           <Figure name={t.res.stock} value={czk(q.workingCapital.stockCzk)} />
           <Figure name={t.res.reserve} value={czk(q.workingCapital.operatingReserveCzk)} />
+          <Figure name={t.res.costsInTerm} value={czk(q.workingCapital.costsInCustomerTermCzk)} />
+          <Figure name={t.res.supplierCredit} value={czk(q.workingCapital.supplierCreditCzk)} />
           <Figure
-            name={t.res.maxCash}
-            value={czk(q.workingCapital.maxCashNeedCzk)}
-            testId="offer-max-cash"
+            name={t.res.stockPaid}
+            value={czk(q.workingCapital.stockPaidBeforeFirstPaymentCzk)}
+          />
+          <Figure
+            name={t.res.cashBefore}
+            value={czk(q.workingCapital.cashBeforeFirstPaymentCzk)}
+            testId="offer-cash-before"
           />
         </div>
         <p className="mt-2 text-xs text-stone-500">{t.res.partial}</p>
+        <ul
+          className="mt-1 list-disc pl-5 text-xs text-stone-500"
+          data-testid="offer-cash-assumptions"
+        >
+          {q.workingCapital.assumptions.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
       </Card>
       {q.simulation.length > 0 && (
         <Card>
