@@ -205,12 +205,63 @@ The external model has 674 689 Kč of costs a month. This variant has 479 941.75
 
 The rest cannot be explained until the external model's line items are available. It is not attributed here.
 
-## 7. Not yet (P1/P2)
+## 7. Labour, working capital and stock (P1 without schema, methodology v1)
 
-- Labour capacity: FTE, time norms, owner vs. employee (cash vs. economic cost).
-- Working capital and cash flow.
-- Yearly simulation with stock.
-- Saved offers (frozen snapshots) and their revisions.
+### Labour
+
+Two methods are available. **Only one applies, never both for the same work.**
+
+- **A. NORMATIVE (default):** a summary rate per exchange (e.g. 15 Kč).
+- **B. CAPACITY:**
+  - minutes per exchange, summed over the activities: receiving returns, sorting and inspection, washing operation, filling, assembly, labelling, packing, dispatch;
+  - × the hourly cost of whoever does the work, weighted by shares that must add up to 100 %;
+  - in B the summary rate is not an input.
+
+Who does the work under method B:
+
+| Who       | Economic cost                             | Cash cost |
+| --------- | ----------------------------------------- | --------- |
+| Owner     | the cost of replacing them by an employee | 0         |
+| Employees | their hourly cost                         | the same  |
+| Externals | their hourly rate                         | the same  |
+
+The price includes the owner's economic value by default. The cash result shows the economic result plus the owner's unpaid work.
+
+What the model reports:
+
+- hours a month;
+- FTE (hours ÷ hours per FTE);
+- capacity utilisation (FTE ÷ available FTE);
+- the labour budget: production employees, externals, owner (economic and cash), administration, management;
+- labour cost per processed bottle.
+
+Administration and management, including the managing director's pay, are company-wide lines shown apart from the central overhead and counted once. A profit share is never an operating cost. If they are entered here, they must not also be inside the central overhead.
+
+### Working capital (partial)
+
+```
+receivables = revenue × customer payment days / 30
+payables    = cosmetics purchases × supplier payment days / 30
+stock       = cosmetics purchases × stock days / 30
+max cash need before the first payments
+            = investment + operating reserve + stock + max(0, costs × customer days / 30 − payables)
+```
+
+This is an approximation without a payment schedule or the first delivery. It is always labelled partial.
+
+### Stock simulation
+
+The simulation runs 1–36 months from zero, per hotel and product:
+
+- whole crates are delivered only when the stock does not cover the month;
+- the empties of a month come back at the next month's visit and are washed;
+- delivered = consumed + the stock left (tested).
+
+## 8. Not yet (P1/P2)
+
+- Saved offers (frozen snapshots) and their revisions. These need ADR 0052 rev. 2.
+- The settings registry. Until then, inputs are simulation estimates.
 - Plan vs. actual per hotel.
-- Consolidated AYVO result.
+- A full facility economics.
+- The consolidated AYVO result.
 - Norms updated from measured consumption.

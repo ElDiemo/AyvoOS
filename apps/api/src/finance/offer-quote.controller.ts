@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Injectable, Post } from '@nestjs/common';
 import {
+  OFFER_LABOUR_ACTIVITIES,
   OFFER_SCENARIOS,
   offerQuoteRequestSchema,
   type OfferEstimate,
@@ -18,6 +19,8 @@ import { FinancePrismaService } from './finance-prisma.service.js';
 import {
   comparePrices,
   computeGroup,
+  simulateGroup,
+  type LabourCapacity,
   type HotelTransport,
   type Params,
   type ProgramProduct,
@@ -181,6 +184,8 @@ export class OfferQuoteService {
     const priceCurrencies = new Set(e.program?.recipes.map((r) => r.price?.currency) ?? []);
     for (const key of Object.keys(PARAMS) as OfferEstimateKey[]) {
       if (key === 'stressExchangesPerRoomMonth' && !req.stress) continue;
+      // Labour by capacity (method B) replaces the summary rate — never both.
+      if (key === 'labourPerExchangeCzk' && req.labour.method === 'CAPACITY') continue;
       if ((key === 'targetMarginPercent' || key === 'priceStep') && req.pricing.mode === 'MANUAL')
         continue;
       if (key === 'fxCzkPerSek' && req.currency !== 'SEK' && !priceCurrencies.has('SEK')) continue;
@@ -335,7 +340,120 @@ export class OfferQuoteService {
         : null;
     });
 
+    // Labour, method B: time norms × hourly costs weighted by who does the work.
+    const L = req.labour;
+    const labourParam = (
+      key: string,
+      labelText: string,
+      unit: string,
+      v: OfferEstimate | null,
+      required = true,
+    ) => {
+      // A value that does not change the cost (e.g. the rate of a role with a 0 % share, the
+      // FTE hours) is listed only when given — its absence never makes the result incomplete.
+      if (!v && !required) return null;
+      out.push({
+        key: `labour.${key}`,
+        label: labelText,
+        value: v?.value ?? null,
+        unit,
+        origin: v ? 'SIMULATION' : 'MISSING',
+        status: v ? v.status : 'MISSING',
+        source: v?.source ?? 'Nezadáno.',
+        settingsHref: null,
+      });
+      return v ? D(v.value) : null;
+    };
+    let labour: LabourCapacity | null = null;
+    if (L.method === 'CAPACITY') {
+      const given = OFFER_LABOUR_ACTIVITIES.filter((a) => L.minutesPerExchange[a]);
+      const minutes = given.length
+        ? given.reduce((t, a) => t.plus(L.minutesPerExchange[a]!.value), D(0))
+        : null;
+      out.push({
+        key: 'labour.minutes',
+        label: 'Časové normy na výměnu (min)',
+        value: minutes ? minutes.toFixed() : null,
+        unit: 'min',
+        origin: minutes ? 'SIMULATION' : 'MISSING',
+        status: minutes
+          ? given.some((a) => L.minutesPerExchange[a]!.status === 'ESTIMATED')
+            ? 'ESTIMATED'
+            : 'CONFIRMED'
+          : 'MISSING',
+        source:
+          given.map((a) => `${a} ${L.minutesPerExchange[a]!.value}`).join(', ') || 'Nezadáno.',
+        settingsHref: null,
+      });
+      const share = (v: Prisma.Decimal | null) => (v ? v.div(100) : null);
+      const so = share(labourParam('ownerShare', 'Podíl práce majitele', '%', L.ownerSharePercent));
+      const se = share(
+        labourParam('employeeShare', 'Podíl práce zaměstnanců', '%', L.employeeSharePercent),
+      );
+      const sx = share(
+        labourParam('externalShare', 'Podíl externí práce', '%', L.externalSharePercent),
+      );
+      const role = (shareV: Prisma.Decimal | null, rate: Prisma.Decimal | null) =>
+        shareV === null ? null : shareV.isZero() ? D(0) : rate ? rate.times(shareV) : null;
+      const emp = labourParam(
+        'employeeHourly',
+        'Hodinový náklad zaměstnance',
+        'Kč/h',
+        L.employeeHourlyCzk,
+        !se || !se.isZero(),
+      );
+      const ext = labourParam(
+        'externalHourly',
+        'Hodinová sazba externisty',
+        'Kč/h',
+        L.externalHourlyCzk,
+        !sx || !sx.isZero(),
+      );
+      const own = labourParam(
+        'ownerReplacementHourly',
+        'Ekonomická hodnota hodiny majitele (náhrada zaměstnancem)',
+        'Kč/h',
+        L.ownerReplacementHourlyCzk,
+        !so || !so.isZero(),
+      );
+      labour = {
+        minutesPerExchange: minutes,
+        employeeHourly: role(se, emp),
+        externalHourly: role(sx, ext),
+        ownerHourly: role(so, own),
+        source: `majitel ${L.ownerSharePercent?.value ?? '?'} %, zaměstnanci ${L.employeeSharePercent?.value ?? '?'} %, externisté ${L.externalSharePercent?.value ?? '?'} %`,
+        estimated: true,
+      };
+      labourParam('hoursPerFte', 'Hodin na jeden úvazek (FTE) měsíčně', 'h', L.hoursPerFte, false);
+      labourParam('availableFte', 'Dostupná kapacita (FTE)', 'FTE', L.availableFte, false);
+    }
+    const extraCentral = [
+      ...(L.adminMonthCzk
+        ? [
+            {
+              key: 'ADMIN',
+              label: 'Administrativa (jednou za firmu)',
+              source: L.adminMonthCzk.source,
+              amount: D(L.adminMonthCzk.value),
+              estimated: true,
+            },
+          ]
+        : []),
+      ...(L.managementMonthCzk
+        ? [
+            {
+              key: 'MANAGEMENT',
+              label: 'Management a odměna jednatele (bez podílu na zisku)',
+              source: L.managementMonthCzk.source,
+              amount: D(L.managementMonthCzk.value),
+              estimated: true,
+            },
+          ]
+        : []),
+    ];
     const input = {
+      labour,
+      extraCentral,
       hotels: req.hotels,
       scenario: req.scenario,
       stress: req.stress,
@@ -358,6 +476,66 @@ export class OfferQuoteService {
       ...req.pricing.comparePrices.map((p) => D(p)).filter((p) => !primary || !p.equals(primary)),
     ];
     const comparison = comparePrices(input, prices, req.stress ? [req.scenario] : OFFER_SCENARIOS);
+
+    // Labour budget and capacity (identical hotels × count).
+    const byCount = (f: (h: (typeof g.hotels)[number]) => Prisma.Decimal | null) =>
+      g.hotels.every((h) => f(h) !== null)
+        ? g.hotels.reduce((t, h, i) => t.plus(f(h)!.times(req.hotels[i]!.count)), D(0))
+        : null;
+    const hours = labour ? byCount((h) => h.labourHours) : null;
+    const split = labour
+      ? {
+          employee: byCount((h) => h.labourSplit?.employee ?? null),
+          external: byCount((h) => h.labourSplit?.external ?? null),
+          owner: byCount((h) => h.labourSplit?.owner ?? null),
+        }
+      : null;
+    const normative = labour
+      ? null
+      : byCount((h) => {
+          const l = h.lines.find((x) => x.key === 'LABOUR');
+          return l?.amount ? D(l.amount) : null;
+        });
+    const admin = L.adminMonthCzk ? D(L.adminMonthCzk.value) : D(0);
+    const management = L.managementMonthCzk ? D(L.managementMonthCzk.value) : D(0);
+    const production = split
+      ? split.employee && split.external && split.owner
+        ? split.employee.plus(split.external).plus(split.owner)
+        : null
+      : normative;
+    const exchangesTotal = byCount((h) => h.exchanges);
+    const hpf = L.hoursPerFte ? D(L.hoursPerFte.value) : null;
+    const fte = hours && hpf && !hpf.isZero() ? hours.div(hpf) : null;
+    const avail = L.availableFte ? D(L.availableFte.value) : null;
+    const m2 = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(2).toFixed(2) : null);
+    const labourOut = {
+      method: L.method,
+      hoursMonth: hours ? hours.toDecimalPlaces(1).toFixed() : null,
+      fte: fte ? fte.toDecimalPlaces(2).toFixed(2) : null,
+      utilisationPercent:
+        fte && avail && !avail.isZero()
+          ? fte.div(avail).times(100).toDecimalPlaces(1).toFixed()
+          : null,
+      productionEmployeeCzk: m2(split ? split.employee : null),
+      externalCzk: m2(split ? split.external : null),
+      ownerEconomicCzk: m2(split ? split.owner : null),
+      ownerCashCzk: split ? '0.00' : null,
+      adminCzk: m2(admin),
+      managementCzk: m2(management),
+      totalEconomicCzk: m2(production ? production.plus(admin).plus(management) : null),
+      totalCashCzk: m2(
+        production
+          ? production
+              .minus(split?.owner ?? D(0))
+              .plus(admin)
+              .plus(management)
+          : null,
+      ),
+      costPerBottleCzk:
+        production && exchangesTotal && !exchangesTotal.isZero()
+          ? production.div(exchangesTotal).toDecimalPlaces(2).toFixed(2)
+          : null,
+    };
 
     const allLines = [...g.hotels.flatMap((h) => h.lines), ...g.central];
     const incomplete =
@@ -403,7 +581,62 @@ export class OfferQuoteService {
     const vol = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(3).toFixed() : null);
     const costsExcl = g.direct && g.centralAmount ? g.direct.plus(g.centralAmount) : null;
     const money = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(2).toFixed(2) : null);
+    // Partial working capital: receivables and payables by payment terms, the cosmetics stock,
+    // the reserve; the maximum cash need before the first payments (no payment schedule yet).
+    const W = req.workingCapital;
+    const cosmetics = byCount((h) =>
+      h.lines
+        .filter((l) => l.key.startsWith('COSMETICS:'))
+        .reduce<Prisma.Decimal | null>((t, l) => (t && l.amount ? t.plus(l.amount) : null), D(0)),
+    );
+    const daysOf = (v: OfferEstimate | null) => (v ? D(v.value).div(30) : null);
+    const revenueCzk = g.economics && !incomplete ? D(g.economics.revenueMonthCzk) : null;
+    const receivables =
+      revenueCzk && W.customerPaymentDays ? revenueCzk.times(daysOf(W.customerPaymentDays)!) : null;
+    const payables =
+      cosmetics && W.supplierPaymentDays ? cosmetics.times(daysOf(W.supplierPaymentDays)!) : null;
+    const stock = cosmetics && W.stockDays ? cosmetics.times(daysOf(W.stockDays)!) : null;
+    const reserveCash = W.operatingReserveCzk ? D(W.operatingReserveCzk.value) : null;
+    const costsMonth = !incomplete && costsExcl ? costsExcl : null;
+    const maxCash =
+      g.investment && costsMonth && W.customerPaymentDays && payables && stock && reserveCash
+        ? g.investment
+            .plus(reserveCash)
+            .plus(stock)
+            .plus(
+              Prisma.Decimal.max(
+                D(0),
+                costsMonth.times(daysOf(W.customerPaymentDays)!).minus(payables),
+              ),
+            )
+        : null;
+    const simulation = simulateGroup(
+      g.hotels.map((h, i) => ({
+        count: req.hotels[i]!.count,
+        perProduct: h.perProduct,
+        known: h.exchanges !== null,
+      })),
+      params.crateCapacity.value,
+      req.simulationMonths,
+    );
     return {
+      labour: labourOut,
+      cashResultMonthCzk:
+        g.economics && !incomplete
+          ? D(g.economics.resultAfterOverheadMonthCzk)
+              .plus(split?.owner ?? D(0))
+              .toDecimalPlaces(2)
+              .toFixed(2)
+          : null,
+      workingCapital: {
+        receivablesCzk: m2(receivables),
+        payablesCzk: m2(payables),
+        stockCzk: m2(stock),
+        operatingReserveCzk: m2(reserveCash),
+        maxCashNeedCzk: m2(maxCash),
+        partial: true as const,
+      },
+      simulation,
       asOf: asOf.toISOString(),
       methodology: `doc 072 v1 · ${
         req.pricing.method === 'ECONOMIC'

@@ -175,6 +175,44 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await expect(result.getByTestId('offer-trust')).toContainText('Vysoká');
   await expect(result.getByTestId('offer-margin')).not.toContainText('44,21 %');
 
+  // Labour by capacity (method B) and working capital, typed into the advanced fields.
+  await page.getByLabel('Plán', { exact: true }).check();
+  await page.getByLabel('Metoda práce', { exact: true }).selectOption('CAPACITY');
+  const minutes: Record<string, string> = {
+    'Příjem vratek': '0.2',
+    'Třídění a kontrola': '0.2',
+    'Obsluha mytí': '0.3',
+    Plnění: '0.5',
+    Kompletace: '0.3',
+    Etiketování: '0.1',
+    Balení: '0.2',
+    Expedice: '0.2',
+  };
+  for (const [name, v] of Object.entries(minutes))
+    await page.getByLabel(`${name} (min/výměna)`, { exact: true }).fill(v);
+  const labour: Record<string, string> = {
+    'Podíl majitele (%)': '100',
+    'Podíl zaměstnanců (%)': '0',
+    'Podíl externistů (%)': '0',
+    'Hodina majitele – náhrada zaměstnancem (Kč/h)': '300',
+    'Hodin na úvazek měsíčně': '160',
+    'Dostupná kapacita (FTE)': '2',
+  };
+  for (const [name, v] of Object.entries(labour))
+    await page.getByLabel(name, { exact: true }).fill(v);
+  await page.getByLabel('Splatnost dodavatelů (dny)', { exact: true }).fill('30');
+  await page.getByLabel('Splatnost odběratele (dny)', { exact: true }).fill('30');
+  await page.getByLabel('Zásoba kosmetiky (dny)', { exact: true }).fill('30');
+  await page.getByLabel('Provozní rezerva (Kč)', { exact: true }).fill('100000');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(result.getByTestId('offer-labour')).toContainText('161,7');
+  await expect(result.getByTestId('offer-labour')).toContainText('1,01');
+  await expect(result.getByTestId('offer-labour')).toContainText('50,5 %');
+  await expect(result.getByTestId('offer-cash-result')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-max-cash')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-simulation').locator('tbody tr')).toHaveCount(12);
+  await page.screenshot({ path: 'test-results/offer-quote-p1-labour.png', fullPage: true });
+
   // A changed input never leaves the previous result on screen as current.
   await page.getByLabel('Pokojů na hotel 1').fill('460');
   await expect(page.getByTestId('offer-result')).toHaveCount(0);

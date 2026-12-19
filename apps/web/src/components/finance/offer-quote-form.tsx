@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  OFFER_LABOUR_ACTIVITIES,
   OFFER_QUOTE_CURRENCIES,
   OFFER_SCENARIOS,
   OFFER_VALUE_STATES,
@@ -180,6 +181,15 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
   const [estimates, setEstimates] = useState<Record<string, Estimate>>(() =>
     Object.fromEntries(ESTIMATE_KEYS.map((k) => [k, emptyEstimate()])),
   );
+  const [labourMethod, setLabourMethod] = useState<'NORMATIVE' | 'CAPACITY'>('NORMATIVE');
+  const [labourInputs, setLabourInputs] = useState<Record<string, Estimate>>(() =>
+    Object.fromEntries(
+      [...OFFER_LABOUR_ACTIVITIES, ...Object.keys(t.labourInputs)].map((k) => [k, emptyEstimate()]),
+    ),
+  );
+  const [wc, setWc] = useState<Record<string, Estimate>>(() =>
+    Object.fromEntries(Object.keys(t.wcInputs).map((k) => [k, emptyEstimate()])),
+  );
   const [importText, setImportText] = useState('');
   const [result, setResult] = useState<OfferQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -268,6 +278,18 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
         transportJointEstimate: toEstimate(h.joint),
       })),
       estimates: est as OfferQuoteInput['estimates'],
+      labour: {
+        method: labourMethod,
+        minutesPerExchange: Object.fromEntries(
+          OFFER_LABOUR_ACTIVITIES.map((a) => [a, toEstimate(labourInputs[a]!)]),
+        ) as never,
+        ...(Object.fromEntries(
+          Object.keys(t.labourInputs).map((k) => [k, toEstimate(labourInputs[k]!)]),
+        ) as object),
+      },
+      workingCapital: Object.fromEntries(
+        Object.keys(t.wcInputs).map((k) => [k, toEstimate(wc[k]!)]),
+      ) as OfferQuoteInput['workingCapital'],
     };
   }
 
@@ -824,6 +846,85 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
               </table>
             </div>
 
+            <h3 className="mt-4 text-xs font-semibold">{t.labourTitle}</h3>
+            <label className={`${label} sm:w-1/2`}>
+              {t.labourMethod}
+              <select
+                className={field}
+                aria-label={t.labourMethod}
+                value={labourMethod}
+                onChange={(e) => edit(setLabourMethod, e.target.value as typeof labourMethod)}
+              >
+                <option value="NORMATIVE">{t.labourNormative}</option>
+                <option value="CAPACITY">{t.labourCapacity}</option>
+              </select>
+            </label>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs" data-testid="offer-labour-inputs">
+                <tbody>
+                  {[
+                    ...(labourMethod === 'CAPACITY'
+                      ? OFFER_LABOUR_ACTIVITIES.map((a) => [a, `${t.activities[a]} (${t.minutes})`])
+                      : []),
+                    ...Object.entries(t.labourInputs).filter(
+                      ([k]) =>
+                        labourMethod === 'CAPACITY' ||
+                        k === 'adminMonthCzk' ||
+                        k === 'managementMonthCzk',
+                    ),
+                  ].map(([k, name]) => (
+                    <tr key={k} className="border-t border-stone-100">
+                      <td className="py-1 pr-2">{name}</td>
+                      <td className="py-1 pr-2">
+                        <input
+                          className={`${field} w-28`}
+                          aria-label={name}
+                          value={labourInputs[k!]!.value}
+                          onChange={(e) =>
+                            edit(setLabourInputs, {
+                              ...labourInputs,
+                              [k!]: { ...labourInputs[k!]!, value: e.target.value },
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="py-1">
+                        <input
+                          className={field}
+                          aria-label={`${t.r.source} ${name}`}
+                          placeholder={t.r.source}
+                          value={labourInputs[k!]!.source}
+                          onChange={(e) =>
+                            edit(setLabourInputs, {
+                              ...labourInputs,
+                              [k!]: { ...labourInputs[k!]!, source: e.target.value },
+                            })
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="mt-4 text-xs font-semibold">{t.wcTitle}</h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+              {Object.entries(t.wcInputs).map(([k, name]) => (
+                <label key={k} className={label}>
+                  {name}
+                  <input
+                    className={field}
+                    aria-label={name}
+                    value={wc[k]!.value}
+                    onChange={(e) =>
+                      edit(setWc, { ...wc, [k]: { ...wc[k]!, value: e.target.value } })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+
             <h3 className="mt-4 text-xs font-semibold">{t.transportTitle}</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs" data-testid="offer-transport">
@@ -1011,6 +1112,81 @@ function QuoteResult({ q }: { q: OfferQuote }) {
           </div>
         </div>
       </Card>
+      <Card>
+        <h2 className="mb-2 text-sm font-semibold">{t.labourTitle}</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="offer-labour">
+          <Figure
+            name={t.res.hours}
+            value={q.labour.hoursMonth?.replace('.', ',') ?? t.unavailable}
+          />
+          <Figure name={t.res.fte} value={q.labour.fte?.replace('.', ',') ?? t.unavailable} />
+          <Figure
+            name={t.res.utilisation}
+            value={
+              q.labour.utilisationPercent ? pctText(q.labour.utilisationPercent) : t.unavailable
+            }
+          />
+          <Figure name={t.res.perBottle} value={czk(q.labour.costPerBottleCzk)} />
+          <Figure name={t.res.production} value={czk(q.labour.productionEmployeeCzk)} />
+          <Figure name={t.res.external} value={czk(q.labour.externalCzk)} />
+          <Figure name={t.res.ownerEconomic} value={czk(q.labour.ownerEconomicCzk)} />
+          <Figure name={t.res.ownerCash} value={czk(q.labour.ownerCashCzk)} />
+          <Figure name={t.res.admin} value={czk(q.labour.adminCzk)} />
+          <Figure name={t.res.management} value={czk(q.labour.managementCzk)} />
+          <Figure name={t.res.totalEconomic} value={czk(q.labour.totalEconomicCzk)} />
+          <Figure name={t.res.totalCash} value={czk(q.labour.totalCashCzk)} />
+          <Figure
+            name={t.res.cashResult}
+            value={czk(q.cashResultMonthCzk)}
+            testId="offer-cash-result"
+          />
+        </div>
+      </Card>
+      <Card>
+        <h2 className="mb-2 text-sm font-semibold">{t.wcTitle}</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5" data-testid="offer-wc">
+          <Figure name={t.res.receivables} value={czk(q.workingCapital.receivablesCzk)} />
+          <Figure name={t.res.payables} value={czk(q.workingCapital.payablesCzk)} />
+          <Figure name={t.res.stock} value={czk(q.workingCapital.stockCzk)} />
+          <Figure name={t.res.reserve} value={czk(q.workingCapital.operatingReserveCzk)} />
+          <Figure
+            name={t.res.maxCash}
+            value={czk(q.workingCapital.maxCashNeedCzk)}
+            testId="offer-max-cash"
+          />
+        </div>
+        <p className="mt-2 text-xs text-stone-500">{t.res.partial}</p>
+      </Card>
+      {q.simulation.length > 0 && (
+        <Card>
+          <h2 className="mb-2 text-sm font-semibold">{t.simTitle}</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs" data-testid="offer-simulation">
+              <thead>
+                <tr className="text-left text-stone-500">
+                  {Object.values(t.sim).map((h) => (
+                    <th key={h} className="py-1 pr-2">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {q.simulation.map((m) => (
+                  <tr key={m.month} className="border-t border-stone-100">
+                    <td className="py-1 pr-2">{m.month}</td>
+                    <td className="py-1 pr-2">{m.deliveredBottles}</td>
+                    <td className="py-1 pr-2">{m.consumedBottles.replace('.', ',')}</td>
+                    <td className="py-1 pr-2">{m.stockEndBottles.replace('.', ',')}</td>
+                    <td className="py-1 pr-2">{m.returnedBottles.replace('.', ',')}</td>
+                    <td className="py-1 pr-2">{m.washedBottles.replace('.', ',')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
       {q.comparison.length > 0 && (
         <Card>
           <h2 className="mb-2 text-sm font-semibold">{t.comparisonTitle}</h2>

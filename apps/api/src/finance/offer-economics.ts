@@ -72,7 +72,30 @@ export interface HotelTransport {
   source: string;
 }
 
+/**
+ * Labour by capacity (method B): minutes per exchange (Σ activities) × the blended hourly cost of
+ * who does the work. `owner` is the economic cost of replacing the owner (cash 0).
+ */
+export interface LabourCapacity {
+  minutesPerExchange: Dec | null;
+  /** Hourly cost weighted by shares: employee, external, owner (economic). */
+  employeeHourly: Dec | null;
+  externalHourly: Dec | null;
+  ownerHourly: Dec | null;
+  source: string;
+  estimated: boolean;
+}
+
 export interface EconomicsInput {
+  labour?: LabourCapacity | null;
+  /** Further company-wide monthly costs shown apart (administration, management): once. */
+  extraCentral?: readonly {
+    key: string;
+    label: string;
+    source: string;
+    amount: Dec;
+    estimated: boolean;
+  }[];
   hotels: readonly OfferHotel[];
   scenario: OfferScenario;
   stress: boolean;
@@ -87,6 +110,11 @@ export interface EconomicsInput {
 }
 
 interface HotelCalc {
+  /** Method B: hours a month and their cost split (CZK), else null. */
+  labourHours: Dec | null;
+  labourSplit: { employee: Dec; external: Dec; owner: Dec } | null;
+  /** Bottles exchanged per product a month (for the stock simulation). */
+  perProduct: { key: string; exchanges: Dec }[];
   guestNights: Dec;
   usedLitresYear: Dec | null;
   exchanges: Dec | null;
@@ -203,7 +231,43 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
         'výměna',
       ),
     );
-  perExchange('labourPerExchangeCzk', 'LABOUR', 'Práce (souhrnná sazba na výměnu)');
+  // Labour: ONE method — the summary rate per exchange (A) or time norms × hourly costs (B).
+  let labourHours: Dec | null = null;
+  let labourSplit: HotelCalc['labourSplit'] = null;
+  const lc = input.labour;
+  if (lc) {
+    const ok =
+      exchangesKnown &&
+      lc.minutesPerExchange &&
+      lc.employeeHourly &&
+      lc.externalHourly &&
+      lc.ownerHourly;
+    if (ok) {
+      labourHours = exchanges.times(lc.minutesPerExchange!).div(60);
+      labourSplit = {
+        employee: labourHours.times(lc.employeeHourly!),
+        external: labourHours.times(lc.externalHourly!),
+        owner: labourHours.times(lc.ownerHourly!),
+      };
+    }
+    const cost = labourSplit
+      ? labourSplit.employee.plus(labourSplit.external).plus(labourSplit.owner)
+      : null;
+    lines.push(
+      line(
+        'LABOUR',
+        'VARIABLE',
+        'Práce podle časových norem a kapacity (ekonomický náklad)',
+        ok
+          ? `${q3(labourHours!)} h (${q3(exchanges)} výměn × ${lc.minutesPerExchange!.toFixed()} min) × sazby podle podílů (${lc.source}); práce majitele v ekonomické hodnotě náhrady`
+          : 'Chybí časové normy, hodinové sazby nebo podíly (metoda B).',
+        cost,
+        lc.estimated,
+        labourHours,
+        'h',
+      ),
+    );
+  } else perExchange('labourPerExchangeCzk', 'LABOUR', 'Práce (souhrnná sazba na výměnu)');
   perExchange(
     'washingTechPerExchangeCzk',
     'WASHING_TECH',
@@ -408,6 +472,9 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
     ? lines.reduce((s, l) => s.plus(l.amount!), ZERO)
     : null;
   return {
+    labourHours,
+    labourSplit,
+    perProduct,
     guestNights,
     // Volumes only when every position could be computed (never a false 0).
     usedLitresYear: volumesKnown ? usedYear : null,
@@ -494,16 +561,22 @@ export function computeGroup(
   const p = input.params;
   const { hotels, direct } = groupCosts(input, input.scenario);
   const roomsTotal = input.hotels.reduce((s, h) => s + h.rooms * h.count, 0);
-  const central = p.centralOverheadMonthCzk.value;
+  const extra = input.extraCentral ?? [];
+  const central = p.centralOverheadMonthCzk.value
+    ? extra.reduce((s2, x) => s2.plus(x.amount), p.centralOverheadMonthCzk.value)
+    : null;
   const centralLines = [
     line(
       'CENTRAL',
       'CENTRAL',
       'Centrální režie společnosti (jednou za firmu, bez obchodní rezervy)',
-      central ? p.centralOverheadMonthCzk.label : `Chybí: ${p.centralOverheadMonthCzk.label}.`,
-      central,
+      p.centralOverheadMonthCzk.value
+        ? p.centralOverheadMonthCzk.label
+        : `Chybí: ${p.centralOverheadMonthCzk.label}.`,
+      p.centralOverheadMonthCzk.value,
       p.centralOverheadMonthCzk.estimated,
     ),
+    ...extra.map((x) => line(x.key, 'CENTRAL', x.label, x.source, x.amount, x.estimated)),
   ];
   const c = p.commissionPercent.value?.div(100) ?? null;
   const r = p.commercialReservePercent.value?.div(100) ?? null;
@@ -608,7 +681,10 @@ export function comparePrices(
             rooms,
             input.fx!,
             direct!,
-            p.centralOverheadMonthCzk.value!,
+            (input.extraCentral ?? []).reduce(
+              (t, x) => t.plus(x.amount),
+              p.centralOverheadMonthCzk.value!,
+            ),
             p.commissionPercent.value!.div(100),
             p.commercialReservePercent.value!.div(100),
           )
@@ -640,4 +716,48 @@ export function simulateStock(consumptionPerMonth: Dec, capacity: number, months
     out.push({ month: m, delivered, consumed: consumptionPerMonth, stockEnd: stock });
   }
   return out;
+}
+
+/**
+ * The group's stock month by month from zero (doc 072 §3): per hotel and product whole crates are
+ * delivered only when the stock does not cover the month; the empties of a month come back with
+ * the next month's visit (planned returns) and are washed. Identical hotels count `count` times.
+ * Null when the crate capacity or the exchanges are unknown.
+ */
+export function simulateGroup(
+  hotels: readonly {
+    count: number;
+    perProduct: readonly { key: string; exchanges: Dec }[];
+    known: boolean;
+  }[],
+  capacity: Dec | null,
+  months: number,
+) {
+  if (!capacity || hotels.some((h) => !h.known)) return [];
+  const rows = Array.from({ length: months }, (_, i) => ({
+    month: i + 1,
+    delivered: ZERO,
+    consumed: ZERO,
+    stockEnd: ZERO,
+    returned: ZERO,
+  }));
+  for (const h of hotels)
+    for (const p of h.perProduct) {
+      const s = simulateStock(p.exchanges, capacity.toNumber(), months);
+      s.forEach((m, i) => {
+        const r = rows[i]!;
+        r.delivered = r.delivered.plus(m.delivered.times(h.count));
+        r.consumed = r.consumed.plus(m.consumed.times(h.count));
+        r.stockEnd = r.stockEnd.plus(m.stockEnd.times(h.count));
+        if (i > 0) r.returned = r.returned.plus(s[i - 1]!.consumed.times(h.count));
+      });
+    }
+  return rows.map((r) => ({
+    month: r.month,
+    deliveredBottles: r.delivered.toNumber(),
+    consumedBottles: q3(r.consumed),
+    stockEndBottles: q3(r.stockEnd),
+    returnedBottles: q3(r.returned),
+    washedBottles: q3(r.returned),
+  }));
 }

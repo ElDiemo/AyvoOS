@@ -606,6 +606,111 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
     expect(Number(five.totals.investmentCzk) - 1679105.01).toBeCloseTo(2430000, 2);
   });
 
+  it('labour by capacity (method B) replaces the summary rate: hours, FTE, owner economic vs cash', async () => {
+    const m = (v: string) => T(v, 'časová norma pro test (min/výměna)');
+    const q = await quote({
+      ...complete(),
+      labour: {
+        method: 'CAPACITY',
+        minutesPerExchange: {
+          RECEIVING: m('0.2'),
+          SORTING: m('0.2'),
+          WASHING: m('0.3'),
+          FILLING: m('0.5'),
+          ASSEMBLY: m('0.3'),
+          LABELLING: m('0.1'),
+          PACKING: m('0.2'),
+          DISPATCH: m('0.2'),
+        },
+        ownerSharePercent: T('100', 'výrobu zajišťuje majitel (simulace)'),
+        employeeSharePercent: T('0', 'simulace'),
+        externalSharePercent: T('0', 'simulace'),
+        ownerReplacementHourlyCzk: T('300', 'náhrada majitele zaměstnancem (simulace)'),
+        hoursPerFte: T('160', 'úvazek pro test'),
+        availableFte: T('2', 'kapacita pro test'),
+      },
+    });
+    expect(q.params.map((p) => p.key)).not.toContain('labourPerExchangeCzk');
+    // 4 851.348 exchanges × 2 min = 161.7 h; 1.01 FTE of 2 available.
+    expect(q.labour).toMatchObject({
+      method: 'CAPACITY',
+      hoursMonth: '161.7',
+      fte: '1.01',
+      utilisationPercent: '50.5',
+      ownerCashCzk: '0.00',
+      productionEmployeeCzk: '0.00',
+    });
+    expect(Number(q.labour.ownerEconomicCzk)).toBeCloseTo(48513.48, 1);
+    expect(q.labour.costPerBottleCzk).toBe('10.00'); // 2 min × 300 Kč/h
+    // The owner's unpaid work: the cash result is higher than the economic result by its value.
+    expect(
+      Number(q.cashResultMonthCzk) - Number(q.economics!.resultAfterOverheadMonthCzk),
+    ).toBeCloseTo(Number(q.labour.ownerEconomicCzk), 1);
+    expect(q.hotels[0]!.lines.filter((l) => l.key === 'LABOUR')).toHaveLength(1);
+  });
+
+  it('normative labour reports its budget; shares must add up to 100 %', async () => {
+    const q = await quote(complete());
+    expect(q.labour.method).toBe('NORMATIVE');
+    expect(q.labour.hoursMonth).toBeNull();
+    expect(q.labour.costPerBottleCzk).toBe('15.00');
+    await f
+      .post(P)
+      .send({
+        ...complete(),
+        labour: {
+          method: 'CAPACITY',
+          ownerSharePercent: T('50', 'x'),
+          employeeSharePercent: T('30', 'x'),
+          externalSharePercent: T('10', 'x'),
+        },
+      })
+      .expect(400);
+  });
+
+  it('management and administration once for the company, apart from the central overhead', async () => {
+    const q = await quote({
+      ...complete(),
+      labour: {
+        method: 'NORMATIVE',
+        managementMonthCzk: T('30000', 'odměna jednatele (simulace)'),
+      },
+    });
+    expect(q.central.map((l) => l.key)).toEqual(['CENTRAL', 'MANAGEMENT', 'RESERVE']);
+    expect(q.totals.costsExclCommissionMonthCzk).toBe('509941.75');
+    expect(q.labour.managementCzk).toBe('30000.00');
+  });
+
+  it('working capital (partial) and the stock simulation from zero balance out', async () => {
+    const q = await quote({
+      ...complete(),
+      workingCapital: {
+        supplierPaymentDays: T('30', 'splatnost dodavatele (simulace)'),
+        customerPaymentDays: T('30', 'splatnost odběratele (simulace)'),
+        stockDays: T('30', 'zásoba kosmetiky (simulace)'),
+        operatingReserveCzk: T('100000', 'provozní rezerva (simulace)'),
+      },
+    });
+    const cosmetics = q.hotels
+      .flatMap((h) => h.lines)
+      .filter((l) => l.key.startsWith('COSMETICS:'))
+      .reduce((t, l) => t + Number(l.amount), 0);
+    expect(Number(q.workingCapital.payablesCzk)).toBeCloseTo(cosmetics, 1);
+    expect(Number(q.workingCapital.stockCzk)).toBeCloseTo(cosmetics, 1);
+    const expected =
+      Number(q.totals.investmentCzk) + 100000 + cosmetics + Math.max(0, 479941.75 - cosmetics);
+    expect(Number(q.workingCapital.maxCashNeedCzk)).toBeCloseTo(expected, 0);
+    expect(q.workingCapital.partial).toBe(true);
+    // 12 months: delivered = consumed + the stock left; returns follow a month later.
+    expect(q.simulation).toHaveLength(12);
+    const delivered = q.simulation.reduce((t, m) => t + m.deliveredBottles, 0);
+    const consumed = q.simulation.reduce((t, m) => t + Number(m.consumedBottles), 0);
+    expect(delivered).toBeCloseTo(consumed + Number(q.simulation[11]!.stockEndBottles), 1);
+    expect(q.simulation[0]!.returnedBottles).toBe('0');
+    expect(q.simulation[1]!.returnedBottles).toBe(q.simulation[0]!.consumedBottles);
+    expect(q.simulation.every((m) => Number(m.stockEndBottles) >= 0)).toBe(true);
+  });
+
   it('validation and access: unknown fields and negative values refused; ADMIN finance only', async () => {
     await f
       .post(P)
