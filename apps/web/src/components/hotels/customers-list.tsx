@@ -17,6 +17,7 @@ import {
   readFilter,
   siteOptions,
   toQuery,
+  typeChoiceShown,
   typeOptions,
   withCountry,
 } from '@/lib/customer-filter';
@@ -29,7 +30,8 @@ export interface CustomerRow {
 
 const cols =
   'md:grid-cols-[minmax(0,1.5fr)_6rem_minmax(0,1fr)_3.5rem_minmax(0,1fr)_9.5rem] md:items-center';
-const STORAGE = 'ayvo.customers.filter';
+/** Per signed-in user (their id only, never a token); other users' entries are removed. */
+const STORAGE = 'ayvo.customers.filter.';
 const c = t.customers;
 
 /**
@@ -42,10 +44,14 @@ const c = t.customers;
 export function CustomersList({
   rows,
   initial,
+  userId,
 }: {
   rows: CustomerRow[];
   initial: Partial<Record<keyof CustomerFilter, string>>;
+  /** The signed-in user: the tab remembers the choice per user, never across accounts. */
+  userId: string;
 }) {
+  const key = `${STORAGE}${userId}`;
   const hotels = useMemo(() => rows.map((r) => r.hotel), [rows]);
   const [filter, setFilter] = useState<CustomerFilter>(() => readFilter(initial, hotels));
 
@@ -53,7 +59,10 @@ export function CustomersList({
   useEffect(() => {
     if (isFiltered(readFilter(initial))) return;
     try {
-      const saved = sessionStorage.getItem(STORAGE);
+      // Another account in this tab never gets the previous one's search or choice.
+      for (const k of Object.keys(sessionStorage))
+        if (k.startsWith(STORAGE) && k !== key) sessionStorage.removeItem(k);
+      const saved = sessionStorage.getItem(key);
       if (saved) setFilter(readFilter(JSON.parse(saved) as Record<string, string>, hotels));
     } catch {
       // No storage (private window …): start with everything.
@@ -67,15 +76,16 @@ export function CustomersList({
     const query = toQuery(filter);
     window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
     try {
-      sessionStorage.setItem(STORAGE, JSON.stringify(filter));
+      sessionStorage.setItem(key, JSON.stringify(filter));
     } catch {
       // Not remembered; the URL still carries it.
     }
-  }, [filter]);
+  }, [filter, key]);
 
   const shownCodes = new Set(filterCustomers(hotels, filter).map((h) => h.code));
   const shown = rows.filter((r) => shownCodes.has(r.hotel.code));
   const cities = cityOptions(hotels, filter.country);
+  const showType = typeChoiceShown(hotels);
   const set = (key: keyof CustomerFilter, value: string) =>
     setFilter((f) => (key === 'country' ? withCountry(f, value, hotels) : { ...f, [key]: value }));
   const select = (
@@ -107,7 +117,7 @@ export function CustomersList({
       <div
         role="search"
         aria-label={c.filters}
-        className="mb-3 grid grid-cols-2 items-end gap-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]"
+        className={`mb-3 grid grid-cols-2 items-end gap-2 ${showType ? 'lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]' : 'lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]'}`}
       >
         <label className="col-span-2 flex min-w-0 flex-col gap-1 text-xs font-medium text-stone-600 lg:col-span-1">
           {c.search}
@@ -120,7 +130,8 @@ export function CustomersList({
             data-testid="customers-filter-q"
           />
         </label>
-        {select('type', c.type, c.allTypes, typeOptions(hotels, c.typeHotel))}
+        {/* Only with more than one available type; today only Hotel, so no select at all. */}
+        {showType && select('type', c.type, c.allTypes, typeOptions(hotels, c.typeHotel))}
         {select('country', c.country, c.allCountries, countryOptions(hotels))}
         {select('city', c.city, c.allCities, cities)}
         {select('site', c.site, c.allSites, siteOptions(hotels))}

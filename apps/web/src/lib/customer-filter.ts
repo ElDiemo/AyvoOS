@@ -35,6 +35,10 @@ export function typeOptions(hotels: readonly HotelSummary[], hotelLabel: string)
   return hotels.length ? [{ value: CUSTOMER_TYPE_HOTEL, label: hotelLabel }] : [];
 }
 
+/** The type select is shown only with more than one available type (today only Hotel). */
+export const typeChoiceShown = (hotels: readonly HotelSummary[]) =>
+  typeOptions(hotels, '').length > 1;
+
 export function countryOptions(hotels: readonly HotelSummary[]) {
   return [...new Set(hotels.map((h) => h.countryCode))]
     .map((code) => ({ value: code, label: `${countryName(code)} (${code})` }))
@@ -78,7 +82,9 @@ export function withCountry(
 
 /**
  * A filter from the URL or the tab's memory; with `hotels`, a value no longer among the options
- * (a hotel removed, no access any more) is dropped instead of hiding everything.
+ * (a hotel removed, no access any more) is dropped instead of hiding everything, a city of
+ * another country than the chosen one is dropped exactly as by a manual country change, and the
+ * type is kept only while there is a type choice to show (never a hidden active filter).
  */
 export function readFilter(
   raw: Partial<Record<string, unknown>>,
@@ -93,12 +99,14 @@ export function readFilter(
     site: str('site'),
   };
   if (!hotels) return f;
-  return {
+  const known: CustomerFilter = {
     ...f,
+    type: typeChoiceShown(hotels) ? f.type : '',
     country: hotels.some((h) => h.countryCode === f.country) ? f.country : '',
     city: hotels.some((h) => cityKey(h) === f.city) ? f.city : '',
     site: hotels.some((h) => h.fulfillmentSite.code === f.site) ? f.site : '',
   };
+  return withCountry(known, known.country, hotels);
 }
 
 export const isFiltered = (f: CustomerFilter) => CUSTOMER_FILTER_KEYS.some((k) => f[k] !== '');

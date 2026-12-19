@@ -1,8 +1,9 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-const ADMIN_STATE = 'e2e/.auth/admin.json';
-const OPERATOR_STATE = 'e2e/.auth/operator.json';
 import { json, noOverflow } from './dispatch-setup';
 import { signIn } from './sales-setup';
+
+const ADMIN_STATE = 'e2e/.auth/admin.json';
+const OPERATOR_STATE = 'e2e/.auth/operator.json';
 
 /**
  * Zákazníci (owner 2026-12-19, revize-3): today's Hotely moved under one navigation group, web

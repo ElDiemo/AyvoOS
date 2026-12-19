@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-const ADMIN_STATE = 'e2e/.auth/admin.json';
 import { json, noOverflow } from './dispatch-setup';
+import { signIn } from './sales-setup';
+
+const ADMIN_STATE = 'e2e/.auth/admin.json';
 
 /**
  * Zákazníci (owner 2026-12-19, revize-3): the compact filterable list over the same hotel list
@@ -21,6 +23,8 @@ const H = {
   d: { name: `Odra ${tag}`, city, country: 'PL', site: 'other' },
 } as const;
 const code: Record<keyof typeof H, string> = { a: '', b: '', c: '', d: '' };
+const READER = { email: `e2e-zak-filtr-${tag}@ayvo.test`.toLowerCase(), name: 'Filip Filtr' };
+const FIRST = { email: `e2e-zak-prvni-${tag}@ayvo.test`.toLowerCase(), name: 'Petra První' };
 let otherSite = '';
 const SHOTS = 'test-results/customers';
 
@@ -55,6 +59,32 @@ test.beforeAll(async ({ browser }) => {
       )
     ).code;
   }
+  const role = `E2E_ZAK_FILTER_${tag}`;
+  await json(
+    await admin.request.post('/api/admin/identity/roles', {
+      data: {
+        code: role,
+        name: `Zákazníci filtr ${tag}`,
+        description: 'Zákazníci filters (E2E)',
+        permissions: ['hotels:read'],
+        copiedFrom: null,
+        reason: 'filtry Zákazníci (E2E)',
+      },
+    }),
+  );
+  for (const u of [READER, FIRST])
+    await json(
+      await admin.request.post('/api/admin/identity/users', {
+        data: {
+          email: u.email,
+          displayName: u.name,
+          roles: [role],
+          siteIds: [me.activeSiteId],
+          warehouseCodes: [],
+          reason: 'filtry Zákazníci (E2E)',
+        },
+      }),
+    );
   await admin.close();
 });
 
@@ -73,8 +103,8 @@ test('search, type, country, city and site combine; empty result and reset', asy
   const total = await rows(page).count();
   await expect(count).toHaveText(`Zobrazeno ${total} z ${total}`);
   await expect(page.getByRole('button', { name: 'Zrušit filtry' })).toHaveCount(0);
-  // Only type Hotel exists in this step.
-  await expect(f(page, 'type').locator('option')).toHaveText(['Všechny typy', 'Hotel']);
+  // Only type Hotel is available: no type select (and no hidden active type filter).
+  await expect(f(page, 'type')).toHaveCount(0);
 
   // Any case, no diacritics; by code too.
   await f(page, 'q').fill(`ZLUTOUCKY KUN ${tag}`);
@@ -103,8 +133,6 @@ test('search, type, country, city and site combine; empty result and reset', asy
   await f(page, 'country').selectOption('');
   await f(page, 'site').selectOption(otherSite);
   await visible(page, ['c', 'd']);
-  await f(page, 'type').selectOption('HOTEL');
-  await visible(page, ['c', 'd']);
   await expect(page).toHaveURL(new RegExp(`site=${otherSite}`));
   await page.screenshot({ path: `${SHOTS}/filters-desktop-combined.png`, fullPage: true });
 
@@ -115,8 +143,7 @@ test('search, type, country, city and site combine; empty result and reset', asy
   await page.screenshot({ path: `${SHOTS}/filters-desktop-empty.png`, fullPage: true });
   await page.getByRole('button', { name: 'Zrušit filtry' }).click();
   await expect(count).toHaveText(`Zobrazeno ${total} z ${total}`);
-  for (const k of ['q', 'type', 'country', 'city', 'site'])
-    await expect(f(page, k)).toHaveValue('');
+  for (const k of ['q', 'country', 'city', 'site']) await expect(f(page, k)).toHaveValue('');
   await expect(page).toHaveURL(/\/hotels$/);
   await expect(page.getByRole('button', { name: 'Zrušit filtry' })).toHaveCount(0);
 });
@@ -153,9 +180,7 @@ test('keyboard only: search, selects and reset', async ({ page }) => {
   await f(page, 'q').focus();
   await page.keyboard.type(`odra ${tag.toLowerCase()}`);
   await visible(page, ['d']);
-  await page.keyboard.press('Tab'); // type
-  await expect(f(page, 'type')).toBeFocused();
-  await page.keyboard.press('Tab'); // country
+  await page.keyboard.press('Tab'); // country (no type select with one type)
   await expect(f(page, 'country')).toBeFocused();
   await page.keyboard.press('Tab'); // city
   await page.keyboard.press('Tab'); // site
@@ -170,8 +195,7 @@ for (const width of [320, 390]) {
   test(`phone ${width}px: filters and list without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/hotels');
-    for (const k of ['q', 'type', 'country', 'city', 'site'])
-      await expect(f(page, k)).toBeVisible();
+    for (const k of ['q', 'country', 'city', 'site']) await expect(f(page, k)).toBeVisible();
     await noOverflow(page);
     await f(page, 'q').fill(tag);
     await f(page, 'site').selectOption(otherSite);
@@ -181,3 +205,72 @@ for (const width of [320, 390]) {
     await page.getByRole('button', { name: 'Zrušit filtry' }).click();
   });
 }
+
+test('a link or the tab memory with a city of another country drops the city', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const otherCity = encodeURIComponent(`CZ|${H.a.city}`);
+  await page.goto(`/hotels?q=${encodeURIComponent(tag)}&country=DE&city=${otherCity}&type=HOTEL`);
+  await expect(f(page, 'country')).toHaveValue('DE');
+  await expect(f(page, 'city')).toHaveValue('');
+  await visible(page, ['c']);
+  await expect(page).not.toHaveURL(/city=|type=/);
+  // The same from the tab's memory (as if saved before the data changed).
+  await page.evaluate(
+    ({ q, city }) => {
+      const key = Object.keys(sessionStorage).find((k) => k.startsWith('ayvo.customers.filter.'))!;
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({ q, type: 'HOTEL', country: 'DE', city, site: '' }),
+      );
+    },
+    { q: tag, city: `CZ|${H.a.city}` },
+  );
+  await page.goto('/hotels');
+  await expect(f(page, 'country')).toHaveValue('DE');
+  await expect(f(page, 'city')).toHaveValue('');
+  await expect(f(page, 'q')).toHaveValue(tag);
+  await visible(page, ['c']);
+  await page.getByRole('button', { name: 'Zrušit filtry' }).click();
+});
+
+test('the choice is kept per user: another account in the same tab starts clean', async ({
+  browser,
+}) => {
+  // Two own users (never the shared admin session, which a sign-out would end for other specs).
+  const page = await signIn(browser, FIRST.email);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/hotels');
+  const total = await rows(page).count();
+  await f(page, 'q').fill(tag);
+  await page.getByTestId(`hotel-${code.a}`).getByTestId('hotel-name').click();
+  await page
+    .getByRole('navigation', { name: 'Umístění' })
+    .getByRole('link', { name: 'Zákazníci' })
+    .click();
+  await expect(f(page, 'q')).toHaveValue(tag);
+  // The memory holds the filter under the user's id only (no token, no session value).
+  const stored = await page.evaluate(() =>
+    Object.keys(sessionStorage).filter((k) => k.startsWith('ayvo.customers.filter.')),
+  );
+  expect(stored).toHaveLength(1);
+  expect(stored[0]).toMatch(/^ayvo\.customers\.filter\.[0-9a-f-]{36}$/);
+
+  // Sign out and in as another user in the same tab: a clean /hotels.
+  await page.getByRole('button', { name: 'Odhlásit' }).first().click();
+  await page.waitForURL(/\/login/);
+  await page.goto(`/api/auth/login?next=/hotels&login_hint=${encodeURIComponent(READER.email)}`);
+  await page.waitForURL(/\/hotels$/);
+  await expect(page.getByTestId('sidebar-user').first()).toContainText(READER.name);
+  await expect(f(page, 'q')).toHaveValue('');
+  await expect(page.getByTestId('customers-count')).toHaveText(
+    new RegExp(`^Zobrazeno (\\d+) z \\1$`),
+  );
+  expect(await rows(page).count()).toBeGreaterThanOrEqual(1);
+  expect(total).toBeGreaterThanOrEqual(4);
+  const after = await page.evaluate(() =>
+    Object.keys(sessionStorage).filter((k) => k.startsWith('ayvo.customers.filter.')),
+  );
+  expect(after).toHaveLength(1);
+  expect(after[0]).not.toBe(stored[0]);
+  await page.context().close();
+});

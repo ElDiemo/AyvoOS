@@ -72,6 +72,7 @@ export default async function HotelsPage({
           <EmptyState>{t.empty}</EmptyState>
         ) : (
           <CustomersList
+            userId={me.user.id}
             rows={hotels.map((h) => ({ hotel: h, ...actionsOf(h) }))}
             initial={Object.fromEntries(
               Object.entries(await searchParams).filter(

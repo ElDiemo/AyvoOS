@@ -9,6 +9,7 @@ import {
   readFilter,
   siteOptions,
   toQuery,
+  typeChoiceShown,
   typeOptions,
   withCountry,
 } from './customer-filter';
@@ -73,6 +74,28 @@ describe('Zákazníci filter (revize-3, web only)', () => {
     expect(filterCustomers(hotels, f).map((x) => x.code)).toEqual(['HT-000004']);
     expect(filterCustomers(hotels, { ...f, q: 'grand' })).toEqual([]);
     expect(filterCustomers(hotels, { ...none, site: 'CZ-1' })).toHaveLength(2);
+  });
+
+  it('a link or the memory with a city of another country drops it, as a manual change does', () => {
+    const two = [
+      h('HT-000010', 'Pražský', 'Praha', 'CZ'),
+      h('HT-000011', 'Nordic', 'Stockholm', 'SE'),
+    ];
+    const fromLink = readFilter(
+      Object.fromEntries(new URLSearchParams('country=SE&city=CZ%7CPraha')),
+      two,
+    );
+    expect(fromLink).toEqual({ ...none, country: 'SE' });
+    expect(filterCustomers(two, fromLink).map((x) => x.code)).toEqual(['HT-000011']);
+    const fromMemory = readFilter(JSON.parse('{"country":"SE","city":"CZ|Praha","q":""}'), two);
+    expect(fromMemory.city).toBe('');
+    expect(readFilter({ country: 'SE', city: 'SE|Stockholm' }, two).city).toBe('SE|Stockholm');
+  });
+
+  it('one available type: no type choice and never a hidden active type filter', () => {
+    expect(typeChoiceShown(hotels)).toBe(false);
+    expect(readFilter({ type: 'HOTEL' }, hotels).type).toBe('');
+    expect(isFiltered(readFilter({ type: 'HOTEL' }, hotels))).toBe(false);
   });
 
   it('reads the URL safely: unknown type or stale values are dropped; query round trip', () => {
