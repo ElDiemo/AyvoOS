@@ -1,0 +1,286 @@
+{
+  "currency": "EUR",
+  "scenario": "PLAN",
+  "stress": false,
+  "pricing": {
+    "mode": "MANUAL",
+    "method": "ECONOMIC",
+    "manualPricePerRoomMonth": "28.90",
+    "comparePrices": []
+  },
+  "hotels": [
+    {
+      "name": "Referenční hotel A (anonymizováno)",
+      "countryCode": "SE",
+      "city": "Stockholm",
+      "postalCode": null,
+      "count": 1,
+      "rooms": 459,
+      "occupancyPercent": "72.2",
+      "guestsPerOccupiedRoom": "1.5",
+      "operatingDays": 365,
+      "siteCode": null,
+      "deliveriesPerMonth": 1,
+      "returnsPerMonth": 1,
+      "historicalUnitsPerYear": 19000,
+      "transportOutboundEstimate": null,
+      "transportReturnEstimate": null,
+      "transportJointEstimate": null
+    },
+    {
+      "name": "Referenční hotel B (anonymizováno)",
+      "countryCode": "SE",
+      "city": "Stockholm",
+      "postalCode": null,
+      "count": 1,
+      "rooms": 414,
+      "occupancyPercent": "72.2",
+      "guestsPerOccupiedRoom": "1.5",
+      "operatingDays": 365,
+      "siteCode": null,
+      "deliveriesPerMonth": 1,
+      "returnsPerMonth": 1,
+      "historicalUnitsPerYear": 16000,
+      "transportOutboundEstimate": null,
+      "transportReturnEstimate": null,
+      "transportJointEstimate": null
+    },
+    {
+      "name": "Referenční hotel C (anonymizováno)",
+      "countryCode": "SE",
+      "city": "Stockholm",
+      "postalCode": null,
+      "count": 1,
+      "rooms": 342,
+      "occupancyPercent": "72.2",
+      "guestsPerOccupiedRoom": "1.5",
+      "operatingDays": 365,
+      "siteCode": null,
+      "deliveriesPerMonth": 1,
+      "returnsPerMonth": 1,
+      "historicalUnitsPerYear": 6000,
+      "transportOutboundEstimate": null,
+      "transportReturnEstimate": null,
+      "transportJointEstimate": null
+    }
+  ],
+  "estimates": {
+    "program": {
+      "code": "SIGNATURE",
+      "label": "Signature",
+      "recipes": [
+        {
+          "ref": "#10423",
+          "label": "Hand & Body Wash",
+          "price": {
+            "amount": "19.6901",
+            "currency": "EUR",
+            "perLitres": "5",
+            "source": "referenční nabídka CAHM Botanika Nordic Swan",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "ref": "#10422",
+          "label": "Shampoo",
+          "price": {
+            "amount": "20.1338",
+            "currency": "EUR",
+            "perLitres": "5",
+            "source": "referenční nabídka CAHM Botanika Nordic Swan",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "ref": "#10425",
+          "label": "Conditioner",
+          "price": {
+            "amount": "42.38",
+            "currency": "EUR",
+            "perLitres": "5",
+            "source": "referenční nabídka CAHM Botanika Nordic Swan",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "ref": "#10426",
+          "label": "Body Lotion",
+          "price": {
+            "amount": "45.37",
+            "currency": "EUR",
+            "perLitres": "5",
+            "source": "referenční nabídka CAHM Botanika Nordic Swan",
+            "status": "CONFIRMED"
+          }
+        }
+      ],
+      "products": [
+        {
+          "key": "SOAP",
+          "label": "Hand Soap",
+          "recipeRef": "#10423",
+          "normsMl": {
+            "LOW": "5",
+            "MID": "7",
+            "PLAN": "8",
+            "HIGH": "8"
+          },
+          "normsSource": "pracovní scénáře Signature (obchodní předpoklad, ne měření)",
+          "normsStatus": "ESTIMATED"
+        },
+        {
+          "key": "SHOWER",
+          "label": "Shower Gel",
+          "recipeRef": "#10423",
+          "normsMl": {
+            "LOW": "8",
+            "MID": "10",
+            "PLAN": "10",
+            "HIGH": "12"
+          },
+          "normsSource": "pracovní scénáře Signature (obchodní předpoklad, ne měření)",
+          "normsStatus": "ESTIMATED"
+        },
+        {
+          "key": "SHAMPOO",
+          "label": "Shampoo",
+          "recipeRef": "#10422",
+          "normsMl": {
+            "LOW": "6",
+            "MID": "7",
+            "PLAN": "8",
+            "HIGH": "9"
+          },
+          "normsSource": "pracovní scénáře Signature (obchodní předpoklad, ne měření)",
+          "normsStatus": "ESTIMATED"
+        },
+        {
+          "key": "COND",
+          "label": "Conditioner",
+          "recipeRef": "#10425",
+          "normsMl": {
+            "LOW": "3",
+            "MID": "4",
+            "PLAN": "6",
+            "HIGH": "7"
+          },
+          "normsSource": "pracovní scénáře Signature (obchodní předpoklad, ne měření)",
+          "normsStatus": "ESTIMATED"
+        },
+        {
+          "key": "LOTION",
+          "label": "Body Lotion",
+          "recipeRef": "#10426",
+          "normsMl": {
+            "LOW": "3",
+            "MID": "4",
+            "PLAN": "4",
+            "HIGH": "6"
+          },
+          "normsSource": "pracovní scénáře Signature (obchodní předpoklad, ne měření)",
+          "normsStatus": "ESTIMATED"
+        }
+      ]
+    },
+    "bottleMl": {
+      "value": "330",
+      "source": "objem lahve – model",
+      "status": "ESTIMATED"
+    },
+    "residualPercent": {
+      "value": "10",
+      "source": "nevyužitelný zbytek – předpoklad",
+      "status": "ESTIMATED"
+    },
+    "fillLossPercent": {
+      "value": "2",
+      "source": "ztráty při plnění – předpoklad",
+      "status": "ESTIMATED"
+    },
+    "labourPerExchangeCzk": {
+      "value": "15",
+      "source": "pracovní předpoklad obchodního modelu (zadání 19. 12. 2026)",
+      "status": "ESTIMATED"
+    },
+    "washingTechPerExchangeCzk": {
+      "value": "5",
+      "source": "pracovní předpoklad obchodního modelu (zadání 19. 12. 2026)",
+      "status": "ESTIMATED"
+    },
+    "damagePerExchangeCzk": {
+      "value": "2",
+      "source": "pracovní předpoklad obchodního modelu (zadání 19. 12. 2026)",
+      "status": "ESTIMATED"
+    },
+    "otherOpsPerRoomMonthCzk": {
+      "value": "10",
+      "source": "pracovní předpoklad obchodního modelu (zadání 19. 12. 2026)",
+      "status": "ESTIMATED"
+    },
+    "inboundFreightPerRoomMonthCzk": {
+      "value": "12.50",
+      "source": "pracovní předpoklad obchodního modelu (zadání 19. 12. 2026)",
+      "status": "ESTIMATED"
+    },
+    "hotelFixedMonthCzk": {
+      "value": "5000",
+      "source": "pracovní předpoklad obchodního modelu (zadání 19. 12. 2026)",
+      "status": "ESTIMATED"
+    },
+    "centralOverheadMonthCzk": {
+      "value": "50000",
+      "source": "souhrnný odhad 50 000 Kč; zadání v něm uvádí i rezervu, proto obchodní rezerva 0 % (nezapočítat dvakrát)",
+      "status": "ESTIMATED"
+    },
+    "commercialReservePercent": {
+      "value": "0",
+      "source": "rezerva je součástí centrální režie (zadání)",
+      "status": "CONFIRMED"
+    },
+    "commissionPercent": {
+      "value": "0",
+      "source": "referenční scénář: provize 0 %",
+      "status": "CONFIRMED"
+    },
+    "fxCzkPerEur": {
+      "value": "24.50",
+      "source": "kurz regresního scénáře",
+      "status": "CONFIRMED"
+    },
+    "bottleCzk": {
+      "value": "20",
+      "source": "neskleněná vratná lahev – odhad",
+      "status": "ESTIMATED"
+    },
+    "pumpCzk": {
+      "value": "9",
+      "source": "pumpička – referenční cena",
+      "status": "CONFIRMED"
+    },
+    "labelCzk": {
+      "value": "2",
+      "source": "etiketa – referenční cena",
+      "status": "CONFIRMED"
+    },
+    "crateCzk": {
+      "value": "250",
+      "source": "vratná přepravka – referenční cena",
+      "status": "CONFIRMED"
+    },
+    "holderCzk": {
+      "value": "500",
+      "source": "zabezpečený držák – odhad",
+      "status": "ESTIMATED"
+    },
+    "setsInCirculation": {
+      "value": "2",
+      "source": "sad lahví v oběhu – předpoklad",
+      "status": "ESTIMATED"
+    },
+    "paybackMonths": {
+      "value": "24",
+      "source": "horizont návratnosti – předpoklad",
+      "status": "ESTIMATED"
+    }
+  }
+}

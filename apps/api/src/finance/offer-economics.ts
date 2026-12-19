@@ -1,0 +1,630 @@
+import type { OfferCostLine, OfferEconomics, OfferHotel, OfferScenario } from '@ayvo/types';
+import { Prisma } from '../generated/finance-prisma/client.js';
+import { planVisits, priceTransportPlan, type PricedRate } from './offer-quote.js';
+
+/**
+ * The AYVO economic model of an offer (doc 072), pure and exact. One or more hotels; each hotel
+ * row has its own consumption, costs and logistics (identical hotels are counted `count` times,
+ * never merged into one shipment); central overhead counts ONCE for the company. The steady month
+ * prices the PLANNED filling from consumption — whole crates only shape the transport and the
+ * hotel's initial stock (never a monthly over-stock). Every line names its calculation.
+ */
+type Dec = Prisma.Decimal;
+const D = (v: string | number | Dec) => new Prisma.Decimal(v);
+const ZERO = D(0);
+const m2 = (d: Dec) => d.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP).toFixed(2);
+const q3 = (d: Dec) => d.toDecimalPlaces(3, Prisma.Decimal.ROUND_HALF_UP).toFixed();
+const pct = (d: Dec) => d.toDecimalPlaces(2, Prisma.Decimal.ROUND_DOWN).toFixed(2);
+
+/** A resolved numeric input: its value (null = missing) and whether it is an estimate. */
+export interface P {
+  value: Dec | null;
+  estimated: boolean;
+  label: string;
+}
+export type Params = Record<
+  | 'bottleMl'
+  | 'residualPercent'
+  | 'fillLossPercent'
+  | 'crateCapacity'
+  | 'crateRoundsInCirculation'
+  | 'stressExchangesPerRoomMonth'
+  | 'labourPerExchangeCzk'
+  | 'washingTechPerExchangeCzk'
+  | 'damagePerExchangeCzk'
+  | 'otherOpsPerRoomMonthCzk'
+  | 'inboundFreightPerRoomMonthCzk'
+  | 'hotelFixedMonthCzk'
+  | 'centralOverheadMonthCzk'
+  | 'commercialReservePercent'
+  | 'targetMarginPercent'
+  | 'commissionPercent'
+  | 'priceStep'
+  | 'bottleCzk'
+  | 'pumpCzk'
+  | 'labelCzk'
+  | 'crateCzk'
+  | 'holderCzk'
+  | 'holdersPerRoom'
+  | 'setsInCirculation'
+  | 'brandingPerHotelCzk'
+  | 'installationPerRoomCzk'
+  | 'paybackMonths'
+  | 'fxCzkPerEur'
+  | 'fxCzkPerSek',
+  P
+>;
+
+export interface ProgramProduct {
+  key: string;
+  label: string;
+  normsMl: Record<OfferScenario, Dec>;
+  estimated: boolean;
+  /** CZK per litre of the cosmetics (converted by the set rate), or null. */
+  czkPerLitre: Dec | null;
+  priceSource: string;
+  priceEstimated: boolean;
+}
+
+export interface HotelTransport {
+  outbound: PricedRate | null;
+  ret: PricedRate | null;
+  source: string;
+}
+
+export interface EconomicsInput {
+  hotels: readonly OfferHotel[];
+  scenario: OfferScenario;
+  stress: boolean;
+  products: readonly ProgramProduct[] | null;
+  params: Params;
+  /** Per hotel row: the route rates, or null. */
+  transport: readonly (HotelTransport | null)[];
+  /** CZK per unit of the offer currency (1 for CZK); null = missing. */
+  fx: Dec | null;
+  fxEstimated: boolean;
+  method: 'ECONOMIC' | 'CONTRIBUTION';
+}
+
+interface HotelCalc {
+  guestNights: Dec;
+  usedLitresYear: Dec;
+  exchanges: Dec;
+  purchased: Dec;
+  cratesPerDelivery: number | null;
+  lines: OfferCostLine[];
+  direct: Dec | null;
+  investment: Dec | null;
+  amortisation: Dec | null;
+}
+
+const line = (
+  key: string,
+  group: OfferCostLine['group'],
+  label: string,
+  source: string,
+  amount: Dec | null,
+  estimated: boolean,
+  quantity: Dec | null = null,
+  unit: string | null = null,
+): OfferCostLine => ({
+  key,
+  group,
+  label,
+  source,
+  quantity: quantity === null ? null : q3(quantity),
+  unit,
+  amount: amount === null ? null : m2(amount),
+  estimated,
+});
+
+/** One hotel (of a row) for one month under a scenario. */
+function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): HotelCalc {
+  const h = input.hotels[i]!;
+  const p = input.params;
+  const v = (k: keyof Params) => p[k].value;
+  const est = (...ks: (keyof Params)[]) => ks.some((k) => p[k].estimated);
+  const guestNights = D(h.rooms)
+    .times(h.operatingDays)
+    .times(D(h.occupancyPercent).div(100))
+    .times(h.guestsPerOccupiedRoom);
+  const lines: OfferCostLine[] = [];
+  const products = input.products ?? [];
+  const bottleL = v('bottleMl')?.div(1000) ?? null;
+  const residual = v('residualPercent')?.div(100) ?? null;
+  const loss = v('fillLossPercent')?.div(100) ?? null;
+  const usable = bottleL && residual !== null ? bottleL.times(D(1).minus(residual)) : null;
+
+  // Consumption → exchanges → filled and purchased litres, per product.
+  const planTotal = products.reduce((s, x) => s.plus(x.normsMl.PLAN), ZERO);
+  let usedYear = ZERO;
+  let exchanges = ZERO;
+  let purchased = ZERO;
+  const perProduct: { key: string; exchanges: Dec }[] = [];
+  for (const x of products) {
+    let ex: Dec | null = null;
+    let used: Dec | null = null;
+    if (input.stress && v('stressExchangesPerRoomMonth') && usable && !planTotal.isZero()) {
+      ex = v('stressExchangesPerRoomMonth')!.times(h.rooms).times(x.normsMl.PLAN).div(planTotal);
+      used = ex.times(usable).times(12);
+    } else if (!input.stress && usable) {
+      used = guestNights.times(x.normsMl[scenario]).div(1000);
+      ex = used.div(12).div(usable);
+    }
+    if (ex === null || used === null || !bottleL || loss === null) {
+      lines.push(
+        line(
+          `COSMETICS:${x.key}`,
+          'VARIABLE',
+          `Kosmetika – ${x.label}`,
+          'Chybí objem lahve, zbytek nebo ztráty při plnění.',
+          null,
+          false,
+        ),
+      );
+      continue;
+    }
+    const filled = ex.times(bottleL);
+    const bought = filled.div(D(1).minus(loss));
+    usedYear = usedYear.plus(used);
+    exchanges = exchanges.plus(ex);
+    purchased = purchased.plus(bought);
+    perProduct.push({ key: x.key, exchanges: ex });
+    lines.push(
+      line(
+        `COSMETICS:${x.key}`,
+        'VARIABLE',
+        `Kosmetika – ${x.label}`,
+        x.czkPerLitre
+          ? `${q3(bought)} l nakoupeno (${q3(filled)} l naplněno ÷ (1 − ztráty)) × ${m2(x.czkPerLitre)} Kč/l (${x.priceSource})`
+          : 'Chybí cena kosmetiky.',
+        x.czkPerLitre ? bought.times(x.czkPerLitre) : null,
+        x.priceEstimated || x.estimated || est('bottleMl', 'residualPercent', 'fillLossPercent'),
+        bought,
+        'l',
+      ),
+    );
+  }
+  const perExchange = (k: keyof Params, key: string, label: string) =>
+    lines.push(
+      line(
+        key,
+        'VARIABLE',
+        label,
+        v(k)
+          ? `${q3(exchanges)} výměn × ${v(k)!.toFixed()} Kč (${p[k].label})`
+          : `Chybí: ${p[k].label}.`,
+        v(k) ? exchanges.times(v(k)!) : null,
+        est(k),
+        exchanges,
+        'výměna',
+      ),
+    );
+  perExchange('labourPerExchangeCzk', 'LABOUR', 'Práce (souhrnná sazba na výměnu)');
+  perExchange(
+    'washingTechPerExchangeCzk',
+    'WASHING_TECH',
+    'Mytí – voda, chemie, energie (bez práce)',
+  );
+  perExchange('damagePerExchangeCzk', 'DAMAGE', 'Poškození a ztráty');
+  const perRoom = (k: keyof Params, key: string, label: string) =>
+    lines.push(
+      line(
+        key,
+        'VARIABLE',
+        label,
+        v(k)
+          ? `${h.rooms} pokojů × ${v(k)!.toFixed()} Kč (${p[k].label})`
+          : `Chybí: ${p[k].label}.`,
+        v(k) ? v(k)!.times(h.rooms) : null,
+        est(k),
+        D(h.rooms),
+        'pokoj',
+      ),
+    );
+  perRoom('otherOpsPerRoomMonthCzk', 'OTHER_OPS', 'Ostatní provoz');
+  perRoom('inboundFreightPerRoomMonthCzk', 'INBOUND', 'Příchozí doprava od výrobce');
+
+  // Transport: this hotel's own plan over a year (whole crates per delivery; returns apart).
+  // A route price is a planning figure (W1 weights not in the contract yet, returns assumed equal
+  // to the exchanges) — always marked estimated, never a verified cost.
+  const cap = v('crateCapacity');
+  let cratesPerDelivery: number | null = null;
+  const t = input.transport[i];
+  const routed: Record<'OUTBOUND' | 'RETURN', Dec | null> = { OUTBOUND: null, RETURN: null };
+  if (cap && perProduct.length === products.length && products.length > 0) {
+    const yearly = (visits: number) =>
+      planVisits(
+        perProduct.map((x) => ({
+          productCode: x.key,
+          unitsPerMonth: x.exchanges.times(12),
+          capacity: cap.toNumber(),
+        })),
+        visits,
+      );
+    const out = yearly(12 * h.deliveriesPerMonth);
+    cratesPerDelivery = Math.max(...out.map((x) => x.total));
+    if (t?.outbound) {
+      const r = priceTransportPlan({
+        plan: out,
+        outbound: t.outbound,
+        ret: null,
+        joint: null,
+        grossG: new Map(),
+        emptyG: new Map(),
+      });
+      if (r.outbound.status === 'OK' && !r.outbound.test && r.outbound.total)
+        routed.OUTBOUND = D(r.outbound.total).div(12);
+    }
+    if (t?.ret) {
+      const back = yearly(12 * h.returnsPerMonth);
+      const r = priceTransportPlan({
+        plan: back,
+        outbound: null,
+        ret: t.ret,
+        joint: null,
+        grossG: new Map(),
+        emptyG: new Map(),
+      });
+      if (r.ret.status === 'OK' && !r.ret.test && r.ret.total)
+        routed.RETURN = D(r.ret.total).div(12);
+    }
+  }
+  const assumption = 'plánovací předpoklad: vratky = výměny, hmotnosti W1 zatím nejsou v kontraktu';
+  if (h.transportJointEstimate) {
+    // One written price for the whole trip: counted once, the directions are not added.
+    lines.push(
+      line(
+        'TRANSPORT_JOINT',
+        'TRANSPORT',
+        'Doprava – jedna cena celé cesty (tam i zpět)',
+        h.transportJointEstimate.source,
+        D(h.transportJointEstimate.value),
+        true,
+      ),
+    );
+  } else {
+    for (const dir of ['OUTBOUND', 'RETURN'] as const) {
+      const e = dir === 'OUTBOUND' ? h.transportOutboundEstimate : h.transportReturnEstimate;
+      const name = dir === 'OUTBOUND' ? 'Doprava tam (expedice)' : 'Svoz zpět (vratky)';
+      const freq = dir === 'OUTBOUND' ? h.deliveriesPerMonth : h.returnsPerMonth;
+      const key = `TRANSPORT_${dir}`;
+      if (routed[dir])
+        lines.push(
+          line(
+            key,
+            'TRANSPORT',
+            name,
+            `${t!.source}; ${freq}× měsíčně; ${assumption}`,
+            routed[dir],
+            true,
+          ),
+        );
+      else if (e)
+        lines.push(
+          line(key, 'TRANSPORT', `${name} – orientační odhad`, e.source, D(e.value), true),
+        );
+      else
+        lines.push(
+          line(
+            key,
+            'TRANSPORT',
+            name,
+            t
+              ? `${t.source} – nelze ocenit (kapacita, hmotnost nebo sazba chybí); lze zadat doložený odhad`
+              : 'Bez trasy pro zemi a provozovnu; lze zadat doložený odhad.',
+            null,
+            false,
+          ),
+        );
+    }
+  }
+  const fixed = v('hotelFixedMonthCzk');
+  lines.push(
+    line(
+      'HOTEL_FIXED',
+      'HOTEL_FIXED',
+      'Fixní náklady hotelu',
+      fixed ? p.hotelFixedMonthCzk.label : `Chybí: ${p.hotelFixedMonthCzk.label}.`,
+      fixed,
+      est('hotelFixedMonthCzk'),
+    ),
+  );
+
+  // Returnable equipment: an investment, allocated monthly over the payback horizon.
+  const bottles = v('setsInCirculation')
+    ? v('setsInCirculation')!.times(h.rooms).times(products.length)
+    : null;
+  const holders = v('holdersPerRoom') ? v('holdersPerRoom')!.times(h.rooms) : null;
+  // Crates in circulation: the crates of one delivery × a documented number of rounds.
+  const crates =
+    cratesPerDelivery === null || !v('crateRoundsInCirculation')
+      ? null
+      : D(cratesPerDelivery).times(v('crateRoundsInCirculation')!);
+  const parts: [string, Dec | null, Dec | null][] = [
+    ['Lahve', bottles, v('bottleCzk')],
+    ['Pumpičky', bottles, v('pumpCzk')],
+    ['Etikety', bottles, v('labelCzk')],
+    ['Držáky', holders, v('holderCzk')],
+    ['Přepravky v oběhu', crates, v('crateCzk')],
+    ['Branding', D(1), v('brandingPerHotelCzk')],
+    ['Instalace', D(h.rooms), v('installationPerRoomCzk')],
+  ];
+  let equipment: Dec | null = ZERO;
+  for (const [, qty, price] of parts)
+    equipment = equipment && qty && price ? equipment.plus(qty.times(price)) : null;
+  const firstFill =
+    bottles && bottleL && loss !== null && products.every((x) => x.czkPerLitre)
+      ? products.reduce(
+          (s, x) =>
+            s.plus(
+              D(v('setsInCirculation')!)
+                .times(h.rooms)
+                .times(bottleL)
+                .div(D(1).minus(loss))
+                .times(x.czkPerLitre!),
+            ),
+          ZERO,
+        )
+      : null;
+  const payback = v('paybackMonths');
+  const amortisation = equipment && payback && !payback.isZero() ? equipment.div(payback) : null;
+  lines.push(
+    line(
+      'EQUIPMENT',
+      'EQUIPMENT',
+      'Vratné vybavení – měsíční rozpočítání investice',
+      amortisation
+        ? `${parts.map(([n, qty, price]) => `${n} ${qty ? q3(qty) : '?'} × ${price ? price.toFixed() : '?'} Kč`).join(' · ')} = ${m2(equipment!)} Kč ÷ ${payback!.toFixed()} měsíců (ekonomická návratnost, ne účetní odpis)`
+        : 'Chybí ceny, množství nebo horizont návratnosti vybavení.',
+      amortisation,
+      est(
+        'bottleCzk',
+        'pumpCzk',
+        'labelCzk',
+        'holderCzk',
+        'crateCzk',
+        'brandingPerHotelCzk',
+        'installationPerRoomCzk',
+        'holdersPerRoom',
+        'setsInCirculation',
+        'paybackMonths',
+      ),
+    ),
+  );
+  const direct = lines.every((l) => l.amount !== null)
+    ? lines.reduce((s, l) => s.plus(l.amount!), ZERO)
+    : null;
+  return {
+    guestNights,
+    usedLitresYear: usedYear,
+    exchanges,
+    purchased,
+    cratesPerDelivery,
+    lines,
+    direct,
+    investment: equipment && firstFill ? equipment.plus(firstFill) : null,
+    amortisation,
+  };
+}
+
+/** Round a price UP to the step (exact). */
+export const roundUpToStep = (price: Dec, step: Dec) =>
+  price.div(step).toDecimalPlaces(0, Prisma.Decimal.ROUND_UP).times(step);
+
+/**
+ * The economics of a price per room and month (offer currency) for the group: everything derived
+ * from that one price. `direct` = Σ hotels; `central` once.
+ */
+export function economicsAt(
+  price: Dec,
+  rooms: number,
+  fx: Dec,
+  direct: Dec,
+  central: Dec,
+  commission: Dec,
+  reserve: Dec,
+): OfferEconomics {
+  const revenue = price.times(rooms);
+  const revenueCzk = revenue.times(fx);
+  const comm = revenueCzk.times(commission);
+  const res = revenueCzk.times(reserve);
+  const contribution = revenueCzk.minus(direct).minus(comm).minus(res);
+  const result = contribution.minus(central);
+  return {
+    pricePerRoomMonth: price.toFixed(2),
+    pricePerRoomDay: m2(price.times(12).div(365)),
+    revenueMonth: m2(revenue),
+    revenueYear: m2(revenue.times(12)),
+    revenueMonthCzk: m2(revenueCzk),
+    commissionMonthCzk: m2(comm),
+    reserveMonthCzk: m2(res),
+    contributionMonthCzk: m2(contribution),
+    contributionPercent: revenueCzk.isZero()
+      ? '0.00'
+      : pct(contribution.div(revenueCzk).times(100)),
+    resultAfterOverheadMonthCzk: m2(result),
+    economicMarginPercent: revenueCzk.isZero() ? '0.00' : pct(result.div(revenueCzk).times(100)),
+    resultYearCzk: m2(result.times(12)),
+  };
+}
+
+export interface GroupResult {
+  hotels: (HotelCalc & {
+    atGroupPrice: { contributionMonthCzk: string; resultMonthCzk: string; loss: boolean } | null;
+  })[];
+  central: OfferCostLine[];
+  roomsTotal: number;
+  direct: Dec | null;
+  centralAmount: Dec | null;
+  recommended: Dec | null;
+  breakEven: Dec | null;
+  economics: OfferEconomics | null;
+  payback: Dec | null;
+  investment: Dec | null;
+  rateSumTooHigh: boolean;
+}
+
+/** The scenario's group totals (direct Σ count × hotel, central once). */
+function groupCosts(input: EconomicsInput, scenario: OfferScenario) {
+  const hotels = input.hotels.map((_, i) => hotelMonth(input, i, scenario));
+  const direct = hotels.every((h) => h.direct)
+    ? hotels.reduce((s, h, i) => s.plus(h.direct!.times(input.hotels[i]!.count)), ZERO)
+    : null;
+  return { hotels, direct };
+}
+
+export function computeGroup(
+  input: EconomicsInput,
+  pricing: { mode: 'TARGET' | 'MANUAL'; manual: Dec | null },
+): GroupResult {
+  const p = input.params;
+  const { hotels, direct } = groupCosts(input, input.scenario);
+  const roomsTotal = input.hotels.reduce((s, h) => s + h.rooms * h.count, 0);
+  const central = p.centralOverheadMonthCzk.value;
+  const centralLines = [
+    line(
+      'CENTRAL',
+      'CENTRAL',
+      'Centrální režie společnosti (jednou za firmu, bez obchodní rezervy)',
+      central ? p.centralOverheadMonthCzk.label : `Chybí: ${p.centralOverheadMonthCzk.label}.`,
+      central,
+      p.centralOverheadMonthCzk.estimated,
+    ),
+  ];
+  const c = p.commissionPercent.value?.div(100) ?? null;
+  const r = p.commercialReservePercent.value?.div(100) ?? null;
+  const m = p.targetMarginPercent.value?.div(100) ?? null;
+  const step = p.priceStep.value;
+  const fx = input.fx;
+  const base =
+    direct && central && c !== null && r !== null && fx ? { direct, central, c, r, fx } : null;
+  let rateSumTooHigh = false;
+  let recommended: Dec | null = null;
+  let breakEven: Dec | null = null;
+  if (base && step && m !== null) {
+    const share = D(1).minus(m).minus(base.c).minus(base.r);
+    if (share.lessThanOrEqualTo(0)) rateSumTooHigh = true;
+    else {
+      const costs = input.method === 'ECONOMIC' ? base.direct.plus(base.central) : base.direct;
+      recommended = roundUpToStep(costs.div(D(roomsTotal).times(share)).div(base.fx), step);
+    }
+  }
+  if (base) {
+    const share = D(1).minus(base.c).minus(base.r);
+    if (share.greaterThan(0))
+      breakEven = base.direct
+        .plus(base.central)
+        .div(D(roomsTotal).times(share))
+        .div(base.fx)
+        .toDecimalPlaces(2, Prisma.Decimal.ROUND_UP);
+  }
+  const price = pricing.mode === 'MANUAL' ? pricing.manual : recommended;
+  const economics =
+    base && price
+      ? economicsAt(price, roomsTotal, base.fx, base.direct, base.central, base.c, base.r)
+      : null;
+  const withGroup = hotels.map((h, i) => {
+    const hotel = input.hotels[i]!;
+    if (!base || !price || !h.direct) return { ...h, atGroupPrice: null };
+    const revenue = price.times(hotel.rooms).times(base.fx);
+    const contribution = revenue.minus(h.direct).minus(revenue.times(base.c.plus(base.r)));
+    const result = contribution.minus(base.central.times(hotel.rooms).div(roomsTotal));
+    return {
+      ...h,
+      atGroupPrice: {
+        contributionMonthCzk: m2(contribution),
+        resultMonthCzk: m2(result),
+        loss: result.isNegative(),
+      },
+    };
+  });
+  const investment = hotels.every((h) => h.investment)
+    ? hotels.reduce((s, h, i) => s.plus(h.investment!.times(input.hotels[i]!.count)), ZERO)
+    : null;
+  const amortisation = hotels.every((h) => h.amortisation)
+    ? hotels.reduce((s, h, i) => s.plus(h.amortisation!.times(input.hotels[i]!.count)), ZERO)
+    : null;
+  const monthlyCash =
+    economics && amortisation ? D(economics.resultAfterOverheadMonthCzk).plus(amortisation) : null;
+  const payback =
+    investment && monthlyCash && monthlyCash.greaterThan(0)
+      ? investment.div(monthlyCash).toDecimalPlaces(1, Prisma.Decimal.ROUND_UP)
+      : null;
+  return {
+    hotels: withGroup,
+    central: centralLines,
+    roomsTotal,
+    direct,
+    centralAmount: central,
+    recommended,
+    breakEven,
+    economics,
+    payback,
+    investment,
+    rateSumTooHigh,
+  };
+}
+
+/** Prices × scenarios: the monthly result and economic margin of each (null while incomplete). */
+export function comparePrices(
+  input: EconomicsInput,
+  prices: readonly Dec[],
+  scenarios: readonly OfferScenario[],
+) {
+  const p = input.params;
+  const out: {
+    pricePerRoomMonth: string;
+    scenario: OfferScenario;
+    resultMonthCzk: string | null;
+    economicMarginPercent: string | null;
+  }[] = [];
+  const rooms = input.hotels.reduce((s, h) => s + h.rooms * h.count, 0);
+  for (const s of scenarios) {
+    const { direct } = groupCosts(input, s);
+    for (const price of prices) {
+      const ok =
+        direct &&
+        p.centralOverheadMonthCzk.value &&
+        p.commissionPercent.value &&
+        p.commercialReservePercent.value &&
+        input.fx;
+      const e = ok
+        ? economicsAt(
+            price,
+            rooms,
+            input.fx!,
+            direct!,
+            p.centralOverheadMonthCzk.value!,
+            p.commissionPercent.value!.div(100),
+            p.commercialReservePercent.value!.div(100),
+          )
+        : null;
+      out.push({
+        pricePerRoomMonth: price.toFixed(2),
+        scenario: s,
+        resultMonthCzk: e?.resultAfterOverheadMonthCzk ?? null,
+        economicMarginPercent: e?.economicMarginPercent ?? null,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * The hotel's stock month by month (from zero): each month delivers whole crates only when the
+ * stock does not cover the month's consumption — the over-stock of a whole crate is carried, never
+ * repeated (25 a month in crates of 24: 48, then 24; stock 23, then 22).
+ */
+export function simulateStock(consumptionPerMonth: Dec, capacity: number, months: number) {
+  let stock = ZERO;
+  const out: { month: number; delivered: Dec; consumed: Dec; stockEnd: Dec }[] = [];
+  for (let m = 1; m <= months; m++) {
+    const short = consumptionPerMonth.minus(stock);
+    const crates = short.greaterThan(0) ? short.div(capacity).ceil() : ZERO;
+    const delivered = crates.times(capacity);
+    stock = stock.plus(delivered).minus(consumptionPerMonth);
+    out.push({ month: m, delivered, consumed: consumptionPerMonth, stockEnd: stock });
+  }
+  return out;
+}

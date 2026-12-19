@@ -1,109 +1,87 @@
-import { randomUUID } from 'node:crypto';
-import { expect, test, type APIResponse } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Finance → Kalkulace nabídky (owner 2026-12-19): a standalone page, no prospect or hotel. A
- * synthetic national route (IS, a run-unique site) in both directions; the page shows the route
- * as the source, lists the missing settings and never a price while anything is missing.
+ * Finance → Kalkulace nabídky (doc 072) through the real UI and API: the anonymized Stockholm
+ * reference (three hotels, Signature, EUR) loaded by the whole-calculation import — incomplete
+ * without capacity, holders and transport, then indicative with labelled test estimates; the
+ * scenario switch recomputes the same inputs; an edited input clears the result. Nothing stored.
  */
 test.use({ storageState: 'e2e/.auth/admin.json', timezoneId: 'Europe/Prague' });
 
-const tag = randomUUID().slice(0, 6).toUpperCase();
-const site = `ZZ-OQW-${tag}`;
-const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
+type Json = Record<string, unknown> & {
+  hotels: Record<string, unknown>[];
+  estimates: Record<string, unknown>;
+};
+const reference = JSON.parse(
+  readFileSync(
+    new URL('../../api/test/fixtures/offer-reference-stockholm.json', import.meta.url),
+    'utf8',
+  ),
+) as Json;
+const T = (value: string, source: string) => ({ value, source, status: 'ESTIMATED' });
+const complete: Json = {
+  ...reference,
+  hotels: reference.hotels.map((h) => ({
+    ...h,
+    transportOutboundEstimate: T('5000', 'syntetický odhad expedice pro test, ne tarif'),
+    transportReturnEstimate: T('3000', 'syntetický odhad svozu pro test, ne tarif'),
+  })),
+  estimates: {
+    ...reference.estimates,
+    crateCapacity: T('24', 'příklad ze zadání: přepravka po 24 lahvích'),
+    crateRoundsInCirculation: T('2', 'předpoklad: přepravky u hotelu a v oběhu'),
+    holdersPerRoom: T('1', 'předpoklad: jeden držák na koupelnu'),
+    brandingPerHotelCzk: T('0', 'nezadáno – vědomá nula pro test'),
+    installationPerRoomCzk: T('0', 'nezadáno – vědomá nula pro test'),
+  },
+};
 
-async function json<T>(res: APIResponse): Promise<T> {
-  expect(res.status(), await res.text()).toBeLessThan(300);
-  return (await res.json()) as T;
+async function load(page: Page, data: Json) {
+  await page.getByText('Pokročilé: parametry simulace a import').click();
+  await page.getByLabel('Import celé kalkulace (JSON)').fill(JSON.stringify(data));
+  await page.getByRole('button', { name: 'Načíst' }).click();
+  await expect(page.getByLabel('Hotel / skupina 1')).toHaveValue(
+    'Referenční hotel A (anonymizováno)',
+  );
+  await expect(page.getByLabel('Pokojů na hotel 3')).toHaveValue('342');
 }
 
-test.beforeAll(async ({ browser }) => {
-  const admin = await browser.newContext({ storageState: 'e2e/.auth/admin.json' });
-  const r = admin.request;
-  for (const direction of ['OUTBOUND', 'RETURN'] as const) {
-    const { code } = await json<{ code: string }>(
-      await r.post('/api/admin/finance/transport-rates', {
-        data: {
-          requestId: randomUUID(),
-          carrier: 'PPL',
-          service: `E2E nabídka ${direction} ${tag}`,
-          siteCode: site,
-          countryCode: 'IS',
-          postalFrom: null,
-          postalTo: null,
-          direction,
-          model: 'PER_CRATE',
-          palletUnit: null,
-          version: {
-            effectiveFrom: today,
-            source: 'QUOTE',
-            cratePrice: '150',
-            cratesPerPallet: null,
-            palletTareKg: null,
-            palletLengthMm: null,
-            palletWidthMm: null,
-            palletHeightMm: null,
-            stackable: null,
-            volumetricKgPerM3: null,
-            minChargeableKg: null,
-            chargeableStepKg: null,
-            bands: [],
-            surcharges: [],
-            reason: 'syntetická sazba (e2e nabídka)',
-          },
-        },
-      }),
-    );
-    await json(
-      await r.post('/api/admin/finance/transport-routes', {
-        data: {
-          requestId: randomUUID(),
-          scope: 'ZONE',
-          direction,
-          siteCode: site,
-          countryCode: 'IS',
-          postalFrom: null,
-          postalTo: null,
-          hotelId: null,
-          version: { effectiveFrom: today, rateCode: code, reason: 'celostátní trasa (e2e)' },
-        },
-      }),
-    );
-  }
-  await admin.close();
-});
-
-test('a standalone offer: route as the source, missing settings, no price', async ({ page }) => {
+test('Stockholm reference: incomplete, then indicative economics; scenarios switch', async ({
+  page,
+}) => {
   await page.goto('/finance');
   await page.getByRole('link', { name: 'Kalkulace nabídky' }).first().click();
   await expect(page).toHaveURL(/\/finance\/offer-quote$/);
-  await expect(page.getByRole('heading', { name: 'Kalkulace nabídky' })).toBeVisible();
 
-  await page.getByLabel('Počet pokojů').fill('120');
-  await page.getByLabel('Země').selectOption('IS');
-  await page.getByLabel('Měna nabídky').selectOption('EUR');
-  await page.getByLabel('Závozů měsíčně (tam i zpět)').fill('2');
-  await page.getByLabel('Provozovna').selectOption(site);
-  await page.getByText('Pokročilé: odhad známých ročních objemů').click();
-  await page.getByLabel('Kód produktu 1').fill('SYN-NEZNAMY');
-  await page.getByLabel('Kusů ročně 1').fill('6000');
-  await page.getByLabel('Zdroj odhadu 1').fill('syntetický odhad');
+  // The reference as given: tariff-independent figures, no economics without the missing inputs.
+  await load(page, reference);
   await page.getByRole('button', { name: 'Spočítat' }).click();
-
   const result = page.getByTestId('offer-result');
-  await expect(result.getByTestId('offer-price-none')).toBeVisible();
-  await expect(result.getByTestId('offer-options')).toContainText(`${site} ✓`);
-  await expect(result.getByTestId('offer-lines')).toContainText('Doprava tam (plné bedny)');
-  const missing = result.getByTestId('offer-missing');
-  await expect(missing).toContainText('Normy služby');
-  await expect(missing).toContainText('Plánovaná provize cenového profilu AYVO');
-  await expect(missing).toContainText('Cílová příspěvková marže');
-  await expect(missing).toContainText('Kurz CZK ↔ EUR');
-  // Consumption and shipped units are two quantities (shipped needs the crate capacity).
-  await expect(result.getByTestId('offer-quantities')).toContainText('spotřeba 500 ks');
-  await expect(result.getByTestId('offer-quantities')).toContainText('odeslané kusy neznámé');
+  await expect(result.getByTestId('offer-trust')).toContainText('Neúplná kalkulace');
+  await expect(result.getByTestId('offer-revenue')).toContainText(/35\s113,50/);
+  await expect(result.getByTestId('offer-revenue')).toContainText(/421\s362,00/);
+  await expect(result.getByTestId('offer-params')).toContainText('Kapacita přepravky');
+  await expect(result.getByTestId('offer-warnings')).toContainText('Historická spotřeba');
 
-  // A changed input never leaves the previous offer on screen as current.
-  await page.getByLabel('Počet pokojů').fill('121');
+  // With labelled test estimates: the complete economics at 28.90 EUR (indicative).
+  await page.reload();
+  await load(page, complete);
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(result.getByTestId('offer-trust')).toContainText('Orientační kalkulace');
+  await expect(result.getByTestId('offer-price')).toContainText(/28,90/);
+  await expect(result.getByTestId('offer-result-month')).toContainText(/380\s339,00/);
+  await expect(result.getByTestId('offer-margin')).toContainText('44,21 %');
+  await expect(result.getByTestId('offer-hotel-results')).toContainText('Obchodní rezerva');
+  await expect(result.getByTestId('offer-comparison')).toContainText('Vysoká');
+  await page.screenshot({ path: 'test-results/offer-quote-stockholm.png', fullPage: true });
+
+  // Switching the scenario recomputes the same inputs (no form re-entry).
+  await page.getByLabel('Vysoká').check();
+  await expect(result.getByTestId('offer-trust')).toContainText('Vysoká');
+  await expect(result.getByTestId('offer-margin')).not.toContainText('44,21 %');
+
+  // A changed input never leaves the previous result on screen as current.
+  await page.getByLabel('Pokojů na hotel 1').fill('460');
   await expect(page.getByTestId('offer-result')).toHaveCount(0);
 });

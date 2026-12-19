@@ -1,0 +1,188 @@
+# 072 — The AYVO economic model (methodology v1)
+
+- **Status:** implemented as P0 in Finance → Kalkulace nabídky (`POST /api/admin/finance/offer-quote/preview`, read only). Settings that would be stored need ADR 0052 rev. 2 to be approved first.
+- **Date:** 2026-12-19.
+- **Owner's brief:** "Sjednocení ekonomického modelu AYVO OS", 2026-12-19.
+- **Code:** `apps/api/src/finance/offer-economics.ts` (the model), `offer-quote.ts` (crates per visit and transport by tariff), `offer-quote.controller.ts` (the origin of each input).
+- **Methodology version:** every result carries `methodology` = `doc 072 v1 · …`. A change of a formula raises the version.
+
+## 1. Business model
+
+AYVO bills a fixed monthly price per available hotel room, without VAT. Actual consumption drives AYVO's costs and margin, not its revenue.
+
+One model serves four uses:
+
+- offers;
+- production planning;
+- hotel evaluation (plan vs. actual, P1);
+- the company result (Výsledek AYVO, ADR 0050).
+
+## 2. Sources of every input
+
+Each value records its origin, status, unit and source:
+
+- **Origin:**
+  - `SYSTEM`: Finance data, such as overhead items, transport routes and rates;
+  - `SIMULATION`: a temporary estimate for this calculation only. It is never stored and never changes a system rate;
+  - `MISSING`.
+- **Status:** `CONFIRMED`, `ESTIMATED`, `MEASURED` or `MISSING`.
+
+Trust of the result:
+
+| State                   | When                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| INCOMPLETE (neúplná)    | any input is missing; no economics and no price are shown                                                                       |
+| INDICATIVE (orientační) | at least one simulation value or estimate is used. A simulation value never makes a result verified, whatever status it claims. |
+| VERIFIED (ověřená)      | every input comes from verified system settings (after ADR 0052 rev. 2)                                                         |
+
+A missing cost is never replaced by 0. An explicit 0 is allowed only as a stated input with its source.
+
+## 3. Consumption
+
+Three sources are never swapped automatically:
+
+- **A. modelled:** from guest nights;
+- **B. historical:** supplied by the customer. It is shown only until its unit, volume and split by SKU are confirmed;
+- **C. measured:** from AYVO OS (P1/P2).
+
+Formulas, per hotel:
+
+```
+guest nights / year      = rooms × operating days × occupancy × guests per occupied room
+used litres / year (p)   = guest nights × norm_p(scenario) [ml] / 1000
+exchanges / month (p)    = used litres / 12 / (bottle volume × (1 − residual))
+filled litres / month    = exchanges × bottle volume
+purchased litres / month = filled litres / (1 − fill loss)
+```
+
+- **Scenarios:** LOW, MID, PLAN and HIGH, from the programme's norms per product.
+- **Stress scenario:** X exchanges per room and month, split by the PLAN norms. It applies instead of the norms.
+- **Norms:** working assumptions, editable and versioned (ADR 0052). They are not measurements.
+
+**Planned filling vs. shipped units.**
+
+- The steady month prices the planned filling, which follows consumption.
+- Whole crates decide only the transport and the hotel's stock. The over-stock of the last crate is carried over to the next period and never repeated every month.
+- Example (unit test): 25 a month in crates of 24, starting from zero. Month 1 delivers 48 (stock 23), month 2 delivers 24 (stock 22). Over a year 312 units are delivered for 300 consumed.
+- The initial stock is a one-off in the investment (first fill), never part of the monthly cost.
+
+## 4. Costs
+
+The cost structure keeps these groups apart:
+
+| Group                 | Basis                                           | Example (Stockholm reference)                                                                                                                        |
+| --------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable per exchange | exchanges                                       | labour 15 Kč (summary rate), washing technology 5 Kč (water, chemicals, energy, **no labour**), damage and losses 2 Kč                               |
+| Cosmetics             | purchased litres × price of the recipe (via FX) | CAHM #10423 used by two positions (soap and shower gel) with ONE price                                                                               |
+| Variable per room     | rooms                                           | other operations 10 Kč, inbound freight from the producer 12.50 Kč                                                                                   |
+| Transport per hotel   | its own plan (deliveries and returns apart)     | route and tariff, or a documented estimate per direction, or one whole-trip price counted once                                                       |
+| Fixed per hotel       | per hotel                                       | 5 000 Kč                                                                                                                                             |
+| Equipment             | investment ÷ payback horizon                    | bottles, pumps and labels × sets in circulation; holders; crates in circulation (crates of one delivery × documented rounds); branding; installation |
+| Central overhead      | **once for the company**                        | 50 000 Kč. It is never multiplied by the number of hotels.                                                                                           |
+| Commercial reserve    | % of revenue                                    | shown apart from the central overhead and from costs actually incurred                                                                               |
+| Commission            | % of the final revenue                          | —                                                                                                                                                    |
+
+**Avoiding double counting:**
+
+- **Labour.** Labour is counted either as the summary rate per exchange, or by activity from system processing rates whose content is stated. Never both.
+- **Washing.** Washing technology excludes labour.
+- **Central overhead.** It comes from one source with priority: the simulation replaces the overhead items of the system and is never added to them. If the 50 000 Kč already includes a reserve, the commercial reserve is 0 %.
+- **Equipment.** Equipment is never bought again at each exchange. Damage is its own per-exchange rate.
+- **First fill and first delivery.** They belong to the investment and cash flow, never to the steady month.
+- **Inbound freight vs. outbound transport.** The two flows (from the producer, to the hotel) are kept apart.
+- **Transport estimates.** A transport price from a route is a planning figure, because W1 weights are not yet in the contract and returns are assumed equal to the exchanges. It is always marked as an estimate.
+
+## 5. Price and margin
+
+Two pricing modes:
+
+- **A. TARGET:** the recommended price;
+- **B. MANUAL:** the economics of a typed price.
+
+Two methods, always labelled in the result:
+
+```
+ECONOMIC (default):  price = (direct + central) / (rooms × (1 − target margin − commission − reserve))
+CONTRIBUTION:        price = direct / (rooms × (1 − target margin − commission − reserve))
+break-even price     = (direct + central) / (rooms × (1 − commission − reserve))
+```
+
+- The price is converted to the offer currency by a dated rate, never 1:1.
+- It is rounded **up** to the price step of the offer currency.
+- A sum of rates of 100 % or more is refused.
+- From the final rounded price the model derives:
+  - revenue;
+  - commission and reserve;
+  - contribution after direct costs;
+  - the result after the central overhead;
+  - the economic margin;
+  - the price per room per day (× 12 / 365);
+  - yearly figures.
+
+**Group of hotels:**
+
+- Each hotel row has its own consumption, costs and logistics. Identical hotels are counted `count` times, never merged into one shipment.
+- The group price comes from the total costs and the total billed rooms, never from an average of hotel prices.
+- At the group price each hotel shows its contribution and its result after the central overhead allocated by rooms. A loss-making hotel is flagged.
+
+**Payback.** Payback = investment ÷ (monthly result + equipment amortisation). It is partial until working capital (payment terms, stock) and the first delivery are added (P1).
+
+## 6. Stockholm reference scenario (regression)
+
+The fixture is `apps/api/test/fixtures/offer-reference-stockholm.json` (anonymized hotels):
+
+- 459, 414 and 342 rooms;
+- Signature, SE, EUR, occupancy 72.2 %, 1.5 guests, 365 days, 36 ml PLAN;
+- 24.50 CZK/EUR, commission 0 %;
+- one delivery and one return a month;
+- a tested price of 28.90 EUR. This is not an approved price list.
+
+The historical 19 000, 16 000 and 6 000 units per year are shown only and never used.
+
+**Control values** (API e2e and UI walk):
+
+| Value                        | Result                                    |
+| ---------------------------- | ----------------------------------------- |
+| Guest nights / year          | 480 283.425                               |
+| Used litres / year           | 17 290.203                                |
+| Equivalent exchanges / month | 4 851.348                                 |
+| Purchased litres / month     | 1 633.617                                 |
+| Revenue                      | 35 113.50 EUR / month, 421 362 EUR / year |
+
+**Without crate capacity, holders per room, branding, installation and transport, the result is INCOMPLETE.** The model does not invent those values.
+
+The complete variant uses labelled test estimates:
+
+- crate of 24;
+- 2 crate rounds;
+- 1 holder per room;
+- branding and installation 0;
+- transport 5 000 + 3 000 Kč per hotel and month (synthetic).
+
+Results of the complete variant (checked against an independent calculation):
+
+- direct costs 160 669.20, 146 226.14 and 123 046.41 Kč per hotel;
+- total direct costs 429 941.75 Kč; with central overhead 479 941.75 Kč;
+- result 380 339.00 Kč a month, margin 44.21 %;
+- break-even price 16.13 EUR;
+- recommended price at a 33 % economic margin and a 0.10 EUR step: 24.10 EUR;
+- investment 1 679 105.01 Kč.
+
+**Difference to the external model** (674 689 Kč of costs, a 21.6 % margin, ≈ 3.85 mil. Kč of investment). The difference comes from inputs the external model has and this variant does not:
+
+- the real transport tariff instead of the synthetic 8 000 Kč per hotel;
+- holders per room (1 here);
+- branding and installation (0 here);
+- possibly further items of the external model.
+
+Every line in the result names its calculation, so the comparison can be made line by line once those inputs are documented.
+
+## 7. Not yet (P1/P2)
+
+- Labour capacity: FTE, time norms, owner vs. employee (cash vs. economic cost).
+- Working capital and cash flow.
+- Yearly simulation with stock.
+- Saved offers (frozen snapshots) and their revisions.
+- Plan vs. actual per hotel.
+- Consolidated AYVO result.
+- Norms updated from measured consumption.
