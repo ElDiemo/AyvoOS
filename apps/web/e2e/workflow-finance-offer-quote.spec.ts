@@ -217,3 +217,128 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await page.getByLabel('Pokojů na hotel 1').fill('460');
   await expect(page.getByTestId('offer-result')).toHaveCount(0);
 });
+
+test('a late answer, quick scenario switches, leaving stress and a bad import never mix states', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const PREVIEW = '**/api/admin/finance/offer-quote/preview';
+  const isPreview = (u: string) => u.includes('/admin/finance/offer-quote/preview');
+  /** Holds the next preview request until `release()` is called; later requests pass. */
+  async function holdNext() {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(
+      PREVIEW,
+      async (route) => {
+        await held;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    return release;
+  }
+
+  await page.goto('/finance/offer-quote');
+  await fillReference(page);
+  await completeWithTestEstimates(page);
+  const result = page.getByTestId('offer-result');
+  const trust = result.getByTestId('offer-trust');
+  const margin = result.getByTestId('offer-margin');
+  const compute = page.getByRole('button', { name: 'Spočítat' });
+
+  // Each scenario computed on its own first: the reference for the checks below.
+  await compute.click();
+  await expect(trust).toContainText('Plán');
+  const expected: Record<string, string> = { PLAN: (await margin.textContent())! };
+  for (const [s, name] of [
+    ['HIGH', 'Vysoká'],
+    ['LOW', 'Nízká'],
+    ['PLAN', 'Plán'],
+  ] as const) {
+    await page.getByLabel(name, { exact: true }).check();
+    await expect(trust).toContainText(name);
+    expected[s] = (await margin.textContent())!;
+  }
+  expect(expected.HIGH).not.toBe(expected.PLAN);
+  expect(expected.LOW).not.toBe(expected.PLAN);
+
+  // A held answer arriving after the rooms changed is dropped: no result, no loading left over.
+  let release = await holdNext();
+  await compute.click();
+  await expect(page.getByRole('button', { name: 'Počítám…' })).toBeVisible();
+  await page.getByLabel('Pokojů na hotel 1').fill('460');
+  await expect(result).toHaveCount(0);
+  let late = page.waitForResponse((r) => isPreview(r.url()));
+  release();
+  await late;
+  await page.waitForTimeout(500);
+  await expect(result).toHaveCount(0);
+  await expect(compute).toBeEnabled();
+  await page.getByLabel('Pokojů na hotel 1').fill(String(ref.hotels[0]!.rooms));
+  await compute.click();
+  await expect(margin).toHaveText(expected.PLAN!);
+
+  // Two scenarios quickly one after another: the first (held) answer never wins.
+  release = await holdNext();
+  await page.getByLabel('Vysoká', { exact: true }).check();
+  await page.getByLabel('Nízká', { exact: true }).check();
+  await expect(trust).toContainText('Nízká');
+  await expect(margin).toHaveText(expected.LOW!);
+  late = page.waitForResponse((r) => isPreview(r.url()));
+  release();
+  await late;
+  await page.waitForTimeout(500);
+  await expect(trust).toContainText('Nízká');
+  await expect(margin).toHaveText(expected.LOW!);
+
+  // From a computed stress back to a normal scenario: the very first request is that scenario.
+  await page.getByLabel('Zátěžový scénář (výměny na pokoj)').check();
+  await page.getByLabel('Výměn na pokoj měsíčně').fill('20');
+  await compute.click();
+  await expect(trust).toContainText('Zátěžový scénář');
+  const first = page.waitForRequest((r) => isPreview(r.url()) && r.method() === 'POST');
+  await page.getByLabel('Vysoká', { exact: true }).check();
+  const sent = (await first).postDataJSON() as {
+    scenario: string;
+    stress: boolean;
+    estimates: { stressExchangesPerRoomMonth: unknown };
+  };
+  expect(sent.scenario).toBe('HIGH');
+  expect(sent.stress).toBe(false);
+  expect(sent.estimates.stressExchangesPerRoomMonth).toBeNull();
+  await expect(page.getByLabel('Výměn na pokoj měsíčně')).toHaveCount(0);
+  await expect(trust).toContainText('Vysoká');
+  await expect(trust).not.toContainText('Zátěžový');
+  await expect(margin).toHaveText(expected.HIGH!);
+
+  // An invalid import is refused as a whole: the form and its result stay as they were.
+  await page.getByLabel('Import celé kalkulace (JSON)').fill(
+    JSON.stringify({
+      currency: 'EUR',
+      pricing: { mode: 'MANUAL', manualPricePerRoomMonth: '20.00' },
+      hotels: [
+        {
+          name: 'Importovaný hotel',
+          countryCode: 'CZ',
+          count: 1,
+          rooms: 10,
+          occupancyPercent: '101',
+          guestsPerOccupiedRoom: '1',
+          operatingDays: 365,
+          deliveriesPerMonth: 1,
+          returnsPerMonth: 1,
+        },
+      ],
+      estimates: {},
+    }),
+  );
+  await page.getByRole('button', { name: 'Načíst' }).click();
+  await expect(page.getByTestId('offer-form').getByRole('alert')).toContainText(
+    'JSON nelze načíst.',
+  );
+  await expect(page.getByLabel('Hotel / skupina 1')).toHaveValue(ref.hotels[0]!.name);
+  await expect(page.getByLabel(`Hotel / skupina ${ref.hotels.length}`)).toBeVisible();
+  await expect(trust).toContainText('Vysoká');
+  await expect(margin).toHaveText(expected.HIGH!);
+});

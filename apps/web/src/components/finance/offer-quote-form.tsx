@@ -157,6 +157,16 @@ const toEstimate = (e: Estimate) =>
     : null;
 
 /**
+ * The form's request generation: every request, edit, scenario switch and import takes the next
+ * one, and only an answer of the latest one may touch the screen. Used only in event handlers and
+ * after awaits, never during render (a holder, not a ref, so the row handlers stay lint-clean).
+ */
+function requestGeneration() {
+  let n = 0;
+  return { next: () => ++n, is: (g: number) => g === n };
+}
+
+/**
  * Finance → Kalkulace nabídky (doc 072). The basic screen: hotels (country, site, postal code,
  * rooms, occupancy …), currency, scenario, own price or target margin. "Pokročilé": the programme
  * (recipes with ONE price each, positions with norms), editable simulation estimates with their
@@ -194,10 +204,18 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
   const [result, setResult] = useState<OfferQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Every request, edit, scenario switch and import takes a new generation; an answer (or error)
+  // of an older generation is dropped, so it never overwrites newer inputs, result or loading.
+  const [generation] = useState(requestGeneration);
+  function invalidate() {
+    generation.next();
+    setResult(null);
+    setBusy(false);
+  }
 
   function edit<T>(set: (v: T) => void, v: T) {
     set(v);
-    setResult(null);
+    invalidate();
   }
   const setHotel = (i: number, patch: Partial<HotelRow>) =>
     edit(
@@ -205,7 +223,8 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
       hotels.map((x, j) => (j === i ? { ...x, ...patch } : x)),
     );
 
-  function body(s: Scenario): OfferQuoteInput {
+  /** The request from the current fields, with the scenario and stress the caller intends. */
+  function body({ scenario: s, stress }: { scenario: Scenario; stress: boolean }): OfferQuoteInput {
     const est: Record<string, unknown> = {};
     for (const k of ESTIMATE_KEYS) est[k] = toEstimate(estimates[k]!);
     est.targetMarginPercent = mode === 'TARGET' ? toEstimate(margin) : null;
@@ -293,102 +312,114 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
     };
   }
 
-  async function compute(s: Scenario = scenario) {
+  async function compute(intended: { scenario: Scenario; stress: boolean } = { scenario, stress }) {
+    const gen = generation.next();
     setError(null);
-    const b = body(s);
+    const b = body(intended);
     // The same contract as the API, before anything is computed.
     const check = offerQuoteRequestSchema.safeParse(b);
     if (!check.success) {
       setResult(null);
+      setBusy(false);
       setError(
         `${t.invalid} ${[...new Set(check.error.issues.map((i) => i.message))].slice(0, 4).join(' ')}`,
       );
       return;
     }
+    setResult(null);
     setBusy(true);
     try {
-      setResult(await apiSend('POST', 'admin/finance/offer-quote/preview', offerQuoteSchema, b));
+      const q = await apiSend('POST', 'admin/finance/offer-quote/preview', offerQuoteSchema, b);
+      if (generation.is(gen)) setResult(q);
     } catch (err) {
-      setResult(null);
-      setError(err instanceof ClientApiError && err.status === 400 ? t.invalid : t.failed);
+      if (generation.is(gen))
+        setError(err instanceof ClientApiError && err.status === 400 ? t.invalid : t.failed);
     } finally {
-      setBusy(false);
+      if (generation.is(gen)) setBusy(false);
     }
   }
 
   function load() {
+    // The whole import is checked by the API contract before any field changes; an invalid one
+    // leaves the form and its result exactly as they were.
+    let x: OfferQuoteInput;
     try {
-      const x = JSON.parse(importText) as OfferQuoteInput;
-      const e = (v: unknown): Estimate =>
-        v && typeof v === 'object' ? { ...(v as Estimate) } : emptyEstimate();
-      setHotels(
-        x.hotels.map((h) => ({
-          name: h.name,
-          countryCode: h.countryCode,
-          city: h.city ?? '',
-          postalCode: h.postalCode ?? '',
-          siteCode: h.siteCode ?? '',
-          count: String(h.count),
-          rooms: String(h.rooms),
-          occupancyPercent: h.occupancyPercent,
-          guestsPerOccupiedRoom: h.guestsPerOccupiedRoom,
-          operatingDays: String(h.operatingDays),
-          deliveriesPerMonth: String(h.deliveriesPerMonth),
-          returnsPerMonth: String(h.returnsPerMonth),
-          historicalUnitsPerYear:
-            h.historicalUnitsPerYear == null ? '' : String(h.historicalUnitsPerYear),
-          out: e(h.transportOutboundEstimate),
-          ret: e(h.transportReturnEstimate),
-          joint: e(h.transportJointEstimate),
-        })),
-      );
-      setCurrency(x.currency);
-      setScenario(x.scenario ?? 'PLAN');
-      setStress(x.stress ?? false);
-      setStressValue(x.estimates?.stressExchangesPerRoomMonth?.value ?? '');
-      setMode(x.pricing.mode);
-      setMethod(x.pricing.method ?? 'ECONOMIC');
-      setManual(x.pricing.manualPricePerRoomMonth ?? '');
-      setMargin(e(x.estimates?.targetMarginPercent));
-      setCompare((x.pricing.comparePrices ?? []).join(' '));
-      const prog = x.estimates?.program;
-      setProgramCode(prog?.code ?? '');
-      setProgramLabel(prog?.label ?? '');
-      setRecipes(
-        prog?.recipes.map((r) => ({
-          ref: r.ref,
-          label: r.label,
-          catalogProductCode: r.catalogProductCode ?? '',
-          amount: r.price?.amount ?? '',
-          currency: r.price?.currency ?? 'EUR',
-          perLitres: r.price?.perLitres ?? '',
-          source: r.price?.source ?? '',
-          status: r.price?.status ?? 'ESTIMATED',
-        })) ?? [emptyRecipe()],
-      );
-      setPositions(
-        prog?.products.map((p) => ({
-          key: p.key,
-          label: p.label,
-          recipeRef: p.recipeRef,
-          ...p.normsMl,
-          source: p.normsSource,
-          status: p.normsStatus,
-        })) ?? [emptyPosition()],
-      );
-      setEstimates(
-        Object.fromEntries(
-          ESTIMATE_KEYS.map((k) => [
-            k,
-            e((x.estimates as Record<string, unknown> | undefined)?.[k]),
-          ]),
-        ),
-      );
-      setResult(null);
-      setError(null);
+      const parsed = offerQuoteRequestSchema.safeParse(JSON.parse(importText));
+      if (!parsed.success) {
+        setError(
+          `${t.importInvalid} ${[...new Set(parsed.error.issues.map((i) => i.message))].slice(0, 4).join(' ')}`,
+        );
+        return;
+      }
+      x = parsed.data;
     } catch {
       setError(t.importInvalid);
+      return;
     }
+    const e = (v: unknown): Estimate =>
+      v && typeof v === 'object' ? { ...(v as Estimate) } : emptyEstimate();
+    setHotels(
+      x.hotels.map((h) => ({
+        name: h.name,
+        countryCode: h.countryCode,
+        city: h.city ?? '',
+        postalCode: h.postalCode ?? '',
+        siteCode: h.siteCode ?? '',
+        count: String(h.count),
+        rooms: String(h.rooms),
+        occupancyPercent: h.occupancyPercent,
+        guestsPerOccupiedRoom: h.guestsPerOccupiedRoom,
+        operatingDays: String(h.operatingDays),
+        deliveriesPerMonth: String(h.deliveriesPerMonth),
+        returnsPerMonth: String(h.returnsPerMonth),
+        historicalUnitsPerYear:
+          h.historicalUnitsPerYear == null ? '' : String(h.historicalUnitsPerYear),
+        out: e(h.transportOutboundEstimate),
+        ret: e(h.transportReturnEstimate),
+        joint: e(h.transportJointEstimate),
+      })),
+    );
+    setCurrency(x.currency);
+    setScenario(x.scenario ?? 'PLAN');
+    setStress(x.stress ?? false);
+    setStressValue(x.estimates?.stressExchangesPerRoomMonth?.value ?? '');
+    setMode(x.pricing.mode);
+    setMethod(x.pricing.method ?? 'ECONOMIC');
+    setManual(x.pricing.manualPricePerRoomMonth ?? '');
+    setMargin(e(x.estimates?.targetMarginPercent));
+    setCompare((x.pricing.comparePrices ?? []).join(' '));
+    const prog = x.estimates?.program;
+    setProgramCode(prog?.code ?? '');
+    setProgramLabel(prog?.label ?? '');
+    setRecipes(
+      prog?.recipes.map((r) => ({
+        ref: r.ref,
+        label: r.label,
+        catalogProductCode: r.catalogProductCode ?? '',
+        amount: r.price?.amount ?? '',
+        currency: r.price?.currency ?? 'EUR',
+        perLitres: r.price?.perLitres ?? '',
+        source: r.price?.source ?? '',
+        status: r.price?.status ?? 'ESTIMATED',
+      })) ?? [emptyRecipe()],
+    );
+    setPositions(
+      prog?.products.map((p) => ({
+        key: p.key,
+        label: p.label,
+        recipeRef: p.recipeRef,
+        ...p.normsMl,
+        source: p.normsSource,
+        status: p.normsStatus,
+      })) ?? [emptyPosition()],
+    );
+    setEstimates(
+      Object.fromEntries(
+        ESTIMATE_KEYS.map((k) => [k, e((x.estimates as Record<string, unknown> | undefined)?.[k])]),
+      ),
+    );
+    invalidate();
+    setError(null);
   }
 
   const statusSelect = (value: State, onChange: (s: State) => void, aria: string) => (
@@ -598,9 +629,13 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
                   name="scenario"
                   checked={scenario === s && !stress}
                   onChange={() => {
+                    // Recompute only what was already computed (or is being computed), with the
+                    // whole intended state — never the stress flag of the previous render.
+                    const recompute = result !== null || busy;
                     setScenario(s);
                     setStress(false);
-                    if (result) void compute(s);
+                    invalidate();
+                    if (recompute) void compute({ scenario: s, stress: false });
                   }}
                 />
                 {t.scenarios[s]}
