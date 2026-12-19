@@ -160,13 +160,20 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky (standalone)', () 
     const q = await quote({
       volumeEstimates: [{ productCode: 'SYN-NEZNAMY', unitsPerYear: 6000, note: 'syntetický' }],
     });
-    expect(q.volumes).toEqual([
+    // Consumption and shipped units are two quantities; shipped needs the crate capacity.
+    expect(q.quantities).toEqual([
       {
         productCode: 'SYN-NEZNAMY',
-        unitsPerMonth: '500',
+        consumedPerMonth: '500',
+        cratesPerMonth: null,
+        shippedPerMonth: null,
         source: 'Roční odhad 6000 ks ÷ 12 (syntetický)',
       },
     ]);
+    expect(q.visits).toEqual([]);
+    expect(q.directCostMonthCzk).toBeNull();
+    expect(q.lines.find((l) => l.key === 'WASHING:SYN-NEZNAMY')!.amount).toBeNull();
+    expect(keys(q)).toContain('RETURN_PROFILE');
     expect(q.lines.find((l) => l.key === 'FILL:SYN-NEZNAMY')).toMatchObject({
       amount: null,
       status: 'MISSING',
@@ -192,6 +199,11 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky (standalone)', () 
     await bad({ visitsPerMonth: 0 });
     await bad({ currency: 'USD' });
     await bad({ pricePerRoomMonth: '100' }); // no price per room is typed
+    // Settings can never come with a request (no commission, margin or rate is accepted).
+    await bad({ commissionPercent: '10' });
+    await bad({ targetMarginPercent: '30' });
+    await bad({ fx: { currency: 'EUR', czkPerUnit: '25' } });
+    await bad({ directCostMonth: '1000' });
     await bad({
       volumeEstimates: [
         { productCode: 'X', unitsPerYear: 1, note: 'a' },

@@ -84,6 +84,10 @@ test('a standalone offer: route as the source, missing settings, no price', asyn
   await page.getByLabel('Měna nabídky').selectOption('EUR');
   await page.getByLabel('Závozů měsíčně (tam i zpět)').fill('2');
   await page.getByLabel('Provozovna').selectOption(site);
+  await page.getByText('Pokročilé: odhad známých ročních objemů').click();
+  await page.getByLabel('Kód produktu 1').fill('SYN-NEZNAMY');
+  await page.getByLabel('Kusů ročně 1').fill('6000');
+  await page.getByLabel('Zdroj odhadu 1').fill('syntetický odhad');
   await page.getByRole('button', { name: 'Spočítat' }).click();
 
   const result = page.getByTestId('offer-result');
@@ -92,7 +96,14 @@ test('a standalone offer: route as the source, missing settings, no price', asyn
   await expect(result.getByTestId('offer-lines')).toContainText('Doprava tam (plné bedny)');
   const missing = result.getByTestId('offer-missing');
   await expect(missing).toContainText('Normy služby');
-  await expect(missing).toContainText('Sazba provize pro nabídky');
+  await expect(missing).toContainText('Plánovaná provize cenového profilu AYVO');
   await expect(missing).toContainText('Cílová příspěvková marže');
   await expect(missing).toContainText('Kurz CZK ↔ EUR');
+  // Consumption and shipped units are two quantities (shipped needs the crate capacity).
+  await expect(result.getByTestId('offer-quantities')).toContainText('spotřeba 500 ks');
+  await expect(result.getByTestId('offer-quantities')).toContainText('odeslané kusy neznámé');
+
+  // A changed input never leaves the previous offer on screen as current.
+  await page.getByLabel('Počet pokojů').fill('121');
+  await expect(page.getByTestId('offer-result')).toHaveCount(0);
 });

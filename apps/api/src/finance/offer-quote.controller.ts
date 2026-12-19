@@ -2,7 +2,6 @@ import { Body, Controller, HttpCode, Injectable, Post } from '@nestjs/common';
 import {
   offerQuoteRequestSchema,
   type OfferQuote,
-  type OfferQuoteLine,
   type OfferQuoteMissing,
   type OfferQuoteRequest,
   type OfferQuoteTransportOption,
@@ -10,24 +9,24 @@ import {
 import { ADMIN_PREFIX } from '../common/routes.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { RequirePermission } from '../identity/access.decorators.js';
-import { Prisma } from '../generated/finance-prisma/client.js';
 import { effectiveAt } from './billing-settings.service.js';
 import { CoreClient } from './core-client.js';
 import { pragueDay, rateOn } from './cost-rates.service.js';
 import { Caller, type FinanceCaller } from './finance-access.guard.js';
 import { FinancePrismaService } from './finance-prisma.service.js';
-import { litresPerUnit, monthlyUnits } from './offer-quote.js';
-import { rateInclude } from './transport-rates.service.js';
+import {
+  computeOffer,
+  litresPerUnit,
+  monthlyUnits,
+  type OfferProduct,
+  type PricedRate,
+  type Sourced,
+} from './offer-quote.js';
+import { rateInclude, toVersion } from './transport-rates.service.js';
 
-const money = (d: Prisma.Decimal) => d.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP).toFixed(2);
 const dayDate = (d: string) => new Date(`${d}T00:00:00.000Z`);
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const ROUTES = '/finance/settings/transport-routes';
-/** Processing steps counted per delivered unit in this first cut (open question: the norm decides). */
-const PER_UNIT_STEPS = [
-  { step: 'FILLING', label: 'Plnění' },
-  { step: 'WASHING', label: 'Mytí' },
-] as const;
 
 /**
  * Finance → Kalkulace nabídky (owner 2026-12-19), first server pass: reads Finance's routes,
@@ -59,7 +58,6 @@ export class OfferQuoteService {
       req.volumeEstimates.length > 0 ? this.core.costSubjects(caller.sessionToken) : null,
     ]);
     const missing: OfferQuoteMissing[] = [];
-    const lines: OfferQuoteLine[] = [];
 
     // Transport options: per serving site, the national route of each direction in force today.
     const rateByCode = new Map(rates.map((r) => [r.code, r]));
@@ -129,61 +127,37 @@ export class OfferQuoteService {
         'Normy služby (spotřeba na pokoj a měsíc po SKU) zatím nejsou evidované; výpočet použije jen zadané roční odhady.',
       settingsHref: null,
     });
-    const volumes = req.volumeEstimates.map((e) => ({
-      productCode: e.productCode,
-      unitsPerMonth: monthlyUnits(e.unitsPerYear).toDecimalPlaces(4).toFixed(),
-      source: `Roční odhad ${e.unitsPerYear} ks ÷ 12 (${e.note})`,
-    }));
-
-    // Unit costs per product: the fill by litre and the per-unit processing steps (cost rates).
     const rateOf = (kind: string, key: string) =>
       rateOn(
         costRates.filter((r) => r.kind === kind && r.subjectKey === key),
         today,
         asOf,
       );
-    for (const e of req.volumeEstimates) {
-      const units = monthlyUnits(e.unitsPerYear);
+    const sourced = (r: ReturnType<typeof rateOf>, unit: string): Sourced | null =>
+      r
+        ? {
+            amount: r.amount.toFixed(),
+            source: `${r.amount.toFixed()} ${unit} (sazba od ${day(r.effectiveFrom)}, rev. ${r.revision})`,
+          }
+        : null;
+    const products: OfferProduct[] = req.volumeEstimates.map((e) => {
       const product = subjects?.products.find((p) => p.code === e.productCode) ?? null;
-      const litres = product ? litresPerUnit(product.nominalQuantity, product.nominalUnit) : null;
-      const fill = rateOf('FILL_LITRE', e.productCode);
-      lines.push(
-        litres && fill
-          ? {
-              key: `FILL:${e.productCode}`,
-              group: 'UNIT_COST',
-              label: `Náplň – ${product!.name}`,
-              source: `${units.toDecimalPlaces(2).toFixed()} ks × ${litres.toFixed()} l × sazba ${fill.amount.toFixed()} Kč/l (od ${day(fill.effectiveFrom)}, rev. ${fill.revision})`,
-              amount: money(units.times(litres).times(fill.amount)),
-              status: 'OK',
-            }
-          : {
-              key: `FILL:${e.productCode}`,
-              group: 'UNIT_COST',
-              label: `Náplň – ${product?.name ?? e.productCode}`,
-              source: !product
-                ? 'Produkt není v katalogu.'
-                : !litres
-                  ? `Jmenovité množství v ${product.nominalUnit} nelze převést na litry.`
-                  : 'Chybí sazba náplně za litr.',
-              amount: null,
-              status: product && litres ? 'MISSING_RATE' : 'MISSING',
-            },
-      );
-      for (const s of PER_UNIT_STEPS) {
-        const r = rateOf('PROCESSING_PIECE', s.step);
-        lines.push({
-          key: `${s.step}:${e.productCode}`,
-          group: 'UNIT_COST',
-          label: `${s.label} – ${product?.name ?? e.productCode}`,
-          source: r
-            ? `${units.toDecimalPlaces(2).toFixed()} ks × ${r.amount.toFixed()} Kč/ks (od ${day(r.effectiveFrom)}, rev. ${r.revision})`
-            : `Chybí sazba zpracování „${s.label}“.`,
-          amount: r ? money(units.times(r.amount)) : null,
-          status: r ? 'OK' : 'MISSING_RATE',
-        });
-      }
-    }
+      return {
+        productCode: e.productCode,
+        name: product?.name ?? e.productCode,
+        catalogMissing: !product,
+        consumedPerMonth: monthlyUnits(e.unitsPerYear),
+        consumptionSource: `Roční odhad ${e.unitsPerYear} ks ÷ 12 (${e.note})`,
+        // Not in the Finance contract yet (ADR 0052): capacity, BOM, return profile, W1 weights.
+        capacity: null,
+        litresPerUnit: product ? litresPerUnit(product.nominalQuantity, product.nominalUnit) : null,
+        fillRate: sourced(rateOf('FILL_LITRE', e.productCode), 'Kč/l'),
+        componentsPerUnit: null,
+        returnedPerMonth: null,
+        grossCrateG: null,
+        emptyCrateG: null,
+      };
+    });
     missing.push(
       {
         key: 'COMPONENT_BOM',
@@ -194,61 +168,79 @@ export class OfferQuoteService {
       {
         key: 'CRATE_CAPACITY',
         detail:
-          'Kapacita bedny podle receptury není ve Financích dostupná: plán závozů a doprava zatím nelze spočítat.',
+          'Kapacita bedny podle receptury není ve Financích dostupná: odeslané kusy, plán závozů a doprava zatím nelze spočítat.',
         settingsHref: null,
       },
       {
         key: 'EMPTY_CRATE_WEIGHT',
-        detail: 'Prázdná hmotnost bedny pro svoz zpět není ve Financích dostupná.',
+        detail:
+          'Hmotnost plné a prázdné bedny (W1) pro jednotlivé palety není ve Financích dostupná.',
         settingsHref: null,
       },
-    );
-
-    // Transport: the chosen site's national routes are shown as the source; the plan needs the
-    // crate capacity first (never a crate count typed as a total).
-    const option = options.find((o) => o.siteCode === siteCode) ?? null;
-    for (const direction of ['OUTBOUND', 'RETURN'] as const) {
-      const d = option?.directions.find((x) => x.direction === direction) ?? null;
-      lines.push({
-        key: `TRANSPORT:${direction}`,
-        group: 'TRANSPORT',
-        label: direction === 'OUTBOUND' ? 'Doprava tam (plné bedny)' : 'Svoz zpět (prázdné bedny)',
-        source:
-          d?.status === 'OK'
-            ? `Trasa ${d.routeCode} → sazba ${d.rateCode} (${d.carrier} ${d.service}, ${d.model}${d.test ? ', TEST' : ''}); ${req.visitsPerMonth} závozů měsíčně – čeká na kapacitu bedny`
-            : 'Bez celostátní trasy pro tuto provozovnu a směr.',
-        amount: null,
-        status: 'MISSING',
-      });
-    }
-
-    // Commission and target margin for offers: no documented setting exists yet.
-    missing.push(
+      {
+        key: 'RETURN_PROFILE',
+        detail:
+          'Schválený profil vratek (kolik kusů se vrací k mytí) neexistuje: mytí nelze ocenit.',
+        settingsHref: null,
+      },
+      // Commission and target margin for offers: no approved AYVO price profile exists yet.
       {
         key: 'COMMISSION_RATE',
-        detail: 'Sazba provize pro nabídky není ve Financích nastavená.',
+        detail: 'Plánovaná provize cenového profilu AYVO pro nabídky není nastavená.',
         settingsHref: null,
       },
       {
         key: 'TARGET_MARGIN',
-        detail: 'Cílová příspěvková marže není ve Financích nastavená.',
+        detail: 'Cílová příspěvková marže cenového profilu AYVO není nastavená.',
         settingsHref: null,
       },
     );
-    lines.push({
-      key: 'COMMISSION',
-      group: 'COMMISSION',
-      label: 'Provize',
-      source: 'Chybí nastavení sazby provize.',
-      amount: null,
-      status: 'MISSING',
-    });
     if (req.currency !== 'CZK')
       missing.push({
         key: 'FX_RATE',
         detail: `Kurz CZK ↔ ${req.currency} s datem platnosti není ve Financích nastavený (nikdy 1:1).`,
         settingsHref: null,
       });
+
+    // Transport by the chosen site's national routes (rates as known now).
+    const option = options.find((o) => o.siteCode === siteCode) ?? null;
+    const priced = (direction: 'OUTBOUND' | 'RETURN'): PricedRate | null => {
+      const d = option?.directions.find((x) => x.direction === direction);
+      const row = d?.rateCode ? rateByCode.get(d.rateCode) : undefined;
+      if (!row) return null;
+      const v = effectiveAt(row.versions, dayDate(today), asOf);
+      return {
+        rate: {
+          code: row.code,
+          direction: row.direction as 'OUTBOUND' | 'RETURN',
+          model: row.model as 'PER_CRATE' | 'PALLET_BAND',
+          palletUnit: row.palletUnit as 'PER_PALLET' | 'PER_SHIPMENT' | null,
+        },
+        version: v ? toVersion(v) : null,
+      };
+    };
+    const routeSource = (direction: 'OUTBOUND' | 'RETURN') => {
+      const d = option?.directions.find((x) => x.direction === direction);
+      return d?.status === 'OK'
+        ? `Trasa ${d.routeCode} → sazba ${d.rateCode} (${d.carrier} ${d.service}, ${d.model}${d.test ? ', TEST' : ''})`
+        : 'Bez celostátní trasy pro tuto provozovnu a směr';
+    };
+    const r = computeOffer({
+      rooms: req.rooms,
+      visits: req.visitsPerMonth,
+      currency: req.currency,
+      fx: null,
+      products,
+      fillingRate: sourced(rateOf('PROCESSING_PIECE', 'FILLING'), 'Kč/ks plnění'),
+      washingRate: sourced(rateOf('PROCESSING_PIECE', 'WASHING'), 'Kč/ks mytí'),
+      outbound: priced('OUTBOUND'),
+      ret: priced('RETURN'),
+      joint: null,
+      routeSource: { OUTBOUND: routeSource('OUTBOUND'), RETURN: routeSource('RETURN') },
+      // No approved AYVO price profile yet (ADR 0052): never taken from the request.
+      commission: null,
+      targetMargin: null,
+    });
 
     const unique = missing.filter(
       (m, i) => missing.findIndex((x) => x.key === m.key && x.detail === m.detail) === i,
@@ -260,12 +252,22 @@ export class OfferQuoteService {
       visitsPerMonth: req.visitsPerMonth,
       siteCode,
       options,
-      volumes,
-      lines,
+      quantities: r.quantities,
+      visits: r.visits,
+      lines: r.lines,
+      directCostMonthCzk: r.directCostMonthCzk,
       missing: unique,
-      // Commission, margin and the plan are missing: never a partial price.
-      price: null,
-      complete: false,
+      price: r.price
+        ? {
+            perRoomMonth: r.price.perRoomMonth,
+            revenueMonth: r.price.revenueMonth,
+            revenueMonthCzk: r.price.revenueMonthCzk,
+            commissionMonthCzk: r.price.commissionMonthCzk,
+            contributionMonthCzk: r.price.contributionMonthCzk,
+            achievedMarginPercent: r.price.achievedMarginPercent,
+          }
+        : null,
+      complete: r.complete,
     };
   }
 }

@@ -39,6 +39,11 @@ export function OfferQuoteForm({ countries, sites }: { countries: string[]; site
   const [result, setResult] = useState<OfferQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Any change of an input: the previous offer no longer answers these inputs — it is cleared. */
+  function edit<T>(set: (v: T) => void, v: T) {
+    set(v);
+    setResult(null);
+  }
 
   async function compute(e: React.FormEvent) {
     e.preventDefault();
@@ -95,7 +100,7 @@ export function OfferQuoteForm({ countries, sites }: { countries: string[]; site
                 className={field}
                 inputMode="numeric"
                 value={rooms}
-                onChange={(e) => setRooms(e.target.value)}
+                onChange={(e) => edit(setRooms, e.target.value)}
                 required
               />
             </label>
@@ -110,7 +115,7 @@ export function OfferQuoteForm({ countries, sites }: { countries: string[]; site
               <select
                 className={field}
                 value={country}
-                onChange={(e) => setCountry(e.target.value)}
+                onChange={(e) => edit(setCountry, e.target.value)}
               >
                 {countries.map((c) => (
                   <option key={c}>{c}</option>
@@ -122,7 +127,7 @@ export function OfferQuoteForm({ countries, sites }: { countries: string[]; site
               <select
                 className={field}
                 value={currency}
-                onChange={(e) => setCurrency(e.target.value as typeof currency)}
+                onChange={(e) => edit(setCurrency, e.target.value as typeof currency)}
               >
                 {OFFER_QUOTE_CURRENCIES.map((c) => (
                   <option key={c}>{c}</option>
@@ -135,13 +140,17 @@ export function OfferQuoteForm({ countries, sites }: { countries: string[]; site
                 className={field}
                 inputMode="numeric"
                 value={visits}
-                onChange={(e) => setVisits(e.target.value)}
+                onChange={(e) => edit(setVisits, e.target.value)}
                 required
               />
             </label>
             <label className={label}>
               {t.site}
-              <select className={field} value={site} onChange={(e) => setSite(e.target.value)}>
+              <select
+                className={field}
+                value={site}
+                onChange={(e) => edit(setSite, e.target.value)}
+              >
                 <option value="">{t.siteAuto}</option>
                 {sites.map((s) => (
                   <option key={s}>{s}</option>
@@ -164,7 +173,10 @@ export function OfferQuoteForm({ countries, sites }: { countries: string[]; site
                     }
                     value={r[k]}
                     onChange={(e) =>
-                      setRows(rows.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))
+                      edit(
+                        setRows,
+                        rows.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)),
+                      )
                     }
                   />
                 ))}
@@ -194,10 +206,21 @@ function QuoteResult({ q }: { q: OfferQuote }) {
       <Card>
         <h2 className="mb-2 text-sm font-semibold">{t.price.title}</h2>
         {q.price ? (
-          <p className="text-lg" data-testid="offer-price">
-            {financeAmount(q.price.perRoomMonth, q.currency)} {t.price.perRoom} ·{' '}
-            {financeAmount(q.price.revenueMonth, q.currency)} {t.price.hotel}
-          </p>
+          <div data-testid="offer-price">
+            <p className="text-lg">
+              {financeAmount(q.price.perRoomMonth, q.currency)} {t.price.perRoom} ·{' '}
+              {financeAmount(q.price.revenueMonth, q.currency)} {t.price.hotel}
+            </p>
+            <p className="text-xs text-stone-600">
+              {t.price.breakdown(
+                financeAmount(q.directCostMonthCzk!, 'CZK'),
+                financeAmount(q.price.commissionMonthCzk, 'CZK'),
+                financeAmount(q.price.contributionMonthCzk, 'CZK'),
+                q.price.achievedMarginPercent.replace('.', ','),
+                financeAmount(q.price.revenueMonthCzk, 'CZK'),
+              )}
+            </p>
+          </div>
         ) : (
           <p className="text-sm text-stone-600" data-testid="offer-price-none">
             {t.price.none}
@@ -244,13 +267,17 @@ function QuoteResult({ q }: { q: OfferQuote }) {
           ))}
         </ul>
       </Card>
-      {q.volumes.length > 0 && (
+      {q.quantities.length > 0 && (
         <Card>
           <h2 className="mb-2 text-sm font-semibold">{t.volumesTitle}</h2>
-          <ul className="text-sm">
-            {q.volumes.map((v) => (
+          <ul className="text-sm" data-testid="offer-quantities">
+            {q.quantities.map((v) => (
               <li key={v.productCode}>
-                {v.productCode}: {v.unitsPerMonth.replace('.', ',')} ks – {v.source}
+                {v.productCode}: {t.consumed(v.consumedPerMonth.replace('.', ','))} ·{' '}
+                {v.shippedPerMonth === null
+                  ? t.shippedUnknown
+                  : t.shipped(v.shippedPerMonth, v.cratesPerMonth ?? 0)}{' '}
+                – {v.source}
               </li>
             ))}
           </ul>

@@ -22,11 +22,14 @@ export interface QuoteInput {
    */
   shipments?: number;
   /**
-   * RETURN only, Finance → Kalkulace nabídky only: an EMPTY crate's documented weight (g) as an
-   * explicit planning input for an offer — never a confirmed chargeable kg, never in the transport
-   * history or Výsledek AYVO (which never pass it). Without it a return stays MISSING_WEIGHT.
+   * Finance → Kalkulace nabídky only (an explicit planning input, never a confirmed chargeable kg,
+   * never in the transport history or Výsledek AYVO, which never pass it): the physical weight of
+   * EACH crate in loading order (g) — full crates out, empty ones back. When given (length =
+   * crates) it replaces `crateGrossG` and the return rule, and pallet i carries crates
+   * [i × capacity, (i + 1) × capacity) — each pallet weighed from its own crates, never an average.
+   * One unknown weight makes the weight unknown (MISSING_WEIGHT where the tariff needs it).
    */
-  plannedReturnCrateG?: string | null;
+  plannedCrateWeightsG?: readonly (string | null)[] | null;
 }
 
 /**
@@ -68,21 +71,36 @@ export function quoteTransport(input: QuoteInput): TransportQuote {
   if (!v) return { ...out, status: 'MISSING_RATE' };
   // A return never uses W1's full packed crate (it carries no returned content): without a
   // documented weight the return is MISSING_WEIGHT unless a chargeable kg is confirmed.
-  const returnG = input.plannedReturnCrateG ?? null;
   const crateKg =
-    rate.direction === 'RETURN'
-      ? returnG === null
-        ? null
-        : D(returnG).div(1000)
-      : input.crateGrossG === null
-        ? null
-        : D(input.crateGrossG).div(1000);
+    rate.direction === 'RETURN' || input.crateGrossG === null
+      ? null
+      : D(input.crateGrossG).div(1000);
+  const planned = input.plannedCrateWeightsG ?? null;
+  if (planned && planned.length !== crates) throw new Error('one planned weight per crate');
+  const plannedKg =
+    planned && planned.every((g) => g !== null) ? planned.map((g) => D(g!).div(1000)) : null;
+  /** The physical kg of `n` crates starting at crate `from` (planned weights, else the reference). */
+  const cratesKg = (from: number, n: number): Prisma.Decimal | null =>
+    planned
+      ? plannedKg
+        ? plannedKg.slice(from, from + n).reduce((s, x) => s.plus(x), D(0))
+        : null
+      : crateKg
+        ? crateKg.times(n)
+        : null;
 
   if (rate.model === 'PER_CRATE') {
     if (v.cratePrice === null) return { ...out, status: 'MISSING_RATE' };
     const base = D(v.cratePrice).times(crates);
     return finish(
-      { ...out, units: crates, physicalKg: crateKg ? kg3(crateKg.times(crates)) : null },
+      {
+        ...out,
+        units: crates,
+        physicalKg: (() => {
+          const kg = cratesKg(0, crates);
+          return kg ? kg3(kg) : null;
+        })(),
+      },
       v,
       base,
       crates,
@@ -99,7 +117,9 @@ export function quoteTransport(input: QuoteInput): TransportQuote {
   );
   // An unknown pallet tare is unknown — never 0 (an explicit 0 is a real zero).
   const tare = v.palletTareKg === null ? null : D(v.palletTareKg);
-  const physical = crateKg && tare ? loads.map((n) => crateKg.times(n).plus(tare)) : null;
+  const perLoad = loads.map((n, i) => cratesKg(i * perPallet, n));
+  const physical =
+    tare && perLoad.every((x) => x !== null) ? perLoad.map((x) => x!.plus(tare)) : null;
   const physicalSum = physical ? physical.reduce((s, x) => s.plus(x), D(0)) : null;
   const withUnits = { ...out, units: pallets, physicalKg: physicalSum ? kg3(physicalSum) : null };
   const confirmed = input.confirmedChargeableKg === null ? null : D(input.confirmedChargeableKg);

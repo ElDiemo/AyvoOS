@@ -55,6 +55,7 @@ export const OFFER_QUOTE_MISSING = [
   'CRATE_CAPACITY',
   'COMPONENT_BOM',
   'EMPTY_CRATE_WEIGHT',
+  'RETURN_PROFILE',
   'NO_NATIONAL_ROUTE',
   'SITE_AMBIGUOUS',
 ] as const;
@@ -104,20 +105,46 @@ export const offerQuoteSchema = z.object({
   /** The site used (chosen, or the only one the country's routes name), or null. */
   siteCode: z.string().nullable(),
   options: z.array(offerQuoteTransportOptionSchema),
-  /** Units per month by product (from volume estimates; norms do not exist yet). */
-  volumes: z.array(
-    z.object({ productCode: z.string(), unitsPerMonth: decimal, source: z.string() }),
+  /**
+   * Per product and month: what the hotel consumes (a documented norm or yearly estimate) and what
+   * is shipped in whole full crates (crates × capacity) — two different quantities; fill, filling
+   * and components are priced on the shipped units. Null = not known (no crate capacity yet).
+   */
+  quantities: z.array(
+    z.object({
+      productCode: z.string(),
+      consumedPerMonth: decimal,
+      cratesPerMonth: z.int().nullable(),
+      shippedPerMonth: decimal.nullable(),
+      source: z.string(),
+    }),
   ),
+  /** The plan per visit (whole crates; each visit quoted on its own); empty while not plannable. */
+  visits: z.array(
+    z.object({
+      visit: z.int(),
+      crates: z.int(),
+      outbound: decimal.nullable(),
+      ret: decimal.nullable(),
+    }),
+  ),
+  /** C: the complete monthly direct cost in CZK (transport included, before commission), or null. */
+  directCostMonthCzk: decimal.nullable(),
   lines: z.array(offerQuoteLineSchema),
   missing: z.array(offerQuoteMissingSchema),
   /** The recommended price — only when every input is known, else null (never a partial price). */
   price: z
     .object({
-      directCostMonthCzk: decimal,
-      commissionPercent: decimal,
-      targetMarginPercent: decimal,
-      revenueMonth: decimal,
+      /** The minimum price per room and month, rounded UP to 2 decimals (offer currency). */
       perRoomMonth: decimal,
+      /** perRoomMonth × rooms (offer currency). */
+      revenueMonth: decimal,
+      /** The CZK value of that same final amount. */
+      revenueMonthCzk: decimal,
+      commissionMonthCzk: decimal,
+      contributionMonthCzk: z.string().regex(/^-?\d+(\.\d+)?$/),
+      /** The contribution margin the final price reaches (% of revenue, rounded down). */
+      achievedMarginPercent: z.string().regex(/^-?\d+(\.\d+)?$/),
     })
     .nullable(),
   complete: z.boolean(),
