@@ -21,6 +21,12 @@ export interface QuoteInput {
    * estimate passes its estimated shipment count; the split of crates stays unknown.
    */
   shipments?: number;
+  /**
+   * RETURN only, Finance → Kalkulace nabídky only: an EMPTY crate's documented weight (g) as an
+   * explicit planning input for an offer — never a confirmed chargeable kg, never in the transport
+   * history or Výsledek AYVO (which never pass it). Without it a return stays MISSING_WEIGHT.
+   */
+  plannedReturnCrateG?: string | null;
 }
 
 /**
@@ -62,10 +68,15 @@ export function quoteTransport(input: QuoteInput): TransportQuote {
   if (!v) return { ...out, status: 'MISSING_RATE' };
   // A return never uses W1's full packed crate (it carries no returned content): without a
   // documented weight the return is MISSING_WEIGHT unless a chargeable kg is confirmed.
+  const returnG = input.plannedReturnCrateG ?? null;
   const crateKg =
-    rate.direction === 'RETURN' || input.crateGrossG === null
-      ? null
-      : D(input.crateGrossG).div(1000);
+    rate.direction === 'RETURN'
+      ? returnG === null
+        ? null
+        : D(returnG).div(1000)
+      : input.crateGrossG === null
+        ? null
+        : D(input.crateGrossG).div(1000);
 
   if (rate.model === 'PER_CRATE') {
     if (v.cratePrice === null) return { ...out, status: 'MISSING_RATE' };

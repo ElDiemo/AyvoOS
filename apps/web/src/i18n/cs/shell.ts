@@ -34,6 +34,7 @@ export const shellCs = {
         bank: 'Banka a platby',
         exports: 'Pro účetní',
         result: 'Výsledek AYVO',
+        offerQuote: 'Kalkulace nabídky',
         settings: 'Nastavení Financí',
       },
       scope: 'Finance platí pro celou firmu, nezávisle na zvolené provozovně.',

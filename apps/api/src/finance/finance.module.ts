@@ -11,6 +11,7 @@ import { MulterModule } from '@nestjs/platform-express';
 import { AccountingExportsService } from './accounting-exports.service.js';
 import { AyvoResultController, AyvoResultService } from './ayvo-result.controller.js';
 import { AcquisitionController, AcquisitionService } from './acquisition.controller.js';
+import { OfferQuoteController, OfferQuoteService } from './offer-quote.controller.js';
 import { TransportRatesController } from './transport-rates.controller.js';
 import { TransportRatesService } from './transport-rates.service.js';
 import { TransportRoutesController } from './transport-routes.controller.js';
@@ -64,6 +65,7 @@ import { FinancePrismaService } from './finance-prisma.service.js';
     CostRatesController,
     TransportRatesController,
     AcquisitionController,
+    OfferQuoteController,
     TransportRoutesController,
     AyvoResultController,
     CommissionsController,
@@ -87,6 +89,7 @@ import { FinancePrismaService } from './finance-prisma.service.js';
     CostRatesService,
     TransportRatesService,
     AcquisitionService,
+    OfferQuoteService,
     TransportRoutesService,
     AyvoResultService,
     CommissionClosingService,
