@@ -204,7 +204,19 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await page.getByLabel('Splatnost odběratele (dny)', { exact: true }).fill('30');
   await page.getByLabel('Zásoba kosmetiky (dny)', { exact: true }).fill('30');
   await page.getByLabel('Provozní rezerva (Kč)', { exact: true }).fill('100000');
+  // A typo in a share is refused before computing (no exception), then the fix computes; a Czech
+  // decimal comma is accepted and summed exactly.
+  await page.getByLabel('Podíl majitele (%)', { exact: true }).fill('20a');
+  await page.getByLabel('Podíl zaměstnanců (%)', { exact: true }).fill('80');
   await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(page.getByTestId('offer-form').getByRole('alert')).toContainText(
+    'Zkontrolujte vstupy',
+  );
+  await expect(result).toHaveCount(0);
+  await page.getByLabel('Podíl majitele (%)', { exact: true }).fill('100,0');
+  await page.getByLabel('Podíl zaměstnanců (%)', { exact: true }).fill('0');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(page.getByTestId('offer-form').getByRole('alert')).toHaveCount(0);
   await expect(result.getByTestId('offer-labour')).toContainText('161,7');
   await expect(result.getByTestId('offer-labour')).toContainText('1,01');
   await expect(result.getByTestId('offer-labour')).toContainText('50,5 %');

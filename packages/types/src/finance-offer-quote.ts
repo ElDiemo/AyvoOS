@@ -258,8 +258,19 @@ export const OFFER_LABOUR_ACTIVITY_LABELS: Record<OfferLabourActivity, string> =
   DISPATCH: 'Expedice',
 };
 
-/** Exact sum of non-negative decimal strings (no float), as a scaled integer and its scale. */
-export function exactDecimalSum(values: readonly string[]): { units: bigint; scale: number } {
+/** The contract's decimal format (the same as `decimal`): checked before any exact arithmetic. */
+const DECIMAL_FORMAT = /^\d{1,13}(\.\d{1,6})?$/;
+export const isOfferDecimal = (v: unknown): v is string =>
+  typeof v === 'string' && DECIMAL_FORMAT.test(v);
+
+/**
+ * Exact sum of non-negative decimal strings (no float), as a scaled integer and its scale; null
+ * when any value is not in the contract's format (never an exception — e.g. '20a' or '20,0').
+ */
+export function exactDecimalSum(
+  values: readonly unknown[],
+): { units: bigint; scale: number } | null {
+  if (!values.every(isOfferDecimal)) return null;
   const scale = Math.max(0, ...values.map((v) => (v.split('.')[1] ?? '').length));
   const units = values.reduce((t, v) => {
     const [i, f = ''] = v.split('.');
@@ -267,10 +278,13 @@ export function exactDecimalSum(values: readonly string[]): { units: bigint; sca
   }, 0n);
   return { units, scale };
 }
-/** True when the decimal strings add up to exactly `target` (an integer). */
-export const decimalsSumTo = (values: readonly string[], target: number) => {
-  const { units, scale } = exactDecimalSum(values);
-  return units === BigInt(target) * 10n ** BigInt(scale);
+/**
+ * True when the decimal strings add up to exactly `target` (an integer); null when a value is not
+ * a valid decimal (its own format error is reported by the field, not by the sum).
+ */
+export const decimalsSumTo = (values: readonly unknown[], target: number): boolean | null => {
+  const sum = exactDecimalSum(values);
+  return sum ? sum.units === BigInt(target) * 10n ** BigInt(sum.scale) : null;
 };
 
 /**
@@ -307,10 +321,12 @@ export const offerLabourSchema = z
       !l.ownerSharePercent ||
       !l.employeeSharePercent ||
       !l.externalSharePercent ||
+      // Zod runs this even after a failed field format: a malformed share is left to its own
+      // format error (null → not judged here), never thrown.
       decimalsSumTo(
         [l.ownerSharePercent.value, l.employeeSharePercent.value, l.externalSharePercent.value],
         100,
-      ),
+      ) !== false,
     {
       message: 'Podíly majitele, zaměstnanců a externistů musí dát dohromady 100 %.',
       path: ['ownerSharePercent'],

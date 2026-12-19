@@ -733,6 +733,12 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
       .post(P)
       .send({ ...complete(), labour: shares('99.999', '0', '0.002') })
       .expect(400);
+    // A malformed share is a clean 400 (format), never a server error from the exact sum.
+    for (const bad of ['20a', '20,0', '1e2', '20.1234567'])
+      await f
+        .post(P)
+        .send({ ...complete(), labour: shares(bad, '80', '0') })
+        .expect(400);
   });
 
   it('normative labour reports its budget; shares must add up to 100 %', async () => {
