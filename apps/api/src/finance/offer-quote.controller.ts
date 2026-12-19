@@ -80,8 +80,10 @@ export class OfferQuoteService {
     const asOf = new Date();
     const today = pragueDay(asOf);
     const countries = [...new Set(req.hotels.map((h) => h.countryCode))];
-    const [overheads, routes, rates] = await Promise.all([
-      this.prisma.costRateVersion.findMany({ where: { kind: 'OVERHEAD_MONTH' } }),
+    const [costRates, routes, rates] = await Promise.all([
+      this.prisma.costRateVersion.findMany({
+        where: { kind: { in: ['OVERHEAD_MONTH', 'FILL_LITRE', 'PROCESSING_PIECE'] } },
+      }),
       this.prisma.transportRoute.findMany({
         where: { scope: 'ZONE', countryCode: { in: countries } },
         include: { versions: { include: { rate: { select: { code: true } } } } },
@@ -91,6 +93,15 @@ export class OfferQuoteService {
         include: rateInclude,
       }),
     ]);
+    const overheads = costRates.filter((r) => r.kind === 'OVERHEAD_MONTH');
+    const rateOf = (kind: string, key: string) =>
+      rateOn(
+        costRates.filter((r) => r.kind === kind && r.subjectKey === key),
+        today,
+        asOf,
+      );
+    const notes: string[] = [];
+    const warnings: string[] = [];
     const e = req.estimates;
     const params = {} as Params;
     const out: OfferParam[] = [];
@@ -196,6 +207,12 @@ export class OfferQuoteService {
           const recipe = recipeOf(x.recipeRef)!;
           const price = recipe.price;
           const f = price ? fxOf(price.currency) : null;
+          // Without a simulation price, the FILL_LITRE rate of the explicitly linked catalogue
+          // product (ADR 0050) prices the recipe; no link, no system price.
+          const system =
+            !price && recipe.catalogProductCode
+              ? rateOf('FILL_LITRE', recipe.catalogProductCode)
+              : null;
           return {
             key: x.key,
             label: `${x.label} (${recipe.ref})`,
@@ -206,10 +223,17 @@ export class OfferQuoteService {
               HIGH: D(x.normsMl.HIGH),
             },
             estimated: x.normsStatus === 'ESTIMATED',
-            czkPerLitre: price && f ? D(price.amount).div(price.perLitres).times(f) : null,
+            czkPerLitre:
+              price && f
+                ? D(price.amount).div(price.perLitres).times(f)
+                : system
+                  ? system.amount
+                  : null,
             priceSource: price
               ? `receptura ${recipe.ref} ${recipe.label}: ${price.amount} ${price.currency}/${price.perLitres} l, ${price.source}`
-              : 'chybí',
+              : system
+                ? `sazba náplně ${recipe.catalogProductCode} v Nákladových sazbách (od ${system.effectiveFrom.toISOString().slice(0, 10)}, rev. ${system.revision})`
+                : `chybí (receptura ${recipe.ref} nemá cenu ani vazbu na katalogový produkt se sazbou)`,
             priceEstimated:
               price?.status === 'ESTIMATED' ||
               (price?.currency === 'EUR' && !!params.fxCzkPerEur?.estimated) ||
@@ -217,6 +241,15 @@ export class OfferQuoteService {
           };
         })
       : null;
+    // System processing rates: their content (labour vs. technology) is not documented, so they
+    // never replace the per-exchange labour and washing technology (no double labour).
+    for (const step of ['FILLING', 'WASHING', 'LABELLING']) {
+      const r = rateOf('PROCESSING_PIECE', step);
+      if (r)
+        notes.push(
+          `Sazba zpracování ${step} ${r.amount.toFixed()} Kč/ks (Nákladové sazby) není použita: není doloženo, zda obsahuje práci, takže by se práce mohla započítat dvakrát. Kalkulace používá práci a technologii mytí na výměnu.`,
+        );
+    }
     out.unshift({
       key: 'program',
       label: 'Produktový program a normy spotřeby',
@@ -234,22 +267,43 @@ export class OfferQuoteService {
       settingsHref: null,
     });
 
-    // Transport per hotel row: the national route of its country (and site), each its own plan.
+    // Transport per hotel row: ONE serving site (chosen, or the only one with routes for the
+    // country); per direction the route covering the hotel's postal code (a range beats the whole
+    // country), never directions from two sites.
     const rateByCode = new Map(rates.map((r) => [r.code, r]));
+    const inForce = routes
+      .map((r) => ({ r, v: effectiveAt(r.versions, dayDate(today), asOf) }))
+      .filter((x) => x.v !== null);
+    const covers = (
+      r: { postalFrom: string | null; postalTo: string | null },
+      postal: string | null,
+    ) => {
+      if (r.postalFrom === null || r.postalTo === null) return true;
+      if (!postal) return false;
+      const d = postal.replace(/\D/g, '');
+      return d.length === r.postalFrom.length && r.postalFrom <= d && d <= r.postalTo;
+    };
+    const hotelSites: (string | null)[] = [];
     const transport: (HotelTransport | null)[] = req.hotels.map((h) => {
+      const here = inForce.filter((x) => x.r.countryCode === h.countryCode);
+      const sites = [
+        ...new Set(here.map((x) => x.r.siteCode).filter((c): c is string => !!c)),
+      ].sort();
+      const site = h.siteCode ?? (sites.length === 1 ? sites[0]! : null);
+      hotelSites.push(site);
+      if (!h.siteCode && sites.length > 1)
+        warnings.push(
+          `Hotel „${h.name}“: trasy do ${h.countryCode} má více provozoven (${sites.join(', ')}) – vyberte obsluhující provozovnu.`,
+        );
+      if (!site) return null;
       const priced = (direction: 'OUTBOUND' | 'RETURN'): PricedRate | null => {
-        const found = routes
-          .filter(
-            (r) =>
-              r.countryCode === h.countryCode &&
-              r.direction === direction &&
-              r.postalFrom === null &&
-              (!h.siteCode || r.siteCode === h.siteCode),
-          )
-          .map((r) => ({ r, v: effectiveAt(r.versions, dayDate(today), asOf) }))
-          .filter((x) => x.v !== null);
-        if (found.length !== 1) return null;
-        const row = rateByCode.get(found[0]!.v!.rate.code);
+        const fit = here.filter(
+          (x) => x.r.siteCode === site && x.r.direction === direction && covers(x.r, h.postalCode),
+        );
+        const ranged = fit.filter((x) => x.r.postalFrom !== null);
+        const best = ranged.length ? ranged : fit;
+        if (best.length !== 1) return null;
+        const row = rateByCode.get(best[0]!.v!.rate.code);
         if (!row) return null;
         const v = effectiveAt(row.versions, dayDate(today), asOf);
         return {
@@ -264,11 +318,19 @@ export class OfferQuoteService {
       };
       const o = priced('OUTBOUND');
       const r = priced('RETURN');
+      if (
+        !h.postalCode &&
+        here.some((x) => x.r.siteCode === site && x.r.postalFrom !== null) &&
+        (!o || !r)
+      )
+        warnings.push(
+          `Hotel „${h.name}“: pro ${site} existují jen regionální tarify – zadejte PSČ.`,
+        );
       return o || r
         ? {
             outbound: o,
             ret: r,
-            source: `Trasy: tam ${o?.rate.code ?? '–'}, zpět ${r?.rate.code ?? '–'}`,
+            source: `Provozovna ${site}; trasy: tam ${o?.rate.code ?? '–'}, zpět ${r?.rate.code ?? '–'}`,
           }
         : null;
     });
@@ -288,13 +350,12 @@ export class OfferQuoteService {
       ? D(req.pricing.manualPricePerRoomMonth)
       : null;
     const g = computeGroup(input, { mode: req.pricing.mode, manual });
+    // The primary price (manual, or the recommended one when it exists) is kept apart from the
+    // comparison prices: a comparison price is never shown as the offer's revenue.
+    const primary = req.pricing.mode === 'MANUAL' ? manual : g.recommended;
     const prices = [
-      ...(req.pricing.mode === 'MANUAL' && manual
-        ? [manual]
-        : g.recommended
-          ? [g.recommended]
-          : []),
-      ...req.pricing.comparePrices.map((p) => D(p)),
+      ...(primary ? [primary] : []),
+      ...req.pricing.comparePrices.map((p) => D(p)).filter((p) => !primary || !p.equals(primary)),
     ];
     const comparison = comparePrices(input, prices, req.stress ? [req.scenario] : OFFER_SCENARIOS);
 
@@ -313,7 +374,6 @@ export class OfferQuoteService {
       out.some((p) => p.status === 'ESTIMATED') ||
       allLines.some((l) => l.estimated) ||
       fxEstimated;
-    const warnings: string[] = [];
     if (g.rateSumTooHigh)
       warnings.push(
         'Součet cílové marže, provize a rezervy je 100 % nebo víc: doporučenou cenu nelze spočítat.',
@@ -332,8 +392,15 @@ export class OfferQuoteService {
       warnings.push(
         'Historická spotřeba je jen zobrazená: jednotka, objem a rozpad produktů nejsou potvrzené, do výpočtu se nepřebírá.',
       );
-    const sum = (f: (h: (typeof g.hotels)[number]) => Prisma.Decimal) =>
-      g.hotels.reduce((s, h, i) => s.plus(f(h).times(req.hotels[i]!.count)), D(0));
+    /** A group volume, or null when any hotel's volume is unknown (never a false 0). */
+    const sum = (f: (h: (typeof g.hotels)[number]) => Prisma.Decimal | null) =>
+      g.hotels.every((h) => f(h) !== null)
+        ? g.hotels
+            .reduce((s, h, i) => s.plus(f(h)!.times(req.hotels[i]!.count)), D(0))
+            .toDecimalPlaces(3)
+            .toFixed()
+        : null;
+    const vol = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(3).toFixed() : null);
     const costsExcl = g.direct && g.centralAmount ? g.direct.plus(g.centralAmount) : null;
     const money = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(2).toFixed(2) : null);
     return {
@@ -355,9 +422,10 @@ export class OfferQuoteService {
         count: req.hotels[i]!.count,
         rooms: req.hotels[i]!.rooms,
         guestNightsYear: h.guestNights.toDecimalPlaces(3).toFixed(),
-        usedLitresYear: h.usedLitresYear.toDecimalPlaces(3).toFixed(),
-        exchangesMonth: h.exchanges.toDecimalPlaces(3).toFixed(),
-        purchasedLitresMonth: h.purchased.toDecimalPlaces(3).toFixed(),
+        usedLitresYear: vol(h.usedLitresYear),
+        exchangesMonth: vol(h.exchanges),
+        purchasedLitresMonth: vol(h.purchased),
+        siteCode: hotelSites[i] ?? null,
         cratesPerDelivery: h.cratesPerDelivery,
         historicalUnitsPerYear: req.hotels[i]!.historicalUnitsPerYear,
         lines: h.lines,
@@ -388,17 +456,11 @@ export class OfferQuoteService {
         costsExclCommissionMonthCzk: money(costsExcl),
         costPerRoomMonthCzk: costsExcl ? money(costsExcl.div(g.roomsTotal)) : null,
         investmentCzk: money(g.investment),
-        usedLitresYear: sum((h) => h.usedLitresYear)
-          .toDecimalPlaces(3)
-          .toFixed(),
-        exchangesMonth: sum((h) => h.exchanges)
-          .toDecimalPlaces(3)
-          .toFixed(),
-        purchasedLitresMonth: sum((h) => h.purchased)
-          .toDecimalPlaces(3)
-          .toFixed(),
-        revenueMonth: prices[0] ? money(prices[0].times(g.roomsTotal)) : null,
-        revenueYear: prices[0] ? money(prices[0].times(g.roomsTotal).times(12)) : null,
+        usedLitresYear: sum((h) => h.usedLitresYear),
+        exchangesMonth: sum((h) => h.exchanges),
+        purchasedLitresMonth: sum((h) => h.purchased),
+        revenueMonth: primary ? money(primary.times(g.roomsTotal)) : null,
+        revenueYear: primary ? money(primary.times(g.roomsTotal).times(12)) : null,
       },
       recommendedPricePerRoomMonth: g.recommended ? g.recommended.toFixed(2) : null,
       breakEvenPricePerRoomMonth: g.breakEven ? g.breakEven.toFixed(2) : null,
@@ -406,6 +468,7 @@ export class OfferQuoteService {
       paybackMonths: incomplete || !g.payback ? null : g.payback.toFixed(),
       comparison,
       warnings,
+      notes,
     };
   }
 }

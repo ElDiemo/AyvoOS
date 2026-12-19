@@ -177,6 +177,34 @@ Results of the complete variant (checked against an independent calculation):
 
 Every line in the result names its calculation, so the comparison can be made line by line once those inputs are documented.
 
+### Simulations, not approved prices (API e2e)
+
+These are simulations for comparison only. Neither is an approved price, and the default values stay unchanged.
+
+- **25 EUR per room and month, compared side by side:**
+  - revenue 1 215 × 25 × 24.50 = 744 187.50 Kč;
+  - result 264 245.75 Kč a month.
+- **A 25 % economic margin** gives a recommended price of 21.50 EUR (0.10 EUR step).
+
+### Sensitivity: holders per room, 1 vs. 5
+
+Five holders per room instead of one is a sensitivity, not a claim about the real count:
+
+- costs rise by 4 × 1 215 × 500 Kč ÷ 24 months = **101 250 Kč a month**, to 581 191.75 Kč;
+- the investment rises by **2 430 000 Kč**, to 4 109 105.01 Kč.
+
+The real count is an open question for the owner.
+
+### What explains the difference to the external model
+
+The external model has 674 689 Kč of costs a month. This variant has 479 941.75 Kč, a difference of 194 747.25 Kč. Only parts of that difference are documented:
+
+- **Transport.** The synthetic 8 000 Kč per hotel and month is a placeholder, not a tariff.
+- **Holders.** Each holder above one per room adds 25 312.50 Kč a month (see the sensitivity above).
+- **Branding and installation.** Both are 0 in this variant.
+
+The rest cannot be explained until the external model's line items are available. It is not attributed here.
+
 ## 7. Not yet (P1/P2)
 
 - Labour capacity: FTE, time norms, owner vs. employee (cash vs. economic cost).

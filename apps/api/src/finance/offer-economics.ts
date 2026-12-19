@@ -88,9 +88,9 @@ export interface EconomicsInput {
 
 interface HotelCalc {
   guestNights: Dec;
-  usedLitresYear: Dec;
-  exchanges: Dec;
-  purchased: Dec;
+  usedLitresYear: Dec | null;
+  exchanges: Dec | null;
+  purchased: Dec | null;
   cratesPerDelivery: number | null;
   lines: OfferCostLine[];
   direct: Dec | null;
@@ -185,16 +185,19 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
       ),
     );
   }
+  const exchangesKnown = products.length > 0 && perProduct.length === products.length;
   const perExchange = (k: keyof Params, key: string, label: string) =>
     lines.push(
       line(
         key,
         'VARIABLE',
         label,
-        v(k)
-          ? `${q3(exchanges)} výměn × ${v(k)!.toFixed()} Kč (${p[k].label})`
-          : `Chybí: ${p[k].label}.`,
-        v(k) ? exchanges.times(v(k)!) : null,
+        !exchangesKnown
+          ? 'Počet výměn není znám (chybí program, normy nebo parametry lahve).'
+          : v(k)
+            ? `${q3(exchanges)} výměn × ${v(k)!.toFixed()} Kč (${p[k].label})`
+            : `Chybí: ${p[k].label}.`,
+        v(k) && exchangesKnown ? exchanges.times(v(k)!) : null,
         est(k),
         exchanges,
         'výměna',
@@ -289,7 +292,19 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
       const name = dir === 'OUTBOUND' ? 'Doprava tam (expedice)' : 'Svoz zpět (vratky)';
       const freq = dir === 'OUTBOUND' ? h.deliveriesPerMonth : h.returnsPerMonth;
       const key = `TRANSPORT_${dir}`;
-      if (routed[dir])
+      // A documented simulation estimate overrides the route for this calculation only.
+      if (e)
+        lines.push(
+          line(
+            key,
+            'TRANSPORT',
+            `${name} – odhad pro simulaci`,
+            `${e.source}${routed[dir] ? ` (nahrazuje trasu: ${t!.source})` : ''}`,
+            D(e.value),
+            true,
+          ),
+        );
+      else if (routed[dir])
         lines.push(
           line(
             key,
@@ -299,10 +314,6 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
             routed[dir],
             true,
           ),
-        );
-      else if (e)
-        lines.push(
-          line(key, 'TRANSPORT', `${name} – orientační odhad`, e.source, D(e.value), true),
         );
       else
         lines.push(
@@ -392,14 +403,16 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
       ),
     ),
   );
+  const volumesKnown = products.length > 0 && perProduct.length === products.length;
   const direct = lines.every((l) => l.amount !== null)
     ? lines.reduce((s, l) => s.plus(l.amount!), ZERO)
     : null;
   return {
     guestNights,
-    usedLitresYear: usedYear,
-    exchanges,
-    purchased,
+    // Volumes only when every position could be computed (never a false 0).
+    usedLitresYear: volumesKnown ? usedYear : null,
+    exchanges: volumesKnown ? exchanges : null,
+    purchased: volumesKnown ? purchased : null,
     cratesPerDelivery,
     lines,
     direct,

@@ -3,6 +3,8 @@
 import {
   OFFER_QUOTE_CURRENCIES,
   OFFER_SCENARIOS,
+  OFFER_VALUE_STATES,
+  offerQuoteRequestSchema,
   offerQuoteSchema,
   type OfferQuote,
   type OfferQuoteInput,
@@ -18,11 +20,44 @@ const field = 'w-full min-w-0 rounded-md border border-stone-300 bg-white px-2 p
 const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium';
 type Currency = (typeof OFFER_QUOTE_CURRENCIES)[number];
 type Scenario = (typeof OFFER_SCENARIOS)[number];
-type Hotel = OfferQuoteInput['hotels'][number];
-const COLS = [
+type State = (typeof OFFER_VALUE_STATES)[number];
+type Estimate = { value: string; source: string; status: State };
+const ESTIMATE_KEYS = Object.keys(t.estimateLabels);
+const COUNTRIES = [
+  'AT',
+  'BE',
+  'CH',
+  'CZ',
+  'DE',
+  'DK',
+  'EE',
+  'ES',
+  'FI',
+  'FR',
+  'GB',
+  'HR',
+  'HU',
+  'IE',
+  'IS',
+  'IT',
+  'LI',
+  'LT',
+  'LU',
+  'LV',
+  'MT',
+  'NL',
+  'NO',
+  'PL',
+  'PT',
+  'RO',
+  'SE',
+  'SI',
+  'SK',
+];
+const HOTEL_COLS = [
   'name',
-  'countryCode',
   'city',
+  'postalCode',
   'count',
   'rooms',
   'occupancyPercent',
@@ -32,13 +67,11 @@ const COLS = [
   'returnsPerMonth',
   'historicalUnitsPerYear',
 ] as const;
-type Col = (typeof COLS)[number];
-type HotelRow = Record<Col, string> &
-  Pick<Hotel, 'transportOutboundEstimate' | 'transportReturnEstimate' | 'transportJointEstimate'>;
-const COL_LABEL: Record<Col, string> = {
+type HotelCol = (typeof HOTEL_COLS)[number];
+const HOTEL_LABEL: Record<HotelCol, string> = {
   name: t.col.name,
-  countryCode: t.col.country,
   city: t.col.city,
+  postalCode: t.postal,
   count: t.col.count,
   rooms: t.col.rooms,
   occupancyPercent: t.col.occupancy,
@@ -48,10 +81,18 @@ const COL_LABEL: Record<Col, string> = {
   returnsPerMonth: t.col.returns,
   historicalUnitsPerYear: t.col.historical,
 };
+type HotelRow = Record<HotelCol | 'countryCode' | 'siteCode', string> & {
+  out: Estimate;
+  ret: Estimate;
+  joint: Estimate;
+};
+const emptyEstimate = (): Estimate => ({ value: '', source: '', status: 'ESTIMATED' });
 const emptyHotel = (): HotelRow => ({
   name: '',
   countryCode: '',
   city: '',
+  postalCode: '',
+  siteCode: '',
   count: '1',
   rooms: '',
   occupancyPercent: '',
@@ -60,39 +101,85 @@ const emptyHotel = (): HotelRow => ({
   deliveriesPerMonth: '1',
   returnsPerMonth: '1',
   historicalUnitsPerYear: '',
-  transportOutboundEstimate: null,
-  transportReturnEstimate: null,
-  transportJointEstimate: null,
+  out: emptyEstimate(),
+  ret: emptyEstimate(),
+  joint: emptyEstimate(),
 });
-
-/** A whole number typed in full; anything else is refused, never rounded. */
-function int(v: string): number {
-  if (!/^\d{1,9}$/.test(v.trim())) throw new Error('invalid');
-  return Number(v.trim());
-}
-function dec(v: string): string {
-  const x = v.trim().replace(',', '.');
-  if (!/^\d+(\.\d+)?$/.test(x)) throw new Error('invalid');
-  return x;
-}
+type Recipe = {
+  ref: string;
+  label: string;
+  catalogProductCode: string;
+  amount: string;
+  currency: Currency;
+  perLitres: string;
+  source: string;
+  status: State;
+};
+type Position = {
+  key: string;
+  label: string;
+  recipeRef: string;
+  LOW: string;
+  MID: string;
+  PLAN: string;
+  HIGH: string;
+  source: string;
+  status: State;
+};
+const emptyRecipe = (): Recipe => ({
+  ref: '',
+  label: '',
+  catalogProductCode: '',
+  amount: '',
+  currency: 'EUR',
+  perLitres: '',
+  source: '',
+  status: 'ESTIMATED',
+});
+const emptyPosition = (): Position => ({
+  key: '',
+  label: '',
+  recipeRef: '',
+  LOW: '',
+  MID: '',
+  PLAN: '',
+  HIGH: '',
+  source: '',
+  status: 'ESTIMATED',
+});
+const num = (v: string) => v.trim().replace(',', '.');
 const czk = (v: string | null | undefined) => (v ? financeAmount(v, 'CZK') : t.unavailable);
 const pctText = (v: string) => `${v.replace('.', ',')} %`;
+const toEstimate = (e: Estimate) =>
+  e.value.trim()
+    ? { value: num(e.value), source: e.source.trim() || t.defaultSource, status: e.status }
+    : null;
 
 /**
- * Finance → Kalkulace nabídky (doc 072): the basic screen (hotels, location, rooms, occupancy,
- * transport frequency, currency, consumption scenario, own price or target margin); the
- * simulation parameters and a whole-calculation import behind "Pokročilé". Changing an input
- * clears the previous result; switching the scenario recomputes the same inputs.
+ * Finance → Kalkulace nabídky (doc 072). The basic screen: hotels (country, site, postal code,
+ * rooms, occupancy …), currency, scenario, own price or target margin. "Pokročilé": the programme
+ * (recipes with ONE price each, positions with norms), editable simulation estimates with their
+ * source and state, transport per hotel and direction, and an optional JSON import. The inputs are
+ * checked by the same contract as the API before anything is computed; a change clears the result.
  */
-export function OfferQuoteForm() {
+export function OfferQuoteForm({ sites }: { sites: string[] }) {
   const [hotels, setHotels] = useState<HotelRow[]>([emptyHotel()]);
   const [currency, setCurrency] = useState<Currency>('EUR');
   const [scenario, setScenario] = useState<Scenario>('PLAN');
+  const [stress, setStress] = useState(false);
+  const [stressValue, setStressValue] = useState('');
   const [mode, setMode] = useState<'TARGET' | 'MANUAL'>('TARGET');
   const [method, setMethod] = useState<'ECONOMIC' | 'CONTRIBUTION'>('ECONOMIC');
   const [manual, setManual] = useState('');
+  const [margin, setMargin] = useState<Estimate>(emptyEstimate());
   const [compare, setCompare] = useState('');
-  const [estimates, setEstimates] = useState('{}');
+  const [programCode, setProgramCode] = useState('');
+  const [programLabel, setProgramLabel] = useState('');
+  const [recipes, setRecipes] = useState<Recipe[]>([emptyRecipe()]);
+  const [positions, setPositions] = useState<Position[]>([emptyPosition()]);
+  const [estimates, setEstimates] = useState<Record<string, Estimate>>(() =>
+    Object.fromEntries(ESTIMATE_KEYS.map((k) => [k, emptyEstimate()])),
+  );
   const [importText, setImportText] = useState('');
   const [result, setResult] = useState<OfferQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -102,15 +189,123 @@ export function OfferQuoteForm() {
     set(v);
     setResult(null);
   }
+  const setHotel = (i: number, patch: Partial<HotelRow>) =>
+    edit(
+      setHotels,
+      hotels.map((x, j) => (j === i ? { ...x, ...patch } : x)),
+    );
+
+  function body(s: Scenario): OfferQuoteInput {
+    const est: Record<string, unknown> = {};
+    for (const k of ESTIMATE_KEYS) est[k] = toEstimate(estimates[k]!);
+    est.targetMarginPercent = mode === 'TARGET' ? toEstimate(margin) : null;
+    est.stressExchangesPerRoomMonth = stress
+      ? toEstimate({ value: stressValue, source: t.stress, status: 'ESTIMATED' })
+      : null;
+    const usedPositions = positions.filter((p) => p.key.trim());
+    est.program =
+      programCode.trim() || usedPositions.length
+        ? {
+            code: programCode.trim().toUpperCase(),
+            label: programLabel.trim() || programCode.trim(),
+            recipes: recipes
+              .filter((r) => r.ref.trim())
+              .map((r) => ({
+                ref: r.ref.trim(),
+                label: r.label.trim() || r.ref.trim(),
+                catalogProductCode: r.catalogProductCode.trim() || null,
+                price: r.amount.trim()
+                  ? {
+                      amount: num(r.amount),
+                      currency: r.currency,
+                      perLitres: num(r.perLitres),
+                      source: r.source.trim() || t.defaultSource,
+                      status: r.status,
+                    }
+                  : null,
+              })),
+            products: usedPositions.map((p) => ({
+              key: p.key.trim().toUpperCase(),
+              label: p.label.trim() || p.key.trim(),
+              recipeRef: p.recipeRef.trim(),
+              normsMl: { LOW: num(p.LOW), MID: num(p.MID), PLAN: num(p.PLAN), HIGH: num(p.HIGH) },
+              normsSource: p.source.trim() || t.defaultSource,
+              normsStatus: p.status,
+            })),
+          }
+        : null;
+    return {
+      currency,
+      scenario: s,
+      stress,
+      pricing: {
+        mode,
+        method,
+        manualPricePerRoomMonth: mode === 'MANUAL' ? num(manual) : null,
+        comparePrices: compare
+          .split(/[\s;]+/)
+          .map(num)
+          .filter(Boolean),
+      },
+      hotels: hotels.map((h) => ({
+        name: h.name.trim(),
+        countryCode: h.countryCode,
+        city: h.city.trim() || null,
+        postalCode: h.postalCode.trim() || null,
+        count: Number(h.count),
+        rooms: Number(h.rooms),
+        occupancyPercent: num(h.occupancyPercent),
+        guestsPerOccupiedRoom: num(h.guestsPerOccupiedRoom),
+        operatingDays: Number(h.operatingDays),
+        siteCode: h.siteCode || null,
+        deliveriesPerMonth: Number(h.deliveriesPerMonth),
+        returnsPerMonth: Number(h.returnsPerMonth),
+        historicalUnitsPerYear: h.historicalUnitsPerYear.trim()
+          ? Number(h.historicalUnitsPerYear)
+          : null,
+        transportOutboundEstimate: toEstimate(h.out),
+        transportReturnEstimate: toEstimate(h.ret),
+        transportJointEstimate: toEstimate(h.joint),
+      })),
+      estimates: est as OfferQuoteInput['estimates'],
+    };
+  }
+
+  async function compute(s: Scenario = scenario) {
+    setError(null);
+    const b = body(s);
+    // The same contract as the API, before anything is computed.
+    const check = offerQuoteRequestSchema.safeParse(b);
+    if (!check.success) {
+      setResult(null);
+      setError(
+        `${t.invalid} ${[...new Set(check.error.issues.map((i) => i.message))].slice(0, 4).join(' ')}`,
+      );
+      return;
+    }
+    setBusy(true);
+    try {
+      setResult(await apiSend('POST', 'admin/finance/offer-quote/preview', offerQuoteSchema, b));
+    } catch (err) {
+      setResult(null);
+      setError(err instanceof ClientApiError && err.status === 400 ? t.invalid : t.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function load() {
     try {
       const x = JSON.parse(importText) as OfferQuoteInput;
+      const e = (v: unknown): Estimate =>
+        v && typeof v === 'object' ? { ...(v as Estimate) } : emptyEstimate();
       setHotels(
         x.hotels.map((h) => ({
           name: h.name,
           countryCode: h.countryCode,
           city: h.city ?? '',
+          postalCode: h.postalCode ?? '',
+          siteCode: h.siteCode ?? '',
           count: String(h.count),
           rooms: String(h.rooms),
           occupancyPercent: h.occupancyPercent,
@@ -120,18 +315,53 @@ export function OfferQuoteForm() {
           returnsPerMonth: String(h.returnsPerMonth),
           historicalUnitsPerYear:
             h.historicalUnitsPerYear == null ? '' : String(h.historicalUnitsPerYear),
-          transportOutboundEstimate: h.transportOutboundEstimate ?? null,
-          transportReturnEstimate: h.transportReturnEstimate ?? null,
-          transportJointEstimate: h.transportJointEstimate ?? null,
+          out: e(h.transportOutboundEstimate),
+          ret: e(h.transportReturnEstimate),
+          joint: e(h.transportJointEstimate),
         })),
       );
       setCurrency(x.currency);
       setScenario(x.scenario ?? 'PLAN');
+      setStress(x.stress ?? false);
+      setStressValue(x.estimates?.stressExchangesPerRoomMonth?.value ?? '');
       setMode(x.pricing.mode);
       setMethod(x.pricing.method ?? 'ECONOMIC');
       setManual(x.pricing.manualPricePerRoomMonth ?? '');
+      setMargin(e(x.estimates?.targetMarginPercent));
       setCompare((x.pricing.comparePrices ?? []).join(' '));
-      setEstimates(JSON.stringify(x.estimates ?? {}, null, 2));
+      const prog = x.estimates?.program;
+      setProgramCode(prog?.code ?? '');
+      setProgramLabel(prog?.label ?? '');
+      setRecipes(
+        prog?.recipes.map((r) => ({
+          ref: r.ref,
+          label: r.label,
+          catalogProductCode: r.catalogProductCode ?? '',
+          amount: r.price?.amount ?? '',
+          currency: r.price?.currency ?? 'EUR',
+          perLitres: r.price?.perLitres ?? '',
+          source: r.price?.source ?? '',
+          status: r.price?.status ?? 'ESTIMATED',
+        })) ?? [emptyRecipe()],
+      );
+      setPositions(
+        prog?.products.map((p) => ({
+          key: p.key,
+          label: p.label,
+          recipeRef: p.recipeRef,
+          ...p.normsMl,
+          source: p.normsSource,
+          status: p.normsStatus,
+        })) ?? [emptyPosition()],
+      );
+      setEstimates(
+        Object.fromEntries(
+          ESTIMATE_KEYS.map((k) => [
+            k,
+            e((x.estimates as Record<string, unknown> | undefined)?.[k]),
+          ]),
+        ),
+      );
       setResult(null);
       setError(null);
     } catch {
@@ -139,60 +369,20 @@ export function OfferQuoteForm() {
     }
   }
 
-  async function compute(s: Scenario = scenario) {
-    setError(null);
-    let body: OfferQuoteInput;
-    try {
-      body = {
-        currency,
-        scenario: s,
-        stress: false,
-        pricing: {
-          mode,
-          method,
-          manualPricePerRoomMonth: mode === 'MANUAL' ? dec(manual) : null,
-          comparePrices: compare
-            .split(/[\s;]+/)
-            .map((v) => v.trim())
-            .filter(Boolean)
-            .map(dec),
-        },
-        hotels: hotels.map((h) => ({
-          name: h.name.trim(),
-          countryCode: h.countryCode.trim().toUpperCase(),
-          city: h.city.trim() || null,
-          postalCode: null,
-          count: int(h.count),
-          rooms: int(h.rooms),
-          occupancyPercent: dec(h.occupancyPercent),
-          guestsPerOccupiedRoom: dec(h.guestsPerOccupiedRoom),
-          operatingDays: int(h.operatingDays),
-          siteCode: null,
-          deliveriesPerMonth: int(h.deliveriesPerMonth),
-          returnsPerMonth: int(h.returnsPerMonth),
-          historicalUnitsPerYear: h.historicalUnitsPerYear.trim()
-            ? int(h.historicalUnitsPerYear)
-            : null,
-          transportOutboundEstimate: h.transportOutboundEstimate,
-          transportReturnEstimate: h.transportReturnEstimate,
-          transportJointEstimate: h.transportJointEstimate,
-        })),
-        estimates: JSON.parse(estimates || '{}') as OfferQuoteInput['estimates'],
-      };
-    } catch {
-      setError(t.invalid);
-      return;
-    }
-    setBusy(true);
-    try {
-      setResult(await apiSend('POST', 'admin/finance/offer-quote/preview', offerQuoteSchema, body));
-    } catch (err) {
-      setResult(null);
-      setError(err instanceof ClientApiError && err.status === 400 ? t.invalid : t.failed);
-    } finally {
-      setBusy(false);
-    }
-  }
+  const statusSelect = (value: State, onChange: (s: State) => void, aria: string) => (
+    <select
+      className={field}
+      aria-label={aria}
+      value={value}
+      onChange={(e) => onChange(e.target.value as State)}
+    >
+      {OFFER_VALUE_STATES.map((s) => (
+        <option key={s} value={s}>
+          {t.statusOptions[s]}
+        </option>
+      ))}
+    </select>
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -200,6 +390,7 @@ export function OfferQuoteForm() {
         <form
           className="flex flex-col gap-3"
           data-testid="offer-form"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             void compute();
@@ -210,9 +401,12 @@ export function OfferQuoteForm() {
             <table className="w-full text-xs" data-testid="offer-hotels">
               <thead>
                 <tr className="text-left text-stone-500">
-                  {COLS.map((c) => (
+                  <th className="px-1 py-1 font-medium">{HOTEL_LABEL.name}</th>
+                  <th className="px-1 py-1 font-medium">{t.col.country}</th>
+                  <th className="px-1 py-1 font-medium">{t.site}</th>
+                  {HOTEL_COLS.slice(1).map((c) => (
                     <th key={c} className="px-1 py-1 font-medium">
-                      {COL_LABEL[c]}
+                      {HOTEL_LABEL[c]}
                     </th>
                   ))}
                   <th />
@@ -221,18 +415,47 @@ export function OfferQuoteForm() {
               <tbody>
                 {hotels.map((h, i) => (
                   <tr key={i}>
-                    {COLS.map((c) => (
+                    <td className="px-1 py-1">
+                      <input
+                        className={`${field} min-w-40`}
+                        aria-label={`${HOTEL_LABEL.name} ${i + 1}`}
+                        value={h.name}
+                        onChange={(e) => setHotel(i, { name: e.target.value })}
+                      />
+                    </td>
+                    <td className="px-1 py-1">
+                      <select
+                        className={`${field} min-w-16`}
+                        aria-label={`${t.col.country} ${i + 1}`}
+                        value={h.countryCode}
+                        onChange={(e) => setHotel(i, { countryCode: e.target.value })}
+                      >
+                        <option value="">–</option>
+                        {COUNTRIES.map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="px-1 py-1">
+                      <select
+                        className={`${field} min-w-28`}
+                        aria-label={`${t.site} ${i + 1}`}
+                        value={h.siteCode}
+                        onChange={(e) => setHotel(i, { siteCode: e.target.value })}
+                      >
+                        <option value="">{t.siteAuto}</option>
+                        {sites.map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </td>
+                    {HOTEL_COLS.slice(1).map((c) => (
                       <td key={c} className="px-1 py-1">
                         <input
-                          className={`${field} ${c === 'name' ? 'min-w-40' : 'min-w-16'}`}
-                          aria-label={`${COL_LABEL[c]} ${i + 1}`}
+                          className={`${field} min-w-16`}
+                          aria-label={`${HOTEL_LABEL[c]} ${i + 1}`}
                           value={h[c]}
-                          onChange={(e) =>
-                            edit(
-                              setHotels,
-                              hotels.map((x, j) => (j === i ? { ...x, [c]: e.target.value } : x)),
-                            )
-                          }
+                          onChange={(e) => setHotel(i, { [c]: e.target.value })}
                         />
                       </td>
                     ))}
@@ -266,11 +489,12 @@ export function OfferQuoteForm() {
               {t.addHotel}
             </button>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <label className={label}>
               {t.currency}
               <select
                 className={field}
+                aria-label={t.currency}
                 value={currency}
                 onChange={(e) => edit(setCurrency, e.target.value as Currency)}
               >
@@ -283,6 +507,7 @@ export function OfferQuoteForm() {
               {t.mode}
               <select
                 className={field}
+                aria-label={t.mode}
                 value={mode}
                 onChange={(e) => edit(setMode, e.target.value as typeof mode)}
               >
@@ -290,10 +515,34 @@ export function OfferQuoteForm() {
                 <option value="MANUAL">{t.modeManual}</option>
               </select>
             </label>
+            {mode === 'MANUAL' ? (
+              <label className={label}>
+                {t.manualPrice}
+                <input
+                  className={field}
+                  inputMode="decimal"
+                  aria-label={t.manualPrice}
+                  value={manual}
+                  onChange={(e) => edit(setManual, e.target.value)}
+                />
+              </label>
+            ) : (
+              <label className={label}>
+                {t.targetMargin}
+                <input
+                  className={field}
+                  inputMode="decimal"
+                  aria-label={t.targetMargin}
+                  value={margin.value}
+                  onChange={(e) => edit(setMargin, { ...margin, value: e.target.value })}
+                />
+              </label>
+            )}
             <label className={label}>
               {t.method}
               <select
                 className={field}
+                aria-label={t.method}
                 value={method}
                 onChange={(e) => edit(setMethod, e.target.value as typeof method)}
               >
@@ -301,24 +550,18 @@ export function OfferQuoteForm() {
                 <option value="CONTRIBUTION">{t.methodContribution}</option>
               </select>
             </label>
-            {mode === 'MANUAL' && (
-              <label className={label}>
-                {t.manualPrice}
-                <input
-                  className={field}
-                  inputMode="decimal"
-                  value={manual}
-                  onChange={(e) => edit(setManual, e.target.value)}
-                />
-              </label>
-            )}
             <label className={label}>
               {t.comparePrices}
               <input
                 className={field}
+                aria-label={t.comparePrices}
                 value={compare}
                 onChange={(e) => edit(setCompare, e.target.value)}
               />
+            </label>
+            <label className={label}>
+              {t.program}
+              <input className={field} value={programLabel || programCode || '–'} readOnly />
             </label>
           </div>
           <fieldset
@@ -331,31 +574,301 @@ export function OfferQuoteForm() {
                 <input
                   type="radio"
                   name="scenario"
-                  checked={scenario === s}
+                  checked={scenario === s && !stress}
                   onChange={() => {
                     setScenario(s);
+                    setStress(false);
                     if (result) void compute(s);
                   }}
                 />
                 {t.scenarios[s]}
               </label>
             ))}
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={stress}
+                onChange={(e) => edit(setStress, e.target.checked)}
+              />
+              {t.stress}
+            </label>
+            {stress && (
+              <input
+                className={`${field} w-24`}
+                aria-label={t.stressExchanges}
+                value={stressValue}
+                onChange={(e) => edit(setStressValue, e.target.value)}
+              />
+            )}
           </fieldset>
+
           <details className="text-sm" data-testid="offer-advanced">
             <summary className="cursor-pointer font-medium">{t.advanced}</summary>
             <p className="my-2 text-xs text-stone-500">{t.advancedHint}</p>
-            <label className={label}>
-              {t.estimatesLabel}
-              <textarea
-                className={`${field} h-40 font-mono`}
-                value={estimates}
-                onChange={(e) => edit(setEstimates, e.target.value)}
-              />
-            </label>
-            <label className={`${label} mt-2`}>
+
+            <h3 className="mt-3 text-xs font-semibold">{t.program}</h3>
+            <div className="grid grid-cols-2 gap-2 sm:w-1/2">
+              <label className={label}>
+                {t.programCode}
+                <input
+                  className={field}
+                  aria-label={t.programCode}
+                  value={programCode}
+                  onChange={(e) => edit(setProgramCode, e.target.value)}
+                />
+              </label>
+              <label className={label}>
+                {t.programLabel}
+                <input
+                  className={field}
+                  aria-label={t.programLabel}
+                  value={programLabel}
+                  onChange={(e) => edit(setProgramLabel, e.target.value)}
+                />
+              </label>
+            </div>
+            <h4 className="mt-2 text-xs font-medium">{t.recipes}</h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs" data-testid="offer-recipes">
+                <tbody>
+                  {recipes.map((r, i) => (
+                    <tr key={i}>
+                      {(
+                        [
+                          'ref',
+                          'label',
+                          'catalogProductCode',
+                          'amount',
+                          'perLitres',
+                          'source',
+                        ] as const
+                      ).map((k) => (
+                        <td key={k} className="px-1 py-1">
+                          <input
+                            className={`${field} min-w-20`}
+                            aria-label={`${t.r[k === 'catalogProductCode' ? 'catalog' : k]} (receptura ${i + 1})`}
+                            placeholder={t.r[k === 'catalogProductCode' ? 'catalog' : k]}
+                            value={r[k]}
+                            onChange={(e) =>
+                              edit(
+                                setRecipes,
+                                recipes.map((x, j) =>
+                                  j === i ? { ...x, [k]: e.target.value } : x,
+                                ),
+                              )
+                            }
+                          />
+                        </td>
+                      ))}
+                      <td className="px-1 py-1">
+                        <select
+                          className={field}
+                          aria-label={`${t.r.currency} (receptura ${i + 1})`}
+                          value={r.currency}
+                          onChange={(e) =>
+                            edit(
+                              setRecipes,
+                              recipes.map((x, j) =>
+                                j === i ? { ...x, currency: e.target.value as Currency } : x,
+                              ),
+                            )
+                          }
+                        >
+                          {OFFER_QUOTE_CURRENCIES.map((c) => (
+                            <option key={c}>{c}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="px-1 py-1">
+                        {statusSelect(
+                          r.status,
+                          (s) =>
+                            edit(
+                              setRecipes,
+                              recipes.map((x, j) => (j === i ? { ...x, status: s } : x)),
+                            ),
+                          `${t.r.status} (receptura ${i + 1})`,
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              className={`${buttonClass.secondary} mt-1`}
+              onClick={() => edit(setRecipes, [...recipes, emptyRecipe()])}
+            >
+              {t.addRecipe}
+            </button>
+            <h4 className="mt-2 text-xs font-medium">{t.positions}</h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs" data-testid="offer-positions">
+                <tbody>
+                  {positions.map((p, i) => (
+                    <tr key={i}>
+                      {(
+                        [
+                          'key',
+                          'label',
+                          'recipeRef',
+                          'LOW',
+                          'MID',
+                          'PLAN',
+                          'HIGH',
+                          'source',
+                        ] as const
+                      ).map((k) => {
+                        const name =
+                          k === 'key'
+                            ? t.pcol.key
+                            : k === 'label'
+                              ? t.pcol.label
+                              : k === 'recipeRef'
+                                ? t.pcol.recipe
+                                : k === 'source'
+                                  ? t.r.source
+                                  : t.scenarios[k];
+                        return (
+                          <td key={k} className="px-1 py-1">
+                            <input
+                              className={`${field} min-w-14`}
+                              aria-label={`${name} (pozice ${i + 1})`}
+                              placeholder={name}
+                              value={p[k]}
+                              onChange={(e) =>
+                                edit(
+                                  setPositions,
+                                  positions.map((x, j) =>
+                                    j === i ? { ...x, [k]: e.target.value } : x,
+                                  ),
+                                )
+                              }
+                            />
+                          </td>
+                        );
+                      })}
+                      <td className="px-1 py-1">
+                        {statusSelect(
+                          p.status,
+                          (s) =>
+                            edit(
+                              setPositions,
+                              positions.map((x, j) => (j === i ? { ...x, status: s } : x)),
+                            ),
+                          `${t.r.status} (pozice ${i + 1})`,
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              className={`${buttonClass.secondary} mt-1`}
+              onClick={() => edit(setPositions, [...positions, emptyPosition()])}
+            >
+              {t.addPosition}
+            </button>
+
+            <h3 className="mt-4 text-xs font-semibold">{t.estimatesTitle}</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs" data-testid="offer-estimates">
+                <tbody>
+                  {ESTIMATE_KEYS.map((k) => (
+                    <tr key={k} className="border-t border-stone-100">
+                      <td className="py-1 pr-2">{t.estimateLabels[k]}</td>
+                      <td className="py-1 pr-2">
+                        <input
+                          className={`${field} w-28`}
+                          aria-label={t.estimateLabels[k]}
+                          value={estimates[k]!.value}
+                          onChange={(e) =>
+                            edit(setEstimates, {
+                              ...estimates,
+                              [k]: { ...estimates[k]!, value: e.target.value },
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="py-1 pr-2">
+                        {statusSelect(
+                          estimates[k]!.status,
+                          (s) =>
+                            edit(setEstimates, {
+                              ...estimates,
+                              [k]: { ...estimates[k]!, status: s },
+                            }),
+                          `${t.r.status} ${t.estimateLabels[k]}`,
+                        )}
+                      </td>
+                      <td className="py-1">
+                        <input
+                          className={field}
+                          aria-label={`${t.r.source} ${t.estimateLabels[k]}`}
+                          placeholder={t.r.source}
+                          value={estimates[k]!.source}
+                          onChange={(e) =>
+                            edit(setEstimates, {
+                              ...estimates,
+                              [k]: { ...estimates[k]!, source: e.target.value },
+                            })
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="mt-4 text-xs font-semibold">{t.transportTitle}</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs" data-testid="offer-transport">
+                <tbody>
+                  {hotels.map((h, i) =>
+                    (['out', 'ret', 'joint'] as const).map((d) => {
+                      const name = d === 'out' ? t.tOut : d === 'ret' ? t.tRet : t.tJoint;
+                      return (
+                        <tr key={`${i}-${d}`} className="border-t border-stone-100">
+                          <td className="py-1 pr-2">
+                            {h.name || `${t.col.name} ${i + 1}`} – {name}
+                          </td>
+                          <td className="py-1 pr-2">
+                            <input
+                              className={`${field} w-28`}
+                              aria-label={`${name} ${i + 1}`}
+                              value={h[d].value}
+                              onChange={(e) =>
+                                setHotel(i, { [d]: { ...h[d], value: e.target.value } })
+                              }
+                            />
+                          </td>
+                          <td className="py-1">
+                            <input
+                              className={field}
+                              aria-label={`${t.r.source} ${name} ${i + 1}`}
+                              placeholder={t.r.source}
+                              value={h[d].source}
+                              onChange={(e) =>
+                                setHotel(i, { [d]: { ...h[d], source: e.target.value } })
+                              }
+                            />
+                          </td>
+                        </tr>
+                      );
+                    }),
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <label className={`${label} mt-4`}>
               {t.importLabel}
               <textarea
-                className={`${field} h-24 font-mono`}
+                className={`${field} h-20 font-mono`}
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
               />
@@ -404,7 +917,7 @@ function QuoteResult({ q }: { q: OfferQuote }) {
     <div className="flex flex-col gap-4" data-testid="offer-result">
       <Card>
         <p className={`mb-3 text-sm font-medium ${tone}`} data-testid="offer-trust">
-          {t.trust[q.trust]} · {t.scenarios[q.scenario]}
+          {t.trust[q.trust]} · {q.stress ? t.stress : t.scenarios[q.scenario]}
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Figure
@@ -421,7 +934,11 @@ function QuoteResult({ q }: { q: OfferQuote }) {
           <Figure name={t.fig.costPerRoom} value={czk(q.totals.costPerRoomMonthCzk)} />
           <Figure
             name={t.fig.revenue}
-            value={`${cur(q.totals.revenueMonth)} / ${cur(q.totals.revenueYear)}`}
+            value={
+              q.totals.revenueMonth
+                ? `${cur(q.totals.revenueMonth)} / ${cur(q.totals.revenueYear)}`
+                : t.unavailable
+            }
             testId="offer-revenue"
           />
           <Figure
@@ -478,8 +995,8 @@ function QuoteResult({ q }: { q: OfferQuote }) {
                 <span className="font-medium">
                   {h.name} {h.count > 1 ? `× ${h.count}` : ''}
                 </span>{' '}
-                · {h.rooms} pok. · {t.direct}: {czk(h.directMonthCzk)} · {t.atGroup}:{' '}
-                {czk(h.atGroupPrice?.resultMonthCzk)}
+                · {h.rooms} pok.{h.siteCode ? ` · ${h.siteCode}` : ''} · {t.direct}:{' '}
+                {czk(h.directMonthCzk)} · {t.atGroup}: {czk(h.atGroupPrice?.resultMonthCzk)}
                 {h.atGroupPrice?.loss && (
                   <span className="ml-1 font-medium text-red-700">({t.loss})</span>
                 )}{' '}
@@ -556,6 +1073,16 @@ function QuoteResult({ q }: { q: OfferQuote }) {
             </tbody>
           </table>
         </div>
+        {q.notes.length > 0 && (
+          <>
+            <h3 className="mt-3 text-xs font-semibold">{t.notes}</h3>
+            <ul className="list-disc pl-5 text-xs" data-testid="offer-notes">
+              {q.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </Card>
     </div>
   );
