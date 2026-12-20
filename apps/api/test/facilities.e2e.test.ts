@@ -347,7 +347,7 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
   it('separate permissions: one kind never reaches the other', async () => {
     const readFacilities = await user([await role(['facilities:read'])]);
     const readHotels = await user([await role(['hotels:read'])]);
-    const typesOnly = await user([await role(['facilities:types_manage'])]);
+    const manageOnly = await user([await role(['facilities:manage'])]);
 
     await as(readFacilities).get('/api/admin/facilities').expect(200);
     await as(readFacilities).get('/api/admin/facility-types/active').expect(200);
@@ -362,8 +362,72 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
     await as(readHotels).get('/api/admin/facilities').expect(403);
     await as(readHotels).get('/api/admin/facility-types/active').expect(403);
 
-    await as(typesOnly).get('/api/admin/facility-types').expect(200);
-    await as(typesOnly).get('/api/admin/facilities').expect(403);
-    await as(typesOnly).get('/api/admin/hotels').expect(403);
+    // manage without read: may create (as hotels:manage), but reads neither the list nor the
+    // active types; nothing is granted implicitly (the web page asks for both, ADR 0053).
+    await as(manageOnly).get('/api/admin/facility-types/active').expect(403);
+    await as(manageOnly).get('/api/admin/facilities').expect(403);
+    await as(manageOnly).post('/api/admin/facilities', facilityBody(t[0]!.id)).expect(201);
+
+    // Managing types is ADMIN only for now: no custom role may hold it.
+    const reserved = await as(admin).post('/api/admin/identity/roles', {
+      code: `FAC_T_${randomUUID().slice(0, 6).toUpperCase()}`,
+      name: 'Správce typů',
+      description: '',
+      permissions: ['facilities:types_manage'],
+      reason: 'attempt',
+    });
+    expect(reserved.status).toBe(422);
+    expect(reserved.body.code).toBe('SECURITY_PERMISSION_RESERVED');
+  });
+
+  it("the facility's own country, independent of the serving site; only ISO 3166-1 codes", async () => {
+    const t = await type(`Skola SE ${tag}`, 'STUDENT');
+    // A Swedish place served by the Czech site.
+    const se = await facility(t.id, { countryCode: 'SE', city: 'Stockholm', postalCode: '111 22' });
+    expect(se.countryCode).toBe('SE');
+    const site = await ra.prisma.site.findUniqueOrThrow({ where: { id: INITIAL_SITE_ID } });
+    expect(site.countryCode).toBe('CZ');
+    for (const bad of ['EU', 'ZZ', 'QQ']) {
+      const res = await as(admin).post(
+        '/api/admin/facilities',
+        facilityBody(t.id, { countryCode: bad as 'SE' }),
+      );
+      expect(res.status, bad).toBe(400);
+    }
+  });
+
+  it('a site serving a facility is not deactivated (FACILITIES_SERVED, also in the DB)', async () => {
+    const code = `FS-${randomUUID().slice(0, 4).toUpperCase()}`;
+    const created = await as(admin).post('/api/admin/sites', {
+      code,
+      name: 'Provozovna jen pro zařízení',
+      countryCode: 'CZ',
+      addressLine1: 'Skladová 1',
+      addressLine2: null,
+      postalCode: '750 02',
+      city: 'Přerov',
+      timeZone: 'Europe/Prague',
+      defaultLocale: 'cs-CZ',
+      defaultCurrency: 'CZK',
+      capabilities: ['WAREHOUSE'],
+      reason: 'facilities site test',
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const siteId = (created.body as { id: string }).id;
+    await as(admin)
+      .post(`/api/admin/sites/${siteId}/warehouses`, {
+        requestId: randomUUID(),
+        code: `${code}-W`,
+        name: 'Sklad',
+        reason: 'first warehouse',
+      })
+      .expect(201);
+    const t = await type(`Domov FS ${tag}`);
+    await facility(t.id, { fulfillmentSiteId: siteId });
+    const res = await as(admin).post(`/api/admin/sites/${siteId}/deactivate`, {
+      reason: 'test',
+    });
+    expect(res.status, JSON.stringify(res.body)).toBe(409);
+    expect(JSON.stringify(res.body)).toContain('FACILITIES_SERVED');
   });
 });

@@ -140,6 +140,8 @@ export const SECURITY_ADMIN_PERMISSIONS: readonly PermissionCode[] = [
   // ADMIN only in the first version (owner 2026-12-12, ADR 0050): AYVO's cost rates.
   'finance:cost_rates_read',
   'finance:cost_rates_manage',
+  // ADMIN only for now (2026-12-20, ADR 0053): facility types, never a custom role.
+  'facilities:types_manage',
 ];
 
 /** Module of a permission (its code prefix) — the checkbox groups of the role editor. */

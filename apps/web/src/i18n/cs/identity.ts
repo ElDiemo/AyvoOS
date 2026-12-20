@@ -71,7 +71,7 @@ export const identityCs = {
       'Zobrazit zařízení (jiná než hotely), jejich adresu, kapacitu, obsluhující provozovnu a aktivní typy',
     'facilities:manage': 'Zakládat zařízení',
     'facilities:types_manage':
-      'Spravovat typy zařízení – založit, deaktivovat a znovu aktivovat (s důvodem)',
+      'Spravovat typy zařízení – založit, deaktivovat a znovu aktivovat (s důvodem) — zatím jen ADMIN',
     'orders:read': 'Zobrazit objednávky provozovny a jejich načtené bedny',
     'orders:manage': 'Zakládat a stornovat objednávky provozovny',
     'orders:pick': 'Kompletovat objednávky – načítat a odebírat hotové bedny, dokončit kompletaci',

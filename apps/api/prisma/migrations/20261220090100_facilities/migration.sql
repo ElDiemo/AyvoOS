@@ -12,13 +12,15 @@
 BEGIN;
 
 -- --- Permissions: ADMIN explicitly; hotels:* unchanged -----------------------------------------
+-- facilities:types_manage is `security_admin` for now (2026-12-20): ADMIN only, never a custom
+-- role, until the owner decides otherwise.
 
 SELECT set_config('ayvo.catalogue_migration', 'on', false);
 
 INSERT INTO "permissions" ("code", "description", "warehouse_scoped", "security_admin", "site_scoped", "site_capability") VALUES
   ('facilities:read', 'Zákazníci: view facilities (other than hotels), their address, capacity and serving site, and the active facility types', false, false, false, NULL),
   ('facilities:manage', 'Zákazníci: create facilities (type, address and serving site chosen explicitly)', false, false, false, NULL),
-  ('facilities:types_manage', 'Zákazníci: create facility types and deactivate or reactivate them (with a reason)', false, false, false, NULL);
+  ('facilities:types_manage', 'Zákazníci: create facility types and deactivate or reactivate them (with a reason); ADMIN only for now', false, true, false, NULL);
 
 INSERT INTO "role_permissions" ("role_code", "permission_code") VALUES
   ('ADMIN', 'facilities:read'),
@@ -200,6 +202,25 @@ CREATE TRIGGER "facility_types_guard" BEFORE UPDATE OR DELETE ON "facility_types
   FOR EACH ROW EXECUTE FUNCTION facility_types_guard();
 CREATE TRIGGER "facility_types_no_truncate" BEFORE TRUNCATE ON "facility_types"
   FOR EACH STATEMENT EXECUTE FUNCTION ayvo_reject_modification();
+
+-- A site serving a facility stays active, also against an older image. The image 3a510239 does
+-- not know FACILITIES_SERVED: its deactivation checks only stock, the last active site, hotels,
+-- open orders and parcels in transit. So the database refuses it, whatever the image
+-- (ADR 0053 §Rollback; test/facilities-migration). A site without facilities is unaffected.
+CREATE FUNCTION sites_keep_facility_site_active() RETURNS trigger
+  LANGUAGE plpgsql
+  AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM "facilities" WHERE "fulfillment_site_id" = NEW."id") THEN
+    RAISE EXCEPTION 'AYVO: this site serves facilities and stays active (FACILITIES_SERVED)'
+      USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER "sites_keep_facility_site_active" BEFORE UPDATE OF "active" ON "sites"
+  FOR EACH ROW WHEN (OLD."active" AND NOT NEW."active")
+  EXECUTE FUNCTION sites_keep_facility_site_active();
 
 -- History is append-only (ADR 0006); facilities are not edited in this step and never deleted.
 CREATE TRIGGER "facility_type_status_changes_immutable" BEFORE UPDATE OR DELETE ON "facility_type_status_changes"

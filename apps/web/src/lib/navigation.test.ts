@@ -76,6 +76,8 @@ describe('AYVO OS navigation (doc 019)', () => {
         ?.pages.map((p) => p.id);
     expect(pages(['facilities:read'])).toEqual(['list']);
     expect(pages(['facilities:read', 'facilities:manage'])).toEqual(['list', 'newFacility']);
+    // Creating needs reading too; manage alone shows nothing (no implicit permission).
+    expect(pages(['facilities:manage'])).toBeUndefined();
     // The entrusted type administrator alone lands on the types.
     expect(pages(['facilities:types_manage'])).toEqual(['types']);
     expect(visibleModules(['facilities:types_manage']).find((m) => m.id === 'hotels')?.href).toBe(

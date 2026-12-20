@@ -20,18 +20,20 @@ test.describe.configure({ mode: 'serial' });
 
 const tag = Date.now().toString(36).slice(-5).toUpperCase();
 const TYPE = `Škola ${tag}`;
+const TYPE_NO_UNIT = `Kancelář ${tag}`;
 const HOTEL = `Hotel Souběh ${tag}`;
 const FACILITY = `ZŠ Zákaznická ${tag}`;
 const SHOTS = 'test-results/customers-facilities';
 const U = {
   facilities: { email: `e2e-zar-cteni-${tag}@ayvo.test`.toLowerCase(), name: 'Zora Zařízení' },
   hotels: { email: `e2e-zar-hotely-${tag}@ayvo.test`.toLowerCase(), name: 'Hugo Hotely' },
-  types: { email: `e2e-zar-typy-${tag}@ayvo.test`.toLowerCase(), name: 'Tereza Typy' },
+  manage: { email: `e2e-zar-zaklada-${tag}@ayvo.test`.toLowerCase(), name: 'Zdena Zakládá' },
 } as const;
 const PERMS: Record<keyof typeof U, string[]> = {
   facilities: ['facilities:read'],
   hotels: ['hotels:read'],
-  types: ['facilities:types_manage'],
+  // Creating without reading: no page opens, nothing is added (types_manage is ADMIN only).
+  manage: ['facilities:manage'],
 };
 let facilityCode = '';
 let hotelCode = '';
@@ -63,6 +65,12 @@ test.beforeAll(async ({ browser }) => {
       }),
     )
   ).code;
+  // A second active type without a default unit (the form's unit follows the type).
+  await json(
+    await admin.request.post('/api/admin/facility-types', {
+      data: { requestId: crypto.randomUUID(), name: TYPE_NO_UNIT, defaultCapacityUnit: null },
+    }),
+  );
   for (const key of Object.keys(U) as (keyof typeof U)[]) {
     const role = `E2E_ZAR_${key.toUpperCase()}_${tag}`;
     await json(
@@ -119,13 +127,29 @@ test('admin: a new empty type is selectable; the first facility gets FC; one lis
   await strip(page).getByRole('link', { name: 'Přidat zařízení' }).click();
   await expect(page).toHaveURL(/\/hotels\/facilities\/new$/);
   const form = page.getByTestId('facility-form');
+  const unit = form.getByLabel('Jednotka kapacity');
+  // The preselected unit follows the type, also to a type without one…
   await form.getByLabel('Typ zařízení').selectOption({ label: TYPE });
-  await expect(form.getByLabel('Jednotka kapacity')).toHaveValue('STUDENT');
+  await expect(unit).toHaveValue('STUDENT');
+  await form.getByLabel('Typ zařízení').selectOption({ label: TYPE_NO_UNIT });
+  await expect(unit).toHaveValue('');
+  await form.getByLabel('Typ zařízení').selectOption({ label: TYPE });
+  await expect(unit).toHaveValue('STUDENT');
+  // …while a unit chosen by hand stays through a change of type.
+  await unit.selectOption({ label: 'lůžka' });
+  await form.getByLabel('Typ zařízení').selectOption({ label: TYPE_NO_UNIT });
+  await expect(unit).toHaveValue('BED');
+  await form.getByLabel('Typ zařízení').selectOption({ label: TYPE });
+  await expect(unit).toHaveValue('BED');
   await form.getByLabel('Název zařízení').fill(FACILITY);
   await form
     .getByLabel('Obsluhující provozovna AYVO')
     .selectOption({ label: 'Přerov 1 (CZ-PREROV-01)' });
-  await expect(form.getByLabel('Země')).toHaveValue('CZ');
+  // The serving site never fills in the place's country: a Swedish place, served from Přerov.
+  await expect(form.getByLabel('Země zařízení')).toHaveValue('');
+  await expect(form.getByLabel('Země zařízení').locator('option[value="EU"]')).toHaveCount(0);
+  await expect(form.getByLabel('Země zařízení').locator('option[value="ZZ"]')).toHaveCount(0);
+  await form.getByLabel('Země zařízení').selectOption('SE');
   await form.getByLabel('Ulice a číslo').fill('Školní 1');
   await form.getByLabel('PSČ').fill('750 02');
   await form.getByLabel('Město').fill('Přerov');
@@ -136,7 +160,8 @@ test('admin: a new empty type is selectable; the first facility gets FC; one lis
   facilityCode = page.url().split('/').pop()!;
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(FACILITY);
   await expect(page.getByTestId('facility-type')).toHaveText(TYPE);
-  await expect(page.getByRole('main')).toContainText('120 žáci a studenti');
+  await expect(page.getByRole('main')).toContainText('120 lůžka');
+  await expect(page.getByRole('main')).toContainText('Přerov, SE');
   // No actions that would not work yet (orders, transport, portal, Finance).
   await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/desktop-facility-detail.png`, fullPage: true });
@@ -251,15 +276,13 @@ test('hotels only: no facility, FC number or facility type reaches the user', as
   await page.context().close();
 });
 
-test('types only: the entrusted administrator lands on the types, never on the lists', async ({
+test('manage without read: no Zákazníci page opens and nothing is granted implicitly', async ({
   browser,
 }) => {
-  const page = await signIn(browser, U.types.email);
+  const page = await signIn(browser, U.manage.email);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await mainNav(page).getByRole('link', { name: 'Zákazníci' }).click();
-  await expect(page).toHaveURL(/\/hotels\/types$/);
-  await expect(page.getByTestId(`facility-type-${TYPE}`)).toBeVisible();
-  for (const url of ['/hotels', `/hotels/facilities/${facilityCode}`, `/hotels/${hotelCode}`])
+  await expect(mainNav(page).getByRole('link', { name: 'Zákazníci' })).toHaveCount(0);
+  for (const url of ['/hotels', '/hotels/facilities/new', '/hotels/types'])
     await page.goto(url).then(() => expect(page).toHaveURL(/\/forbidden$/));
   await page.context().close();
 });

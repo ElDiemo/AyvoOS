@@ -9,9 +9,14 @@ import { requirePermission } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
-/** Přidat zařízení (facilities:manage, ADR 0053): only active types, also ones with no facility. */
+/**
+ * Přidat zařízení (ADR 0053): only active types, also ones with no facility. Needs
+ * facilities:manage AND facilities:read (the active types and the list are read); manage alone
+ * opens nothing and no permission is added automatically.
+ */
 export default async function NewFacilityPage() {
   await requirePermission('facilities:manage');
+  await requirePermission('facilities:read');
   const [sites, types] = await Promise.all([
     apiGet('admin/facilities/fulfillment-sites', z.array(fulfillmentSiteOptionSchema)),
     apiGet('admin/facility-types/active', z.array(facilityTypeSchema)),

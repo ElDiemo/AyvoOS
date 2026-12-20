@@ -81,7 +81,9 @@ export default async function HotelsPage({
     ...(readHotels ? [{ value: CUSTOMER_TYPE_HOTEL, label: t.customers.typeHotel }] : []),
     ...activeTypes.map((x) => ({ value: x.id, label: x.name })),
   ];
-  const canAdd = hasPermission(me, 'hotels:manage') || hasPermission(me, 'facilities:manage');
+  const canAdd =
+    hasPermission(me, 'hotels:manage') ||
+    (hasPermission(me, 'facilities:manage') && readFacilities);
   const actions = canAdd && (
     <>
       {hasPermission(me, 'hotels:manage') && (
@@ -89,7 +91,7 @@ export default async function HotelsPage({
           {t.newHotel}
         </Link>
       )}
-      {hasPermission(me, 'facilities:manage') && (
+      {hasPermission(me, 'facilities:manage') && readFacilities && (
         <Link href="/hotels/facilities/new" className={buttonClass.secondary}>
           {t.facilities.newFacility}
         </Link>

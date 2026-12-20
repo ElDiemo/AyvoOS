@@ -3,6 +3,7 @@
 import {
   CAPACITY_UNITS,
   facilityDetailSchema,
+  ISO_COUNTRY_CODES,
   type FacilityType,
   type FulfillmentSiteOption,
 } from '@ayvo/types';
@@ -38,18 +39,16 @@ const FIELDS = [
 type FieldName = (typeof FIELDS)[number];
 const OPTIONAL: readonly FieldName[] = ['addressLine2', 'capacity', 'capacityUnit'];
 
-/** Every ISO 3166-1 region the browser can name in Czech (no list of our own invented). */
+/**
+ * The verified ISO 3166-1 list the API accepts (never the browser's extra region codes such as
+ * EU, UN or ZZ, and no market list of our own), named in Czech.
+ */
 function countries(): { code: string; name: string }[] {
-  const names = new Intl.DisplayNames(['cs'], { type: 'region', fallback: 'none' });
-  const out: { code: string; name: string }[] = [];
-  for (let a = 65; a <= 90; a++)
-    for (let b = 65; b <= 90; b++) {
-      const code = String.fromCharCode(a, b);
-      const name = names.of(code);
-      if (name && name !== code) out.push({ code, name });
-    }
+  const names = new Intl.DisplayNames(['cs'], { type: 'region', fallback: 'code' });
   const collator = new Intl.Collator('cs');
-  return out.sort((x, y) => collator.compare(x.name, y.name));
+  return ISO_COUNTRY_CODES.map((code) => ({ code, name: names.of(code) ?? code })).sort((x, y) =>
+    collator.compare(x.name, y.name),
+  );
 }
 
 /**
@@ -84,25 +83,26 @@ export function FacilityForm({
   );
   const [errors, setErrors] = useState<Partial<Record<FieldName, string | null>>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  // The unit came from the type (follows a change of type) until the user chooses one.
+  const [unitChosen, setUnitChosen] = useState(false);
   const { busy, run } = useAttempt();
 
   function chooseType(typeId: string) {
-    const unit = types.find((x) => x.id === typeId)?.defaultCapacityUnit;
-    // The type's default unit, unless a unit was already chosen by hand.
+    const unit = types.find((x) => x.id === typeId)?.defaultCapacityUnit ?? '';
+    // A unit chosen by hand stays; a preselected one follows the new type, also to none.
     setV((cur) => ({
       ...cur,
       facilityTypeId: typeId,
-      capacityUnit: cur.capacityUnit || unit || '',
+      capacityUnit: unitChosen ? cur.capacityUnit : unit,
     }));
   }
+  function chooseUnit(unit: string) {
+    setUnitChosen(unit !== '');
+    setV((cur) => ({ ...cur, capacityUnit: unit }));
+  }
+  // The serving site never decides the place's country (doc 022 §7): chosen on its own.
   function chooseSite(siteId: string) {
-    const country = sites.find((s) => s.id === siteId)?.countryCode;
-    // The site's country as a first guess only; the place's country stays the user's choice.
-    setV((cur) => ({
-      ...cur,
-      fulfillmentSiteId: siteId,
-      countryCode: cur.countryCode || country || '',
-    }));
+    setV((cur) => ({ ...cur, fulfillmentSiteId: siteId }));
   }
 
   async function submit(e: React.FormEvent) {
@@ -214,7 +214,7 @@ export function FacilityForm({
             'countryCode',
             t.country,
             <select
-              {...common('countryCode')}
+              {...common('countryCode', true)}
               value={v.countryCode}
               onChange={(e) => setV({ ...v, countryCode: e.target.value })}
             >
@@ -225,6 +225,7 @@ export function FacilityForm({
                 </option>
               ))}
             </select>,
+            t.countryHelp,
           )}
           {field(
             'capacity',
@@ -245,7 +246,7 @@ export function FacilityForm({
             <select
               {...common('capacityUnit')}
               value={v.capacityUnit}
-              onChange={(e) => setV({ ...v, capacityUnit: e.target.value })}
+              onChange={(e) => chooseUnit(e.target.value)}
             >
               <option value="">{t.choose}</option>
               {CAPACITY_UNITS.map((u) => (

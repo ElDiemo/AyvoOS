@@ -407,7 +407,9 @@ export const MODULES: readonly NavModule[] = [
         id: 'newFacility',
         href: '/hotels/facilities/new',
         label: h.pages.newFacility,
+        // Creating needs reading too (its active types and the list); never granted implicitly.
         permission: 'facilities:manage',
+        anyOf: ['facilities:read'],
       },
       {
         id: 'types',

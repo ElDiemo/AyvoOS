@@ -1,8 +1,8 @@
 # ADR 0053: Zákazníci — facility types and facilities as a second source beside hotels
 
-- **Status:** Proposed. The owner chose the lighter variant of the decision paper on 2026-12-20, after #259 (Zákazníci group with a filterable list) went to DEV. One list from two sources, each under its own permission. The table design is subject to the owner's PR review. Not on DEV or PROD.
+- **Status:** Proposed. The concrete technical variant (two sources, no shared table) was recommended by Codex. The owner approved the **direction** on 2026-12-20, after #259 went to DEV: one list from two sources, each under its own permission. The owner did not approve the schema details; they are subject to the owner's PR review. Not on DEV or PROD.
 - **Date:** 2026-12-20
-- **Deciders:** the owner (AYVO). Proposed and implemented by Claude Code. Independent review by Codex.
+- **Deciders:** the owner (AYVO) decides the direction. Codex recommended the technical variant and reviews independently. Claude Code proposed the details and implemented them.
 - **Supersedes / Superseded by:** none. Extends doc 028 (hotels) without changing it. Builds on #259 (web only).
 
 ## Context
@@ -32,13 +32,16 @@
    - Types and facilities are never deleted (DB trigger). Deactivation is a recorded status change with a reason.
 4. **A facility**
    - Fields: type (NOT NULL, FK), name, delivery address (line 1, optional line 2, postal code, city, country), serving AYVO site (NOT NULL, chosen explicitly as for hotels, doc 022 §7), and an optional operational capacity: a positive whole number with its unit.
+   - **Country:** the place's own, from the officially assigned ISO 3166-1 alpha-2 list. The same list is in the form and in the API. It is never a market list of our own, never the browser's extra codes (EU, UN, ZZ) and never derived from the serving site.
+   - **Unit:** preselected from the type's default and following a change of type, until the user chooses one by hand.
    - Capacity units come from the documented catalogue (revize-3): ROOM, BED, RESIDENT, EMPLOYEE, STUDENT, DISPENSING_POINT, DISPENSER, BATHROOM, SHOWER, BUILDING. Capacity is **not** the billed unit. That stays on the future contract service line.
    - Creating a facility creates no payer, customer, billing agreement, role, user, portal account or grant.
 5. **Separate permissions**, by migration, granted to ADMIN explicitly. `hotels:*` unchanged.
    - `facilities:read`: the facilities list and detail, the active types.
    - `facilities:manage`: create a facility.
-   - `facilities:types_manage`: create, deactivate and reactivate types. Not a security permission, so it can be delegated to a custom role.
+   - `facilities:types_manage`: create, deactivate and reactivate types. **ADMIN only for now** (`security_admin`): no custom role may hold it until the owner decides otherwise.
    - Old hotel routes, orders, plans, the portal and the core → Finance contract keep returning hotels only, under `hotels:*`.
+   - Přidat zařízení needs `facilities:manage` **and** `facilities:read`, because it reads the active types. Manage alone opens no page, and no permission is ever added automatically. The API create route needs only `manage`, as with hotels.
 6. **One list in the web, two requests.**
    - Zákazníci (`/hotels`) opens with `hotels:read` **or** `facilities:read`.
    - The page loads hotels only with `hotels:read`, and facilities and active types only with `facilities:read`. Counts, filter options (type, country, city, site) and the stored filter come only from what was loaded.
@@ -49,7 +52,17 @@
 
 ## Rollback boundary
 
-- **Rolling back the application image** (to `3a510239` or older) is safe at any time, also after the first type or FC. The migration is additive: the old image ignores the new tables, enum values and permissions.
+- **What the old image does with a facility's site (Codex P1, 2026-12-20).** The image `3a510239` has no `FACILITIES_SERVED`. Its site deactivation checks only:
+  - stock;
+  - the last active site;
+  - hotels;
+  - open orders and parcels in transit.
+    A site that serves only a facility therefore had no blocker in the old image. Once a second site was active, the old image would deactivate it.
+  - **The protection is in the database:** trigger `sites_keep_facility_site_active` refuses `active → false` while a facility names the site, whatever the image.
+  - The old image then gets an error instead of its clean 409, but the site stays active.
+  - `test/facilities-migration` reproduces the old path as SQL: zero blockers, the update refused, a site without facilities deactivated as before.
+- The old image's capability change (removing WAREHOUSE) is already refused while the site has a warehouse, and a serving site always has one.
+- **Rolling back the application image** (to `3a510239` or older) is safe also after the first type or FC, **because of this guard**. Without the trigger it would not be: then no unconditional rollback after the first FC. The rest of the migration is additive: the old image ignores the new tables, enum values and permissions.
   - Old Prisma clients never read the new rows.
   - The old access code filters unknown permission codes (`isPermissionCode`) and keeps grants held only in the DB.
   - Hotels are created by the old code path exactly as before. The test runs the old insert on the extended schema.
@@ -62,3 +75,8 @@
   - Zero FC alone is not enough: a type or its audit trail is still history (ADR 0006).
 - Otherwise only forward fixes. The schema stays and the old image keeps working beside it.
 - The enum values added with `ALTER TYPE … ADD VALUE` are never removed. Unused values are harmless.
+
+## Later (proposed, not implemented)
+
+- **Contacts of a facility:** an optional contact person, phone and e-mail, as for hotels. Never a copy of a payer; the payer stays in Finance.
+- **Audited corrections of a facility:** of the address and capacity. Each correction is a new version with a reason and its author (ADR 0006). Orders and shipments keep their own snapshot.

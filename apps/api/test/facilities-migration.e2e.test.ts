@@ -223,4 +223,76 @@ describe.skipIf(!hasDatabase)('the facilities migration (ADR 0053)', () => {
       await db.$disconnect();
     }
   });
+
+  it("the old image's site deactivation finds no blocker, yet a facility's site stays active (DB)", async () => {
+    // Codex P1 (2026-12-20): 3a510239 has no FACILITIES_SERVED. Its deactivation
+    // (sites.service.ts `deactivate` + `deactivationBlockers`) checks only stock, the last
+    // active site and the registered hotels / open orders / parcels in transit, then runs
+    // UPDATE sites SET active = false. Reproduced here as SQL on the extended schema.
+    const url = await database();
+    const db = client(url);
+    try {
+      const [user] = await db.$queryRaw<{ id: string }[]>`
+        INSERT INTO "users" ("email", "display_name") VALUES ('sites@ayvo.test', 'Provozovny')
+        RETURNING "id"`;
+      const userId = user!.id;
+      const site = async (code: string) =>
+        (
+          await db.$queryRaw<{ id: string }[]>`
+            INSERT INTO "sites" ("code", "name", "country_code", "time_zone", "default_locale",
+              "default_currency", "capabilities")
+            VALUES (${code}, ${code}, 'CZ', 'Europe/Prague', 'cs-CZ', 'CZK',
+              ARRAY['WAREHOUSE']::"SiteCapability"[])
+            RETURNING "id"`
+        )[0]!.id;
+      const served = await site('CZ-FAC-01'); // serves only a facility: no HT, stock or orders
+      const empty = await site('CZ-EMPTY-01'); // serves nothing (control)
+      const typeOp = randomUUID();
+      const facilityOp = randomUUID();
+      await db.$transaction([
+        db.$executeRaw`INSERT INTO "operation_requests" ("request_id", "kind", "payload_sha256")
+          VALUES (${typeOp}::uuid, 'FACILITY_TYPE_CREATE'::"OperationKind", repeat('0', 64)),
+                 (${facilityOp}::uuid, 'FACILITY_CREATE'::"OperationKind", repeat('1', 64))`,
+        db.$executeRaw`INSERT INTO "facility_types" ("name", "created_by", "operation_request_id")
+          VALUES ('Škola', ${userId}::uuid, ${typeOp}::uuid)`,
+        db.$executeRaw`UPDATE "code_counters" SET "last_value" = 1 WHERE "name" = 'facility'`,
+        db.$executeRaw`INSERT INTO "facilities" ("serial", "code", "facility_type_id", "name",
+            "address_line1", "postal_code", "city", "country_code", "fulfillment_site_id",
+            "created_by", "operation_request_id")
+          SELECT 1, 'FC-000001', "id", 'ZŠ Důkaz', 'Školní 1', '750 02', 'Přerov', 'CZ',
+            ${served}::uuid, ${userId}::uuid, ${facilityOp}::uuid FROM "facility_types"`,
+      ]);
+      /** Every blocker the old image knows, for one site (0 = it would deactivate). */
+      const oldBlockers = async (siteId: string) =>
+        (
+          await db.$queryRaw<{ n: number }[]>`
+            SELECT (
+              (SELECT count(*) FROM "inventory_balances" b JOIN "inventory_locations" l
+                 ON l."id" = b."location_id" WHERE l."site_id" = ${siteId}::uuid AND b."on_hand" > 0)
+              + (CASE WHEN (SELECT count(*) FROM "sites" WHERE "active" AND "id" <> ${siteId}::uuid) = 0
+                      THEN 1 ELSE 0 END)
+              + (SELECT count(*) FROM "hotels" WHERE "fulfillment_site_id" = ${siteId}::uuid)
+              + (SELECT count(*) FROM "orders" WHERE "site_id" = ${siteId}::uuid
+                   AND "status"::text IN ('OPEN', 'READY_TO_DISPATCH', 'READY_FOR_PICKUP', 'HANDED_TO_CARRIER'))
+            )::int AS n`
+        )[0]!.n;
+      const oldDeactivate = (siteId: string) =>
+        db.$executeRaw`UPDATE "sites" SET "active" = false, "deactivated_at" = now(),
+          "updated_by" = ${userId}::uuid, "updated_at" = now() WHERE "id" = ${siteId}::uuid`;
+
+      expect(await oldBlockers(served)).toBe(0); // the old image would go ahead…
+      await expect(oldDeactivate(served)).rejects.toThrow(/serves facilities/); // …the DB refuses
+      expect(
+        (
+          await db.$queryRaw<{ active: boolean }[]>`
+          SELECT "active" FROM "sites" WHERE "id" = ${served}::uuid`
+        )[0]!.active,
+      ).toBe(true);
+      // A site without facilities is deactivated exactly as before.
+      expect(await oldBlockers(empty)).toBe(0);
+      expect(await oldDeactivate(empty)).toBe(1);
+    } finally {
+      await db.$disconnect();
+    }
+  });
 });
