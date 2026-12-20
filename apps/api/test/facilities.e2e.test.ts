@@ -368,11 +368,19 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
     await as(readHotels).get('/api/admin/facilities').expect(403);
     await as(readHotels).get('/api/admin/facility-types/active').expect(403);
 
-    // manage without read: may create (as hotels:manage), but reads neither the list nor the
-    // active types; nothing is granted implicitly (the web page asks for both, ADR 0053).
+    // manage without read: 403 on every basis of a new facility and on the write itself, and
+    // nothing is written; read + manage creates. No permission is ever added implicitly.
+    const before = await ra.prisma.facility.count();
     await as(manageOnly).get('/api/admin/facility-types/active').expect(403);
     await as(manageOnly).get('/api/admin/facilities').expect(403);
-    await as(manageOnly).post('/api/admin/facilities', facilityBody(t[0]!.id)).expect(201);
+    await as(manageOnly).get('/api/admin/facilities/fulfillment-sites').expect(403);
+    await as(manageOnly).post('/api/admin/facilities', facilityBody(t[0]!.id)).expect(403);
+    expect(await ra.prisma.facility.count()).toBe(before);
+    const readAndManage = await user([await role(['facilities:read', 'facilities:manage'])]);
+    await as(readAndManage).get('/api/admin/facilities/fulfillment-sites').expect(200);
+    const made = await as(readAndManage).post('/api/admin/facilities', facilityBody(t[0]!.id));
+    expect(made.status, JSON.stringify(made.body)).toBe(201);
+    expect(await ra.prisma.facility.count()).toBe(before + 1);
 
     // Managing types is ADMIN only for now: no custom role may hold it.
     const reserved = await as(admin).post('/api/admin/identity/roles', {

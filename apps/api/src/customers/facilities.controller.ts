@@ -37,8 +37,11 @@ export class FacilitiesController {
     return this.facilities.list();
   }
 
-  /** The same serving sites a hotel may have (active, with a created warehouse). */
-  @RequirePermission('facilities:manage')
+  /**
+   * The same serving sites a hotel may have (active, with a created warehouse). A basis of a new
+   * facility: creating needs manage AND read (ADR 0053), never manage alone.
+   */
+  @RequirePermission('facilities:manage', 'facilities:read')
   @Get('fulfillment-sites')
   fulfillmentSites(): Promise<FulfillmentSiteOption[]> {
     return this.hotels.fulfillmentSites();
@@ -52,7 +55,8 @@ export class FacilitiesController {
     return this.facilities.detail(code);
   }
 
-  @RequirePermission('facilities:manage')
+  /** A new FC: manage AND read (it answers with the facility's detail); manage alone gets 403. */
+  @RequirePermission('facilities:manage', 'facilities:read')
   @Post()
   create(
     @Body(new ZodValidationPipe(createFacilityRequestSchema)) body: CreateFacilityRequest,

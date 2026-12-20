@@ -21,6 +21,7 @@ test.describe.configure({ mode: 'serial' });
 const tag = Date.now().toString(36).slice(-5).toUpperCase();
 const TYPE = `Škola ${tag}`;
 const TYPE_NO_UNIT = `Kancelář ${tag}`;
+const TYPE_LONG = `Domov pro seniory se zvláštním režimem ${tag}`;
 const HOTEL = `Hotel Souběh ${tag}`;
 const FACILITY = `ZŠ Zákaznická ${tag}`;
 const SHOTS = 'test-results/customers-facilities';
@@ -28,12 +29,15 @@ const U = {
   facilities: { email: `e2e-zar-cteni-${tag}@ayvo.test`.toLowerCase(), name: 'Zora Zařízení' },
   hotels: { email: `e2e-zar-hotely-${tag}@ayvo.test`.toLowerCase(), name: 'Hugo Hotely' },
   manage: { email: `e2e-zar-zaklada-${tag}@ayvo.test`.toLowerCase(), name: 'Zdena Zakládá' },
+  mixed: { email: `e2e-zar-smisene-${tag}@ayvo.test`.toLowerCase(), name: 'Marek Smíšený' },
 } as const;
 const PERMS: Record<keyof typeof U, string[]> = {
   facilities: ['facilities:read'],
   hotels: ['hotels:read'],
   // Creating without reading: no page opens, nothing is added (types_manage is ADMIN only).
   manage: ['facilities:manage'],
+  // Reads facilities and may manage hotels without reading them: no Nový hotel offered.
+  mixed: ['facilities:read', 'hotels:manage'],
 };
 let facilityCode = '';
 let hotelCode = '';
@@ -42,6 +46,31 @@ const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Hlavní na
 const strip = (page: Page) => page.getByRole('navigation', { name: 'Zákazníci' });
 const f = (page: Page, key: string) => page.getByTestId(`customers-filter-${key}`);
 const rows = (page: Page) => page.getByTestId('hotels').locator('li');
+/**
+ * Every filter shows its chosen option in full: the text (measured in the select's own font)
+ * fits inside the select between its paddings (the right one holds the arrow).
+ */
+async function filtersUnclipped(page: Page) {
+  // Polled: the layout follows the chosen option after React re-renders.
+  await expect
+    .poll(() =>
+      page.getByRole('search').evaluate((root) => {
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        return [...root.querySelectorAll('select')]
+          .map((el) => {
+            const sel = el as HTMLSelectElement;
+            const cs = getComputedStyle(sel);
+            ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const text = sel.selectedOptions[0]?.text ?? '';
+            const room =
+              sel.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) + 1;
+            return ctx.measureText(text).width > room ? text : null;
+          })
+          .filter(Boolean);
+      }),
+    )
+    .toEqual([]);
+}
 
 test.beforeAll(async ({ browser }) => {
   const admin = await browser.newContext({ storageState: ADMIN_STATE });
@@ -66,11 +95,12 @@ test.beforeAll(async ({ browser }) => {
     )
   ).code;
   // A second active type without a default unit (the form's unit follows the type).
-  await json(
-    await admin.request.post('/api/admin/facility-types', {
-      data: { requestId: crypto.randomUUID(), name: TYPE_NO_UNIT, defaultCapacityUnit: null },
-    }),
-  );
+  for (const name of [TYPE_NO_UNIT, TYPE_LONG])
+    await json(
+      await admin.request.post('/api/admin/facility-types', {
+        data: { requestId: crypto.randomUUID(), name, defaultCapacityUnit: null },
+      }),
+    );
   for (const key of Object.keys(U) as (keyof typeof U)[]) {
     const role = `E2E_ZAR_${key.toUpperCase()}_${tag}`;
     await json(
@@ -242,7 +272,14 @@ test('design review shots: list 1440/1024/390, actions, detail, types, form, hot
     const page = await context.newPage();
     await page.goto('/hotels');
     await expect(page.getByTestId('customers-count')).toBeVisible();
+    await filtersUnclipped(page);
     await page.screenshot({ path: `${shots}/seznam-${width}.png` });
+    // Long choices: the longest type and site stay whole (the row wraps instead).
+    await f(page, 'type').selectOption({ label: TYPE_LONG });
+    await f(page, 'site').selectOption({ index: 1 });
+    await filtersUnclipped(page);
+    await page.screenshot({ path: `${shots}/seznam-${width}-dlouhe-volby.png` });
+    await page.getByRole('button', { name: 'Zrušit filtry' }).click();
     if (width === 1024) {
       await page.getByTestId(`hotel-actions-${hotelCode}-open`).click();
       await page.screenshot({ path: `${shots}/akce-1024.png` });
@@ -264,6 +301,7 @@ test('design review shots: list 1440/1024/390, actions, detail, types, form, hot
     await page.setViewportSize({ width, height: width === 390 ? 1416 : 812 });
     await page.goto('/hotels');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zákazníci');
+    await filtersUnclipped(page);
     await page.screenshot({ path: `${shots}/jen-hotely-${width}.png` });
     await page.context().close();
   }
@@ -337,6 +375,21 @@ test('manage without read: no Zákazníci page opens and nothing is granted impl
   await expect(mainNav(page).getByRole('link', { name: 'Zákazníci' })).toHaveCount(0);
   for (const url of ['/hotels', '/hotels/facilities/new', '/hotels/types'])
     await page.goto(url).then(() => expect(page).toHaveURL(/\/forbidden$/));
+  await page.context().close();
+});
+
+test('facilities:read + hotels:manage without hotels:read: Nový hotel is never offered', async ({
+  browser,
+}) => {
+  const page = await signIn(browser, U.mixed.email);
+  await page.setViewportSize({ width: 1024, height: 812 });
+  await page.goto('/hotels');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zákazníci');
+  await expect(page.getByRole('link', { name: 'Nový hotel' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Přidat zařízení' })).toHaveCount(0);
+  // The hotel pages keep their own rule (hotels:read), unchanged.
+  await page.goto('/hotels/new');
+  await expect(page).toHaveURL(/\/forbidden$/);
   await page.context().close();
 });
 

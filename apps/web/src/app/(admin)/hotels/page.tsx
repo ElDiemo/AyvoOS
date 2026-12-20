@@ -39,6 +39,9 @@ export default async function HotelsPage({
   const me = await requireAnyPermission(['hotels:read', 'facilities:read']);
   const readHotels = hasPermission(me, 'hotels:read');
   const readFacilities = hasPermission(me, 'facilities:read');
+  // Nový hotel opens /hotels/new, which needs hotels:read as well (its section) and hotels:manage:
+  // never offered to whoever could not open it (e.g. facilities:read + hotels:manage).
+  const canNewHotel = readHotels && hasPermission(me, 'hotels:manage');
   const [hotels, facilities, activeTypes] = await Promise.all([
     readHotels ? apiGet('admin/hotels', z.array(hotelSummarySchema)) : [],
     readFacilities ? apiGet('admin/facilities', z.array(facilitySummarySchema)) : [],
@@ -82,14 +85,12 @@ export default async function HotelsPage({
     ...(readHotels ? [{ value: CUSTOMER_TYPE_HOTEL, label: t.customers.typeHotel }] : []),
     ...activeTypes.map((x) => ({ value: x.id, label: x.name })),
   ];
-  const canAdd =
-    hasPermission(me, 'hotels:manage') ||
-    (hasPermission(me, 'facilities:manage') && readFacilities);
+  const canAdd = canNewHotel || (hasPermission(me, 'facilities:manage') && readFacilities);
   // The owner's design: one secondary "Nový hotel" and one primary "+ Přidat zařízení" at the
   // title, each only with its own permission (creating a facility needs reading it too).
   const actions = canAdd && (
     <>
-      {hasPermission(me, 'hotels:manage') && (
+      {canNewHotel && (
         <Link href="/hotels/new" className={`${buttonClass.secondary} gap-2`}>
           <HotelIcon />
           {t.newHotel}

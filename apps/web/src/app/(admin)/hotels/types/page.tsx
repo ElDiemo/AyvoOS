@@ -20,6 +20,9 @@ export default async function FacilityTypesPage() {
   const me = await requirePermission('facilities:types_manage');
   const readHotels = hasPermission(me, 'hotels:read');
   const readFacilities = hasPermission(me, 'facilities:read');
+  // Nový hotel opens /hotels/new, which needs hotels:read as well (its section) and hotels:manage:
+  // never offered to whoever could not open it (e.g. facilities:read + hotels:manage).
+  const canNewHotel = readHotels && hasPermission(me, 'hotels:manage');
   const [types, hotels, facilities] = await Promise.all([
     apiGet('admin/facility-types', z.array(facilityTypeSchema)),
     readHotels ? apiGet('admin/hotels', z.array(hotelSummarySchema)) : null,
@@ -30,10 +33,9 @@ export default async function FacilityTypesPage() {
         types.map((x) => [x.id, facilities.filter((f) => f.type.id === x.id).length]),
       )
     : null;
-  const actions = (hasPermission(me, 'hotels:manage') ||
-    (hasPermission(me, 'facilities:manage') && readFacilities)) && (
+  const actions = (canNewHotel || (hasPermission(me, 'facilities:manage') && readFacilities)) && (
     <>
-      {hasPermission(me, 'hotels:manage') && (
+      {canNewHotel && (
         <Link href="/hotels/new" className={buttonClass.secondary}>
           <HotelIcon />
           {t.newHotel}

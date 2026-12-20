@@ -104,10 +104,12 @@ export function CustomersList({
     all: string,
     options: { value: string; label: string; inactive?: boolean }[],
   ) => (
-    <label className={labelClass}>
+    <label className="flex max-w-full min-w-[calc(50%-0.375rem)] shrink-0 grow basis-auto flex-col gap-1.5 text-sm font-medium text-stone-600 sm:min-w-40">
       {label}
       <select
-        className={inputClass}
+        // Sized by the chosen option (never clipped: the row wraps instead), at least the
+        // label's width; the label grows to fill its row.
+        className={`${inputClass.replace('w-full', 'w-auto')} min-w-full max-w-full pr-9 [field-sizing:content]`}
         value={filter[key]}
         onChange={(e) => set(key, e.target.value)}
         data-testid={`customers-filter-${key}`}
@@ -133,9 +135,11 @@ export function CustomersList({
       <div
         role="search"
         aria-label={c.filters}
-        className={`mb-4 grid grid-cols-2 items-end gap-x-3 gap-y-3 ${showType ? 'lg:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))]' : 'lg:grid-cols-[minmax(0,2.2fr)_repeat(3,minmax(0,1fr))]'}`}
+        // One row when everything fits at its full text, otherwise wrapped by content width
+        // (never a clipped choice); two columns on a phone.
+        className="mb-4 flex flex-wrap items-end gap-3"
       >
-        <label className={`col-span-2 lg:col-span-1 ${labelClass}`}>
+        <label className={`basis-full grow-[3] sm:basis-64 ${labelClass}`}>
           {c.search}
           <span className="relative block">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400" />
