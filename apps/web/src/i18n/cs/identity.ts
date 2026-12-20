@@ -117,6 +117,10 @@ export const identityCs = {
     'finance:bank_sync': 'Spustit načtení nových pohybů z banky (pouze čtení, žádné platby)',
     'finance:commissions_manage':
       'Kontrolovat a schvalovat měsíční podklady provizí obchodníků — jen ADMIN',
+    'finance:cost_rates_read':
+      'Vidět nákladové sazby AYVO (náplně, komponenty, zpracování, režie) — jen ADMIN',
+    'finance:cost_rates_manage':
+      'Zadávat nové verze nákladových sazeb AYVO s platností od data — jen ADMIN',
   } satisfies Record<PermissionCode, string> as Record<string, string>,
   modules: {
     inventory: 'Sklad',
