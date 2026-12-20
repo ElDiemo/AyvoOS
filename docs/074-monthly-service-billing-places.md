@@ -20,16 +20,16 @@
 
 ## 2. Today (main 3a510239, verified in code and by the evidence test)
 
-| Topic                                              | Today                                                                                                             | Evidence                                                                          |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Hotel: rooms × own price, preview = what is issued | holds                                                                                                             | test 1; `invoices.service.ts` 294 (preview), 482–489 (lines), 536–537 (PDF lines) |
-| Change of the count from a month                   | holds, earlier months unchanged                                                                                   | test 2                                                                            |
-| Month already invoiced                             | shown with its invoice, not offered again                                                                         | test 3                                                                            |
-| Missing terms or a zero price                      | blocked, never a 0.00 invoice                                                                                     | test 4                                                                            |
-| A place that is not a core hotel                   | **no agreement possible** (`HOTEL_NOT_FOUND`)                                                                     | test 5                                                                            |
-| More than one service line per place               | **refused** (`BillingAgreement.hotelId` unique, `AGREEMENT_EXISTS`)                                               | test 5                                                                            |
-| Unit and bed count                                 | **none**: `agreement_versions.billed_rooms`, `own_price_per_room_month`; `invoice_lines.billed_rooms`, `hotel_id` | test 6                                                                            |
-| Invoice PDF unit                                   | **always rooms** (`texts.unitRooms` in cs/en/de; no bed unit)                                                     | test 7                                                                            |
+| Topic                                              | Today                                                                                                                                                                                                         | Evidence                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Hotel: rooms × own price, preview = what is issued | holds                                                                                                                                                                                                         | test 1; `invoices.service.ts` 294 (preview), 482–489 (lines), 536–537 (PDF lines) |
+| Change of the count from a month                   | holds, earlier months unchanged                                                                                                                                                                               | test 2                                                                            |
+| Month already invoiced                             | shown with its invoice. **Only a reproduction:** the invoice is pre-inserted by the fixture `finance-portal.invoice` (synthetic content, triggers off). Issuing, the PDF and uniqueness are not verified here | test 3                                                                            |
+| Missing terms or a zero price                      | blocked, never a 0.00 invoice                                                                                                                                                                                 | test 4                                                                            |
+| A place that is not a core hotel                   | **no agreement possible** (`HOTEL_NOT_FOUND`)                                                                                                                                                                 | test 5                                                                            |
+| More than one service line per place               | **refused** (`BillingAgreement.hotelId` unique, `AGREEMENT_EXISTS`)                                                                                                                                           | test 5                                                                            |
+| Unit and bed count                                 | **none**: `agreement_versions.billed_rooms`, `own_price_per_room_month`; `invoice_lines.billed_rooms`, `hotel_id`                                                                                             | test 6                                                                            |
+| Invoice PDF unit                                   | **always rooms** (`texts.unitRooms` in cs/en/de; no bed unit)                                                                                                                                                 | test 7                                                                            |
 
 ## 3. Proposed model (for decision; Finance owns price and billing, the core owns the place and its operation)
 
@@ -41,9 +41,10 @@
   - Finance never reads core tables.
 - **The existing `/finance/hotels` stays** for older Finance images until it is retired by its own decision.
 
-### 3.2 Finance terms per place and service
+### 3.2 Finance terms per place (v1: one monthly service, one effective agreement per place)
 
-- **The agreement is keyed by `(place_kind, place_id)` + the service** (today one service: the monthly AYVO service).
+- **The agreement is keyed by `(place_kind, place_id)`, with one effective agreement per place** (DB).
+  - There is one monthly AYVO service and no service selector in v1.
   - The existing `hotel_id` agreements are read as `(HOTEL, hotel_id)`. Nothing is copied or rewritten.
 - **A version** (append-only, effective from a month, as today) holds:
   - the payer (a Finance customer);
@@ -61,17 +62,32 @@
   - the single TEST issue;
   - the manual monthly run;
   - a later automatic run, once the owner and UOL approve it (doc 040 §5, §7).
-- **Protection against billing twice stays in the database** and is generalised from `(agreement, month)` to `(place, service, month)` on valid invoice lines. It holds also between concurrent runs and an older Finance image (a test across old and new writer).
+- **Protection against billing twice stays in the database** and is generalised from `(agreement, month)` to `(place_kind, place_id, month)` on valid invoice lines. It holds also between concurrent runs and an older Finance image (a test across old and new writer).
 
 ### 3.4 Invoice lines and the PDF
 
 - **New lines carry** `place_kind`, `place_id`, the place's code and name, `unit` and `quantity`.
 - **Old lines keep** `billed_rooms`, read as ROOM. The PDF of an issued invoice is never regenerated.
-- **The PDF unit** comes from the line: "pok." / "lůž." (cs), "rooms" / "beds" (en), "Zimmer" / "Betten" (de).
+- **The PDF unit** comes from the unit of the line's agreement version and the document's language: "pok." / "lůž." (cs), "rooms" / "beds" (en), "Zimmer" / "Betten" (de). It never comes from the kind or type of the place: a home billed by rooms prints rooms.
+
+### 3.4a A single invoice and a summary invoice
+
+- **A single invoice** has one place.
+- **A summary invoice** covers one payer and one month, with one line per place, possibly HT and FC together.
+- Both are made by the same calculation and protected by the same uniqueness per place and month.
+- **The older Finance writer** knows only hotel agreements and rooms. After the first FC agreement or the first BED version it would:
+  - skip that place silently;
+  - or print a BED version as rooms.
+  - So from that moment its issuing is stopped: the preflight refuses an image rollback.
+  - The database also refuses an invoice line whose unit does not match the unit of its agreement version (an old writer sets no unit, which is read as ROOM). The run then fails visibly and never issues a wrong invoice.
 
 ### 3.5 Access
 
 - **The payer is not access to places.** Portal grants stay per hotel (ADR 0045) until a separate ADR extends them.
+- **A summary invoice HT + FC in the portal:** one active grant must cover the **whole** document, including every line, attachment, place list, amount and export.
+  - Until FC grants exist, a mixed invoice is never made available to a hotel portal account.
+  - Two grants are never added together, and access is never derived from the payer.
+  - The existing rule "every place of the invoice within one grant" (ADR 0045) is kept and extended to the place kind.
 - **Finance permissions** (`finance:billing_*`, `finance:invoices_*`) are unchanged. They never imply `facilities:*` or `hotels:*` in the core.
 
 ## 4. Acceptance example (fictional data only)
@@ -94,7 +110,7 @@
 | Stage                                                          | Today                                                               | Needed (proposal)                                                                                                                                                      |
 | -------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Acquisition and calculation (Obchod, offer quote ADR 0052)     | Offers count rooms; prospects become hotels                         | Unit Pokoj / Lůžko and a count in the offer, prefilled from the place; one calculation; no dispenser or person pricing                                                 |
-| Contracts and price list                                       | Contract drafts (doc 045) and `BillingAgreement` per hotel in rooms | A contract item per place and service with its unit and quantity; default prices per unit; old drafts and signatures untouched                                         |
+| Contracts and price list                                       | Contract drafts (doc 045) and `BillingAgreement` per hotel in rooms | One contract item per place with its unit and quantity; default prices per unit; old drafts and signatures untouched                                                   |
 | Plans, orders, brand, production, dispatch, transport, returns | Hotel only (`orders.hotel_id`, plans per hotel)                     | Out of #260. When facilities get orders: a place reference (kind + id), the same rules, brand protection as in doc 073                                                 |
 | Billing, payments, commissions, economics                      | Rooms × price per agreement; payments by VS; commissions per hotel  | One calculation per place line with its unit; payments unchanged; commissions and economics read the place line (kind + id) and its unit, with no new hotel-only links |
 | Portal, ESG, exports                                           | Per hotel (grants, ESG read model, accountant export)               | Unchanged until their own ADRs; exports carry the place code and unit of each line                                                                                     |
@@ -103,20 +119,38 @@ Shared screens use neutral terms (place, unit, quantity). Hotel wording stays on
 
 ## 6. What is functional and what is a proposal
 
-|                                           |                                                                                                                                                                            |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Functional on main**                    | Hotel billing in rooms (preview, TEST issue, manual run), blocking of missing or zero prices, one valid invoice per agreement and month                                    |
-| **Functional in draft #260** (not merged) | A facility record with an optional size in rooms **or** beds, used only to prefill                                                                                         |
-| **Proposal only** (this doc)              | Places in the Finance contract, agreements per place and service with a unit, BED billing, generalised protection against billing twice, PDF units, the acceptance example |
+|                                           |                                                                                                                                                                   |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Functional on main**                    | Hotel billing in rooms (preview, TEST issue, manual run), blocking of missing or zero prices, one valid invoice per agreement and month                           |
+| **Functional in draft #260** (not merged) | A facility record with an optional size in rooms **or** beds, used only to prefill                                                                                |
+| **Proposal only** (this doc)              | Places in the Finance contract, one agreement per place with a unit, BED billing, generalised protection against billing twice, PDF units, the acceptance example |
 
 ## 7. Rollback boundary (for the implementation)
 
 - Additive Finance tables and columns, plus a reader of old rows as ROOM.
 - Until the first non-hotel agreement or the first BED version exists, rolling back the image is free.
-- After that, the older image must not issue for those places. So the protection against billing twice and the refusal of unknown units must be in the database before the first such version.
+- **After that, the image rollback is stopped** (preflight). The older writer would skip the place or bill rooms (§3.4a).
+- The protection against billing twice and the unit check on lines must be in the database before the first such version.
 
 ## 8. Open questions
 
-1. Is the agreement per place **and** service (proposed), or still one per place?
-2. The PDF abbreviation for beds in each language.
-3. The order of steps: Finance contract first, then offers (proposed), or offers first?
+1. The PDF abbreviation for beds in each language.
+
+**Decided in review (2026-12-20):**
+
+- v1 has one monthly service and one effective agreement per place.
+- Finance and the common calculation come before offers.
+- Labels come from the line version's unit and the document language.
+
+## 9. Next step: a real isolated issue (handoff, not done yet)
+
+- **Its own Finance test database,** created and migrated in the test file itself (the pattern of the migration tests). The shared run database is never used for this, because the issuer, its accounts and the run settings are one per installation and other test files expect them empty.
+- **Official routes only, no fixture with triggers off:**
+  - the issuer and its account (`finance:issuer_manage`);
+  - the run settings;
+  - the payer, the hotel and its agreement;
+  - `GET test-run/preview`;
+  - `POST invoices/test` (single) and `POST test-run` (batch).
+- **Compare** the preview item, the stored lines and the PDF text (quantity, unit, unit price, amount, total), byte for byte the same values.
+- **Repeat:** the same month again is refused. Two concurrent runs give one invoice per place and month (DB).
+- **Today** this proves the hotel path only. The FC and BED cases of §4 wait for the approved schema.

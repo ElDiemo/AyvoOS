@@ -9,14 +9,17 @@ import { hasDatabase } from './support/test-app.js';
 /**
  * EVIDENCE (owner 2026-12-20, doc 074): the monthly service of every served place is billed the
  * same way, as contracted rooms OR beds × the price per that unit and month. This file documents
- * what main 3a510239 does today, changes nothing and bypasses no rule. It issues no invoice and
- * touches no issuer or run settings, which are shared by other test files. Fictional data only.
+ * what main 3a510239 does today and changes nothing. It issues no invoice and touches no issuer or
+ * run settings, which are shared by other test files. Fictional data only.
+ * The month-already-invoiced case is only a reproduction: its invoice is pre-inserted by the
+ * fixture `finance-portal.invoice` (synthetic content, written with triggers off). It does not
+ * verify issuing, the PDF or uniqueness; that is doc 074 §9.
  *
  * HOLDS for hotels:
  * - rooms × own price;
  * - the same amount in the preview;
  * - a later change applies only from its month;
- * - a month already invoiced is shown as such;
+ * - a month already invoiced (pre-inserted by the fixture) is shown as such;
  * - missing terms or a zero price block the item, never a silent 0.00.
  *
  * GAP for any other place and for beds:
