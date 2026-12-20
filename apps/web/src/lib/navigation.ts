@@ -396,26 +396,14 @@ export const MODULES: readonly NavModule[] = [
     href: '/hotels',
     description: h.description,
     pages: [
+      // The owner's design (2026-12-20): the tabs are Obsluhovaná místa, Účty portálu and Typy
+      // zařízení. Creating a hotel or a facility is an action at the list's title, not a tab;
+      // their pages (/hotels/new, /hotels/facilities/new) stay under Obsluhovaná místa.
       {
         id: 'list',
         href: '/hotels',
         label: h.pages.list,
         anyOf: ['hotels:read', 'facilities:read'],
-      },
-      { id: 'new', href: '/hotels/new', label: h.pages.new, permission: 'hotels:manage' },
-      {
-        id: 'newFacility',
-        href: '/hotels/facilities/new',
-        label: h.pages.newFacility,
-        // Creating needs reading too (its active types and the list); never granted implicitly.
-        permission: 'facilities:manage',
-        anyOf: ['facilities:read'],
-      },
-      {
-        id: 'types',
-        href: '/hotels/types',
-        label: h.pages.types,
-        permission: 'facilities:types_manage',
       },
       // Hotel portal accounts (never internal users) and their grants.
       {
@@ -423,6 +411,12 @@ export const MODULES: readonly NavModule[] = [
         href: '/hotels/users',
         label: h.pages.users,
         permission: 'identity:portal_grants_manage',
+      },
+      {
+        id: 'types',
+        href: '/hotels/types',
+        label: h.pages.types,
+        permission: 'facilities:types_manage',
       },
     ],
   },

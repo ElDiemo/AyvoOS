@@ -36,7 +36,7 @@ describe('AYVO OS navigation (doc 019)', () => {
         .find((m) => m.id === id)
         ?.pages.map((p) => p.id);
     expect(pages(['hotels:read'], 'hotels')).toEqual(['list']);
-    expect(pages(['hotels:read', 'hotels:manage'], 'hotels')).toEqual(['list', 'new']);
+    expect(pages(['hotels:read', 'hotels:manage'], 'hotels')).toEqual(['list']);
     // Hotel portal accounts: only for the grant administrators.
     expect(pages(['hotels:read', 'identity:portal_grants_manage'], 'hotels')).toEqual([
       'list',
@@ -47,22 +47,22 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(ids(['orders:pick'])).not.toContain('dispatch'); // picking needs the order view too
   });
 
-  it('Zákazníci opens the list directly; Seznam, Nový hotel and Účty portálu inside', () => {
+  it('Zákazníci opens the list directly; Obsluhovaná místa and Účty portálu inside', () => {
     const all = ['hotels:read', 'hotels:manage', 'identity:portal_grants_manage'];
     const m = visibleModules(all).find((x) => x.id === 'hotels')!;
     expect(m.label).toBe('Zákazníci');
     expect(m.href).toBe('/hotels');
     expect(m.permissions).toEqual(['hotels:read', 'facilities:read', 'facilities:types_manage']);
     expect(m.pages.map((p) => [p.label, p.href, p.permission ?? p.anyOf])).toEqual([
-      ['Seznam', '/hotels', ['hotels:read', 'facilities:read']],
-      ['Nový hotel', '/hotels/new', 'hotels:manage'],
+      ['Obsluhovaná místa', '/hotels', ['hotels:read', 'facilities:read']],
       ['Účty portálu', '/hotels/users', 'identity:portal_grants_manage'],
     ]);
     // The original URLs, details and tabs keep their place under the group.
     expect(where('/hotels')).toBe('hotels/list');
     expect(where('/hotels/HT-000001')).toBe('hotels/list');
     expect(where('/hotels/HT-000001/plan')).toBe('hotels/list');
-    expect(where('/hotels/new')).toBe('hotels/new');
+    // Creating is an action, not a tab: the form belongs to Obsluhovaná místa.
+    expect(where('/hotels/new')).toBe('hotels/list');
     expect(where('/hotels/users')).toBe('hotels/users');
     expect(where('/hotels/users/00000000-0000-0000-0000-000000000001')).toBe('hotels/users');
     // No permission, no group (never an empty item).
@@ -75,7 +75,7 @@ describe('AYVO OS navigation (doc 019)', () => {
         .find((m) => m.id === 'hotels')
         ?.pages.map((p) => p.id);
     expect(pages(['facilities:read'])).toEqual(['list']);
-    expect(pages(['facilities:read', 'facilities:manage'])).toEqual(['list', 'newFacility']);
+    expect(pages(['facilities:read', 'facilities:manage'])).toEqual(['list']);
     // Creating needs reading too; manage alone shows nothing (no implicit permission).
     expect(pages(['facilities:manage'])).toBeUndefined();
     // The entrusted type administrator alone lands on the types.
@@ -83,10 +83,10 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(visibleModules(['facilities:types_manage']).find((m) => m.id === 'hotels')?.href).toBe(
       '/hotels/types',
     );
-    expect(pages(['hotels:read', 'hotels:manage', 'facilities:read', 'facilities:manage'])).toEqual(
-      ['list', 'new', 'newFacility'],
-    );
-    expect(where('/hotels/facilities/new')).toBe('hotels/newFacility');
+    expect(
+      pages(['hotels:read', 'hotels:manage', 'facilities:read', 'facilities:types_manage']),
+    ).toEqual(['list', 'types']);
+    expect(where('/hotels/facilities/new')).toBe('hotels/list');
     expect(where('/hotels/facilities/FC-000001')).toBe('hotels/list');
     expect(where('/hotels/types')).toBe('hotels/types');
   });

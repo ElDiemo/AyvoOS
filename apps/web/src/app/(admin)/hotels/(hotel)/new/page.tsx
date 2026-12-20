@@ -18,10 +18,10 @@ export default async function NewHotelPage() {
   return (
     <>
       <HotelsHeader
-        active="new"
+        active="list"
         title={t.form.title}
         subtitle={t.form.subtitle}
-        back={{ href: '/hotels', label: t.title }}
+        back={{ href: '/hotels', label: t.customers.title }}
       />
       {sites.length === 0 && <Notice tone="warning">{t.form.noSites}</Notice>}
       <HotelForm sites={sites} />

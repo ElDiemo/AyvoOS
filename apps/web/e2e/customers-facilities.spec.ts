@@ -114,53 +114,56 @@ test('admin: a new empty type is selectable; the first facility gets FC; one lis
   await expect(page).toHaveURL(/\/hotels\/types$/);
   const typeForm = page.getByTestId('facility-type-form');
   // Hotel is never a facility type.
-  await typeForm.getByLabel('Název typu').fill('Hotel');
-  await typeForm.getByRole('button', { name: 'Založit typ' }).click();
+  await typeForm.getByLabel('Nový typ zařízení').fill('Hotel');
+  await typeForm.getByRole('button', { name: 'Přidat typ' }).click();
   await expect(typeForm).toContainText('„Hotel“ není typ zařízení');
-  await typeForm.getByLabel('Název typu').fill(TYPE);
-  await typeForm.getByLabel('Výchozí jednotka kapacity').selectOption({ label: 'žáci a studenti' });
-  await typeForm.getByRole('button', { name: 'Založit typ' }).click();
+  await typeForm.getByLabel('Nový typ zařízení').fill(TYPE);
+  await typeForm.getByLabel('Navrhovaná jednotka').selectOption({ label: 'Lůžko' });
+  await typeForm.getByRole('button', { name: 'Přidat typ' }).click();
   await expect(page.getByTestId(`facility-type-${TYPE}`)).toContainText('Aktivní');
   await page.screenshot({ path: `${SHOTS}/desktop-types.png`, fullPage: true });
 
   // The type has no facility yet and is offered all the same.
-  await strip(page).getByRole('link', { name: 'Přidat zařízení' }).click();
+  await page.getByRole('link', { name: 'Přidat zařízení' }).click();
   await expect(page).toHaveURL(/\/hotels\/facilities\/new$/);
   const form = page.getByTestId('facility-form');
-  const unit = form.getByLabel('Jednotka kapacity');
+  const unit = form.getByLabel('Jednotka', { exact: true });
   // The preselected unit follows the type, also to a type without one…
   await form.getByLabel('Typ zařízení').selectOption({ label: TYPE });
-  await expect(unit).toHaveValue('STUDENT');
+  await expect(unit).toHaveValue('BED');
   await form.getByLabel('Typ zařízení').selectOption({ label: TYPE_NO_UNIT });
   await expect(unit).toHaveValue('');
   await form.getByLabel('Typ zařízení').selectOption({ label: TYPE });
-  await expect(unit).toHaveValue('STUDENT');
-  // …while a unit chosen by hand stays through a change of type.
-  await unit.selectOption({ label: 'lůžka' });
+  await expect(unit).toHaveValue('BED');
+  // …while a unit chosen by hand stays through a change of type: the type only suggests it
+  // (a home billed by rooms).
+  await unit.selectOption({ label: 'Pokoj' });
   await form.getByLabel('Typ zařízení').selectOption({ label: TYPE_NO_UNIT });
-  await expect(unit).toHaveValue('BED');
+  await expect(unit).toHaveValue('ROOM');
   await form.getByLabel('Typ zařízení').selectOption({ label: TYPE });
-  await expect(unit).toHaveValue('BED');
+  await expect(unit).toHaveValue('ROOM');
   await form.getByLabel('Název zařízení').fill(FACILITY);
-  await form
-    .getByLabel('Obsluhující provozovna AYVO')
-    .selectOption({ label: 'Přerov 1 (CZ-PREROV-01)' });
+  await form.getByLabel('Provozovna AYVO').selectOption({ label: 'Přerov 1 (CZ-PREROV-01)' });
   // The serving site never fills in the place's country: a Swedish place, served from Přerov.
-  await expect(form.getByLabel('Země zařízení')).toHaveValue('');
-  await expect(form.getByLabel('Země zařízení').locator('option[value="EU"]')).toHaveCount(0);
-  await expect(form.getByLabel('Země zařízení').locator('option[value="ZZ"]')).toHaveCount(0);
-  await form.getByLabel('Země zařízení').selectOption('SE');
+  await expect(form.getByLabel('Země', { exact: true })).toHaveValue('');
+  await expect(form.getByLabel('Země', { exact: true }).locator('option[value="EU"]')).toHaveCount(
+    0,
+  );
+  await expect(form.getByLabel('Země', { exact: true }).locator('option[value="ZZ"]')).toHaveCount(
+    0,
+  );
+  await form.getByLabel('Země', { exact: true }).selectOption('SE');
   await form.getByLabel('Ulice a číslo').fill('Školní 1');
   await form.getByLabel('PSČ').fill('750 02');
   await form.getByLabel('Město').fill('Přerov');
-  await form.getByLabel('Kapacita (nepovinné)').fill('120');
+  await form.getByLabel('Kapacita', { exact: true }).fill('120');
   await page.screenshot({ path: `${SHOTS}/desktop-new-facility.png`, fullPage: true });
   await form.getByRole('button', { name: 'Založit zařízení' }).click();
   await expect(page).toHaveURL(/\/hotels\/facilities\/FC-\d{6}$/);
   facilityCode = page.url().split('/').pop()!;
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(FACILITY);
   await expect(page.getByTestId('facility-type')).toHaveText(TYPE);
-  await expect(page.getByRole('main')).toContainText('120 lůžka');
+  await expect(page.getByRole('main')).toContainText('120 pokojů');
   await expect(page.getByRole('main')).toContainText('Přerov, SE');
   // No actions that would not work yet (orders, transport, portal, Finance).
   await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
@@ -168,9 +171,15 @@ test('admin: a new empty type is selectable; the first facility gets FC; one lis
 
   // One list: both kinds; the type select now has Hotel and the new type.
   await page.goto('/hotels');
-  // Both creation buttons in the header (besides the module tabs of the same names).
-  await expect(page.getByRole('link', { name: 'Nový hotel' })).toHaveCount(2);
-  await expect(page.getByRole('link', { name: 'Přidat zařízení' })).toHaveCount(2);
+  // Creating is an action at the title, never a tab: one secondary Nový hotel, one primary
+  // Přidat zařízení (the owner's design).
+  await expect(strip(page).getByRole('link')).toHaveText([
+    'Obsluhovaná místa',
+    'Účty portálu',
+    'Typy zařízení',
+  ]);
+  await expect(page.getByRole('link', { name: 'Nový hotel' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Přidat zařízení' })).toHaveCount(1);
   await expect(f(page, 'type').locator('option', { hasText: 'Hotel' })).toHaveCount(1);
   await f(page, 'q').fill(tag);
   await expect(rows(page)).toHaveCount(2);
@@ -216,6 +225,50 @@ for (const width of [390, 320]) {
   });
 }
 
+// The owner's design review (2026-12-20): the same widths as the reference PNGs.
+test('design review shots: list 1440/1024/390, actions, detail, types, form, hotels only', async ({
+  browser,
+}) => {
+  const shots = 'test-results/customers-design';
+  for (const [width, height] of [
+    [1440, 812],
+    [1024, 812],
+    [390, 1416],
+  ] as const) {
+    const context = await browser.newContext({
+      storageState: ADMIN_STATE,
+      viewport: { width, height },
+    });
+    const page = await context.newPage();
+    await page.goto('/hotels');
+    await expect(page.getByTestId('customers-count')).toBeVisible();
+    await page.screenshot({ path: `${shots}/seznam-${width}.png` });
+    if (width === 1024) {
+      await page.getByTestId(`hotel-actions-${hotelCode}-open`).click();
+      await page.screenshot({ path: `${shots}/akce-1024.png` });
+      await page.keyboard.press('Escape');
+      await page.goto(`/hotels/facilities/${facilityCode}`);
+      await page.screenshot({ path: `${shots}/detail-1024.png` });
+      await page.goto('/hotels/types');
+      await page.screenshot({ path: `${shots}/typy-1024.png` });
+    }
+    if (width !== 1440) {
+      await page.goto('/hotels/facilities/new');
+      await page.screenshot({ path: `${shots}/nove-zarizeni-${width}.png`, fullPage: true });
+    }
+    await context.close();
+  }
+  // Hotels only: the shared list keeps its general names, nothing of facilities.
+  for (const width of [1024, 390]) {
+    const page = await signIn(browser, U.hotels.email);
+    await page.setViewportSize({ width, height: width === 390 ? 1416 : 812 });
+    await page.goto('/hotels');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zákazníci');
+    await page.screenshot({ path: `${shots}/jen-hotely-${width}.png` });
+    await page.context().close();
+  }
+});
+
 test('facilities only: no hotel, hotel number, Hotel type or hotel page reaches the user', async ({
   browser,
 }) => {
@@ -226,7 +279,7 @@ test('facilities only: no hotel, hotel number, Hotel type or hotel page reaches 
   );
   await mainNav(page).getByRole('link', { name: 'Zákazníci' }).click();
   await expect(page).toHaveURL(/\/hotels$/);
-  await expect(strip(page).getByRole('link')).toHaveText(['Seznam']);
+  await expect(strip(page).getByRole('link')).toHaveText(['Obsluhovaná místa']);
   // Counts and options only of what this user may read: facilities.
   await expect(page.getByTestId('customers-count')).toHaveText(
     `Zobrazeno ${facilities.length} z ${facilities.length}`,

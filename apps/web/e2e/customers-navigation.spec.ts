@@ -87,17 +87,15 @@ test('admin, computer: Zákazníci opens the hotel list; pages, active item, cre
     'page',
   );
   await expect(strip(page).getByRole('link')).toHaveText([
-    'Seznam',
-    'Nový hotel',
-    'Přidat zařízení',
-    'Typy zařízení',
+    'Obsluhovaná místa',
     'Účty portálu',
+    'Typy zařízení',
   ]);
   await expect(page.getByRole('navigation', { name: 'Umístění' })).toContainText('Zákazníci');
   await page.screenshot({ path: `${SHOTS}/after-desktop-hotels.png`, fullPage: true });
 
   // Nový hotel: the same form, the same result.
-  await strip(page).getByRole('link', { name: 'Nový hotel' }).click();
+  await page.getByRole('link', { name: 'Nový hotel' }).click();
   await expect(page).toHaveURL(/\/hotels\/new$/);
   await expect(nav.getByRole('link', { name: 'Zákazníci' })).toHaveAttribute(
     'aria-current',
@@ -119,12 +117,12 @@ test('admin, computer: Zákazníci opens the hotel list; pages, active item, cre
   await expect(page).toHaveURL(/\/hotels\/HT-\d{6}$/);
   hotelCode = page.url().split('/').pop()!;
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Hotel Zákazníci ${tag} (E2E)`);
-  // The detail keeps its place under the group (Seznam active), with its own tabs and actions.
+  // The detail keeps its place under the group (Obsluhovaná místa active), with its own tabs and actions.
   await expect(nav.getByRole('link', { name: 'Zákazníci' })).toHaveAttribute(
     'aria-current',
     'page',
   );
-  await expect(strip(page).getByRole('link', { name: 'Seznam' })).toHaveAttribute(
+  await expect(strip(page).getByRole('link', { name: 'Obsluhovaná místa' })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -182,11 +180,9 @@ for (const width of [390, 320]) {
     await expect(drawer).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zákazníci');
     await expect(strip(page).getByRole('link')).toHaveText([
-      'Seznam',
-      'Nový hotel',
-      'Přidat zařízení',
-      'Typy zařízení',
+      'Obsluhovaná místa',
       'Účty portálu',
+      'Typy zařízení',
     ]);
     await noOverflow(page);
     await page.screenshot({ path: `${SHOTS}/after-phone-${width}-hotels.png`, fullPage: true });
@@ -197,14 +193,14 @@ for (const width of [390, 320]) {
   });
 }
 
-test('read only: Zákazníci with Seznam only; no new hotel or portal accounts', async ({
+test('read only: Zákazníci with Obsluhovaná místa only; no new hotel or portal accounts', async ({
   browser,
 }) => {
   const page = await signIn(browser, READER.email);
   await page.setViewportSize({ width: 1280, height: 900 });
   await mainNav(page).getByRole('link', { name: 'Zákazníci' }).click();
   await expect(page).toHaveURL(/\/hotels$/);
-  await expect(strip(page).getByRole('link')).toHaveText(['Seznam']);
+  await expect(strip(page).getByRole('link')).toHaveText(['Obsluhovaná místa']);
   await expect(page.getByRole('link', { name: 'Nový hotel' })).toHaveCount(0);
   await page.goto(`/hotels/${hotelCode}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(`Hotel Zákazníci ${tag}`);
@@ -213,12 +209,14 @@ test('read only: Zákazníci with Seznam only; no new hotel or portal accounts',
   await page.context().close();
 });
 
-test('manage: Seznam and Nový hotel, without portal accounts', async ({ browser }) => {
+test('manage: Obsluhovaná místa and the Nový hotel action, without portal accounts', async ({
+  browser,
+}) => {
   const page = await signIn(browser, MANAGER.email);
   await page.setViewportSize({ width: 1280, height: 900 });
   await mainNav(page).getByRole('link', { name: 'Zákazníci' }).click();
-  await expect(strip(page).getByRole('link')).toHaveText(['Seznam', 'Nový hotel']);
-  await strip(page).getByRole('link', { name: 'Nový hotel' }).click();
+  await expect(strip(page).getByRole('link')).toHaveText(['Obsluhovaná místa']);
+  await page.getByRole('link', { name: 'Nový hotel' }).click();
   await expect(page.getByTestId('hotel-form')).toBeVisible();
   await page.goto('/hotels/users');
   await expect(page).toHaveURL(/\/forbidden$/);

@@ -32,6 +32,8 @@ export interface CustomerItem {
   typeName: string;
   /** False for a facility of a type deactivated since (kept in history, marked inactive). */
   typeActive: boolean;
+  /** A facility's operational capacity, when recorded (hotels keep their rooms in Finance). */
+  capacity: { value: number; unit: string } | null;
 }
 
 export interface TypeOption {
@@ -50,6 +52,7 @@ export const hotelItem = (h: HotelSummary, hotelLabel: string): CustomerItem => 
   typeKey: CUSTOMER_TYPE_HOTEL,
   typeName: hotelLabel,
   typeActive: true,
+  capacity: null,
 });
 
 export const facilityItem = (f: FacilitySummary): CustomerItem => ({
@@ -62,11 +65,13 @@ export const facilityItem = (f: FacilitySummary): CustomerItem => ({
   typeKey: f.type.id,
   typeName: f.type.name,
   typeActive: f.type.active,
+  capacity:
+    f.capacity !== null && f.capacityUnit ? { value: f.capacity, unit: f.capacityUnit } : null,
 });
 
 const collator = new Intl.Collator('cs');
 const regions = new Intl.DisplayNames(['cs'], { type: 'region' });
-const countryName = (code: string) => {
+export const countryName = (code: string) => {
   try {
     return regions.of(code) ?? code;
   } catch {

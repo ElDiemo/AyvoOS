@@ -18,7 +18,8 @@ import {
   useFocusFirstError,
 } from '@/components/catalog/form-kit';
 import { orderErrorText } from '@/components/dispatch/order-errors';
-import { buttonClass, Card } from '@/components/ui';
+import Link from 'next/link';
+import { buttonClass } from '@/components/ui';
 import { hotelsCs } from '@/i18n/cs/hotels';
 import { apiSend } from '@/lib/client-api';
 
@@ -147,30 +148,35 @@ export function FacilityForm({
     'aria-describedby': describedBy(`${id}-${name}`, help, !!errors[name]),
     className: fieldClass(!!errors[name]),
   });
-  const input = (name: FieldName, label: string, opts: { inputMode?: 'numeric' } = {}) =>
+  const input = (name: FieldName, label: string, placeholder?: string) =>
     field(
       name,
       label,
       <input
         {...common(name)}
         type="text"
-        inputMode={opts.inputMode}
+        placeholder={placeholder}
         value={v[name]}
         maxLength={200}
         onChange={(e) => setV({ ...v, [name]: e.target.value })}
       />,
     );
 
+  const section = 'rounded-xl border border-stone-200 bg-white p-5 sm:p-6';
   return (
-    <Card>
-      <form
-        ref={form}
-        noValidate
-        onSubmit={submit}
-        className="flex flex-col gap-4"
-        data-testid="facility-form"
-      >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <form
+      ref={form}
+      noValidate
+      onSubmit={submit}
+      className="flex flex-col gap-4"
+      data-testid="facility-form"
+    >
+      <section className={section} aria-labelledby={`${id}-place`}>
+        <h2 id={`${id}-place`} className="mb-5 text-lg font-semibold">
+          {t.placeHeading}
+        </h2>
+        <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+          {input('name', t.name, t.namePlaceholder)}
           {field(
             'facilityTypeId',
             t.type,
@@ -188,7 +194,24 @@ export function FacilityForm({
             </select>,
             t.typeHelp,
           )}
-          {input('name', t.name)}
+          {field(
+            'countryCode',
+            t.country,
+            <select
+              {...common('countryCode', true)}
+              value={v.countryCode}
+              onChange={(e) => setV({ ...v, countryCode: e.target.value })}
+            >
+              <option value="">{t.choose}</option>
+              {countryList.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name} ({c.code})
+                </option>
+              ))}
+            </select>,
+            t.countryHelp,
+          )}
+          {input('city', t.city)}
           {field(
             'fulfillmentSiteId',
             t.site,
@@ -209,24 +232,13 @@ export function FacilityForm({
           {input('addressLine1', t.addressLine1)}
           {input('addressLine2', t.addressLine2)}
           {input('postalCode', t.postalCode)}
-          {input('city', t.city)}
-          {field(
-            'countryCode',
-            t.country,
-            <select
-              {...common('countryCode', true)}
-              value={v.countryCode}
-              onChange={(e) => setV({ ...v, countryCode: e.target.value })}
-            >
-              <option value="">{t.choose}</option>
-              {countryList.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name} ({c.code})
-                </option>
-              ))}
-            </select>,
-            t.countryHelp,
-          )}
+        </div>
+      </section>
+      <section className={section} aria-labelledby={`${id}-scope`}>
+        <h2 id={`${id}-scope`} className="mb-5 text-lg font-semibold">
+          {t.scopeHeading}
+        </h2>
+        <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
           {field(
             'capacity',
             t.capacity,
@@ -234,6 +246,7 @@ export function FacilityForm({
               {...common('capacity', true)}
               type="text"
               inputMode="numeric"
+              placeholder={t.capacityPlaceholder}
               value={v.capacity}
               maxLength={7}
               onChange={(e) => setV({ ...v, capacity: e.target.value })}
@@ -257,17 +270,20 @@ export function FacilityForm({
             </select>,
           )}
         </div>
-        <ErrorSummary errors={errors} formError={formError} />
-        <div>
-          <button
-            type="submit"
-            disabled={busy || sites.length === 0 || types.length === 0}
-            className={buttonClass.primary}
-          >
-            {t.submit}
-          </button>
-        </div>
-      </form>
-    </Card>
+      </section>
+      <ErrorSummary errors={errors} formError={formError} />
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link href="/hotels" className={buttonClass.secondary}>
+          {t.cancel}
+        </Link>
+        <button
+          type="submit"
+          disabled={busy || sites.length === 0 || types.length === 0}
+          className={buttonClass.primary}
+        >
+          {t.submit}
+        </button>
+      </div>
+    </form>
   );
 }

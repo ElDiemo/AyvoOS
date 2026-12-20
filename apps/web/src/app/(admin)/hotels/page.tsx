@@ -6,6 +6,7 @@ import {
 } from '@ayvo/types';
 import Link from 'next/link';
 import { z } from 'zod';
+import { HotelIcon, PlusIcon } from '@/components/hotels/customer-icons';
 import { CustomersList, type CustomerRow } from '@/components/hotels/customers-list';
 import { HotelsHeader } from '@/components/hotels/hotels-header';
 import type { RowAction } from '@/components/row-actions';
@@ -84,15 +85,19 @@ export default async function HotelsPage({
   const canAdd =
     hasPermission(me, 'hotels:manage') ||
     (hasPermission(me, 'facilities:manage') && readFacilities);
+  // The owner's design: one secondary "Nový hotel" and one primary "+ Přidat zařízení" at the
+  // title, each only with its own permission (creating a facility needs reading it too).
   const actions = canAdd && (
     <>
       {hasPermission(me, 'hotels:manage') && (
-        <Link href="/hotels/new" className={buttonClass.primary}>
+        <Link href="/hotels/new" className={`${buttonClass.secondary} gap-2`}>
+          <HotelIcon />
           {t.newHotel}
         </Link>
       )}
       {hasPermission(me, 'facilities:manage') && readFacilities && (
-        <Link href="/hotels/facilities/new" className={buttonClass.secondary}>
+        <Link href="/hotels/facilities/new" className={`${buttonClass.primary} gap-2`}>
+          <PlusIcon />
           {t.facilities.newFacility}
         </Link>
       )}
@@ -100,28 +105,23 @@ export default async function HotelsPage({
   );
   return (
     <>
-      <HotelsHeader
-        active="list"
-        title={t.customers.title}
-        subtitle={t.customers.subtitle}
-        actions={actions}
-      />
-      <Card>
-        {rows.length === 0 ? (
+      <HotelsHeader layout="customers" active="list" title={t.customers.title} actions={actions} />
+      {rows.length === 0 ? (
+        <Card>
           <EmptyState>{readHotels && !readFacilities ? t.empty : t.customers.empty}</EmptyState>
-        ) : (
-          <CustomersList
-            userId={me.user.id}
-            rows={rows}
-            types={types}
-            initial={Object.fromEntries(
-              Object.entries(await searchParams).filter(
-                (e): e is [string, string] => typeof e[1] === 'string',
-              ),
-            )}
-          />
-        )}
-      </Card>
+        </Card>
+      ) : (
+        <CustomersList
+          userId={me.user.id}
+          rows={rows}
+          types={types}
+          initial={Object.fromEntries(
+            Object.entries(await searchParams).filter(
+              (e): e is [string, string] => typeof e[1] === 'string',
+            ),
+          )}
+        />
+      )}
     </>
   );
 }

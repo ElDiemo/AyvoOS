@@ -25,10 +25,11 @@ export default async function NewFacilityPage() {
   return (
     <>
       <HotelsHeader
-        active="newFacility"
+        layout="customers"
+        tabs={false}
+        active="list"
         title={f.title}
-        subtitle={f.subtitle}
-        back={{ href: '/hotels', label: t.customers.title }}
+        back={{ href: '/hotels', label: t.facilities.backToList }}
       />
       {types.length === 0 && <Notice tone="warning">{f.noTypes}</Notice>}
       {sites.length === 0 && <Notice tone="warning">{f.noSites}</Notice>}
