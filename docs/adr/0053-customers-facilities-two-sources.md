@@ -24,7 +24,7 @@
    - `HT-000001` and `FC-000001` may both exist.
    - Facility routes accept only `^FC-\d{6,}$`; a bare number is refused because it would be ambiguous. Hotel routes stay `^HT-\d{6,}$`.
 3. **Facility types are data, not code.**
-   - Name, an optional default capacity unit, active/inactive.
+   - Name, an optional suggested unit (ROOM or BED), active/inactive. The type only suggests the unit; it never decides it.
    - "Hotel" is never a type row. A hotel is known only by its own table. A missing or unknown type is never read as a hotel.
    - An active type can be chosen before it has any facility.
    - An inactive type cannot take a new facility. The DB refuses it under the type's row lock.
@@ -34,7 +34,9 @@
    - Fields: type (NOT NULL, FK), name, delivery address (line 1, optional line 2, postal code, city, country), serving AYVO site (NOT NULL, chosen explicitly as for hotels, doc 022 §7), and an optional operational capacity: a positive whole number with its unit.
    - **Country:** the place's own, from the officially assigned ISO 3166-1 alpha-2 list. The same list is in the form and in the API. It is never a market list of our own, never the browser's extra codes (EU, UN, ZZ) and never derived from the serving site.
    - **Unit:** preselected from the type's default and following a change of type, until the user chooses one by hand.
-   - Capacity units come from the documented catalogue (revize-3): ROOM, BED, RESIDENT, EMPLOYEE, STUDENT, DISPENSING_POINT, DISPENSER, BATHROOM, SHOWER, BUILDING. Capacity is **not** the billed unit. That stays on the future contract service line.
+   - **Unit: ROOM or BED only** (owner 2026-12-20, which replaces the broader revize-3 catalogue). The monthly service of every place, a hotel or any facility, is billed the same way: contracted rooms **or** beds × the price per that unit and month. Nothing is charged per dispenser, person, exchange or visit.
+   - The place's size is only a record, used to prefill an offer or a contract. Billing always uses the confirmed contract terms of the period.
+   - Rooms and beds are never added together, and one is never derived from the other.
    - Creating a facility creates no payer, customer, billing agreement, role, user, portal account or grant.
 5. **Separate permissions**, by migration, granted to ADMIN explicitly. `hotels:*` unchanged.
    - `facilities:read`: the facilities list and detail, the active types.

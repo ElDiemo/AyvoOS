@@ -269,19 +269,14 @@ export const ISO_COUNTRY_CODES = [
 ] as const;
 export const isoCountryCodeSchema = z.enum(ISO_COUNTRY_CODES);
 
-/** The documented catalogue of capacity units (revize-3) that describe a place's size. */
-export const CAPACITY_UNITS = [
-  'ROOM',
-  'BED',
-  'RESIDENT',
-  'EMPLOYEE',
-  'STUDENT',
-  'DISPENSING_POINT',
-  'DISPENSER',
-  'BATHROOM',
-  'SHOWER',
-  'BUILDING',
-] as const;
+/**
+ * The unit of a place's size (owner 2026-12-20): ROOM or BED only, the same two units the monthly
+ * service is billed by (rooms × price per room and month, or beds × price per bed and month).
+ * Here it is the place's own record, only to prefill an offer or contract. It is never billed
+ * from here and never converted (rooms are never derived from beds or added to them). The type
+ * may suggest a unit; the user decides it.
+ */
+export const CAPACITY_UNITS = ['ROOM', 'BED'] as const;
 export const capacityUnitSchema = z.enum(CAPACITY_UNITS);
 export type CapacityUnit = z.infer<typeof capacityUnitSchema>;
 

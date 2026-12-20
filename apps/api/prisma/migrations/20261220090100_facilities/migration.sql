@@ -138,7 +138,7 @@ ALTER TABLE "facility_types"
   ADD CONSTRAINT "facility_types_name_check"
     CHECK (btrim("name") <> '' AND char_length("name") <= 80 AND lower(btrim("name")) <> 'hotel'),
   ADD CONSTRAINT "facility_types_default_capacity_unit_check"
-    CHECK ("default_capacity_unit" IS NULL OR "default_capacity_unit" IN ('ROOM', 'BED', 'RESIDENT', 'EMPLOYEE', 'STUDENT', 'DISPENSING_POINT', 'DISPENSER', 'BATHROOM', 'SHOWER', 'BUILDING'));
+    CHECK ("default_capacity_unit" IS NULL OR "default_capacity_unit" IN ('ROOM', 'BED'));
 -- One type per name, regardless of case and surrounding spaces.
 CREATE UNIQUE INDEX "facility_types_name_key" ON "facility_types" (lower(btrim("name")));
 
@@ -150,12 +150,13 @@ ALTER TABLE "facilities"
   ADD CONSTRAINT "facilities_code_check" CHECK ("code" = ayvo_format_code('FC-', "serial")),
   ADD CONSTRAINT "facilities_name_check" CHECK (btrim("name") <> ''),
   ADD CONSTRAINT "facilities_country_code_check" CHECK ("country_code" ~ '^[A-Z]{2}$'),
-  -- Optional operational capacity (never the billed unit): a positive whole number with its unit,
-  -- both or neither.
+  -- Optional size of the place in rooms OR beds (owner 2026-12-20): a positive whole number with
+  -- its unit, both or neither. Only a record to prefill an offer or contract; billing always
+  -- uses the confirmed contract terms of the period, never this.
   ADD CONSTRAINT "facilities_capacity_check"
     CHECK (("capacity" IS NULL) = ("capacity_unit" IS NULL) AND ("capacity" IS NULL OR "capacity" > 0)),
   ADD CONSTRAINT "facilities_capacity_unit_check"
-    CHECK ("capacity_unit" IS NULL OR "capacity_unit" IN ('ROOM', 'BED', 'RESIDENT', 'EMPLOYEE', 'STUDENT', 'DISPENSING_POINT', 'DISPENSER', 'BATHROOM', 'SHOWER', 'BUILDING'));
+    CHECK ("capacity_unit" IS NULL OR "capacity_unit" IN ('ROOM', 'BED'));
 
 -- A new facility only of an active type, read under the type's row lock: a deactivation
 -- (which updates that row) and a facility creation never pass each other on a stale check.

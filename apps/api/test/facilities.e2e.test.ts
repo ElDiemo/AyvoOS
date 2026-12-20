@@ -82,7 +82,7 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
     countryCode: 'CZ',
     fulfillmentSiteId: INITIAL_SITE_ID,
     capacity: 120,
-    capacityUnit: 'STUDENT',
+    capacityUnit: 'BED',
     ...overrides,
   });
   async function facility(typeId: string, overrides: Partial<CreateFacilityRequest> = {}) {
@@ -132,8 +132,8 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
   });
 
   it('a new active type is selectable before it has any facility; Hotel is never a type', async () => {
-    const school = await type(`Škola ${tag}`, 'STUDENT');
-    expect(school).toMatchObject({ active: true, defaultCapacityUnit: 'STUDENT' });
+    const school = await type(`Škola ${tag}`, 'BED');
+    expect(school).toMatchObject({ active: true, defaultCapacityUnit: 'BED' });
     const active = (await as(admin).get('/api/admin/facility-types/active').expect(200))
       .body as FacilityType[];
     expect(active.map((t) => t.id)).toContain(school.id);
@@ -158,19 +158,19 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
   });
 
   it('the first facility gets FC, is audited and creates no payer, role or portal access', async () => {
-    const t = await type(`Domov ${tag}`, 'RESIDENT');
+    const t = await type(`Domov ${tag}`, 'BED');
     const before = {
       users: await ra.prisma.user.count(),
       roles: await ra.prisma.userRole.count(),
       grants: await ra.prisma.portalGrant.count(),
       hotels: await ra.prisma.hotel.count(),
     };
-    const f = await facility(t.id, { capacity: 40, capacityUnit: 'RESIDENT' });
+    const f = await facility(t.id, { capacity: 40, capacityUnit: 'ROOM' });
     expect(f.code).toMatch(/^FC-\d{6,}$/);
     expect(f).toMatchObject({
       type: { id: t.id, active: true },
       capacity: 40,
-      capacityUnit: 'RESIDENT',
+      capacityUnit: 'ROOM',
       fulfillmentSite: { code: expect.any(String) },
     });
     expect({
@@ -183,6 +183,12 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
       where: { type: 'FACILITY_CREATED', payload: { path: ['facility'], equals: f.code } },
     });
     expect(audit).toHaveLength(1);
+    // Only rooms or beds (owner 2026-12-20): any other unit is refused.
+    const other = await as(admin).post(
+      '/api/admin/facilities',
+      facilityBody(t.id, { capacity: 10, capacityUnit: 'STUDENT' as 'BED' }),
+    );
+    expect(other.status).toBe(400);
     // Capacity and its unit go together.
     const half = await as(admin).post(
       '/api/admin/facilities',
@@ -235,10 +241,10 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
   });
 
   it('concurrent facilities and hotels get distinct, gapless numbers of their own series', async () => {
-    const t = await type(`Kancelář ${tag}`, 'EMPLOYEE');
+    const t = await type(`Kancelář ${tag}`, null);
     const results = await Promise.all([
       ...Array.from({ length: 6 }, () =>
-        as(admin).post('/api/admin/facilities', facilityBody(t.id, { capacityUnit: 'EMPLOYEE' })),
+        as(admin).post('/api/admin/facilities', facilityBody(t.id, { capacityUnit: 'ROOM' })),
       ),
       ...Array.from({ length: 3 }, () => as(admin).post('/api/admin/hotels', hotelBody())),
     ]);
@@ -381,7 +387,7 @@ describe.skipIf(!hasDatabase)('facilities and facility types (real sign-in)', ()
   });
 
   it("the facility's own country, independent of the serving site; only ISO 3166-1 codes", async () => {
-    const t = await type(`Skola SE ${tag}`, 'STUDENT');
+    const t = await type(`Skola SE ${tag}`, 'BED');
     // A Swedish place served by the Czech site.
     const se = await facility(t.id, { countryCode: 'SE', city: 'Stockholm', postalCode: '111 22' });
     expect(se.countryCode).toBe('SE');

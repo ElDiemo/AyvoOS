@@ -51,7 +51,7 @@ WITH r3a AS (
   ('20261220090000_facility_enum_values',
    '1a65efa89e5cbfa5d64221fd283119191df4a3aa77540fd184fe49b7f1f82124', 'INDEPENDENT'),
   ('20261220090100_facilities',
-   '279f6be0cde9e2c711c14483e24f374cffe0c79f9845b9992f543f4d8a3a09ff', 'INDEPENDENT')
+   '403ac56ebaa906e541e1d94a758c55d40584921abc31f32406cbd5bad3a369b7', 'INDEPENDENT')
 ), later AS (
   SELECT m.migration_name,
          CASE
