@@ -233,11 +233,19 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await page.getByLabel('Dostupná kapacita (FTE)', { exact: true }).fill('1');
   await page.getByRole('button', { name: 'Spočítat' }).click();
   await expect(result.getByTestId('offer-warnings')).toContainText(
-    'Kapacita práce nestačí: potřeba 161,712 h měsíčně, dostupná kapacita všech pracovníků celkem 160 h (1 FTE × 160 h), zbývá pokrýt 1,712 h.',
+    'Kapacita práce nestačí: potřeba 161,712 h měsíčně, dostupné celkem 160 h, chybí 1,712 h.',
   );
   await expect(result.getByTestId('offer-labour')).toContainText('101,1 %');
   await expect(result.getByTestId('offer-margin')).toHaveText(before!);
   await page.screenshot({ path: 'test-results/offer-quote-capacity-warning.png', fullPage: true });
+  // The same work by one paid employee instead of the owner (simulation): paid, not owner's.
+  await page.getByLabel('Podíl majitele (%)', { exact: true }).fill('0');
+  await page.getByLabel('Podíl zaměstnanců (%)', { exact: true }).fill('100');
+  await page.getByLabel('Hodinový náklad zaměstnance (Kč/h)', { exact: true }).fill('400');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(result.getByTestId('offer-labour')).toContainText('64 684,64');
+  await expect(result.getByTestId('offer-warnings')).toContainText('chybí 1,712 h.');
+  await page.screenshot({ path: 'test-results/offer-quote-paid-employee.png', fullPage: true });
 
   // A changed input never leaves the previous result on screen as current.
   await page.getByLabel('Pokojů na hotel 1').fill('460');
@@ -461,3 +469,55 @@ test('an import replaces labour, working capital and the simulation length; a ba
   await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('');
 });
+
+for (const width of [1280, 390])
+  test(`hotel rows at ${width} px: the hotel stays named next to every field, also the last`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/finance/offer-quote');
+    for (let i = 0; i < ref.hotels.length; i++) {
+      if (i > 0) await page.getByRole('button', { name: 'Přidat hotel' }).click();
+      await page.getByLabel(`Hotel / skupina ${i + 1}`).fill(ref.hotels[i]!.name);
+      await page.getByLabel(`Město ${i + 1}`).fill('Stockholm');
+    }
+    const table = page.getByTestId('offer-hotels');
+    const last = table.locator('tbody tr').nth(2);
+    const name = page.getByLabel('Hotel / skupina 3');
+    const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+    // The city is not cut: the whole word fits its field.
+    const city = page.getByLabel('Město 3');
+    expect(await city.evaluate((e: HTMLInputElement) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    // The pinned name keeps a readable width at every viewport.
+    expect((await box(name)).width).toBeGreaterThanOrEqual(width < 640 ? 90 : 170);
+    for (const n of [1, 2, 3])
+      await expect(page.getByTestId(`offer-hotel-row-${n}`)).toHaveText(`${n}.`);
+    // The number sits on the line of its name field, never above it.
+    const num = await box(page.getByTestId('offer-hotel-row-3'));
+    const nb = await box(name);
+    expect(Math.abs(num.y + num.height / 2 - (nb.y + nb.height / 2))).toBeLessThan(6);
+    // Keyboard: from the hotel name through every field of the row to the last one. The focused
+    // field is never under the pinned name, and the name stays in view.
+    await name.focus();
+    const fields = last.locator('input, select');
+    const count = await fields.count();
+    for (let k = 1; k < count; k++) {
+      await page.keyboard.press('Tab');
+      const active = fields.nth(k);
+      await expect(active).toBeFocused();
+      await page.keyboard.type('1');
+      const a = await box(active);
+      const n = await box(name);
+      const sticky = await box(last.locator('td').first());
+      expect(a.x, `field ${k} under the pinned name`).toBeGreaterThanOrEqual(
+        sticky.x + sticky.width - 1,
+      );
+      expect(a.x + a.width).toBeLessThanOrEqual(width);
+      expect(n.x).toBeGreaterThanOrEqual(0);
+      await expect(page.getByTestId('offer-hotel-row-3')).toBeInViewport();
+      expect(n.x + n.width).toBeLessThanOrEqual(a.x);
+    }
+    await expect(page.getByLabel('Historicky ks/rok 3')).toBeFocused();
+    await expect(name).toHaveValue(ref.hotels[2]!.name);
+    await page.screenshot({ path: `test-results/offer-quote-hotels-${width}.png` });
+  });

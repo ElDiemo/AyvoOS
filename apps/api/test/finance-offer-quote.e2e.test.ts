@@ -907,7 +907,17 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
     expect(capacityWarning(under)).toEqual([]);
     expect(capacityWarning(at)).toEqual([]);
     expect(capacityWarning(over)).toEqual([
-      'Kapacita práce nestačí: potřeba 162 h měsíčně, dostupná kapacita všech pracovníků celkem 161,99 h (1 FTE × 161,99 h), zbývá pokrýt 0,01 h. Jen upozornění: pracovníci jsou oceněni podle využitých hodin, ne pevnou měsíční mzdou; jak chybějící hodiny pokrýt, kalkulace nerozhoduje a cenu, marži ani mzdy nemění.',
+      'Kapacita práce nestačí: potřeba 162 h měsíčně, dostupné celkem 161,99 h, chybí 0,01 h.',
+    ]);
+    // Just above: a positive gap below 0.001 h is never shown as "0 h" missing, and the
+    // available hours are shown exactly, so they never look equal to the need.
+    const barely = await exact(fte('1', '161.9999'));
+    expect(capacityWarning(barely)).toEqual([
+      'Kapacita práce nestačí: potřeba 162 h měsíčně, dostupné celkem 161,9999 h, chybí méně než 0,001 h.',
+    ]);
+    const tiny = await exact(fte('0.999999', '162'));
+    expect(capacityWarning(tiny)).toEqual([
+      'Kapacita práce nestačí: potřeba 162 h měsíčně, dostupné celkem 161,999838 h, chybí méně než 0,001 h.',
     ]);
     // Nothing else changes: price, trust, costs, labour, cash and payback are the same.
     // (Only the warnings, the entered capacity and the utilisation shown differ.)
@@ -924,7 +934,7 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
     // The Stockholm simulation (norms, not stress): 161.712 h of 160 h, ~1.7 h to cover.
     const stockholm = await quote({ ...complete(), labour: capacity(fte('1', '160')) });
     expect(capacityWarning(stockholm)[0]).toContain(
-      'potřeba 161,712 h měsíčně, dostupná kapacita všech pracovníků celkem 160 h (1 FTE × 160 h), zbývá pokrýt 1,712 h',
+      'Kapacita práce nestačí: potřeba 161,712 h měsíčně, dostupné celkem 160 h, chybí 1,712 h.',
     );
     expect(capacityWarning(stockholm)[0]).not.toMatch(/úvazek navíc|druhý úvazek|doporuč/i);
 
@@ -934,7 +944,7 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
     const zero = await exact(fte('0', '160'));
     expect(zero.labour.utilisationPercent).toBeNull();
     expect(capacityWarning(zero)[0]).toContain(
-      'potřeba 162 h měsíčně, dostupná kapacita všech pracovníků celkem 0 h (0 FTE × 160 h), zbývá pokrýt 162 h',
+      'Kapacita práce nestačí: potřeba 162 h měsíčně, dostupné celkem 0 h, chybí 162 h.',
     );
 
     // Several hotels and identical ones (× count) are summed once against the one total
@@ -951,7 +961,7 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
     expect(perHotel).toBeCloseTo(207.6, 6);
     expect(capacityWarning(group)).toEqual([
       expect.stringContaining(
-        'potřeba 207,6 h měsíčně, dostupná kapacita všech pracovníků celkem 160 h (1 FTE × 160 h), zbývá pokrýt 47,6 h',
+        'Kapacita práce nestačí: potřeba 207,6 h měsíčně, dostupné celkem 160 h, chybí 47,6 h.',
       ),
     ]);
 

@@ -573,10 +573,17 @@ export class OfferQuoteService {
     if (L.method === 'CAPACITY' && hours && hpf && avail) {
       const available = avail.times(hpf);
       if (hours.greaterThan(available)) {
+        // At most 3 decimals for display; a positive value that would round to 0 is shown as
+        // "méně než 0,001" (never "0 h" missing), while a true 0 (no capacity) stays "0".
         const h = (d: Prisma.Decimal) =>
-          d.toDecimalPlaces(3, Prisma.Decimal.ROUND_HALF_UP).toFixed().replace('.', ',');
+          d.isPositive() && d.lessThan('0.0005')
+            ? 'méně než 0,001'
+            : d.toDecimalPlaces(3, Prisma.Decimal.ROUND_HALF_UP).toFixed().replace('.', ',');
+        // The available hours exactly as entered (FTE × hours per FTE, ≤ 12 decimals), so they
+        // never look equal to the hours needed.
+        const exactly = (d: Prisma.Decimal) => d.toFixed().replace('.', ',');
         warnings.push(
-          `Kapacita práce nestačí: potřeba ${h(hours)} h měsíčně, dostupná kapacita všech pracovníků celkem ${h(available)} h (${h(avail)} FTE × ${h(hpf)} h), zbývá pokrýt ${h(hours.minus(available))} h. Jen upozornění: pracovníci jsou oceněni podle využitých hodin, ne pevnou měsíční mzdou; jak chybějící hodiny pokrýt, kalkulace nerozhoduje a cenu, marži ani mzdy nemění.`,
+          `Kapacita práce nestačí: potřeba ${h(hours)} h měsíčně, dostupné celkem ${exactly(available)} h, chybí ${h(hours.minus(available))} h.`,
         );
       }
     }

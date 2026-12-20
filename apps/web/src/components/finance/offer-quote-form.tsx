@@ -18,6 +18,11 @@ import { offerQuoteCs as t } from '@/i18n/cs/finance-offer-quote';
 import { apiSend, ClientApiError } from '@/lib/client-api';
 
 const field = 'w-full min-w-0 rounded-md border border-stone-300 bg-white px-2 py-1 text-sm';
+/** The first column of the hotel rows: pinned to the left of the scrolling table. */
+/** The hotel name: a fixed readable width (not `field`'s w-full, which a narrow table shrinks). */
+const nameField = 'w-24 rounded-md border border-stone-300 bg-white px-2 py-1 text-sm sm:w-44';
+const stickyName =
+  'sticky left-0 z-10 whitespace-nowrap bg-white px-1 py-1 shadow-[1px_0_0_0_#e7e5e4]';
 const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium';
 type Currency = (typeof OFFER_QUOTE_CURRENCIES)[number];
 type Scenario = (typeof OFFER_SCENARIOS)[number];
@@ -467,11 +472,13 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
           }}
         >
           <h2 className="text-sm font-semibold">{t.hotels}</h2>
-          <div className="overflow-x-auto">
+          {/* The hotel name stays in view while the row scrolls sideways (owner review 2026-12-20);
+              the scroll padding keeps a focused field from sliding under it. */}
+          <div className="scroll-pl-32 overflow-x-auto sm:scroll-pl-52">
             <table className="w-full text-xs" data-testid="offer-hotels">
               <thead>
                 <tr className="text-left text-stone-500">
-                  <th className="px-1 py-1 font-medium">{HOTEL_LABEL.name}</th>
+                  <th className={`${stickyName} font-medium`}>{HOTEL_LABEL.name}</th>
                   <th className="px-1 py-1 font-medium">{t.col.country}</th>
                   <th className="px-1 py-1 font-medium">{t.site}</th>
                   {HOTEL_COLS.slice(1).map((c) => (
@@ -485,10 +492,19 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
               <tbody>
                 {hotels.map((h, i) => (
                   <tr key={i}>
-                    <td className="px-1 py-1">
+                    <td className={stickyName}>
+                      {/* The row number names the hotel even when a long name is cut. */}
+                      <span
+                        className="mr-1 inline-block w-4 text-right text-stone-500"
+                        aria-hidden="true"
+                        data-testid={`offer-hotel-row-${i + 1}`}
+                      >
+                        {i + 1}.
+                      </span>
                       <input
-                        className={`${field} min-w-40`}
+                        className={nameField}
                         aria-label={`${HOTEL_LABEL.name} ${i + 1}`}
+                        title={h.name}
                         value={h.name}
                         onChange={(e) => setHotel(i, { name: e.target.value })}
                       />
@@ -522,7 +538,7 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
                     {HOTEL_COLS.slice(1).map((c) => (
                       <td key={c} className="px-1 py-1">
                         <input
-                          className={`${field} min-w-16`}
+                          className={`${field} ${c === 'city' ? 'min-w-28' : 'min-w-16'}`}
                           aria-label={`${HOTEL_LABEL[c]} ${i + 1}`}
                           value={h[c]}
                           onChange={(e) => setHotel(i, { [c]: e.target.value })}
