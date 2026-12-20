@@ -1,6 +1,6 @@
 # 074 — Monthly service billing for every served place (supplement, for review)
 
-**Status:** proposal for review (2026-12-20). Nothing in it is implemented. Two evidence tests only verify today's hotel behaviour: `apps/api/test/finance-billing-places-evidence.e2e.test.ts` (reads only) and `apps/api/test/finance-billing-isolated-issue.e2e.test.ts` (§9: real TEST issuing in a Finance database of its own).
+**Status:** proposal for review (2026-12-20). Nothing in it is implemented. Two evidence tests only verify today's hotel behaviour: `apps/api/test/finance-billing-places-evidence.e2e.test.ts` (reads only) and `apps/api/test/finance-billing-isolated-issue.e2e.test.ts` (§9: real TEST issuing in a Finance database of its own; the hotels in the test run's core, never the shared DEV).
 
 - It supplements doc 040 (hotel billing), ADR 0053 (facilities beside hotels, #260) and revize-3 (`AYVO_TARGET_DOMAIN_MODEL.md`, `AYVO_MIGRATION_STRATEGY.md`).
 - The owner's rule of 2026-12-20 replaces revize-3's unit catalogue and its dispensing-point example.
@@ -146,17 +146,22 @@ Shared screens use neutral terms (place, unit, quantity). Hotel wording stays on
 
 `apps/api/test/finance-billing-isolated-issue.e2e.test.ts`, 6 tests. Today's code is unchanged.
 
-- **Its own Finance database:**
+- **What is isolated is the Finance database:**
   - The test file creates it, sets it up with the deployment's role setup and migrates it as the schema owner.
   - At the end it drops the database and both roles, and checks that nothing is left.
-  - It never writes to the shared run database. The core (hotels over the real HTTP contract) is the run's ordinary test core.
+  - It never writes to the Finance schema of the run's test database.
+- **The hotels are created in this test run's core,** in the run's throw-away test database. Finance reads them over the real HTTP contract. Nothing touches the shared DEV or PROD.
 - **Official routes only:**
   - the issuer, its CZK account, the default account and the run settings;
   - the payer, the hotels and their agreements;
   - `GET test-run/plan` and `GET test-run/preview`;
   - `POST invoices/test` and `POST test-run`.
   - No fixture with triggers off, no SQL write, no mail and no other external call.
-- **Compared for every invoice:** the preview item, the API detail, the stored lines and the PDF text. Per line: rooms with the unit "pok.", unit price and amount. Also the total and the payment amount.
+- **Compared for every invoice:** the preview item, the API detail, the stored lines and the PDF.
+  - The PDF is read row by row, by position and across pages. Each billed row must carry together its description (service, month and hotel), the rooms with "pok.", the unit price and the amount.
+  - The total and the payment amount are checked too.
+  - Swapping the hotel descriptions of two rows makes the test fail, even with the header, numbers and total unchanged (mutation check).
+- **Every test runs on its own:** counts are increments, and each test has its own months.
 - **Cases:**
   - a single invoice (100 × 350.00 = 35 000.00);
   - a summary of two hotels of one payer (35 000.00 + 33 600.00 = 68 600.00);
