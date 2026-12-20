@@ -55,7 +55,7 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     services:
       # Disposable: created for this job and destroyed with it. Not a secret, never reused.
       postgres:
