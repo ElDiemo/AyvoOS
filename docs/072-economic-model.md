@@ -125,7 +125,7 @@ break-even price     = (direct + central) / (rooms × (1 − commission − rese
 - The group price comes from the total costs and the total billed rooms, never from an average of hotel prices.
 - At the group price each hotel shows its contribution and its result after the central overhead allocated by rooms. A loss-making hotel is flagged.
 
-**Payback.** Payback = investment ÷ (monthly result + equipment amortisation). It is partial until working capital (payment terms, stock) and the first delivery are added (P1).
+**Payback.** One formula, defined in §7 ("One cash basis") and computed exactly so by the code: investment ÷ monthly operating cash, where the operating cash = result after overhead + equipment allocation + the owner's unpaid work. It is partial: working capital and the first delivery are not in it.
 
 ## 6. Stockholm reference scenario (regression)
 
@@ -176,6 +176,28 @@ Results of the complete variant (checked against an independent calculation):
 - possibly further items of the external model.
 
 Every line in the result names its calculation, so the comparison can be made line by line once those inputs are documented.
+
+### What is missing for a usable Stockholm offer (for Codex, 2026-12-20)
+
+**Today the model computes the Stockholm group only with labelled test estimates.** It is not an offer: no value below is decided here, and nothing goes to the customer. Each missing input has its place in the existing model:
+
+| Input                                                                 | Today in the reference                                          | Where it comes from in the model                                                                                                 |
+| --------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Transport out and back per hotel (SE)                                 | missing (variant: synthetic 5 000 + 3 000 Kč)                   | Finance → transport routes and rates for SE (zone, site, postal code of each hotel); otherwise a labelled estimate per hotel row |
+| Postal codes and serving site of the 3 hotels                         | null                                                            | the hotel row (`postalCode`, `siteCode`); needed to pick a route                                                                 |
+| Crate capacity and crate rounds                                       | missing (variant: 24 and 2)                                     | request estimates `crateCapacity`, `crateRoundsInCirculation`, until the crate type is linked                                    |
+| Holders per room                                                      | missing (variant: 1, sensitivity 5)                             | estimate `holdersPerRoom`: an owner question                                                                                     |
+| Branding and installation                                             | missing (variant: 0)                                            | estimates `brandingPerHotelCzk`, `installationPerRoomCzk`                                                                        |
+| Product programme: recipes, consumption norms, price per litre        | from the request                                                | recipe prices in the request, or FILL_LITRE in Finance → cost rates via the linked catalogue product                             |
+| Central overhead                                                      | 50 000 Kč estimate                                              | Finance → cost rates, overhead items (ADR 0050); a request estimate replaces them, never adds to them                            |
+| Labour                                                                | 15 Kč per exchange (method A)                                   | method A rate, or method B time norms and hourly costs; owner vs. employee shares stay an owner decision                         |
+| Washing, damage, other operations, inbound freight, hotel fixed costs | working assumptions of 19. 12. 2026                             | request estimates; no Finance setting exists yet (ADR 0052)                                                                      |
+| Bottle and holder prices, sets in circulation, payback horizon        | estimates                                                       | request estimates; supplier documents once confirmed                                                                             |
+| Exchange rate CZK/EUR                                                 | 24.50 (regression rate)                                         | a dated rate per offer; never 1:1                                                                                                |
+| Target margin, price step, commission, reserve                        | 0 % commission and reserve; margin and step only in simulations | owner and sales decision per offer                                                                                               |
+| Working capital (payment and stock days, reserve)                     | not in the reference                                            | estimates in `workingCapital`; without a programme it is unknown                                                                 |
+
+**Until these inputs are documented, every Stockholm result stays INDICATIVE or INCOMPLETE.** The tested 28.90 EUR is not an approved price.
 
 ### Simulations, not approved prices (API e2e)
 
@@ -234,8 +256,17 @@ The price includes the owner's economic value by default; the owner's replacemen
 operating cash a month = economic result after overhead (after the commercial reserve)
                        + equipment allocation + owner's unpaid work
 paid costs a month     = costs excl. commission − equipment allocation − owner's unpaid work
-payback (months)       = investment ÷ operating cash a month
+payback (months)       = investment ÷ operating cash a month,
+                         rounded UP to 0.1 month
 ```
+
+- **Investment:** the equipment (bottles, pumps, labels, holders, crates in circulation, branding, installation) plus the first fill, × the count of identical hotels.
+- **Equipment allocation:** equipment ÷ the input "payback horizon" (`paybackMonths`, default estimate 24). This horizon is an input that spreads the equipment over months; it is not the computed payback.
+- **The owner's unpaid work** (method B only) is the owner's replacement wage. It is inside the costs at its economic value and added back **once** to the operating cash. A paid employee at the same hourly cost gives the same economics, a lower operating cash by exactly that amount, and so a longer payback. Under method A there is no owner share, so 0 is added.
+- **No made-up payback:**
+  - with an operating cash of 0 or less, there is no payback (null) and no payback note;
+  - while the calculation is incomplete (any input missing), there is also no payback, and no investment or operating cash is guessed.
+- **Regression:** `finance-offer-quote.e2e.test.ts`, "payback at a fixed price" (owner vs. one paid employee, rounding, negative cash).
 
 The equipment is only an investment (bottles, pumps, labels, holders, crates, branding, installation, first fill); its monthly allocation is economic, not paid. The cash flow and the payback use the same basis.
 

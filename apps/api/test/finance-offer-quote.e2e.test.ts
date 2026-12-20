@@ -817,6 +817,63 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
     expect(base.workingCapital.assumptions.join(' ')).toContain('dílčí odhad, ne maximum');
   });
 
+  it('payback at a fixed price: investment ÷ (result + equipment + owner once), rounded up to 0.1; none when cash ≤ 0', async () => {
+    // The same work at the same hourly value, done by the owner (unpaid) or by one paid employee.
+    const byOwner = capacity({
+      ownerSharePercent: T('100', 'výrobu zajišťuje majitel (simulace)'),
+      employeeSharePercent: T('0', 'simulace'),
+      ownerReplacementHourlyCzk: T('300', 'náhrada majitele zaměstnancem (simulace)'),
+    });
+    const byEmployee = capacity({ employeeHourlyCzk: T('300', 'zaměstnanec (simulace)') });
+    const at = (price: string, labour: OfferQuoteInput['labour']) =>
+      quote({
+        ...complete(),
+        pricing: {
+          mode: 'MANUAL',
+          method: 'ECONOMIC',
+          manualPricePerRoomMonth: price,
+          comparePrices: [],
+        },
+        labour,
+      });
+    const owner = await at('28.90', byOwner);
+    const employee = await at('28.90', byEmployee);
+    const unpaid = Number(owner.labour.ownerEconomicCzk);
+    expect(unpaid).toBeGreaterThan(0);
+    // The price includes the owner's economic value: the economics are the same either way.
+    expect(owner.economics).toEqual(employee.economics);
+    expect(employee.labour.productionEmployeeCzk).toBe(owner.labour.ownerEconomicCzk);
+    const equipment = owner.hotels
+      .map((h) => Number(h.lines.find((l) => l.key === 'EQUIPMENT')!.amount) * h.count)
+      .reduce((t, x) => t + x, 0);
+    const result = Number(owner.economics!.resultAfterOverheadMonthCzk);
+    // The owner's replacement wage is added back exactly once (not for the employee).
+    expect(Number(owner.operatingCashMonthCzk)).toBeCloseTo(result + equipment + unpaid, 1);
+    expect(Number(employee.operatingCashMonthCzk)).toBeCloseTo(result + equipment, 1);
+    expect(Number(employee.paidCostsMonthCzk) - Number(owner.paidCostsMonthCzk)).toBeCloseTo(
+      unpaid,
+      1,
+    );
+    // Months = investment ÷ monthly operating cash, rounded UP to one decimal.
+    for (const q of [owner, employee]) {
+      const raw = Number(q.totals.investmentCzk) / Number(q.operatingCashMonthCzk);
+      expect(q.paybackMonths).toBe((Math.ceil(raw * 10) / 10).toString());
+      expect(Number(q.paybackMonths)).toBeGreaterThanOrEqual(raw);
+      expect(Number(q.paybackMonths) - raw).toBeLessThan(0.1);
+      expect(q.warnings.join(' ')).toContain('Návratnost je orientační');
+    }
+    expect(Number(owner.paybackMonths)).toBeLessThan(Number(employee.paybackMonths));
+
+    // A price far below the costs: the cash is negative, so there is no payback at all (null,
+    // no note), while the calculation itself is complete.
+    const loss = await at('5.00', byOwner);
+    expect(loss.trust).not.toBe('INCOMPLETE');
+    expect(loss.totals.investmentCzk).not.toBeNull();
+    expect(Number(loss.operatingCashMonthCzk)).toBeLessThan(0);
+    expect(loss.paybackMonths).toBeNull();
+    expect(loss.warnings.join(' ')).not.toContain('Návratnost je orientační');
+  });
+
   it('a long supplier term defers only the cosmetics: wages and other paid costs stay', async () => {
     const q = await quote({ ...complete(), labour: capacity(), workingCapital: wc('90', '30') });
     const cosmetics = cosmeticsOf(q);
