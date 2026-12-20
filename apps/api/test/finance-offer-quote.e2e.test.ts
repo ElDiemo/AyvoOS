@@ -874,6 +874,96 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (d
     expect(loss.warnings.join(' ')).not.toContain('Návratnost je orientační');
   });
 
+  it('capacity (method B): an informative warning from the exact hours, never a new rule', async () => {
+    // One product and the stress mode make the hours exact: 4 exchanges × rooms × 2 min ÷ 60.
+    // 1 215 rooms → 4 860 exchanges → 162 h a month (simulation, not a norm).
+    const exact = (labour: Record<string, unknown>, o: Partial<OfferQuoteInput> = {}) =>
+      quote({
+        ...complete(),
+        stress: true,
+        estimates: {
+          ...complete().estimates,
+          program: {
+            ...reference.estimates!.program!,
+            products: reference.estimates!.program!.products.slice(0, 1),
+          },
+          stressExchangesPerRoomMonth: T('4', 'simulace: přesný počet výměn pro test'),
+        },
+        labour: capacity(labour) as OfferQuoteInput['labour'],
+        ...o,
+      });
+    const fte = (available: string | null, perFte: string | null) => ({
+      availableFte: available === null ? null : T(available, 'dostupná kapacita (simulace)'),
+      hoursPerFte: perFte === null ? null : T(perFte, 'úvazek (simulace)'),
+    });
+    const capacityWarning = (q: OfferQuote) =>
+      q.warnings.filter((w) => w.startsWith('Kapacita práce nestačí'));
+
+    const under = await exact(fte('1.01', '162'));
+    const at = await exact(fte('1', '162'));
+    const over = await exact(fte('1', '161.99'));
+    expect([under, at, over].map((q) => q.labour.hoursMonth)).toEqual(['162', '162', '162']);
+    expect(at.labour.utilisationPercent).toBe('100');
+    expect(capacityWarning(under)).toEqual([]);
+    expect(capacityWarning(at)).toEqual([]);
+    expect(capacityWarning(over)).toEqual([
+      'Kapacita práce nestačí: potřeba 162 h měsíčně, dostupná kapacita všech pracovníků celkem 161,99 h (1 FTE × 161,99 h), zbývá pokrýt 0,01 h. Jen upozornění: pracovníci jsou oceněni podle využitých hodin, ne pevnou měsíční mzdou; jak chybějící hodiny pokrýt, kalkulace nerozhoduje a cenu, marži ani mzdy nemění.',
+    ]);
+    // Nothing else changes: price, trust, costs, labour, cash and payback are the same.
+    // (Only the warnings, the entered capacity and the utilisation shown differ.)
+    const rest = (q: OfferQuote) => ({
+      ...q,
+      asOf: null,
+      warnings: null,
+      params: null,
+      labour: { ...q.labour, utilisationPercent: null },
+    });
+    expect(over.labour.utilisationPercent).not.toBe(under.labour.utilisationPercent);
+    expect(rest(over)).toEqual(rest(under));
+
+    // The Stockholm simulation (norms, not stress): 161.712 h of 160 h, ~1.7 h to cover.
+    const stockholm = await quote({ ...complete(), labour: capacity(fte('1', '160')) });
+    expect(capacityWarning(stockholm)[0]).toContain(
+      'potřeba 161,712 h měsíčně, dostupná kapacita všech pracovníků celkem 160 h (1 FTE × 160 h), zbývá pokrýt 1,712 h',
+    );
+    expect(capacityWarning(stockholm)[0]).not.toMatch(/úvazek navíc|druhý úvazek|doporuč/i);
+
+    // Unknown capacity is not 0: no warning. Zero capacity: the whole need, no division by zero.
+    for (const unknown of [fte(null, '160'), fte('1', null), fte(null, null)])
+      expect(capacityWarning(await exact(unknown))).toEqual([]);
+    const zero = await exact(fte('0', '160'));
+    expect(zero.labour.utilisationPercent).toBeNull();
+    expect(capacityWarning(zero)[0]).toContain(
+      'potřeba 162 h měsíčně, dostupná kapacita všech pracovníků celkem 0 h (0 FTE × 160 h), zbývá pokrýt 162 h',
+    );
+
+    // Several hotels and identical ones (× count) are summed once against the one total
+    // capacity: 1 557 rooms → 207.6 h of 160 h; never one full FTE per hotel.
+    const group = await exact(fte('1', '160'), {
+      hotels: complete().hotels.map((h, i) => (i === 2 ? { ...h, count: 2 } : h)),
+    });
+    const perHotel = group.hotels
+      .map((h) => {
+        const l = h.lines.find((x) => x.key === 'LABOUR')!;
+        return Number(/^([\d.]+) h/.exec(l.source)![1]) * h.count;
+      })
+      .reduce((t, x) => t + x, 0);
+    expect(perHotel).toBeCloseTo(207.6, 6);
+    expect(capacityWarning(group)).toEqual([
+      expect.stringContaining(
+        'potřeba 207,6 h měsíčně, dostupná kapacita všech pracovníků celkem 160 h (1 FTE × 160 h), zbývá pokrýt 47,6 h',
+      ),
+    ]);
+
+    // Method A has no hours: no capacity warning, whatever is entered.
+    const normative = await quote({
+      ...complete(),
+      labour: { method: 'NORMATIVE', ...fte('0.1', '1') },
+    });
+    expect(normative.labour.hoursMonth).toBeNull();
+    expect(capacityWarning(normative)).toEqual([]);
+  });
+
   it('a long supplier term defers only the cosmetics: wages and other paid costs stay', async () => {
     const q = await quote({ ...complete(), labour: capacity(), workingCapital: wc('90', '30') });
     const cosmetics = cosmeticsOf(q);

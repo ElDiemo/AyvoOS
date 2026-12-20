@@ -1217,6 +1217,11 @@ function QuoteResult({ q }: { q: OfferQuote }) {
             testId="offer-paid-costs"
           />
         </div>
+        {q.labour.method === 'CAPACITY' && (
+          <p className="mt-2 text-xs text-stone-500" data-testid="offer-labour-hint">
+            {t.res.labourHint}
+          </p>
+        )}
       </Card>
       <Card>
         <h2 className="mb-2 text-sm font-semibold">{t.wcTitle}</h2>

@@ -275,6 +275,11 @@ What the model reports:
 - hours a month;
 - FTE (hours ÷ hours per FTE);
 - capacity utilisation (FTE ÷ available FTE);
+- **a capacity warning (method B, information only):**
+  - It appears when the exact hours needed by all hotels (× count) exceed the total available hours of all people (available FTE × hours per FTE). It names the hours needed, available and still to cover.
+  - Unknown capacity is not 0, so it gives no warning. A capacity of 0 gives the whole need as missing, with no division.
+  - It changes no price, trust, wage, margin or capacity, and never proposes how to cover the hours.
+  - Method B values work at the hours used, not at a fixed monthly wage: paid idle time is not counted. Whether a fixed company-wide labour cost should replace the hours used is an open owner question.
 - the labour budget: production employees, externals, owner (economic and cash), administration, management;
 - labour cost per processed bottle.
 

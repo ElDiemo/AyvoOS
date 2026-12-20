@@ -202,6 +202,8 @@ export const offerQuoteCs = {
     totalEconomic: 'Práce celkem – ekonomicky',
     totalCash: 'Práce celkem – peněžně',
     perBottle: 'Náklad práce na lahev',
+    labourHint:
+      'Metoda B oceňuje práci podle využitých hodin, ne pevnou měsíční mzdou: placený nevyužitý čas se nepočítá. Překročení kapacity uvádí upozornění výše; jak hodiny pokrýt, kalkulace nerozhoduje.',
     operatingCash:
       'Provozní peněžní tok měsíčně (výsledek + rozpočítání vybavení + neplacená práce majitele)',
     paidCosts: 'Skutečně placené náklady měsíčně (bez vybavení, provize a práce majitele)',

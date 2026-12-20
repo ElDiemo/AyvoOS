@@ -226,6 +226,18 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await expect(result.getByTestId('offer-cash-assumptions')).toContainText('ne maximum');
   await expect(result.getByTestId('offer-simulation').locator('tbody tr')).toHaveCount(12);
   await page.screenshot({ path: 'test-results/offer-quote-p1-labour.png', fullPage: true });
+  // Capacity (information only): 2 FTE cover 161,7 h; 1 FTE of 160 h leaves 1,712 h to cover.
+  await expect(result.getByTestId('offer-labour-hint')).toContainText('podle využitých hodin');
+  await expect(result.getByTestId('offer-warnings')).not.toContainText('Kapacita práce nestačí');
+  const before = await result.getByTestId('offer-margin').textContent();
+  await page.getByLabel('Dostupná kapacita (FTE)', { exact: true }).fill('1');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(result.getByTestId('offer-warnings')).toContainText(
+    'Kapacita práce nestačí: potřeba 161,712 h měsíčně, dostupná kapacita všech pracovníků celkem 160 h (1 FTE × 160 h), zbývá pokrýt 1,712 h.',
+  );
+  await expect(result.getByTestId('offer-labour')).toContainText('101,1 %');
+  await expect(result.getByTestId('offer-margin')).toHaveText(before!);
+  await page.screenshot({ path: 'test-results/offer-quote-capacity-warning.png', fullPage: true });
 
   // A changed input never leaves the previous result on screen as current.
   await page.getByLabel('Pokojů na hotel 1').fill('460');

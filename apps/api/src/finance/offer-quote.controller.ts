@@ -565,6 +565,21 @@ export class OfferQuoteService {
       out.some((p) => p.status === 'ESTIMATED') ||
       allLines.some((l) => l.estimated) ||
       fxEstimated;
+    // Capacity (method B), information only: the exact hours needed by all hotels (× count) vs.
+    // the hours available in total (all people together: available FTE × hours per FTE), from
+    // the unrounded values. Unknown capacity is never 0 (no warning); 0 capacity needs no
+    // division. It changes no price, trust, wage, margin or capacity, and never assumes how the
+    // missing hours are covered.
+    if (L.method === 'CAPACITY' && hours && hpf && avail) {
+      const available = avail.times(hpf);
+      if (hours.greaterThan(available)) {
+        const h = (d: Prisma.Decimal) =>
+          d.toDecimalPlaces(3, Prisma.Decimal.ROUND_HALF_UP).toFixed().replace('.', ',');
+        warnings.push(
+          `Kapacita práce nestačí: potřeba ${h(hours)} h měsíčně, dostupná kapacita všech pracovníků celkem ${h(available)} h (${h(avail)} FTE × ${h(hpf)} h), zbývá pokrýt ${h(hours.minus(available))} h. Jen upozornění: pracovníci jsou oceněni podle využitých hodin, ne pevnou měsíční mzdou; jak chybějící hodiny pokrýt, kalkulace nerozhoduje a cenu, marži ani mzdy nemění.`,
+        );
+      }
+    }
     if (g.rateSumTooHigh)
       warnings.push(
         'Součet cílové marže, provize a rezervy je 100 % nebo víc: doporučenou cenu nelze spočítat.',
