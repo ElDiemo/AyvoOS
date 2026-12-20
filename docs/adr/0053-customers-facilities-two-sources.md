@@ -43,7 +43,7 @@
    - `facilities:manage`: create a facility.
    - `facilities:types_manage`: create, deactivate and reactivate types. **ADMIN only for now** (`security_admin`): no custom role may hold it until the owner decides otherwise.
    - Old hotel routes, orders, plans, the portal and the core → Finance contract keep returning hotels only, under `hotels:*`.
-   - Přidat zařízení needs `facilities:manage` **and** `facilities:read`, because it reads the active types. Manage alone opens no page, and no permission is ever added automatically. The API create route needs only `manage`, as with hotels.
+   - Přidat zařízení needs `facilities:manage` **and** `facilities:read`, because it reads the active types. Manage alone opens no page, and no permission is ever added automatically. The server enforces the same: creating a facility and reading its serving sites need `manage` and `read`; `manage` alone gets 403 and writes nothing.
 6. **One list in the web, two requests.**
    - Zákazníci (`/hotels`) opens with `hotels:read` **or** `facilities:read`.
    - The page loads hotels only with `hotels:read`, and facilities and active types only with `facilities:read`. Counts, filter options (type, country, city, site) and the stored filter come only from what was loaded.
