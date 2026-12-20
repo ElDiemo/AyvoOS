@@ -24,57 +24,80 @@ No change to the data model, behaviour, shared data, production or permissions u
 
 **Conclusion.** The pin is temporary by design: it guarantees a line never mixes designs, not that the design is the right one. The customer's lasting requirement must be **separate** from it.
 
-## 2. Proposal (smallest model, for decision; not implemented)
+## 2. Proposal (rev. 2 after Codex review, 2026-12-20; for decision, not implemented)
 
-**One source of approval: the existing `ProductLabelApproval`** (product × design version, revocable). No copies of products, recipes or price lists.
+**One source of approval: the existing `ProductLabelApproval`** (product × design version, revocable). No copies of products, recipes, designs or price lists. No branching by customer name. No warehouse exception. Facilities get this only once they have orders.
 
-### 2.1 Proposed tables
+### 2.1 Three explicit sources of the expected design (never "no assignment = standard")
 
-1. **Label set:** a named set of exact design versions, at most one per product.
-   - Each item must have an open approval for that product (checked on write, re-checked on use).
-   - Kind `STANDARD` or `PRIVATE`.
-   - A design version belongs to **at most one** set (DB unique), so a private label can never also be standard.
-2. **Assignment of a set to a place** (hotel; facilities later):
-   - append-only rows with a valid-from and a revocation (reason, author);
-   - **one** active set per place (DB);
-   - a set is shared only by places assigned to it **explicitly**, one row per place;
-   - nothing is derived from the payer, name, group or country.
-   - A place without an assignment is a standard place.
+1. **Legacy standard**
+   - When this is introduced, every **existing** place is recorded once, explicitly, as legacy standard (an audited migration row per place).
+   - It accepts only design versions approved **as standard** (§2.2).
+   - A place created later never becomes legacy standard by default.
+2. **Explicit standard:** the place is assigned to the STANDARD set by the entrusted administrator.
+3. **Private:** the place is assigned to a PRIVATE set, shared only by places assigned to it one by one.
+   - Nothing is derived from the payer, name, group or country.
+4. **Unresolved:** a new place without a decision, or an assignment that was revoked or is contradictory.
+   - Nothing is expected, so allocation and dispatch are **blocked**.
+   - Never a silent fallback to standard.
 
-### 2.2 The expected design at the moment of the check
+### 2.2 Sets with versions, without copying designs
 
-Resolved from the place's active assignment and the product. It is never copied into the order, so it works the same for manual, planned and already open orders.
+- **Label set:** a kind (STANDARD or PRIVATE), a name and **set versions** (append-only).
+- **A set version** lists at most one design version per product. The items are references to existing design versions; a new version references the unchanged designs again, and nothing is copied.
+  - Each item must have an open `ProductLabelApproval` when it is written, and is re-checked on use.
+  - A design version belongs to sets of one kind only (DB), so a private design can never become standard.
+- **Default standard** comes only from design versions approved for the STANDARD set.
+- **Assignment of a place to a set:** append-only rows (from, to, reason, author), one active per place (DB).
 
-- **PRIVATE place:** exactly the set's item for the product.
-  - A missing item, a revoked approval, or two contradictory sources give **no expected design**. The line is blocked (`BRAND_APPROVAL_MISSING`) and never falls back to a standard label.
-- **STANDARD place:** a design of the STANDARD set. A design of any PRIVATE set is refused.
+### 2.3 The binding requirement on the order line, apart from the temporary pin
 
-### 2.3 Where it is checked (server, before any write)
+- **When the line gets its first decision** (created manually, from a plan, or resolved), it stores a reference to the **binding requirement**: the set version and the exact design version for its product.
+  - This is a new column, separate from `label_template_version_id`, which stays the temporary pin of allocated crates.
+- **Changes never switch an open order automatically:**
+  - a revoked approval;
+  - a revoked or changed assignment (A → B);
+  - a new set version.
+  - The line's requirement stays as it was, and the line becomes **BLOCKED (requirement changed)**.
+- **Explicit, audited resolution** (who, why, when), also for shipments already being prepared:
+  - keep the old requirement (only if its approval is still open);
+  - take the new one (the crates that no longer match must be removed through the existing append-only release);
+  - or cancel the order.
+  - History is never rewritten.
 
-1. **`addCrate`, also the first crate:** the crate cycle's design must equal the expected one, otherwise `BRAND_MISMATCH` (409). Nothing is written: no pin, no allocation, no event.
-   - The answer names only the expected product and brand label, plus the scanned one.
-2. **Before dispatch** (`complete`, `complete-and-label`, `shipment/ready`): every allocation is re-checked against the expectation **now**.
-   - A revoked approval or a changed assignment stops dispatch.
-   - The way out is the existing removal of a crate (append-only release) and a correct crate. Nothing rewrites history.
-3. **Under a race:** the check runs under the existing order lock, the same lock that serialises the pin. So two first crates cannot both pass, and the loser is refused by the brand check, not by chance.
-4. **Repacking** (cycle corrections) already refuses mixing designs in one crate. A repacked crate is checked again on allocation and before dispatch.
+### 2.4 Synchronisation and the last check under our control
 
-### 2.4 What stays as it is
+- **One lock order for every party,** so the order lock alone is not relied on:
+  - **writers** take `FOR UPDATE` on the place's assignment row and on the affected approval or set version rows: a revocation, an assignment change, a new set version;
+  - **readers** take `FOR SHARE` on the same rows, inside their own short transaction, after the order lock: the scan of a crate, completion, `shipment/ready`, hand-over.
+  - So a revocation and a scan are serialised: whichever commits first, the other sees it.
+- **The writer marks affected lines BLOCKED in its own transaction.** It finds them by requirement reference, with the open orders of the place.
+- **The last check under our control is the hand-over confirmation, before any carrier call:**
+  - the PPL pickup plan and the staff hand-over re-check every allocation in a short transaction;
+  - the carrier request is sent after that commit, never inside a long transaction;
+  - a revocation after the carrier has physically taken the parcels cannot be undone automatically; it is recorded as an incident on those parcels.
 
-- The temporary pin on the order line.
-- `BINDING_MISMATCH` at the station.
-- `WRONG_LABEL_DESIGN` (a label's print job must match the chosen design).
-- `DESIGN_NOT_APPROVED`.
+### 2.5 Checks (server, before any write)
 
-### 2.5 Staff
+1. **`addCrate`, also the first crate:** the cycle's design must equal the line's binding requirement.
+   - Otherwise `BRAND_MISMATCH` (409), and nothing is written: no pin, no allocation, no event.
+   - The answer names only the expected product and brand and what was scanned.
+2. **Completion, `shipment/ready`, the pickup plan and hand-over:** every allocation is checked against the requirement **and** its current validity, and a BLOCKED line stops them.
+3. **Repacking:** cycle corrections already refuse mixing designs. A repacked crate is checked again at 1 and 2.
 
-- The picking screen shows only **"Očekáváno: <produkt> · <značka/verze>"** and, on refusal, what was scanned.
-- No switch to override it in the warehouse. A change of the requirement is an assignment change by the entitled person, with a reason.
+### 2.6 Visual sample check (recorded, a human check, not a proof)
 
-### 2.6 Permissions (proposal)
+- **At labelling:** the first bottle of every session, and of every new print series, is confirmed against the version's preview.
+- **At packing** (`complete-and-label`): one confirmed sample per crate.
+- Both are new append-only events with the author. A refusal stops that crate.
 
-- Reading: whoever may pick (`orders:pick`).
-- Managing sets and assignments: a new, explicitly granted permission (ADMIN). Its exact name is part of the decision.
+### 2.7 Rollback boundary: at the first private version, not at the first assignment
+
+- An older image accepts any approved design anywhere. So the boundary is **the first PRIVATE set version**: the moment a private design becomes approvable for one customer only.
+- **Proposed:** put the core rule into the database as well.
+  - A trigger on `order_crate_allocations` refuses an allocation whose design is in a PRIVATE set unless the line's binding requirement names it.
+  - Then an older image is refused too, and the image rollback stays safe.
+- Until that guard is implemented and proven, rolling back after the first private version needs a stop: no allocation of private designs while an older image runs.
 
 ## 3. Physical label vs. the record: what we can and cannot know
 
@@ -83,35 +106,41 @@ Resolved from the place's active assignment and the product. It is never copied 
 - **What we cannot know from the QR:** whether the physical print really shows that design. Cases:
   - a misprint;
   - wrong pre-printed stock overprinted with QR codes;
-  - a sticker applied to another bottle body and noticed later.
+  - a sticker applied to another bottle body.
   - **We do not promise to verify the print from the QR.**
 - **How a mismatch is found:**
-  - a visual sample check at labelling and at packing, against the version's preview;
-  - the return intake: an issue "etiketa neodpovídá evidenci" on that bottle, which never changes the binding automatically;
+  - the sample checks of §2.6;
+  - the return intake: an issue "etiketa neodpovídá evidenci", which never changes the binding automatically;
   - the hotel's report.
-  - Each finding is a new event. The binding is corrected only by the existing supervised correction, never by overwriting.
+  - Each finding is a new event. The binding is corrected only by the existing supervised correction.
 
 ## 4. Matrix the implementation must pass (isolated tests)
 
-1. **A / B / standard:** every cross combination is refused at the first scan, before any write, and the intended pair is accepted.
-2. **Same product, another revision:** refused also as the first crate.
-3. **Remove the last crate, insert a wrong one:** refused.
-4. **Return → wash → new filling:** the binding is kept; the refill and the next order are checked as in 1.
-5. **Revoked approval and changed assignment:** open orders are stopped before dispatch; no generic fallback.
-6. **Planned orders:** created and open orders follow the same check.
-7. **Race:** two first crates (right and wrong) → the wrong one is always refused.
-8. **Repacking:** checked again.
-9. **History:** no event, pin or binding is rewritten.
+| #   | Case                                                            | Expected                                                                                  |
+| --- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1   | A / B / standard, every cross combination at the first scan     | refused before any write; the intended pair accepted                                      |
+| 2   | Same product, another revision, also as the first crate         | refused                                                                                   |
+| 3   | Remove the last crate, insert a wrong one                       | refused                                                                                   |
+| 4   | Revoked approval: open order, prepared shipment                 | BLOCKED until an explicit audited resolution; no generic fallback                         |
+| 5   | Assignment A → B with an older open order                       | the order keeps A and is BLOCKED; never switched to B by itself                           |
+| 6   | A new set version (one design changed)                          | unchanged designs referenced, not copied; open lines unaffected unless their item changed |
+| 7   | Race: revocation or assignment change vs. a first scan          | serialised; the scan sees the result of whichever committed first                         |
+| 8   | Race: two first crates (right and wrong)                        | the wrong one is always refused                                                           |
+| 9   | Standard: legacy, explicit and unresolved places                | legacy and explicit accept only standard-approved designs; unresolved blocks              |
+| 10  | Return → wash → refill → next order                             | the binding kept; checked as in 1                                                         |
+| 11  | Repacking                                                       | checked again                                                                             |
+| 12  | Sample check at labelling and at packing                        | recorded per session, series and crate; a refusal stops the crate                         |
+| 13  | Older image after the first private version (with the DB guard) | its allocation of a private design is refused                                             |
+| 14  | History                                                         | no event, pin, binding or requirement is rewritten                                        |
 
-## 5. Rollback boundary (for the implementation)
+## 5. Recommendations
 
-- Additive tables and checks.
-- Until the first assignment exists, rolling back the image is free.
-- After it, the older image would again accept any design. So the rollback must be decided explicitly before the pilot, and orders of private places are held in the meantime.
+- Sets and assignments are managed only by an entrusted administrator (a new permission, ADMIN only, `security_admin`).
+- No warehouse exception.
+- Facilities get this when they have orders.
 
 ## 6. Open questions for the owner
 
-1. **Who may manage sets and assignments,** and is it a security permission?
-2. **Standard as an explicit set** (proposed), or "any design not in a private set"?
-3. **Facilities (ADR 0053)** get the same assignment once they have orders. Is that a later step?
-4. **Visual sample check:** at labelling only, or also at packing?
+1. **Legacy standard for existing places** (proposed): agree, or should every existing place be decided one by one before the first pilot?
+2. **Sample check:** at labelling per session and series, and at packing per crate (proposed). Is that enough, or more often?
+3. **The DB guard of §2.7** in the first implementation step (proposed), or only the stop rule?
