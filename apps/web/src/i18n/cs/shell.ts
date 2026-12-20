@@ -107,9 +107,12 @@ export const shellCs = {
       },
       readOnly: 'jen pro čtení',
     },
+    // Zákazníci (owner 2026-12-19, revize-3): today's Hotely moved under one group; the group
+    // opens the hotel list directly, every hotel page, URL and permission stays as it was.
     hotels: {
-      label: 'Hotely',
-      description: 'Hotely, jejich doručovací adresa, kontakt a obsluhující provozovna.',
+      label: 'Zákazníci',
+      description:
+        'Zákazníci AYVO – hotely, jejich doručovací adresa, kontakt, obsluhující provozovna a účty portálu.',
       pages: { list: 'Hotely', new: 'Nový hotel', users: 'Účty portálu' },
     },
     dispatch: {
