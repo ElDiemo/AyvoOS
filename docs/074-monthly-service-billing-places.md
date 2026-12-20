@@ -1,6 +1,6 @@
 # 074 — Monthly service billing for every served place (supplement, for review)
 
-**Status:** proposal for review (2026-12-20). Nothing in it is implemented except the evidence test `apps/api/test/finance-billing-places-evidence.e2e.test.ts`, which only reads today's behaviour.
+**Status:** proposal for review (2026-12-20). Nothing in it is implemented. Two evidence tests only verify today's hotel behaviour: `apps/api/test/finance-billing-places-evidence.e2e.test.ts` (reads only) and `apps/api/test/finance-billing-isolated-issue.e2e.test.ts` (§9: real TEST issuing in a Finance database of its own).
 
 - It supplements doc 040 (hotel billing), ADR 0053 (facilities beside hotels, #260) and revize-3 (`AYVO_TARGET_DOMAIN_MODEL.md`, `AYVO_MIGRATION_STRATEGY.md`).
 - The owner's rule of 2026-12-20 replaces revize-3's unit catalogue and its dispensing-point example.
@@ -20,16 +20,16 @@
 
 ## 2. Today (main 3a510239, verified in code and by the evidence test)
 
-| Topic                                              | Today                                                                                                                                                                                                         | Evidence                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Hotel: rooms × own price, preview = what is issued | holds                                                                                                                                                                                                         | test 1; `invoices.service.ts` 294 (preview), 482–489 (lines), 536–537 (PDF lines) |
-| Change of the count from a month                   | holds, earlier months unchanged                                                                                                                                                                               | test 2                                                                            |
-| Month already invoiced                             | shown with its invoice. **Only a reproduction:** the invoice is pre-inserted by the fixture `finance-portal.invoice` (synthetic content, triggers off). Issuing, the PDF and uniqueness are not verified here | test 3                                                                            |
-| Missing terms or a zero price                      | blocked, never a 0.00 invoice                                                                                                                                                                                 | test 4                                                                            |
-| A place that is not a core hotel                   | **no agreement possible** (`HOTEL_NOT_FOUND`)                                                                                                                                                                 | test 5                                                                            |
-| More than one service line per place               | **refused** (`BillingAgreement.hotelId` unique, `AGREEMENT_EXISTS`)                                                                                                                                           | test 5                                                                            |
-| Unit and bed count                                 | **none**: `agreement_versions.billed_rooms`, `own_price_per_room_month`; `invoice_lines.billed_rooms`, `hotel_id`                                                                                             | test 6                                                                            |
-| Invoice PDF unit                                   | **always rooms** (`texts.unitRooms` in cs/en/de; no bed unit)                                                                                                                                                 | test 7                                                                            |
+| Topic                                              | Today                                                                                                             | Evidence                                                                          |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Hotel: rooms × own price, preview = what is issued | holds                                                                                                             | test 1; `invoices.service.ts` 294 (preview), 482–489 (lines), 536–537 (PDF lines) |
+| Change of the count from a month                   | holds, earlier months unchanged                                                                                   | test 2                                                                            |
+| Month already invoiced                             | shown with its invoice; a new request is refused (`ALREADY_INVOICED`), also between two concurrent requests       | test 3 (reproduction by fixture); isolated issue §9 (real issue, official routes) |
+| Missing terms or a zero price                      | blocked, never a 0.00 invoice                                                                                     | test 4                                                                            |
+| A place that is not a core hotel                   | **no agreement possible** (`HOTEL_NOT_FOUND`)                                                                     | test 5                                                                            |
+| More than one service line per place               | **refused** (`BillingAgreement.hotelId` unique, `AGREEMENT_EXISTS`)                                               | test 5                                                                            |
+| Unit and bed count                                 | **none**: `agreement_versions.billed_rooms`, `own_price_per_room_month`; `invoice_lines.billed_rooms`, `hotel_id` | test 6                                                                            |
+| Invoice PDF unit                                   | **always rooms** (`texts.unitRooms` in cs/en/de; no bed unit)                                                     | test 7                                                                            |
 
 ## 3. Proposed model (for decision; Finance owns price and billing, the core owns the place and its operation)
 
@@ -142,15 +142,27 @@ Shared screens use neutral terms (place, unit, quantity). Hotel wording stays on
 - Finance and the common calculation come before offers.
 - Labels come from the line version's unit and the document language.
 
-## 9. Next step: a real isolated issue (handoff, not done yet)
+## 9. Real isolated issue (done for the hotel path, 2026-12-20)
 
-- **Its own Finance test database,** created and migrated in the test file itself (the pattern of the migration tests). The shared run database is never used for this, because the issuer, its accounts and the run settings are one per installation and other test files expect them empty.
-- **Official routes only, no fixture with triggers off:**
-  - the issuer and its account (`finance:issuer_manage`);
-  - the run settings;
-  - the payer, the hotel and its agreement;
-  - `GET test-run/preview`;
-  - `POST invoices/test` (single) and `POST test-run` (batch).
-- **Compare** the preview item, the stored lines and the PDF text (quantity, unit, unit price, amount, total), byte for byte the same values.
-- **Repeat:** the same month again is refused. Two concurrent runs give one invoice per place and month (DB).
-- **Today** this proves the hotel path only. The FC and BED cases of §4 wait for the approved schema.
+`apps/api/test/finance-billing-isolated-issue.e2e.test.ts`, 6 tests. Today's code is unchanged.
+
+- **Its own Finance database:**
+  - The test file creates it, sets it up with the deployment's role setup and migrates it as the schema owner.
+  - At the end it drops the database and both roles, and checks that nothing is left.
+  - It never writes to the shared run database. The core (hotels over the real HTTP contract) is the run's ordinary test core.
+- **Official routes only:**
+  - the issuer, its CZK account, the default account and the run settings;
+  - the payer, the hotels and their agreements;
+  - `GET test-run/plan` and `GET test-run/preview`;
+  - `POST invoices/test` and `POST test-run`.
+  - No fixture with triggers off, no SQL write, no mail and no other external call.
+- **Compared for every invoice:** the preview item, the API detail, the stored lines and the PDF text. Per line: rooms with the unit "pok.", unit price and amount. Also the total and the payment amount.
+- **Cases:**
+  - a single invoice (100 × 350.00 = 35 000.00);
+  - a summary of two hotels of one payer (35 000.00 + 33 600.00 = 68 600.00);
+  - the monthly run (issue date and billed month from the plan, one invoice per agreement);
+  - an identical repeat returns the same result; the same id with another payload gives `IDEMPOTENCY_CONFLICT`;
+  - a new request for an invoiced month gives `ALREADY_INVOICED`, for a single invoice and for the run alike;
+  - two different concurrent requests (single + run; two singles) give exactly one valid invoice per agreement and month; the run is all or nothing;
+  - a summary of 50 agreements of one payer is issued; 51 lines are refused (400) by both routes, and nothing is issued.
+- **Not proven:** facilities, BED and live invoicing. The FC and BED cases of §4 wait for the approved schema.
