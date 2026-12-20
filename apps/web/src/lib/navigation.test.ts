@@ -7,7 +7,7 @@ const where = (path: string) => {
 };
 
 describe('AYVO OS navigation (doc 019)', () => {
-  it('has the operational modules Sklad, Výroba, Hotely and Expedice, plus the administration', () => {
+  it('has the operational modules Sklad, Výroba, Zákazníci and Expedice, plus the administration', () => {
     const all = MODULES.flatMap((m) => [
       ...m.permissions,
       ...m.pages.flatMap((p) => p.permission ?? []),
@@ -16,7 +16,7 @@ describe('AYVO OS navigation (doc 019)', () => {
       visibleModules(all)
         .filter((m) => m.section === 'operations')
         .map((m) => m.label),
-    ).toEqual(['Sklad', 'Výroba', 'Hotely', 'Expedice']);
+    ).toEqual(['Sklad', 'Výroba', 'Zákazníci', 'Expedice']);
     expect(
       visibleModules(all)
         .filter((m) => m.section === 'administration')
@@ -45,6 +45,28 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(pages(['orders:read', 'orders:pick'], 'dispatch')).toEqual(['orders']);
     expect(pages(['orders:read', 'orders:manage'], 'dispatch')).toEqual(['orders', 'new']);
     expect(ids(['orders:pick'])).not.toContain('dispatch'); // picking needs the order view too
+  });
+
+  it('Zákazníci opens the hotel list directly; Hotely, Nový hotel and Účty portálu inside', () => {
+    const all = ['hotels:read', 'hotels:manage', 'identity:portal_grants_manage'];
+    const m = visibleModules(all).find((x) => x.id === 'hotels')!;
+    expect(m.label).toBe('Zákazníci');
+    expect(m.href).toBe('/hotels');
+    expect(m.permissions).toEqual(['hotels:read']);
+    expect(m.pages.map((p) => [p.label, p.href, p.permission])).toEqual([
+      ['Hotely', '/hotels', 'hotels:read'],
+      ['Nový hotel', '/hotels/new', 'hotels:manage'],
+      ['Účty portálu', '/hotels/users', 'identity:portal_grants_manage'],
+    ]);
+    // The original URLs, details and tabs keep their place under the group.
+    expect(where('/hotels')).toBe('hotels/list');
+    expect(where('/hotels/HT-000001')).toBe('hotels/list');
+    expect(where('/hotels/HT-000001/plan')).toBe('hotels/list');
+    expect(where('/hotels/new')).toBe('hotels/new');
+    expect(where('/hotels/users')).toBe('hotels/users');
+    expect(where('/hotels/users/00000000-0000-0000-0000-000000000001')).toBe('hotels/users');
+    // No permission, no group (never an empty item).
+    expect(visibleModules(['inventory:read']).map((x) => x.id)).not.toContain('hotels');
   });
 
   it('administration pages follow their own permissions', () => {

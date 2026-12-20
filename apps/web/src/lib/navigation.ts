@@ -392,6 +392,8 @@ export const MODULES: readonly NavModule[] = [
   },
   {
     // Hotel master data (doc 028); company-wide.
+    // Zákazníci (owner 2026-12-19, revize-3): the group of today's Hotely. Its link opens the hotel
+    // list directly (no type choice); the pages, URLs (/hotels…) and permissions are unchanged.
     id: 'hotels',
     section: 'operations',
     permissions: ['hotels:read'],

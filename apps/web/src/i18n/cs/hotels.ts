@@ -5,6 +5,27 @@ export const hotelsCs = {
     'Hotely s doručovací adresou, kontaktem a obsluhující provozovnou. Provozovnu určuje AYVO, ne země hotelu.',
   newHotel: 'Nový hotel',
   empty: 'Zatím není založen žádný hotel.',
+  /** Zákazníci (owner 2026-12-19, revize-3): the one filterable list; today only type Hotel. */
+  customers: {
+    title: 'Zákazníci',
+    subtitle:
+      'Zákazníci AYVO a jejich doručovací místa. Obsluhující provozovnu určuje AYVO – není to lokalita zákazníka.',
+    filters: 'Filtry seznamu zákazníků',
+    search: 'Hledat název nebo kód',
+    searchPlaceholder: 'Název nebo kód…',
+    type: 'Typ zařízení',
+    country: 'Země',
+    city: 'Město',
+    site: 'Obsluhující provozovna AYVO',
+    allTypes: 'Všechny typy',
+    allCountries: 'Všechny země',
+    allCities: 'Všechna města',
+    allSites: 'Všechny provozovny',
+    typeHotel: 'Hotel',
+    shown: (shown: number, total: number) => `Zobrazeno ${shown} z ${total}`,
+    reset: 'Zrušit filtry',
+    noMatch: 'Žádný zákazník neodpovídá zvoleným filtrům.',
+  },
   columns: {
     code: 'Kód',
     name: 'Hotel',
