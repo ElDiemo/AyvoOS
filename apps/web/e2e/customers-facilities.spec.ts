@@ -63,7 +63,12 @@ async function filtersUnclipped(page: Page) {
             ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
             const text = sel.selectedOptions[0]?.text ?? '';
             const room =
-              sel.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) + 1;
+              sel.getBoundingClientRect().width -
+              parseFloat(cs.paddingLeft) -
+              parseFloat(cs.paddingRight) -
+              parseFloat(cs.borderLeftWidth) -
+              parseFloat(cs.borderRightWidth) +
+              1;
             return ctx.measureText(text).width > room ? text : null;
           })
           .filter(Boolean);
