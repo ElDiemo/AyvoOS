@@ -111,8 +111,14 @@ export const shellCs = {
     hotels: {
       label: 'Zákazníci',
       description:
-        'Zákazníci AYVO – hotely, jejich doručovací adresa, kontakt, obsluhující provozovna a účty portálu.',
-      pages: { list: 'Hotely', new: 'Nový hotel', users: 'Účty portálu' },
+        'Zákazníci AYVO – hotely a další zařízení, jejich doručovací adresa, obsluhující provozovna a účty portálu hotelů.',
+      pages: {
+        list: 'Seznam',
+        new: 'Nový hotel',
+        newFacility: 'Přidat zařízení',
+        types: 'Typy zařízení',
+        users: 'Účty portálu',
+      },
     },
     dispatch: {
       label: 'Expedice',

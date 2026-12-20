@@ -1,0 +1,33 @@
+import { facilityTypeSchema, fulfillmentSiteOptionSchema } from '@ayvo/types';
+import { z } from 'zod';
+import { FacilityForm } from '@/components/hotels/facility-form';
+import { HotelsHeader } from '@/components/hotels/hotels-header';
+import { Notice } from '@/components/ui';
+import { hotelsCs as t } from '@/i18n/cs/hotels';
+import { apiGet } from '@/lib/api';
+import { requirePermission } from '@/lib/session';
+
+export const dynamic = 'force-dynamic';
+
+/** Přidat zařízení (facilities:manage, ADR 0053): only active types, also ones with no facility. */
+export default async function NewFacilityPage() {
+  await requirePermission('facilities:manage');
+  const [sites, types] = await Promise.all([
+    apiGet('admin/facilities/fulfillment-sites', z.array(fulfillmentSiteOptionSchema)),
+    apiGet('admin/facility-types/active', z.array(facilityTypeSchema)),
+  ]);
+  const f = t.facilities.form;
+  return (
+    <>
+      <HotelsHeader
+        active="newFacility"
+        title={f.title}
+        subtitle={f.subtitle}
+        back={{ href: '/hotels', label: t.customers.title }}
+      />
+      {types.length === 0 && <Notice tone="warning">{f.noTypes}</Notice>}
+      {sites.length === 0 && <Notice tone="warning">{f.noSites}</Notice>}
+      <FacilityForm sites={sites} types={types} />
+    </>
+  );
+}

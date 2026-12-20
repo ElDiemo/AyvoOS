@@ -45,7 +45,13 @@ WITH r3a AS (
    '80ccec4daa4f390cc823d898b4ade69af11fcb3eb2fe8cd0515f95f5bf685793', 'INDEPENDENT'),
   -- Finance cost rates (#245, ADR 0050): two permissions in the catalogue only, no bottle table.
   ('20261212100000_finance_cost_rates_permissions',
-   '3e5b229a0f5453a57026ab1a8e3f153ec36aa8b144f56cd2d87d2f31b49213ca', 'INDEPENDENT')
+   '3e5b229a0f5453a57026ab1a8e3f153ec36aa8b144f56cd2d87d2f31b49213ca', 'INDEPENDENT'),
+  -- Facility types and facilities (ADR 0053): new tables, a counter and permissions only, no
+  -- bottle or crate table.
+  ('20261220090000_facility_enum_values',
+   '1a65efa89e5cbfa5d64221fd283119191df4a3aa77540fd184fe49b7f1f82124', 'INDEPENDENT'),
+  ('20261220090100_facilities',
+   'b5c299ce7038b916abc876dabae030932cdbf38aed484ddfbab3bd77910670f9', 'INDEPENDENT')
 ), later AS (
   SELECT m.migration_name,
          CASE

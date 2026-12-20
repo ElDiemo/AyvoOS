@@ -29,7 +29,7 @@ type HotelRecord = Prisma.HotelGetPayload<{ include: typeof hotelInclude }>;
  * Sites that may serve a hotel: active, with the WAREHOUSE capability AND a really created
  * warehouse (owner 2026-10-17 — the capability alone is not enough).
  */
-const servingSite = {
+export const servingSite = {
   active: true,
   capabilities: { has: 'WAREHOUSE' },
   locations: { some: {} },

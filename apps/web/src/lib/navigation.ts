@@ -388,15 +388,33 @@ export const MODULES: readonly NavModule[] = [
     // Hotel master data (doc 028); company-wide.
     // Zákazníci (owner 2026-12-19, revize-3): the group of today's Hotely. Its link opens the hotel
     // list directly (no type choice); the pages, URLs (/hotels…) and permissions are unchanged.
+    // Beside hotels (ADR 0053): facilities and their types, each under facilities:* only.
     id: 'hotels',
     section: 'operations',
-    permissions: ['hotels:read'],
+    permissions: ['hotels:read', 'facilities:read', 'facilities:types_manage'],
     label: h.label,
     href: '/hotels',
     description: h.description,
     pages: [
-      { id: 'list', href: '/hotels', label: h.pages.list, permission: 'hotels:read' },
+      {
+        id: 'list',
+        href: '/hotels',
+        label: h.pages.list,
+        anyOf: ['hotels:read', 'facilities:read'],
+      },
       { id: 'new', href: '/hotels/new', label: h.pages.new, permission: 'hotels:manage' },
+      {
+        id: 'newFacility',
+        href: '/hotels/facilities/new',
+        label: h.pages.newFacility,
+        permission: 'facilities:manage',
+      },
+      {
+        id: 'types',
+        href: '/hotels/types',
+        label: h.pages.types,
+        permission: 'facilities:types_manage',
+      },
       // Hotel portal accounts (never internal users) and their grants.
       {
         id: 'users',
@@ -479,7 +497,7 @@ export type ProductionPageId =
   | 'catalog'
   | 'setup';
 export type AdminPageId = 'users' | 'roles' | 'sites' | 'carriers';
-export type HotelsPageId = 'list' | 'new' | 'users';
+export type HotelsPageId = 'list' | 'new' | 'newFacility' | 'types' | 'users';
 /** Finance (doc 042): one strip of work pages, the settings apart; views inside two pages. */
 export type FinancePageId =
   'overview' | 'invoices' | 'documents' | 'bank' | 'exports' | 'result' | 'settings';

@@ -1,0 +1,301 @@
+import { expect, test, type Page } from '@playwright/test';
+import { json, noOverflow } from './dispatch-setup';
+import { signIn } from './sales-setup';
+
+const ADMIN_STATE = 'e2e/.auth/admin.json';
+
+/**
+ * Zákazníci beside hotels (ADR 0053) in the browser. Covered:
+ * - the entrusted administrator creates a type, and the new empty type can be chosen in Přidat
+ *   zařízení;
+ * - the first facility gets its own FC code;
+ * - the common list filters by type and code;
+ * - separate permissions: a facility reader never sees hotels, their numbers or the Hotel type,
+ *   and a hotel reader never sees facilities;
+ * - a deactivated type stays in history, marked, and is no longer offered;
+ * - phones at 390 and 320 px.
+ * Synthetic data with a run tag only.
+ */
+test.describe.configure({ mode: 'serial' });
+
+const tag = Date.now().toString(36).slice(-5).toUpperCase();
+const TYPE = `Škola ${tag}`;
+const HOTEL = `Hotel Souběh ${tag}`;
+const FACILITY = `ZŠ Zákaznická ${tag}`;
+const SHOTS = 'test-results/customers-facilities';
+const U = {
+  facilities: { email: `e2e-zar-cteni-${tag}@ayvo.test`.toLowerCase(), name: 'Zora Zařízení' },
+  hotels: { email: `e2e-zar-hotely-${tag}@ayvo.test`.toLowerCase(), name: 'Hugo Hotely' },
+  types: { email: `e2e-zar-typy-${tag}@ayvo.test`.toLowerCase(), name: 'Tereza Typy' },
+} as const;
+const PERMS: Record<keyof typeof U, string[]> = {
+  facilities: ['facilities:read'],
+  hotels: ['hotels:read'],
+  types: ['facilities:types_manage'],
+};
+let facilityCode = '';
+let hotelCode = '';
+
+const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Hlavní navigace' });
+const strip = (page: Page) => page.getByRole('navigation', { name: 'Zákazníci' });
+const f = (page: Page, key: string) => page.getByTestId(`customers-filter-${key}`);
+const rows = (page: Page) => page.getByTestId('hotels').locator('li');
+
+test.beforeAll(async ({ browser }) => {
+  const admin = await browser.newContext({ storageState: ADMIN_STATE });
+  const me = await json<{ activeSiteId: string }>(await admin.request.get('/api/auth/me'));
+  hotelCode = (
+    await json<{ code: string }>(
+      await admin.request.post('/api/admin/hotels', {
+        data: {
+          requestId: crypto.randomUUID(),
+          name: HOTEL,
+          addressLine1: 'Hotelová 1',
+          addressLine2: null,
+          postalCode: '750 02',
+          city: 'Přerov',
+          countryCode: 'CZ',
+          contactName: 'Recepce',
+          contactPhone: '+420 581 000 555',
+          contactEmail: `recepce-${tag.toLowerCase()}@zarizeni.test`,
+          fulfillmentSiteId: me.activeSiteId,
+        },
+      }),
+    )
+  ).code;
+  for (const key of Object.keys(U) as (keyof typeof U)[]) {
+    const role = `E2E_ZAR_${key.toUpperCase()}_${tag}`;
+    await json(
+      await admin.request.post('/api/admin/identity/roles', {
+        data: {
+          code: role,
+          name: `Zařízení ${key} ${tag}`,
+          description: 'Zákazníci facilities (E2E)',
+          permissions: PERMS[key],
+          copiedFrom: null,
+          reason: 'zařízení (E2E)',
+        },
+      }),
+    );
+    await json(
+      await admin.request.post('/api/admin/identity/users', {
+        data: {
+          email: U[key].email,
+          displayName: U[key].name,
+          roles: [role],
+          siteIds: [me.activeSiteId],
+          warehouseCodes: [],
+          reason: 'zařízení (E2E)',
+        },
+      }),
+    );
+  }
+  await admin.close();
+});
+
+test('admin: a new empty type is selectable; the first facility gets FC; one list filters both', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    storageState: ADMIN_STATE,
+    viewport: { width: 1280, height: 900 },
+  });
+  const page = await context.newPage();
+  await page.goto('/hotels');
+  await strip(page).getByRole('link', { name: 'Typy zařízení' }).click();
+  await expect(page).toHaveURL(/\/hotels\/types$/);
+  const typeForm = page.getByTestId('facility-type-form');
+  // Hotel is never a facility type.
+  await typeForm.getByLabel('Název typu').fill('Hotel');
+  await typeForm.getByRole('button', { name: 'Založit typ' }).click();
+  await expect(typeForm).toContainText('„Hotel“ není typ zařízení');
+  await typeForm.getByLabel('Název typu').fill(TYPE);
+  await typeForm.getByLabel('Výchozí jednotka kapacity').selectOption({ label: 'žáci a studenti' });
+  await typeForm.getByRole('button', { name: 'Založit typ' }).click();
+  await expect(page.getByTestId(`facility-type-${TYPE}`)).toContainText('Aktivní');
+  await page.screenshot({ path: `${SHOTS}/desktop-types.png`, fullPage: true });
+
+  // The type has no facility yet and is offered all the same.
+  await strip(page).getByRole('link', { name: 'Přidat zařízení' }).click();
+  await expect(page).toHaveURL(/\/hotels\/facilities\/new$/);
+  const form = page.getByTestId('facility-form');
+  await form.getByLabel('Typ zařízení').selectOption({ label: TYPE });
+  await expect(form.getByLabel('Jednotka kapacity')).toHaveValue('STUDENT');
+  await form.getByLabel('Název zařízení').fill(FACILITY);
+  await form
+    .getByLabel('Obsluhující provozovna AYVO')
+    .selectOption({ label: 'Přerov 1 (CZ-PREROV-01)' });
+  await expect(form.getByLabel('Země')).toHaveValue('CZ');
+  await form.getByLabel('Ulice a číslo').fill('Školní 1');
+  await form.getByLabel('PSČ').fill('750 02');
+  await form.getByLabel('Město').fill('Přerov');
+  await form.getByLabel('Kapacita (nepovinné)').fill('120');
+  await page.screenshot({ path: `${SHOTS}/desktop-new-facility.png`, fullPage: true });
+  await form.getByRole('button', { name: 'Založit zařízení' }).click();
+  await expect(page).toHaveURL(/\/hotels\/facilities\/FC-\d{6}$/);
+  facilityCode = page.url().split('/').pop()!;
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(FACILITY);
+  await expect(page.getByTestId('facility-type')).toHaveText(TYPE);
+  await expect(page.getByRole('main')).toContainText('120 žáci a studenti');
+  // No actions that would not work yet (orders, transport, portal, Finance).
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/desktop-facility-detail.png`, fullPage: true });
+
+  // One list: both kinds; the type select now has Hotel and the new type.
+  await page.goto('/hotels');
+  // Both creation buttons in the header (besides the module tabs of the same names).
+  await expect(page.getByRole('link', { name: 'Nový hotel' })).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Přidat zařízení' })).toHaveCount(2);
+  await expect(f(page, 'type').locator('option', { hasText: 'Hotel' })).toHaveCount(1);
+  await f(page, 'q').fill(tag);
+  await expect(rows(page)).toHaveCount(2);
+  await f(page, 'type').selectOption({ label: TYPE });
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.getByTestId(`hotel-${facilityCode}`)).toContainText(TYPE);
+  await f(page, 'type').selectOption({ label: 'Hotel' });
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.getByTestId(`hotel-${hotelCode}`)).toBeVisible();
+  // By code: FC and HT of whatever number are told apart.
+  await f(page, 'type').selectOption('');
+  await f(page, 'q').fill(facilityCode.toLowerCase());
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.getByTestId(`hotel-${facilityCode}`)).toBeVisible();
+  await f(page, 'q').fill(tag);
+  await page.screenshot({ path: `${SHOTS}/desktop-list-both.png`, fullPage: true });
+  await page.getByTestId(`hotel-${facilityCode}`).getByTestId('hotel-name').click();
+  await expect(page).toHaveURL(new RegExp(`/hotels/facilities/${facilityCode}$`));
+  await context.close();
+});
+
+for (const width of [390, 320]) {
+  test(`admin, phone ${width}px: the list and Přidat zařízení without overflow`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      storageState: ADMIN_STATE,
+      viewport: { width, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto(`/hotels?q=${tag}`);
+    await expect(rows(page)).toHaveCount(2);
+    await noOverflow(page);
+    await page.screenshot({ path: `${SHOTS}/phone-${width}-list.png`, fullPage: true });
+    await page.goto('/hotels/facilities/new');
+    await expect(page.getByTestId('facility-form')).toBeVisible();
+    await noOverflow(page);
+    await page.screenshot({ path: `${SHOTS}/phone-${width}-new-facility.png`, fullPage: true });
+    await page.goto(`/hotels/facilities/${facilityCode}`);
+    await noOverflow(page);
+    await page.screenshot({ path: `${SHOTS}/phone-${width}-detail.png`, fullPage: true });
+    await context.close();
+  });
+}
+
+test('facilities only: no hotel, hotel number, Hotel type or hotel page reaches the user', async ({
+  browser,
+}) => {
+  const page = await signIn(browser, U.facilities.email);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const facilities = await json<{ code: string }[]>(
+    await page.request.get('/api/admin/facilities'),
+  );
+  await mainNav(page).getByRole('link', { name: 'Zákazníci' }).click();
+  await expect(page).toHaveURL(/\/hotels$/);
+  await expect(strip(page).getByRole('link')).toHaveText(['Seznam']);
+  // Counts and options only of what this user may read: facilities.
+  await expect(page.getByTestId('customers-count')).toHaveText(
+    `Zobrazeno ${facilities.length} z ${facilities.length}`,
+  );
+  await expect(page.getByRole('main')).not.toContainText('HT-');
+  await expect(page.getByRole('main')).not.toContainText(HOTEL);
+  const typeOptions = await f(page, 'type')
+    .locator('option')
+    .allTextContents()
+    .catch(() => [] as string[]);
+  expect(typeOptions).not.toContain('Hotel');
+  // A stored or linked hotel filter does not apply (and leaks nothing).
+  await page.goto(`/hotels?type=HOTEL&q=${tag}`);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.getByTestId(`hotel-${facilityCode}`)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Nový hotel' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Přidat zařízení' })).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/role-facilities-only.png`, fullPage: true });
+  for (const url of [`/hotels/${hotelCode}`, '/hotels/new', '/hotels/users', '/hotels/types'])
+    await page.goto(url).then(() => expect(page).toHaveURL(/\/forbidden$/));
+  await page.goto(`/hotels/facilities/${facilityCode}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(FACILITY);
+  await page.context().close();
+});
+
+test('hotels only: no facility, FC number or facility type reaches the user', async ({
+  browser,
+}) => {
+  const page = await signIn(browser, U.hotels.email);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const hotels = await json<unknown[]>(await page.request.get('/api/admin/hotels'));
+  await page.goto('/hotels');
+  await expect(page.getByTestId('customers-count')).toHaveText(
+    `Zobrazeno ${hotels.length} z ${hotels.length}`,
+  );
+  await expect(page.getByRole('main')).not.toContainText('FC-');
+  await expect(page.getByRole('main')).not.toContainText(FACILITY);
+  // Only Hotel: no type select at all.
+  await expect(f(page, 'type')).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/role-hotels-only.png`, fullPage: true });
+  for (const url of [
+    `/hotels/facilities/${facilityCode}`,
+    '/hotels/facilities/new',
+    '/hotels/types',
+  ])
+    await page.goto(url).then(() => expect(page).toHaveURL(/\/forbidden$/));
+  await page.context().close();
+});
+
+test('types only: the entrusted administrator lands on the types, never on the lists', async ({
+  browser,
+}) => {
+  const page = await signIn(browser, U.types.email);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await mainNav(page).getByRole('link', { name: 'Zákazníci' }).click();
+  await expect(page).toHaveURL(/\/hotels\/types$/);
+  await expect(page.getByTestId(`facility-type-${TYPE}`)).toBeVisible();
+  for (const url of ['/hotels', `/hotels/facilities/${facilityCode}`, `/hotels/${hotelCode}`])
+    await page.goto(url).then(() => expect(page).toHaveURL(/\/forbidden$/));
+  await page.context().close();
+});
+
+test('a deactivated type stays with its facility, marked, and is no longer offered', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    storageState: ADMIN_STATE,
+    viewport: { width: 1280, height: 900 },
+  });
+  const page = await context.newPage();
+  await page.goto('/hotels/types');
+  await page
+    .getByTestId(`facility-type-${TYPE}`)
+    .getByRole('button', { name: 'Deaktivovat' })
+    .click();
+  const dialog = page.getByTestId('facility-type-status');
+  await dialog.getByLabel('Důvod').fill('segment pozastaven (E2E)');
+  await dialog.getByRole('button', { name: 'Potvrdit' }).click();
+  await expect(page.getByTestId(`facility-type-${TYPE}`)).toContainText('Neaktivní');
+
+  await page.goto(`/hotels?q=${tag}`);
+  await expect(page.getByTestId(`hotel-${facilityCode}`)).toContainText(`${TYPE} (neaktivní typ)`);
+  await expect(
+    f(page, 'type').locator('option', { hasText: `${TYPE} (neaktivní typ)` }),
+  ).toHaveCount(1);
+  await page.screenshot({ path: `${SHOTS}/desktop-inactive-type.png`, fullPage: true });
+  await page.goto(`/hotels/facilities/${facilityCode}`);
+  await expect(page.getByRole('main')).toContainText('Typ je neaktivní');
+  await page.goto('/hotels/facilities/new');
+  await expect(
+    page
+      .getByTestId('facility-form')
+      .getByLabel('Typ zařízení')
+      .locator('option', { hasText: TYPE }),
+  ).toHaveCount(0);
+  await context.close();
+});

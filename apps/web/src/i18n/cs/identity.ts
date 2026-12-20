@@ -67,6 +67,11 @@ export const identityCs = {
       'Zapisovat naměřené hmotnosti a rozměry komponent, produktů a typů beden (oprava zachová původní hodnotu)',
     'hotels:read': 'Zobrazit hotely, jejich doručovací adresu, kontakt a obsluhující provozovnu',
     'hotels:manage': 'Zakládat hotely',
+    'facilities:read':
+      'Zobrazit zařízení (jiná než hotely), jejich adresu, kapacitu, obsluhující provozovnu a aktivní typy',
+    'facilities:manage': 'Zakládat zařízení',
+    'facilities:types_manage':
+      'Spravovat typy zařízení – založit, deaktivovat a znovu aktivovat (s důvodem)',
     'orders:read': 'Zobrazit objednávky provozovny a jejich načtené bedny',
     'orders:manage': 'Zakládat a stornovat objednávky provozovny',
     'orders:pick': 'Kompletovat objednávky – načítat a odebírat hotové bedny, dokončit kompletaci',
@@ -129,6 +134,7 @@ export const identityCs = {
     catalog: 'Produktový katalog',
     crates: 'Bedny',
     hotels: 'Hotely',
+    facilities: 'Zařízení',
     orders: 'Objednávky a expedice',
     shipments: 'Přeprava (dopravce)',
     identity: 'Uživatelé a role',
@@ -477,6 +483,8 @@ export const identityCs = {
       STOCK_ON_HAND: 'Ve skladech provozovny jsou zásoby.',
       HOTELS_SERVED:
         'Provozovna obsluhuje hotely. Přeřazení hotelů zatím neexistuje, proto ji nelze deaktivovat.',
+      FACILITIES_SERVED:
+        'Provozovna obsluhuje zařízení. Jejich přeřazení zatím neexistuje, proto ji nelze deaktivovat.',
       ORDERS_NOT_CLOSED: 'Provozovna má otevřené nebo k expedici připravené objednávky.',
       PARCELS_IN_TRANSIT:
         'Provozovna má objednávky s balíky převzatými dopravcem, které ještě nebyly doručeny.',

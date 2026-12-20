@@ -47,14 +47,14 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(ids(['orders:pick'])).not.toContain('dispatch'); // picking needs the order view too
   });
 
-  it('Zákazníci opens the hotel list directly; Hotely, Nový hotel and Účty portálu inside', () => {
+  it('Zákazníci opens the list directly; Seznam, Nový hotel and Účty portálu inside', () => {
     const all = ['hotels:read', 'hotels:manage', 'identity:portal_grants_manage'];
     const m = visibleModules(all).find((x) => x.id === 'hotels')!;
     expect(m.label).toBe('Zákazníci');
     expect(m.href).toBe('/hotels');
-    expect(m.permissions).toEqual(['hotels:read']);
-    expect(m.pages.map((p) => [p.label, p.href, p.permission])).toEqual([
-      ['Hotely', '/hotels', 'hotels:read'],
+    expect(m.permissions).toEqual(['hotels:read', 'facilities:read', 'facilities:types_manage']);
+    expect(m.pages.map((p) => [p.label, p.href, p.permission ?? p.anyOf])).toEqual([
+      ['Seznam', '/hotels', ['hotels:read', 'facilities:read']],
       ['Nový hotel', '/hotels/new', 'hotels:manage'],
       ['Účty portálu', '/hotels/users', 'identity:portal_grants_manage'],
     ]);
@@ -67,6 +67,26 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(where('/hotels/users/00000000-0000-0000-0000-000000000001')).toBe('hotels/users');
     // No permission, no group (never an empty item).
     expect(visibleModules(['inventory:read']).map((x) => x.id)).not.toContain('hotels');
+  });
+
+  it('facilities (ADR 0053): each page under its own permission, never hotels:*', () => {
+    const pages = (perms: string[]) =>
+      visibleModules(perms)
+        .find((m) => m.id === 'hotels')
+        ?.pages.map((p) => p.id);
+    expect(pages(['facilities:read'])).toEqual(['list']);
+    expect(pages(['facilities:read', 'facilities:manage'])).toEqual(['list', 'newFacility']);
+    // The entrusted type administrator alone lands on the types.
+    expect(pages(['facilities:types_manage'])).toEqual(['types']);
+    expect(visibleModules(['facilities:types_manage']).find((m) => m.id === 'hotels')?.href).toBe(
+      '/hotels/types',
+    );
+    expect(pages(['hotels:read', 'hotels:manage', 'facilities:read', 'facilities:manage'])).toEqual(
+      ['list', 'new', 'newFacility'],
+    );
+    expect(where('/hotels/facilities/new')).toBe('hotels/newFacility');
+    expect(where('/hotels/facilities/FC-000001')).toBe('hotels/list');
+    expect(where('/hotels/types')).toBe('hotels/types');
   });
 
   it('administration pages follow their own permissions', () => {

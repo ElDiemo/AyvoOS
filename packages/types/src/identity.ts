@@ -78,6 +78,10 @@ export const PERMISSION_CODES = [
   'production:cycle_correct',
   'hotels:read',
   'hotels:manage',
+  // Zákazníci beside hotels (ADR 0053): facilities and their types, never hotels:*.
+  'facilities:read',
+  'facilities:manage',
+  'facilities:types_manage',
   'orders:read',
   'orders:manage',
   'orders:pick',
@@ -146,6 +150,7 @@ export const PERMISSION_MODULES = [
   'catalog',
   'crates',
   'hotels',
+  'facilities',
   'orders',
   'returns',
   'shipments',
