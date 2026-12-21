@@ -1,0 +1,209 @@
+"""Building blocks shared by the page types: sections, cards, the circular process, visuals."""
+
+import math
+
+from .context import *  # noqa: F401,F403 (shared helpers of the templates)
+from .chrome import *  # noqa: F401,F403 (shared helpers of the templates)
+
+
+# ------------------------------------------------------------------ building blocks
+def subhero(kicker: str, h1a: str, h1b: str, lead: str, cta: str = "", tag: str = "") -> str:
+    tag_html = f'<span class="ayvo-tag ayvo-tag-onDark">{tag}</span>' if tag else ""
+    return f"""      <section id="top" class="ayvo-subhero">
+        <div class="ayvo-wrap ayvo-subhero-in">
+          <p class="ayvo-subhero-k">{kicker}{tag_html}</p>
+          <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap"><span>{h1a}</span> <span class="ayvo-display-gold">{h1b}</span></h1>
+          <p class="ayvo-subhero-lead">{lead}</p>
+          {cta}
+        </div>
+      </section>"""
+
+
+def head2(kicker: str, h2: str, lead: str = "", dark: bool = False) -> str:
+    lead_html = f'<p class="ayvo-lead ayvo-p ayvo-muted">{lead}</p>' if lead else ""
+    return f"""<p class="ayvo-eyebrow">{kicker}</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{h2}</h2>
+          {lead_html}"""
+
+
+def cards(items: list[tuple[str, str]], cols: int = 2, numbered: bool = False) -> str:
+    out = []
+    for i, (h, p) in enumerate(items, 1):
+        num = f'<span class="ayvo-num">{i:02d}</span>' if numbered else ""
+        out.append(f'<div class="ayvo-xcard">{num}<h3 class="ayvo-xcard-h">{h}</h3><p class="ayvo-p ayvo-muted">{p}</p></div>')
+    return f'<div class="ayvo-xgrid ayvo-xgrid-{cols}">{"".join(out)}</div>'
+
+
+def checklist(items: list[str]) -> str:
+    return '<ul class="ayvo-check">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+
+
+def loop(steps: list[tuple[str, str]]) -> str:
+    lis = "".join(
+        f'<li class="ayvo-loop-step"><span class="ayvo-loop-n">{i:02d}</span><h3 class="ayvo-loop-h">{h}</h3><p class="ayvo-p ayvo-muted">{p}</p></li>'
+        for i, (h, p) in enumerate(steps, 1)
+    )
+    return f'<ol class="ayvo-loop ayvo-loop-{len(steps)}">{lis}</ol>'
+
+
+def cta_btns(primary: tuple[str, str], secondary: tuple[str, str] | None = None, dark: bool = False) -> str:
+    sec = ""
+    if secondary:
+        cls = "ayvo-btn ayvo-btn-ghost" if dark else "ayvo-btn secondary"
+        sec = f'<a class="{cls}" href="{secondary[1]}">{secondary[0]}</a>'
+    cls = "ayvo-btn ayvo-btn-gold" if dark else "ayvo-btn primary"
+    return f'<div class="ayvo-cta"><a class="{cls}" href="{primary[1]}">{primary[0]}{arrow()}</a>{sec}</div>'
+
+
+def sector_cards(exclude: str = "") -> str:
+    out = []
+    n = 0
+    for s in SECTORS[1:]:
+        k = SECTOR_KEY[s]
+        if s == exclude:
+            continue
+        n += 1
+        out.append(
+            f'<a class="ayvo-sector" href="{url(s)}"><span class="ayvo-sector-k">{t("s_" + k + "_sub")}</span>'
+            f'<h3 class="ayvo-sector-h">{t("s_" + k)}</h3><p class="ayvo-sector-p">{t("c_" + k)}</p>'
+            f'<span class="ayvo-sector-go">{t("explore")}{arrow()}</span></a>'
+        )
+    four = " ayvo-sectors-4" if len(out) == 4 else ""
+    return f'<div class="ayvo-sectors{four}">{"".join(out)}</div>'
+
+
+def section(id_: str, inner: str, cls: str = "") -> str:
+    return f"""      <section id="{id_}" class="ayvo-section {cls}">
+        <div class="ayvo-wrap">
+          {inner}
+        </div>
+      </section>"""
+
+
+def pilot_block(h: str, p: str, mail_subject: str, dark: bool = True, cta: str = "") -> str:
+    return f"""      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap ayvo-pilot-in">
+          <div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('sec_pilot')}</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{h}</h2>
+            <p class="ayvo-p">{p}</p>
+          </div>
+          <div class="ayvo-pilot-actions">
+            {cta_btns((cta or t('cta_segment'), '/contact/?area=' + mail_subject), None, dark=True)}
+          </div>
+        </div>
+      </section>"""
+
+
+# The one circular process (owner 2026-12-21: the same presentation on every page).
+PROCESS = [("proc_1h", "proc_1p"), ("proc_2h", "proc_2p"), ("proc_3h", "proc_3p"), ("proc_4h", "proc_4p"), ("proc_5h", "proc_5p")]
+
+
+def unified_loop(name: str = "", lines: list[str] | None = None) -> str:
+    steps = loop([(t(h), t(p)) for h, p in PROCESS])
+    extra = ""
+    if lines:
+        lis = "".join(f"<li>{x}</li>" for x in lines)
+        extra = f'<div class="ayvo-loop-in"><p class="ayvo-eyebrow">{e(T["loop_in"].format(name=name))}</p><ul class="ayvo-check">{lis}</ul></div>'
+    return f'{steps}{extra}<p><a class="ayvo-textlink ayvo-textlink-dark" href="/how-it-works/">{t("loop_more")}{arrow()}</a></p>'
+
+
+# Thin-line motifs, one per segment (the same gold, no own colours).
+ICONS = {
+    "hospitality": '<path d="M6 30V14h28v16M6 22h28M12 14v-4h8v4"/><path d="M4 30h32"/>',
+    "care": '<path d="M20 31s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 31 17c0 7.5-11 14-11 14z"/>',
+    "workplace": '<path d="M8 33V7h16v26M24 15h8v18M12 12h3M17 12h3M12 18h3M17 18h3M12 24h3M17 24h3M4 33h32"/>',
+    "active": '<path d="M6 24c4-4 8-4 12 0s8 4 12 0M6 30c4-4 8-4 12 0s8 4 12 0M20 6c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/>',
+    "education": '<path d="M4 15l16-7 16 7-16 7-16-7z"/><path d="M10 18v8c3 3 17 3 20 0v-8M34 15v9"/>',
+    "health": '<circle cx="20" cy="20" r="13"/><path d="M14 20h12M20 14v12" stroke-dasharray="2 3"/>',
+}
+
+
+def icon(slug: str, cls: str = "ayvo-icon") -> str:
+    return f'<svg class="{cls}" viewBox="0 0 40 40" aria-hidden="true">{ICONS[slug]}</svg>'
+
+
+def visual(vid: str, fallback: str = "", cls: str = "") -> str:
+    """A delivered visualisation (labelled), else the fallback (a real photo or the reserved area)."""
+    v = VISUALS[vid]
+    if not os.path.exists(os.path.join(SITE_DIR, v["file"])):
+        return fallback
+    mobile = os.path.exists(os.path.join(SITE_DIR, v["mobile"]))
+    srcset = f' srcset="/{v["mobile"]} {v["width"] // 2}w, /{v["file"]} {v["width"]}w" sizes="(max-width: 860px) 100vw, 50vw"' if mobile else ""
+    return f"""<figure class="ayvo-visual {cls}">
+            <img src="/{v['file']}"{srcset} width="{v['width']}" height="{v['height']}" loading="lazy" decoding="async" alt="{a(T['vis_alt_' + vid.replace('-', '_')])}" />
+            <figcaption class="ayvo-visual-label">{t('vis_label')}</figcaption>
+          </figure>"""
+
+
+def qr_visual() -> str:
+    """A schematic of a bottle's record (illustrative, no real data or code)."""
+    rows = [(T["rec_bottle"], "AYV-B-······"), (T["rec_status"], T["rec_status_v"]),
+            (T["rec_circ"], T["rec_circ_v"]), (T["rec_last"], T["rec_last_v"]), (T["rec_site"], T["rec_site_v"])]
+    lis = "".join(f'<li><span>{e(k)}</span><span>{e(v)}</span></li>' for k, v in rows)
+    return f"""<figure class="ayvo-record" aria-label="{a(T['rec_aria'])}">
+            <div class="ayvo-record-qr" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <ul class="ayvo-record-rows">{lis}</ul>
+            <figcaption class="ayvo-record-cap">{t('rec_caption')}</figcaption>
+          </figure>"""
+
+
+def ring() -> str:
+    """The closed loop as an SVG on a dark panel: numbered stations, arcs with arrowheads showing the
+    direction, labels inside the drawing area in every language (classes only, no inline styles)."""
+    labels = [T[h] for h, _ in PROCESS]
+    n, cx, cy, r, gap = len(labels), 260, 260, 168, 0.22
+    angle = [-math.pi / 2 + i * 2 * math.pi / n for i in range(n)]
+    pt = lambda a, rad=r: (cx + rad * math.cos(a), cy + rad * math.sin(a))  # noqa: E731
+    parts = []
+    for i in range(n):
+        a0, a1 = angle[i] + gap, angle[(i + 1) % n] - gap + (2 * math.pi if i == n - 1 else 0)
+        (x0, y0), (x1, y1) = pt(a0), pt(a1)
+        deg = math.degrees(a1) + 90
+        parts.append(
+            f'<path class="ayvo-ring-arc" d="M{x0:.1f} {y0:.1f} A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}" />'
+            f'<path class="ayvo-ring-head" d="M-5 -6 L6 0 L-5 6 Z" transform="translate({x1:.1f} {y1:.1f}) rotate({deg:.1f})" />'
+        )
+    lo, hi = cx - r - 40, cx + r + 40
+    for i, lab in enumerate(labels):
+        x, y = pt(angle[i])
+        c = math.cos(angle[i])
+        tx, ty = pt(angle[i], r + 46)
+        anchor = "middle" if abs(c) < 0.3 else ("start" if c > 0 else "end")
+        if abs(c) < 0.3:
+            ty += -4 if math.sin(angle[i]) < 0 else 14
+        # The drawing is as wide as this language's labels need (about 12 units per character).
+        w = 12 * len(lab)
+        left = tx - w if anchor == "end" else tx - w / 2 if anchor == "middle" else tx
+        lo, hi = min(lo, left - 12), max(hi, left + w + 12)
+        parts.append(
+            f'<circle class="ayvo-ring-node" cx="{x:.1f}" cy="{y:.1f}" r="26" />'
+            f'<text class="ayvo-ring-num" x="{x:.1f}" y="{y + 6:.1f}" text-anchor="middle">{i + 1:02d}</text>'
+            f'<text class="ayvo-ring-label" x="{tx:.1f}" y="{ty + 5:.1f}" text-anchor="{anchor}">{e(lab)}</text>'
+        )
+    half = max(cx - lo, hi - cx)  # centred on the loop, as wide as the longest side needs
+    lo, hi = cx - half, cx + half
+    return f"""<div class="ayvo-ringpanel">
+            <svg class="ayvo-ring" viewBox="{lo:.0f} 18 {hi - lo:.0f} 444" role="img" aria-label="{a(T['ring_aria'] + ': ' + ', '.join(labels))}">
+            <circle class="ayvo-ring-track" cx="{cx}" cy="{cy}" r="{r}" />
+            <circle class="ayvo-ring-glow" cx="{cx}" cy="{cy}" r="{r - 52}" />
+            <text class="ayvo-ring-center" x="{cx}" y="{cy + 4}" text-anchor="middle">AYVO</text>
+            <text class="ayvo-ring-sub" x="{cx}" y="{cy + 32}" text-anchor="middle">{e(T['slogan'])}</text>
+            {''.join(parts)}
+          </svg>
+          </div>"""
+
+
+def seg_hero(slug: str, k: str, p: str, cta: str, tag: str) -> str:
+    """A segment's hero: its line motif, the copy and its reserved photo area."""
+    return f"""      <section id="top" class="ayvo-subhero ayvo-subhero-seg">
+        <div class="ayvo-wrap ayvo-subhero-grid">
+          <div class="ayvo-subhero-in">
+            <p class="ayvo-subhero-k">{icon(slug, 'ayvo-icon ayvo-icon-hero')}{t('s_' + k)} · {t('s_' + k + '_sub')}<span class="ayvo-tag ayvo-tag-onDark">{tag}</span></p>
+            <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap"><span>{t(p + '_hero_h1a')}</span> <span class="ayvo-display-gold">{t(p + '_hero_h1b')}</span></h1>
+            <p class="ayvo-subhero-lead">{t(p + '_hero_lead')}</p>
+            {cta}
+          </div>
+          {visual(slug + '-hero', '', 'ayvo-visual-hero')}
+        </div>
+      </section>"""

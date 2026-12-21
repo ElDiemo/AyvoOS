@@ -13,7 +13,10 @@ mkdirSync(join(site, 'assets/img/v'), { recursive: true });
 
 const encode = async (src, w, h, out, budget) => {
   for (const quality of [80, 74, 68, 62, 56, 50]) {
-    await sharp(src).resize(w, h, { fit: 'cover', position: 'attention' }).webp({ quality }).toFile(out);
+    await sharp(src)
+      .resize(w, h, { fit: 'cover', position: 'attention' })
+      .webp({ quality })
+      .toFile(out);
     const size = statSync(out).size;
     if (size <= budget) return { quality, size };
   }
@@ -22,7 +25,9 @@ const encode = async (src, w, h, out, budget) => {
 
 const report = [];
 for (const v of images) {
-  const src = ['png', 'jpg', 'jpeg', 'webp'].map((x) => join(intake, `${v.id}.${x}`)).find(existsSync);
+  const src = ['png', 'jpg', 'jpeg', 'webp']
+    .map((x) => join(intake, `${v.id}.${x}`))
+    .find(existsSync);
   if (!src) {
     report.push(`MISSING  ${v.id}`);
     continue;

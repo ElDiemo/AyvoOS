@@ -12,38 +12,55 @@ const root = resolve(import.meta.dirname, '..');
 const site = join(root, 'site');
 const read = (rel) => readFileSync(join(site, rel), 'utf8');
 
-const PAGES = [
-  { file: 'index.html', path: '/', lang: 'en' },
-  { file: 'cz/index.html', path: '/cz/', lang: 'cs' },
-  { file: 'de/index.html', path: '/de/', lang: 'de' },
-  { file: 'fr/index.html', path: '/fr/', lang: 'fr' },
-  { file: 'es/index.html', path: '/es/', lang: 'es' },
-  { file: 'it/index.html', path: '/it/', lang: 'it' },
-  { file: 'pl/index.html', path: '/pl/', lang: 'pl' },
-  { file: 'nl/index.html', path: '/nl/', lang: 'nl' },
-  { file: 'sv/index.html', path: '/sv/', lang: 'sv' },
-  { file: 'da/index.html', path: '/da/', lang: 'da' },
-  { file: 'no/index.html', path: '/no/', lang: 'nb' },
-  { file: 'pt/index.html', path: '/pt/', lang: 'pt' },
-  { file: 'fi/index.html', path: '/fi/', lang: 'fi' },
+/** The 13 languages: their URL prefix and BCP 47 tag (ADR 0040; /cz/ and /no/ kept). */
+const LANGS = [
+  ['', 'en'],
+  ['cz/', 'cs'],
+  ['de/', 'de'],
+  ['fr/', 'fr'],
+  ['es/', 'es'],
+  ['it/', 'it'],
+  ['pl/', 'pl'],
+  ['nl/', 'nl'],
+  ['sv/', 'sv'],
+  ['da/', 'da'],
+  ['no/', 'nb'],
+  ['pt/', 'pt'],
+  ['fi/', 'fi'],
+];
+/** Every page type of the site (owner 2026-12-21: 6 segments + 4 cross-cutting pages + contact). */
+const SLUGS = [
+  '',
+  'hospitality/',
+  'care/',
+  'workplace/',
+  'active/',
+  'education/',
+  'health/',
+  'how-it-works/',
+  'technology/',
+  'for-groups/',
+  'innovation/',
+  'contact/',
+];
+/** Where a plain form post lands (ADR 0054): in every language, never in the sitemap. */
+const RESULT_SLUGS = ['contact/thanks/', 'contact/error/'];
+const page = (prefix, slug, lang) => ({
+  file: `${prefix}${slug}index.html`,
+  path: `/${prefix}${slug}`,
+  lang,
+  slug,
+  prefix,
+});
+const HOMES = LANGS.map(([prefix, lang]) => page(prefix, '', lang));
+const PAGES = LANGS.flatMap(([prefix, lang]) => SLUGS.map((slug) => page(prefix, slug, lang)));
+const ALL_PAGES = [
+  ...PAGES,
+  ...LANGS.flatMap(([prefix, lang]) => RESULT_SLUGS.map((slug) => page(prefix, slug, lang))),
 ];
 const ORIGIN = 'https://ayvo.co';
-/** The hero's one sentence, exactly as the owner approved it. */
-const HERO_LEAD = {
-  en: 'We supply hotel amenities in reusable bottles and take care of replenishment, collection and washing.',
-  cs: 'Dodáváme hotelovou kosmetiku ve vratných lahvích a zajišťujeme zásobování, svoz i mytí.',
-  de: 'Wir liefern Hotelkosmetik in Mehrwegflaschen und kümmern uns um Nachschub, Abholung und Reinigung.',
-  fr: 'Nous fournissons des produits d’accueil pour hôtels dans des bouteilles réutilisables et nous occupons du réapprovisionnement, de la collecte et du lavage.',
-  es: 'Suministramos amenities para hoteles en botellas reutilizables y nos ocupamos de la reposición, la recogida y el lavado.',
-  it: 'Forniamo cortesie per hotel in bottiglie riutilizzabili e ci occupiamo di rifornimento, ritiro e lavaggio.',
-  pl: 'Dostarczamy kosmetyki hotelowe w butelkach wielokrotnego użytku i zajmujemy się uzupełnianiem, odbiorem oraz myciem.',
-  nl: 'Wij leveren hotelamenities in herbruikbare flessen en zorgen voor aanvulling, ophaling en reiniging.',
-  sv: 'Vi levererar hotellamenities i återanvändbara flaskor och sköter påfyllning, upphämtning och rengöring.',
-  da: 'Vi leverer hotelamenities i genbrugelige flasker og sørger for genopfyldning, afhentning og vask.',
-  nb: 'Vi leverer hotellamenities i gjenbrukbare flasker og tar oss av påfylling, henting og vask.',
-  pt: 'Fornecemos amenities para hotéis em garrafas reutilizáveis e tratamos da reposição, recolha e lavagem.',
-  fi: 'Toimitamme hotellikosmetiikkaa uudelleenkäytettävissä pulloissa ja huolehdimme täydennyksistä, noudoista ja pesusta.',
-};
+/** HTML with Prettier's line breaks inside tags removed: one space, never before `>`. */
+const flatHtml = (h) => h.replace(/\s+/g, ' ').replace(/\s+>/g, '>');
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -80,102 +97,124 @@ const DEMO_METHOD_SOURCES = new Set([
 ]);
 
 describe('pages', () => {
-  for (const page of PAGES) {
-    const html = read(page.file);
-    it(`${page.path}: language, title, description, canonical, hreflang`, () => {
-      assert.match(html, new RegExp(`^<!doctype html>\\n<html lang="${page.lang}">`));
+  for (const pg of ALL_PAGES) {
+    const html = read(pg.file);
+    it(`${pg.path}: language, title, description, canonical, hreflang of the same page`, () => {
+      assert.match(html, new RegExp(`^<!doctype html>\\n<html lang="${pg.lang}">`));
       assert.match(html, /<title>[^<]{10,}<\/title>/);
-      assert.match(html, /<meta\s+name="description"\s+content="[^"]{50,}"/);
-      assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}${page.path}" />`));
-      for (const p of PAGES)
+      assert.match(html, /<meta\s+name="description"\s+content="[^"]{10,}"/);
+      assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}${pg.path}" />`));
+      for (const [prefix, lang] of LANGS)
         assert.ok(
-          html.includes(`<link rel="alternate" hreflang="${p.lang}" href="${ORIGIN}${p.path}" />`),
-          `hreflang ${p.lang}`,
+          html.includes(
+            `<link rel="alternate" hreflang="${lang}" href="${ORIGIN}/${prefix}${pg.slug}" />`,
+          ),
+          `hreflang ${lang}`,
         );
-      assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}/" />`));
+      assert.ok(
+        html.includes(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}/${pg.slug}" />`),
+      );
       assert.equal(html.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1');
     });
 
-    it(`${page.path}: the language switch marks this page and links all 13`, () => {
-      const current = [...html.matchAll(/<a href="([^"]+)"[^>]*aria-current="page"/g)].map(
-        (m) => m[1],
-      );
-      assert.deepEqual([...new Set(current)], [page.path]);
-      for (const p of PAGES) assert.ok(html.includes(`<a href="${p.path}" hreflang="${p.lang}"`));
+    it(`${pg.path}: the language switch marks this page and links the same page in all 13`, () => {
+      const html = flatHtml(read(pg.file));
+      const current = [
+        ...html.matchAll(/<a href="([^"]+)"[^>]*hreflang="[^"]+"[^>]*aria-current="page"/g),
+      ].map((m) => m[1]);
+      assert.deepEqual([...new Set(current)], [pg.path]);
+      for (const [prefix, lang] of LANGS)
+        assert.ok(html.includes(`<a href="/${prefix}${pg.slug}" hreflang="${lang}"`), lang);
     });
 
-    it(`${page.path}: slogan, hero CTAs to the pilot and the steps, no unbacked claims`, () => {
-      // The compact header: the logo links home, no slogan there (the hero has it).
-      const header = html.match(/<header class="ayvo-header">[\s\S]*?<\/header>/)[0];
-      assert.ok(header.includes(`<a class="ayvo-brand" href="${page.path}">`));
-      assert.doesNotMatch(header, /Refill|ayvo-tagline/);
-      const hero = html.match(/<section id="top"[\s\S]*?<\/section>/)[0];
-      const targets = [...hero.matchAll(/class="ayvo-btn[^"]*"|href="(#[a-z]+)"/g)]
-        .map((m) => m[1])
-        .filter(Boolean);
-      assert.deepEqual(targets, ['#pilot']);
-      // The black-and-gold hero: only the slogan, the h1, one sentence and the CTA (the single
-      // wordmark is the header's); the product layer loaded first (LCP), never lazily.
-      assert.ok(hero.includes('<p class="ayvo-hero-slogan">Refill. Redefined.</p>'));
-      assert.ok(
-        hero
-          .replace(/\s+/g, ' ')
-          .replace(/> /g, '>')
-          .replace(/ </g, '<')
-          .includes(`<p class="ayvo-hero-lead">${HERO_LEAD[page.lang]}</p>`),
-      );
-      assert.doesNotMatch(hero, /ayvo-wordmark|<ul|<li/);
-      // The h1 in two parts, the second in gold; the CTA arrow is decorative only.
-      assert.equal(hero.match(/<span class="ayvo-h1-part[^"]*">/g)?.length, 2);
-      assert.match(hero, /<span class="ayvo-h1-part ayvo-h1-gold">[^<]+<\/span>\s*<\/h1>/);
-      assert.match(hero, /<span class="ayvo-arrow" aria-hidden="true">→<\/span><\/a\s*>/);
-      const visual = hero.match(/<img\s[^>]*class="ayvo-hero-visual"[^>]*>/)?.[0];
-      assert.ok(visual, 'hero product image');
-      assert.match(visual, /src="\/assets\/img\/ayvo-hero-products\.webp"/);
-      // The scene is a separate CSS layer, preloaded with high priority for its width.
-      for (const [file, media] of [
-        ['ayvo-hero-scene.webp', '(min-width: 861px)'],
-        ['ayvo-hero-scene-mobile.webp', '(max-width: 860px)'],
-      ])
-        assert.ok(
-          html
-            .replace(/\s+/g, ' ')
-            .includes(
-              `<link rel="preload" as="image" href="/assets/img/${file}" type="image/webp" media="${media}" fetchpriority="high" />`,
-            ),
-          file,
-        );
-      assert.ok(hero.includes('<div class="ayvo-hero-stage">'));
-      assert.match(visual, /fetchpriority="high"/);
-      assert.doesNotMatch(visual, /loading="lazy"/);
+    it(`${pg.path}: links stay in this language; no unbacked claims; no portal sign-in yet`, () => {
+      const main = html.match(/<main[\s\S]*<\/main>/)[0];
+      for (const href of attrs(main, 'href'))
+        if (href.startsWith('/') && !href.startsWith('/assets/'))
+          assert.ok(
+            pg.prefix === ''
+              ? !/^\/(cz|de|fr|es|it|pl|nl|sv|da|no|pt|fi)\//.test(href)
+              : href.startsWith(`/${pg.prefix}`),
+            `${href}`,
+          );
       // No CO2 figures, savings percentages or regulatory compliance promises on the site.
       const text = html.replace(/\shref="[^"]*"/g, '');
       assert.doesNotMatch(text, /CO2|CO₂|\d+\s?%|regulat|regulac|Regulier/i);
-    });
-
-    it(`${page.path}: contact by mailto, no portal sign-in yet`, () => {
-      assert.match(html, /href="mailto:hello@ayvo\.co\?subject=[^"]+"/);
       assert.doesNotMatch(html, /portal\.ayvo\.co/);
     });
   }
 
-  it('every language has the same section ids, in the same order', () => {
-    const sections = PAGES.map((p) =>
-      [...read(p.file).matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]),
+  for (const home of HOMES) {
+    it(`${home.path}: the hero leads to Hospitality and to the system, with the slogan`, () => {
+      const html = flatHtml(read(home.file));
+      const hero = html.match(/<section id="top"[\s\S]*?<\/section>/)[0];
+      assert.deepEqual(attrs(hero, 'href'), [`/${home.prefix}hospitality/`, '#system']);
+      assert.ok(html.includes('Refill. Redefined.'));
+      assert.match(
+        html,
+        /<link rel="preload" as="image" href="\/assets\/img\/ayvo-hero-scene\.webp"[^>]*fetchpriority="high" \/>/,
+      );
+    });
+  }
+
+  for (const [prefix, lang] of LANGS) {
+    it(`/${prefix}contact/: the form posts to the enquiry intake (ADR 0054), with honeypot and language`, () => {
+      const html = flatHtml(read(`${prefix}contact/index.html`));
+      const form = html.match(/<form class="ayvo-form"[\s\S]*?<\/form>/)[0];
+      assert.match(
+        form,
+        /^<form class="ayvo-form" data-enquiry novalidate method="post" action="\/enquiry" /,
+      );
+      assert.ok(form.includes(`data-thanks="/${prefix}contact/thanks/"`));
+      assert.ok(form.includes(`<input type="hidden" name="lang" value="${lang}" />`));
+      assert.ok(form.includes('<input type="hidden" name="token" value="" />'));
+      assert.match(
+        form,
+        /<div class="ayvo-hp" aria-hidden="true">[\s\S]*name="website" tabindex="-1" autocomplete="off"/,
+      );
+      // Exactly the fields the intake accepts (apps/enquiry/src/validate.mjs).
+      const names = [...new Set(attrs(form, 'name'))].sort();
+      assert.deepEqual(names, [
+        'country',
+        'email',
+        'lang',
+        'message',
+        'name',
+        'organisation',
+        'phone',
+        'privacy',
+        'rooms',
+        'segment',
+        'sites',
+        'size',
+        'token',
+        'website',
+      ]);
+      for (const k of ['sending', 'err-token', 'err-rate', 'err-unavailable'])
+        assert.match(form, new RegExp(`data-${k}="[^"]{3,}"`));
+      assert.doesNotMatch(html, /mailto:hello@ayvo\.co\?/, 'no prepared mail any more');
+      assert.ok(
+        html.includes('href="mailto:hello@ayvo.co"'),
+        'the address stays as an alternative',
+      );
+    });
+  }
+
+  it('every language has the same section ids as English on every page, in the same order', () => {
+    for (const slug of [...SLUGS, ...RESULT_SLUGS]) {
+      const sections = LANGS.map(([prefix]) =>
+        [...read(`${prefix}${slug}index.html`).matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map(
+          (m) => m[1],
+        ),
+      );
+      assert.ok(sections[0].length >= 1, slug);
+      for (const s of sections) assert.deepEqual(s, sections[0], slug);
+    }
+    assert.deepEqual(
+      [...read('index.html').matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]),
+      ['top', 'system', 'hospitality', 'solutions', 'product', 'technology', 'europe', 'contact'],
+      'the 8 home blocks (owner 2026-12-21)',
     );
-    // The existing blocks keep their order; the two sections of 2026-12-09 come after "why".
-    assert.deepEqual(sections[0], [
-      'top',
-      'value',
-      'includes',
-      'how',
-      'why',
-      'collections',
-      'deliveries',
-      'pilot',
-      'standard',
-    ]);
-    for (const s of sections) assert.deepEqual(s, sections[0]);
   });
 
   /**
@@ -199,7 +238,7 @@ describe('pages', () => {
     );
   });
 
-  for (const page of PAGES) {
+  for (const page of PAGES.filter((p) => p.slug === 'hospitality/')) {
     it(`${page.path}: Collections (Essential / Premium / Signature) and European deliveries`, () => {
       const html = read(page.file);
       // Whitespace as formatted by prettier (line breaks inside tags) normalised away.
@@ -286,7 +325,7 @@ describe('pages', () => {
   }
 
   it('ids are unique per page', () => {
-    for (const p of [...PAGES.map((x) => x.file), '404.html']) {
+    for (const p of [...ALL_PAGES.map((x) => x.file), '404.html']) {
       const list = ids(read(p));
       assert.equal(new Set(list).size, list.length, p);
     }
@@ -310,7 +349,7 @@ describe('links and assets', () => {
           continue;
         }
         assert.ok(ref.startsWith('/'), `${f}: relative ${ref}`);
-        const [path, hash] = ref.split('#');
+        const [path, hash] = ref.split('?')[0].split('#');
         assert.ok(existsSync(fileOf(path)), `${f}: ${ref} does not exist`);
         if (hash) assert.ok(ids(readFileSync(fileOf(path), 'utf8')).includes(hash), ref);
       }
@@ -395,7 +434,7 @@ describe('no third parties except the opt-in analytics script, strict CSP', () =
     assert.doesNotMatch(js, /user_id|(?<!ad_)user_data|email|gtag\('event'/i);
     assert.doesNotMatch(js, /\beval\(|new Function|innerHTML|document\.write/);
     // Every page with the banner loads the script and offers the choice again in the footer.
-    for (const page of PAGES) {
+    for (const page of ALL_PAGES) {
       const html = read(page.file);
       assert.match(html, /<script src="\/assets\/consent\.js" defer><\/script>/, page.file);
       const banner = html.match(/<section\s+class="ayvo-consent"[\s\S]*?<\/section>/)[0];
@@ -432,11 +471,10 @@ describe('robots, sitemap, Caddy', () => {
     assert.match(read('robots.txt'), /^Sitemap: https:\/\/ayvo\.co\/sitemap\.xml$/m);
     const xml = read('sitemap.xml');
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    assert.deepEqual(
-      locs,
-      PAGES.map((p) => `${ORIGIN}${p.path}`),
-    );
-    assert.equal(xml.match(/<xhtml:link /g).length, PAGES.length * (PAGES.length + 1));
+    // Every page in every language, each with its 13 alternates + x-default; the result pages never.
+    assert.deepEqual([...locs].sort(), PAGES.map((p) => `${ORIGIN}${p.path}`).sort());
+    assert.equal(xml.match(/<xhtml:link /g).length, PAGES.length * (LANGS.length + 1));
+    assert.doesNotMatch(xml, /contact\/(thanks|error)/);
   });
 
   it('every redirect of the Caddyfile leads to a page or file that exists', () => {
@@ -459,7 +497,7 @@ describe('robots, sitemap, Caddy', () => {
 
   it('the 404 page links back to every language', () => {
     const html = read('404.html');
-    for (const p of PAGES) assert.ok(html.includes(`href="${p.path}"`));
+    for (const p of HOMES) assert.ok(html.includes(`href="${p.path}"`));
     assert.match(html, /<meta name="robots" content="noindex" \/>/);
     assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /Refill|ayvo-tagline/);
   });

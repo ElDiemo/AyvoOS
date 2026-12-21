@@ -1,7 +1,7 @@
-"""Add the two homepage sections of 2026-12-09 (owner) to all 13 homepages.
+"""The two approved sections of 2026-12-09 (owner), rendered by the page templates (web/).
 
-Final direction: AYVO-2-SECTIONS-HOTEL-REVIEW-20261209.png (owner GO 2026-12-09).
-Usage (after generate.py): python3 -I -B sections.py <apps/marketing/site>
+Final direction: AYVO-2-SECTIONS-HOTEL-REVIEW-20261209.png (owner GO 2026-12-09). `sections(lang)`
+returns both blocks; the Hospitality page and the homepage's European band use them:
 - "Collections" (#collections): one illustrative hotel photo (no product) beside the three
   collections in rows — real HTML (dl / ul), no icons, logos, labels or product pictures;
 - below it "European deliveries" (#deliveries), a dark band: a short text with the enquiry link
@@ -9,14 +9,12 @@ Usage (after generate.py): python3 -I -B sections.py <apps/marketing/site>
   inside the map's one figcaption. The number, the
   highlight and the list only from delivery_countries.json — empty: the headquarters only (no
   number, no empty list, never a placeholder).
-Inserted once right after "Why AYVO" (#why), before the existing pilot block, and replaced in
-place on later runs; every other block of the homepages stays as it is. Works without scripts.
+Works without scripts.
 """
 
 import html
 import json
 import os
-import re
 import subprocess
 import sys
 from urllib.parse import quote
@@ -25,8 +23,6 @@ sys.path.insert(0, os.path.dirname(__file__))
 from sections_texts import T  # noqa: E402
 from translations import PATHS  # noqa: E402
 
-ORDER = ["en", "cs", "de", "fr", "es", "it", "pl", "nl", "sv", "da", "nb", "pt", "fi"]
-HOME_FILE = {l: ("index.html" if PATHS[l] == "/" else PATHS[l].strip("/") + "/index.html") for l in ORDER}
 
 LIST = json.load(open(os.path.join(os.path.dirname(__file__), "delivery_countries.json"), encoding="utf-8"))
 COUNTRIES = LIST["countries"]
@@ -117,21 +113,3 @@ def sections(lang: str) -> str:
           </figure>
         </div>
       </section>"""
-
-
-if __name__ == "__main__":
-    SITE = sys.argv[1]
-    for lang in ORDER:
-        path = os.path.join(SITE, HOME_FILE[lang])
-        page = open(path, encoding="utf-8").read()
-        block = sections(lang)
-        existing = re.search(r'<section id="collections".*?<section id="deliveries".*?</section>', page, flags=re.S)
-        if existing:
-            page = page[: existing.start()] + block + page[existing.end() :]
-        else:
-            why = re.search(r'<section id="why".*?</section>', page, flags=re.S)
-            assert why, lang
-            page = page[: why.end()] + "\n      " + block + page[why.end() :]
-        open(path, "w", encoding="utf-8").write(page)
-        print("sections on", HOME_FILE[lang])
-    print(len(COUNTRIES), "verified delivery countries")
