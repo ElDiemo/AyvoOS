@@ -2137,3 +2137,22 @@ html.ayvo-consent-shown body {
   max-width: 220px;
   margin: 0 auto 18px;
 }
+.ayvo-mt24 {
+  margin-top: 24px;
+}
+.ayvo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-chips li {
+  padding: 7px 14px;
+  border: 1px solid #e3d8c6;
+  border-radius: 999px;
+  background: #fbf8f3;
+  font-size: 14px;
+  color: #1c1814;
+}

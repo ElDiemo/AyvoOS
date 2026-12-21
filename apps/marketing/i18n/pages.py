@@ -33,7 +33,6 @@ SECTOR_KEY = {
     "active": "active",
     "education": "education",
     "health": "health",
-    "public-institutions": "public",
 }
 PAGES = SECTORS + ["how-it-works", "technology", "for-groups", "innovation", "contact"]
 
@@ -435,6 +434,9 @@ def sector_page(slug: str) -> str:
     p = "hosp" if is_h else k
     needs = [e(T[f"{p}_n{i}"]) for i in range(1, 5)]
     scope = ""
+    if f"{p}_types" in T:
+        chips = "".join(f"<li>{e(x.strip())}</li>" for x in T[f"{p}_types"].split("·"))
+        scope = f'<p class="ayvo-eyebrow ayvo-mt24">{e(T[p + "_types_h"])}</p><ul class="ayvo-chips">{chips}</ul>'
     if slug == "health":
         scope = f'<div class="ayvo-scope" role="note"><strong>Scope</strong><p class="ayvo-p">{t("health_scope")}</p></div>'
     intro = section(
