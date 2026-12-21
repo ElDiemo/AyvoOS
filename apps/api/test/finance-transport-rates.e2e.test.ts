@@ -182,7 +182,9 @@ describe.skipIf(!hasDatabase)('Finance transport rates (synthetic)', () => {
       }),
     );
     expect(geis.carrier).toBe('GEIS');
-    expect((await f.get(R)).body).toHaveLength(4);
+    // Test files share the database (other files add rates too): this test's own four lines.
+    const codes = ((await f.get(R)).body as { code: string }[]).map((r) => r.code);
+    expect(codes).toEqual(expect.arrayContaining([rates.cz, rates.czBack, rates.se, geis.code]));
   });
 
   it('domestic PPL by crate with the W1 weight: one crate = one parcel; physical kg apart from the price', async () => {
