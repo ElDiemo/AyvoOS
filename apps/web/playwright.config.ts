@@ -34,7 +34,15 @@ export default defineConfig({
     {
       name: 'chromium',
       dependencies: ['setup'],
-      testIgnore: /auth\.setup\.ts/,
+      testIgnore: [/auth\.setup\.ts/, /\.after-all\.spec\.ts/],
+      use: { ...devices['Desktop Chrome'], storageState: OPERATOR_STATE },
+    },
+    // Specs that record company-wide settings in force today (Nastavení ekonomiky): the other
+    // specs expect none, so these run after all of them on the same fresh database.
+    {
+      name: 'after-all',
+      dependencies: ['chromium'],
+      testMatch: /\.after-all\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], storageState: OPERATOR_STATE },
     },
   ],
