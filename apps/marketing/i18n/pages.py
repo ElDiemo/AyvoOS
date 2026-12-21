@@ -616,7 +616,7 @@ def how_page() -> str:
     )
     visuals = section(
         "visuals",
-        f"""<div class="ayvo-xgrid ayvo-xgrid-2">{visual('exchange', img_slot('img_exchange', 'V5', 'wide'))}{visual('processing', img_slot('img_processing', 'V9', 'wide'))}</div>""",
+        (lambda vs: f"""<div class="ayvo-xgrid ayvo-xgrid-{max(1, len(vs))}">{''.join(vs)}</div>""")([x for x in (visual('exchange'), visual('processing')) if x]),
         "ayvo-editorial",
     )
     cta = pilot_block(t("contact_h"), t("contact_lead"), "")

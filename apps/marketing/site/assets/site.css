@@ -2451,3 +2451,9 @@ html.ayvo-consent-shown body {
     aspect-ratio: 16 / 10;
   }
 }
+.ayvo-xgrid-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ayvo-xgrid-1 .ayvo-visual {
+  max-height: 560px;
+}
