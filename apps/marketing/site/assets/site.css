@@ -2156,3 +2156,253 @@ html.ayvo-consent-shown body {
   font-size: 14px;
   color: #1c1814;
 }
+
+/* ---------- stage 2 (owner 2026-12-21) ---------- */
+/* Contrast (WCAG AA): gold text on light grounds uses the deep gold #7d5f30 (5.9:1);
+   #b08d57 stays for lines and decoration only. */
+.ayvo-num,
+.ayvo-loop-n,
+.ayvo-flow-n,
+.ayvo-req {
+  color: #7d5f30;
+}
+.ayvo-mt24 {
+  margin-top: 24px;
+}
+.ayvo-mt48 {
+  margin-top: 56px;
+}
+.ayvo-loop-in {
+  margin: 8px 0 18px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--cream, #f6f2ec);
+}
+.ayvo-icon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: #c9a96a;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.ayvo-icon-hero {
+  width: 30px;
+  height: 30px;
+}
+.ayvo-icon-lg {
+  width: 64px;
+  height: 64px;
+  stroke: #8c6b36;
+  stroke-width: 1.1;
+}
+/* Reserved photo areas (design proposal): warm, quiet, labelled with the asset ID. */
+.ayvo-imgslot {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 25%, rgba(227, 201, 143, 0.28), transparent 55%),
+    linear-gradient(160deg, #3a2f25 0%, #211a14 70%);
+  border: 1px solid rgba(227, 201, 143, 0.25);
+  color: #ddd6ca;
+}
+.ayvo-imgslot-wide {
+  aspect-ratio: 3 / 2;
+}
+.ayvo-imgslot-tall {
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+}
+.ayvo-imgslot-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, -60%);
+  fill: none;
+  stroke: rgba(227, 201, 143, 0.55);
+  stroke-width: 0.9;
+}
+.ayvo-imgslot figcaption {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ayvo-imgslot-ref {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e3c98f;
+}
+.ayvo-subhero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.ayvo-subhero-seg .ayvo-subhero-h1 {
+  font-size: clamp(38px, 5vw, 68px);
+}
+.ayvo-scenario {
+  background: var(--cream, #f6f2ec);
+}
+.ayvo-scenario-in {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  max-width: 900px;
+}
+.ayvo-scenario-p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.35;
+  color: #1c1814;
+}
+.ayvo-colls {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.ayvo-colls li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(227, 201, 143, 0.2);
+}
+.ayvo-colls strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 20px;
+  color: #e3c98f;
+}
+.ayvo-colls span {
+  color: #ddd6ca;
+}
+.ayvo-xgrid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ayvo-ondark {
+  margin-top: 40px;
+}
+.ayvo-ondark .ayvo-xcard {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(227, 201, 143, 0.2);
+}
+.ayvo-ondark .ayvo-xcard-h {
+  color: #f6f2ec;
+}
+.ayvo-europe {
+  padding-top: clamp(64px, 8vw, 112px);
+}
+.ayvo-europe-head {
+  margin-bottom: 36px;
+}
+.ayvo-europe-head .ayvo-display {
+  color: #f6f2ec;
+}
+.ayvo-europe-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 48px;
+}
+.ayvo-europe-link {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  border: 1px solid rgba(227, 201, 143, 0.3);
+  border-radius: 18px;
+  color: #ddd6ca;
+  text-decoration: none;
+}
+.ayvo-europe-link strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 24px;
+  color: #f6f2ec;
+}
+.ayvo-europe-link:hover {
+  border-color: #e3c98f;
+}
+.ayvo-europe-link .ayvo-sector-go {
+  color: #e3c98f;
+}
+.ayvo-panel {
+  padding: 26px;
+  border-radius: 18px;
+  background: var(--cream, #f6f2ec);
+}
+.ayvo-panel-strong {
+  margin: 16px 0 0;
+  font-weight: 650;
+  color: #1c1814;
+}
+.ayvo-pilot-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 28px 0 8px;
+}
+.ayvo-pilot-card {
+  padding: 24px;
+  border: 1px solid rgba(227, 201, 143, 0.25);
+  border-radius: 18px;
+}
+.ayvo-pilot-card .ayvo-check li {
+  color: #ddd6ca;
+}
+.ayvo-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  color: #ddd6ca;
+}
+.ayvo-pilotband .ayvo-note {
+  color: #c9bba3;
+}
+@media (max-width: 960px) {
+  .ayvo-subhero-grid,
+  .ayvo-europe-links,
+  .ayvo-pilot-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-xgrid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ayvo-imgslot-tall {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 620px) {
+  .ayvo-xgrid-5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-scenario-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-colls li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+@media (min-width: 961px) {
+  .ayvo-sectors-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -269,7 +269,8 @@ def sector_cards(exclude: str = "") -> str:
             f'<h3 class="ayvo-sector-h">{t("s_" + k)}</h3><p class="ayvo-sector-p">{t("c_" + k)}</p>'
             f'<span class="ayvo-sector-go">{t("explore")}{arrow()}</span></a>'
         )
-    return f'<div class="ayvo-sectors">{"".join(out)}</div>'
+    four = " ayvo-sectors-4" if len(out) == 4 else ""
+    return f'<div class="ayvo-sectors{four}">{"".join(out)}</div>'
 
 
 def section(id_: str, inner: str, cls: str = "") -> str:
@@ -280,7 +281,7 @@ def section(id_: str, inner: str, cls: str = "") -> str:
       </section>"""
 
 
-def pilot_block(h: str, p: str, mail_subject: str, dark: bool = True) -> str:
+def pilot_block(h: str, p: str, mail_subject: str, dark: bool = True, cta: str = "") -> str:
     return f"""      <section id="pilot" class="ayvo-section ayvo-pilotband">
         <div class="ayvo-wrap ayvo-pilot-in">
           <div>
@@ -289,11 +290,47 @@ def pilot_block(h: str, p: str, mail_subject: str, dark: bool = True) -> str:
             <p class="ayvo-p">{p}</p>
           </div>
           <div class="ayvo-pilot-actions">
-            {cta_btns((t('discuss_pilot'), '/contact/?area=' + mail_subject), None, dark=True)}
+            {cta_btns((cta or t('cta_segment'), '/contact/?area=' + mail_subject), None, dark=True)}
           </div>
         </div>
       </section>"""
 
+
+
+# The one circular process (owner 2026-12-21: the same presentation on every page).
+PROCESS = [("proc_1h", "proc_1p"), ("proc_2h", "proc_2p"), ("proc_3h", "proc_3p"), ("proc_4h", "proc_4p"), ("proc_5h", "proc_5p")]
+
+
+def unified_loop(name: str = "", lines: list[str] | None = None) -> str:
+    steps = loop([(t(h), t(p)) for h, p in PROCESS])
+    extra = ""
+    if lines:
+        lis = "".join(f"<li>{x}</li>" for x in lines)
+        extra = f'<div class="ayvo-loop-in"><p class="ayvo-eyebrow">{e(T["loop_in"].format(name=name))}</p><ul class="ayvo-check">{lis}</ul></div>'
+    return f'{steps}{extra}<p><a class="ayvo-textlink ayvo-textlink-dark" href="/how-it-works/">{t("loop_more")}{arrow()}</a></p>'
+
+
+# Thin-line motifs, one per segment (the same gold, no own colours).
+ICONS = {
+    "hospitality": '<path d="M6 30V14h28v16M6 22h28M12 14v-4h8v4"/><path d="M4 30h32"/>',
+    "care": '<path d="M20 31s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 31 17c0 7.5-11 14-11 14z"/>',
+    "workplace": '<path d="M8 33V7h16v26M24 15h8v18M12 12h3M17 12h3M12 18h3M17 18h3M12 24h3M17 24h3M4 33h32"/>',
+    "active": '<path d="M6 24c4-4 8-4 12 0s8 4 12 0M6 30c4-4 8-4 12 0s8 4 12 0M20 6c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/>',
+    "education": '<path d="M4 15l16-7 16 7-16 7-16-7z"/><path d="M10 18v8c3 3 17 3 20 0v-8M34 15v9"/>',
+    "health": '<circle cx="20" cy="20" r="13"/><path d="M14 20h12M20 14v12" stroke-dasharray="2 3"/>',
+}
+
+
+def icon(slug: str, cls: str = "ayvo-icon") -> str:
+    return f'<svg class="{cls}" viewBox="0 0 40 40" aria-hidden="true">{ICONS[slug]}</svg>'
+
+
+def img_slot(key: str, ref: str, ratio: str = "wide", slug: str = "") -> str:
+    """A reserved photo area (design proposal): what the photo shows and its asset ID."""
+    mark = icon(slug, "ayvo-imgslot-icon") if slug else ""
+    return f"""<figure class="ayvo-imgslot ayvo-imgslot-{ratio}" role="img" aria-label="{a(T['img_slot'] + ': ' + T[key])}">
+            {mark}<figcaption><span class="ayvo-imgslot-ref">{e(T['img_slot'])} · {ref}</span><span>{t(key)}</span></figcaption>
+          </figure>"""
 
 # ------------------------------------------------------------------ pages
 def home() -> str:
@@ -310,18 +347,30 @@ def home() -> str:
             <p class="ayvo-hero-lead">{t('hero_lead')}</p>
             <div class="ayvo-cta">
               <a href="/hospitality/" class="ayvo-btn primary">{t('hero_cta1')}{arrow()}</a>
-              <a href="/how-it-works/" class="ayvo-btn ayvo-btn-ghost">{t('hero_cta2')}</a>
+              <a href="#system" class="ayvo-btn ayvo-btn-ghost">{t('hero_cta2')}</a>
             </div>
           </div>
         </div>
       </section>"""
+    # 2. The AYVO system, including the circular process
     system = section(
         "system",
         f"""<div class="ayvo-split">
             <div>{head2(t('sys_k'), t('sys_h'))}</div>
             <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('sys_lead')}</p><p class="ayvo-model">{t('sys_model')}</p></div>
           </div>
-          {cards([(t('sys_1k'), t('sys_1p')), (t('sys_2k'), t('sys_2p')), (t('sys_3k'), t('sys_3p'))], cols=3, numbered=True)}""",
+          {cards([(t('sys_1k'), t('sys_1p')), (t('sys_2k'), t('sys_2p')), (t('sys_3k'), t('sys_3p'))], cols=3, numbered=True)}
+          <p class="ayvo-eyebrow ayvo-mt48">{t('loop_k')}</p>
+          {unified_loop()}""",
+    )
+    # 3. Hospitality, dominant, with the three collections
+    coll = "".join(
+        f'<li><strong>{n}</strong><span>{items}</span></li>'
+        for n, items in [
+            ("Essential", "Liquid soap · Hair &amp; Body Wash"),
+            ("Premium", "Liquid soap · Shower gel · Shampoo · Conditioner"),
+            ("Signature", "Premium + Body lotion (subject to availability)"),
+        ]
     )
     hosp = f"""      <section id="hospitality" class="ayvo-section ayvo-feature">
         <div class="ayvo-wrap ayvo-feature-in">
@@ -332,77 +381,71 @@ def home() -> str:
             <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_k')}</p>
             <h2 class="ayvo-display ayvo-wordwrap">{t('hosp_h')}</h2>
             <p class="ayvo-p">{t('hosp_lead')}</p>
-            {checklist([t('hosp_b1'), t('hosp_b2'), t('hosp_b3'), t('hosp_b4')])}
-            <ul class="ayvo-collections-mini" aria-label="Collections"><li>Essential</li><li>Premium</li><li>Signature</li></ul>
-            {cta_btns((t('hosp_cta'), '/hospitality/'), (t('groups'), '/for-groups/'), dark=True)}
+            {checklist([t('hosp_b2'), t('hosp_b3'), t('hosp_b4')])}
+            <p class="ayvo-eyebrow ayvo-eyebrow-light ayvo-mt24">{t('hosp_coll_k')}</p>
+            <ul class="ayvo-colls">{coll}</ul>
+            {cta_btns((t('hero_cta1'), '/hospitality/'), (t('cta_hosp'), '/contact/?area=hospitality'), dark=True)}
           </div>
         </div>
       </section>"""
-    industries = section(
+    # 4. Solutions: the five other segments
+    solutions = section(
         "solutions",
         f"""<div class="ayvo-split">
-            <div>{head2(t('ind_k'), t('ind_h'))}</div>
-            <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('ind_lead')}</p><span class="ayvo-tag">{t('pilot_badge')}</span></div>
+            <div>{head2(t('sol_k'), t('sol_h'))}</div>
+            <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('sol_lead')}</p><span class="ayvo-tag">{t('pilot_badge')}</span></div>
           </div>
           {sector_cards()}""",
         "ayvo-bg-soft",
     )
-    process = section(
-        "process",
-        f"""{head2(t('proc_k'), t('proc_h'))}
-          {loop([(t('proc_1h'), t('proc_1p')), (t('proc_2h'), t('proc_2p')), (t('proc_3h'), t('proc_3p')), (t('proc_4h'), t('proc_4p')), (t('proc_5h'), t('proc_5p'))])}
-          <p><a class="ayvo-textlink ayvo-textlink-dark" href="/how-it-works/">{t('how')}{arrow()}</a></p>""",
-    )
+    # 5. Product & design (an image area instead of repeating the hero bottles)
     product = section(
         "product",
         f"""<div class="ayvo-split">
-            <div>{head2(t('prod_k'), t('prod_h'))}</div>
-            <div><figure class="ayvo-prodfig"><img src="/assets/img/ayvo-hero-products.webp" width="478" height="612" loading="lazy" decoding="async" alt="{a(T['hero_alt'])}" /></figure></div>
+            <div>{head2(t('prod_k'), t('prod_h'))}<p class="ayvo-note ayvo-muted">{t('prod_note')}</p></div>
+            <div>{img_slot('img_exchange', 'V5', 'wide')}</div>
           </div>
-          {cards([(t('prod_1k'), t('prod_1p')), (t('prod_2k'), t('prod_2p')), (t('prod_3k'), t('prod_3p')), (t('prod_4k'), t('prod_4p')), (t('prod_5k'), t('prod_5p'))], cols=3)}
-          <p class="ayvo-note ayvo-muted">{t('prod_note')}</p>""",
+          {cards([(t('prod_1k'), t('prod_1p')), (t('prod_2k'), t('prod_2p')), (t('prod_3k'), t('prod_3p')), (t('prod_4k'), t('prod_4p')), (t('prod_5k'), t('prod_5p'))], cols=5)}""",
         "ayvo-editorial",
     )
-    tech = f"""      <section id="technology" class="ayvo-section ayvo-techband">
-        <div class="ayvo-wrap ayvo-split">
-          <div>
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('tech_k')}</p>
-            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('tech_h')}</h2>
-            <p class="ayvo-p">{t('tech_lead')}</p>
-            {cta_btns((t('tech_cta'), '/technology/'), None, dark=True)}
+    # 6. Technology & impact
+    ti = f"""      <section id="technology" class="ayvo-section ayvo-techband">
+        <div class="ayvo-wrap">
+          <div class="ayvo-split">
+            <div>
+              <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('ti_k')}</p>
+              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('ti_h')}</h2>
+              <p class="ayvo-p">{t('ti_lead')}</p>
+              {cta_btns((t('tech_cta'), '/technology/'), None, dark=True)}
+            </div>
+            {qr_visual()}
           </div>
-          {qr_visual()}
+          <div class="ayvo-xgrid ayvo-xgrid-3 ayvo-ondark">{''.join(f'<div class="ayvo-xcard"><h3 class="ayvo-xcard-h">{t(k)}</h3><p class="ayvo-p">{t(v)}</p></div>' for k, v in [('ti_1k', 'ti_1p'), ('ti_2k', 'ti_2p'), ('ti_3k', 'ti_3p')])}</div>
         </div>
       </section>"""
-    env = section(
-        "impact",
-        f"""<div class="ayvo-split">
-            <div>{head2(t('env_k'), t('env_h'))}</div>
-            <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('env_lead')}</p></div>
-          </div>
-          {cards([(t('env_1k'), t('env_1p')), (t('env_2k'), t('env_2p')), (t('env_3k'), t('env_3p'))], cols=3, numbered=True)}""",
-    )
-    eu_intro = section("europe", f"""{head2(t('eu_k'), t('eu_h'), t('eu_lead'))}""", "ayvo-tight")
+    # 7. European operations, with For Groups and Innovation & Partnerships
     deliveries = hotel_sections("en").split('<section id="deliveries"', 1)[1]
-    deliveries = '      <section id="deliveries"' + deliveries
-    innov = section(
-        "innovation",
-        f"""<div class="ayvo-split ayvo-items-center">
-            <div>{head2(t('innov_k'), t('innov_h'))}</div>
-            <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('innov_lead')}</p><p><a class="ayvo-textlink ayvo-textlink-dark" href="/innovation/">{t('innov_cta')}{arrow()}</a></p></div>
-          </div>""",
-        "ayvo-bg-soft",
-    )
+    deliveries = deliveries.replace(' class="ayvo-section ayvo-darkband">', ' class="ayvo-section ayvo-darkband ayvo-europe">', 1)
+    links = f"""<div class="ayvo-europe-links">
+            <a class="ayvo-europe-link" href="/for-groups/"><strong>{t('eu_groups_h')}</strong><span>{t('eu_groups_p')}</span><span class="ayvo-sector-go">{t('groups')}{arrow()}</span></a>
+            <a class="ayvo-europe-link" href="/innovation/"><strong>{t('eu_innov_h')}</strong><span>{t('eu_innov_p')}</span><span class="ayvo-sector-go">{t('innovation')}{arrow()}</span></a>
+          </div>"""
+    head_eu = f"""<div class="ayvo-wrap ayvo-europe-head"><p class="ayvo-eyebrow ayvo-eyebrow-light">{t('eu_k')}</p><h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('eu_h')}</h2><p class="ayvo-p">{t('eu_lead')}</p></div>"""
+    europe = '      <section id="europe"' + deliveries
+    europe = europe.replace('<div class="ayvo-wrap ayvo-deliveries">', head_eu + '<div class="ayvo-wrap ayvo-deliveries">', 1)
+    europe = europe.rstrip()
+    assert europe.endswith("</section>")
+    europe = europe[: -len("</section>")] + f'<div class="ayvo-wrap">{links}</div>\n      </section>'
+    # 8. Contact
     contact = f"""      <section id="contact" class="ayvo-section ayvo-closing">
         <div class="ayvo-wrap ayvo-center ayvo-max760">
-          <img class="ayvo-band-logo" decoding="async" loading="lazy" src="/assets/img/ayvo-logo-light.png" width="500" height="150" alt="AYVO" />
           <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('contact_k')}</p>
           <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('contact_h')}</h2>
           <p class="ayvo-p">{t('contact_lead')}</p>
-          {cta_btns((t('contact_cta'), '/contact/'), (t('hosp_cta'), '/hospitality/'), dark=True)}
+          {cta_btns((t('cta_hosp'), '/contact/?area=hospitality'), (t('cta_segment'), '/contact/'), dark=True)}
         </div>
       </section>"""
-    body = "\n".join([hero, system, hosp, industries, process, product, tech, env, eu_intro, deliveries, innov, contact])
+    body = "\n".join([hero, system, hosp, solutions, product, ti, europe, contact])
     return page("home", T["home_title"], T["home_desc"], body, preload_hero=True)
 
 
@@ -418,34 +461,50 @@ def qr_visual() -> str:
           </figure>"""
 
 
+def seg_hero(slug: str, k: str, p: str, cta: str, tag: str) -> str:
+    """A segment's hero: its line motif, the copy and its reserved photo area."""
+    ref = {"hospitality": "V2", "care": "V3", "workplace": "V4", "active": "V6", "education": "V7", "health": "V8"}[slug]
+    return f"""      <section id="top" class="ayvo-subhero ayvo-subhero-seg">
+        <div class="ayvo-wrap ayvo-subhero-grid">
+          <div class="ayvo-subhero-in">
+            <p class="ayvo-subhero-k">{icon(slug, 'ayvo-icon ayvo-icon-hero')}{t('s_' + k)} · {t('s_' + k + '_sub')}<span class="ayvo-tag ayvo-tag-onDark">{tag}</span></p>
+            <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap"><span>{t(p + '_hero_h1a')}</span> <span class="ayvo-display-gold">{t(p + '_hero_h1b')}</span></h1>
+            <p class="ayvo-subhero-lead">{t(p + '_hero_lead')}</p>
+            {cta}
+          </div>
+          {img_slot('img_' + slug, ref, 'tall', slug)}
+        </div>
+      </section>"""
+
+
 def sector_page(slug: str) -> str:
     k = SECTOR_KEY[slug]
-    g = lambda s: T[f"{k}_{s}"] if f"{k}_{s}" in T else T[f"hosp_{s}"]  # noqa: E731
     is_h = slug == "hospitality"
-    tag = t("priority") if is_h else t("pilot_badge")
-    hero = subhero(
-        f"{t('s_' + k)} · {t('s_' + k + '_sub')}",
-        e(T[f"{k if not is_h else 'hosp'}_hero_h1a"]),
-        e(T[f"{k if not is_h else 'hosp'}_hero_h1b"]),
-        e(T[f"{k if not is_h else 'hosp'}_hero_lead"]),
-        cta_btns((t("discuss_pilot") if not is_h else t("contact_cta"), "/contact/"), (t("how"), "#how"), dark=True),
-        tag,
-    )
     p = "hosp" if is_h else k
+    cta_main = (t("cta_hosp"), "/contact/?area=" + slug) if is_h else (t("cta_segment"), "/contact/?area=" + slug)
+    hero = seg_hero(slug, k, p, cta_btns(cta_main, (t("loop_k"), "#how"), dark=True), t("priority") if is_h else t("pilot_badge"))
     needs = [e(T[f"{p}_n{i}"]) for i in range(1, 5)]
-    scope = ""
+    side = ""
     if f"{p}_types" in T:
         chips = "".join(f"<li>{e(x.strip())}</li>" for x in T[f"{p}_types"].split("·"))
-        scope = f'<p class="ayvo-eyebrow ayvo-mt24">{e(T[p + "_types_h"])}</p><ul class="ayvo-chips">{chips}</ul>'
+        side += f'<p class="ayvo-eyebrow ayvo-mt24">{e(T[p + "_types_h"])}</p><ul class="ayvo-chips">{chips}</ul>'
     if slug == "health":
-        scope = f'<div class="ayvo-scope" role="note"><strong>Scope</strong><p class="ayvo-p">{t("health_scope")}</p></div>'
+        side += f'<div class="ayvo-scope" role="note"><strong>Scope</strong><p class="ayvo-p">{t("health_scope")}</p></div>'
     intro = section(
         "needs",
         f"""<div class="ayvo-split">
             <div>{head2(t('sec_needs'), e(T[f'{p}_title'].split(' – ')[1]))}{checklist(needs)}</div>
-            <div><p class="ayvo-eyebrow">{t('sec_solution')}</p><p class="ayvo-lead ayvo-p">{e(T[f'{p}_sol'])}</p>{scope}</div>
+            <div><p class="ayvo-eyebrow">{t('sec_solution')}</p><p class="ayvo-lead ayvo-p">{e(T[f'{p}_sol'])}</p>{side}</div>
           </div>""",
     )
+    scenario = ""
+    if f"{k}_scn" in T:
+        scenario = f"""      <section id="scenario" class="ayvo-section ayvo-scenario">
+        <div class="ayvo-wrap ayvo-scenario-in">
+          {icon(slug, 'ayvo-icon ayvo-icon-lg')}
+          <div><p class="ayvo-eyebrow">{t(k + '_scn_h')}</p><p class="ayvo-scenario-p">{t(k + '_scn')}</p></div>
+        </div>
+      </section>"""
     benefits = section(
         "benefits",
         f"""{head2(t('sec_benefits'), t('s_' + k))}
@@ -454,20 +513,19 @@ def sector_page(slug: str) -> str:
     )
     ops = section(
         "how",
-        f"""{head2(t('sec_ops'), t('proc_h'))}
-          {loop([(t('proc_1h'), e(T[f'{p}_ops1'])), (t('proc_2h'), e(T[f'{p}_ops2'])), (t('proc_4h'), e(T[f'{p}_ops3']))])}
-          <p><a class="ayvo-textlink ayvo-textlink-dark" href="/how-it-works/">{t('how')}{arrow()}</a></p>""",
+        f"""{head2(t('loop_k'), t('loop_h'))}
+          {unified_loop(T['s_' + k], [e(T[f'{p}_ops{i}']) for i in range(1, 4)])}""",
     )
     if is_h:
+        inc = checklist([t(f"hosp_inc{i}") for i in range(1, 5)])
         fee = section(
             "includes",
             f"""<div class="ayvo-split">
-            <div>{head2(t('hosp_fee_k'), t('hosp_fee_h'))}</div>
-            <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('hosp_fee_p')}</p></div>
+            <div>{head2(t('hosp_fee_k'), t('hosp_fee_h'))}<p class="ayvo-lead ayvo-p ayvo-muted">{t('hosp_fee_p')}</p></div>
+            <div class="ayvo-panel"><p class="ayvo-eyebrow">{t('hosp_inc_k')}</p>{inc}<p class="ayvo-panel-strong">{t('hosp_inc_note')}</p></div>
           </div>""",
         )
-        blocks = hotel_sections("en")
-        config = fee + "\n      " + blocks
+        config = fee + "\n      " + hotel_sections("en")
     else:
         config = section(
             "configuration",
@@ -489,33 +547,62 @@ def sector_page(slug: str) -> str:
           {qr_visual()}
         </div>
       </section>"""
-    pilot_h = T["hosp_pilot_h"] if is_h else T[f"{k}_pilot_h"]
-    pilot_p = T["hosp_pilot_p"] if is_h else T["pilot_note"]
-    pilot = pilot_block(e(pilot_h), e(pilot_p), slug)
+    if is_h:
+        steps = "".join(f"<li>{t(f'hosp_pilot_s{i}')}</li>" for i in range(1, 4))
+        fit = checklist([t(f"hosp_fit{i}") for i in range(1, 5)])
+        pilot = f"""      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('sec_pilot')}</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('hosp_pilot_h')}</h2>
+          <p class="ayvo-p">{t('hosp_pilot_p')}</p>
+          <div class="ayvo-pilot-cols">
+            <div class="ayvo-pilot-card"><p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_pilot_steps_h')}</p><ol class="ayvo-steps">{steps}</ol></div>
+            <div class="ayvo-pilot-card"><p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_fit_h')}</p>{fit}</div>
+          </div>
+          {cta_btns((t('cta_hosp'), '/contact/?area=hospitality'), (t('groups'), '/for-groups/'), dark=True)}
+          <p class="ayvo-note">{t('hosp_pilot_terms')}</p>
+        </div>
+      </section>"""
+    else:
+        pilot = pilot_block(e(T[f"{k}_pilot_h"]), e(T["pilot_note"]), slug)
     others = section(
         "more",
         f"""<p class="ayvo-eyebrow">{t('other_solutions')}</p>
           {sector_cards(exclude=slug)}""",
         "ayvo-bg-soft",
     )
-    body = "\n".join([hero, intro, benefits, ops, config, techb, pilot, others])
-    return page(slug, T[f"{p}_title"], T[f"{p}_desc"], body)
+    blocks = [hero, intro, scenario, benefits, ops, config, techb, pilot, others] if not is_h else [hero, intro, ops, config, benefits, techb, pilot, others]
+    return page(slug, T[f"{p}_title"], T[f"{p}_desc"], "\n".join(b for b in blocks if b))
 
 
 def how_page() -> str:
     hero = subhero(t("how"), t("how_h1a"), t("how_h1b"), t("how_lead"), "")
-    steps = [(t(f"how_s{i}h"), t(f"how_s{i}p")) for i in range(1, 8)]
+    # The same five steps as everywhere, each explained in full.
+    detail = [
+        ("proc_1h", ["how_s1p"]),
+        ("proc_2h", ["how_s2p"]),
+        ("proc_3h", ["how_s3p"]),
+        ("proc_4h", ["how_s4p", "how_s5p"]),
+        ("proc_5h", ["how_s6p", "how_s7p"]),
+    ]
     lis = "".join(
-        f'<li class="ayvo-flow-step"><span class="ayvo-flow-n">{i:02d}</span><div><h2 class="ayvo-flow-h">{h}</h2><p class="ayvo-p ayvo-muted">{p}</p></div></li>'
-        for i, (h, p) in enumerate(steps, 1)
+        f'<li class="ayvo-flow-step"><span class="ayvo-flow-n">{i:02d}</span><div><h2 class="ayvo-flow-h">{t(h)}</h2>'
+        + "".join(f'<p class="ayvo-p ayvo-muted">{t(x)}</p>' for x in ps)
+        + "</div></li>"
+        for i, (h, ps) in enumerate(detail, 1)
     )
     flow = section(
         "steps",
         f"""<div class="ayvo-flow-wrap">{ring()}<ol class="ayvo-flow">{lis}</ol></div>
           <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('how_not')}</p></div>""",
     )
-    cta = pilot_block(t("contact_h"), t("contact_lead"), "how")
-    return page("how-it-works", T["how_title"], T["how_desc"], "\n".join([hero, flow, cta]))
+    visuals = section(
+        "visuals",
+        f"""<div class="ayvo-xgrid ayvo-xgrid-2">{img_slot('img_exchange', 'V5', 'wide')}{img_slot('img_processing', 'V9', 'wide')}</div>""",
+        "ayvo-editorial",
+    )
+    cta = pilot_block(t("contact_h"), t("contact_lead"), "")
+    return page("how-it-works", T["how_title"], T["how_desc"], "\n".join([hero, flow, visuals, cta]))
 
 
 def ring() -> str:
@@ -558,28 +645,28 @@ def tech_page() -> str:
 
 def groups_page() -> str:
     hero = subhero(t("groups"), t("groups_h1a"), t("groups_h1b"), t("groups_lead"),
-                   cta_btns((t("contact_cta"), "/contact/"), (t("hosp_cta"), "/hospitality/"), dark=True))
+                   cta_btns((t("cta_groups"), "/contact/?area=groups"), (t("hero_cta1"), "/hospitality/"), dark=True))
     items = cards([(t(f"groups_{i}h"), t(f"groups_{i}p")) for i in range(1, 9)], cols=4, numbered=True)
     body = "\n".join([
         hero,
         section("capabilities", f"""{head2(t('groups'), t('groups_h1b'))}
           {items}
           <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('groups_note')}</p></div>"""),
-        pilot_block(t("contact_h"), t("contact_lead"), "groups"),
+        pilot_block(t("contact_h"), t("contact_lead"), "groups", cta=t("cta_groups")),
     ])
     return page("for-groups", T["groups_title"], T["groups_desc"], body)
 
 
 def innovation_page() -> str:
     hero = subhero(t("innovation"), t("innov_h1a"), t("innov_h1b"), t("innov_page_lead"),
-                   cta_btns((t("innov_cta2"), "/contact/"), None, dark=True))
+                   cta_btns((t("cta_innov"), "/contact/?area=other"), None, dark=True))
     items = cards([(t(f"innov_{i}h"), t(f"innov_{i}p")) for i in range(1, 9)], cols=4, numbered=True)
     body = "\n".join([
         hero,
         section("areas", f"""{head2(t('innovation'), t('innov_h'))}
           {items}
           <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('innov_note')}</p></div>"""),
-        pilot_block(t("innov_h"), t("innov_lead"), "innovation"),
+        pilot_block(t("innov_h"), t("innov_lead"), "other", cta=t("cta_innov")),
     ])
     return page("innovation", T["innov_title"], T["innov_desc"], body)
 
