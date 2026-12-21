@@ -16,9 +16,14 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from pages_en import SECTORS, T  # noqa: E402
+import importlib  # noqa: E402
+import re  # noqa: E402
+
+from pages_en import SECTORS  # noqa: E402
+from pages_en import T as T_EN  # noqa: E402
 from sections import sections as hotel_sections  # noqa: E402
-from translations import CODES, NAMES, PATHS  # noqa: E402
+from sections_texts import T as SECTION_T  # noqa: E402
+from translations import CODES, NAMES, OG_LOCALE, PATHS  # noqa: E402
 
 ORIGIN = "https://ayvo.co"
 import json as _json
@@ -26,6 +31,19 @@ import json as _json
 VISUALS = {v["id"]: v for v in _json.load(open(os.path.join(os.path.dirname(__file__), "visuals.json"), encoding="utf-8"))["images"]}
 SITE_DIR = os.path.join(os.path.dirname(__file__), "..", "site")
 ORDER = ["en", "cs", "de", "fr", "es", "it", "pl", "nl", "sv", "da", "nb", "pt", "fi"]
+# Approved, already translated chrome of the live site (consent banner, skip link, footer legal line).
+CHROME = _json.load(open(os.path.join(os.path.dirname(__file__), "chrome_legacy.json"), encoding="utf-8"))
+# One module of texts per language with the keys of pages_en.py (a missing one fails the build).
+TEXTS = {"en": T_EN}
+for _l in ORDER[1:]:
+    TEXTS[_l] = importlib.import_module(f"pages_{_l}").T
+LANG = "en"
+T = T_EN
+
+
+def set_lang(lang: str) -> None:
+    global LANG, T
+    LANG, T = lang, TEXTS[lang]
 e = lambda s: html.escape(s, quote=False)  # noqa: E731
 a = lambda s: html.escape(s, quote=True)  # noqa: E731
 t = lambda k: e(T[k])  # noqa: E731
@@ -41,8 +59,18 @@ SECTOR_KEY = {
 PAGES = SECTORS + ["how-it-works", "technology", "for-groups", "innovation", "contact"]
 
 
-def url(slug: str) -> str:
-    return "/" if slug == "home" else f"/{slug}/"
+def url(slug: str, lang: str = "") -> str:
+    """The page's address in a language: EN at the root, the others under their prefix (/cz/ …)."""
+    base = PATHS[lang or LANG]
+    return base if slug == "home" else f"{base}{slug}/"
+
+
+LOCAL = re.compile(r'href="/(hospitality|care|workplace|active|education|health|how-it-works|technology|for-groups|innovation|contact)/')
+
+
+def localise_links(body: str) -> str:
+    """Root links of the page body → the same pages in the current language."""
+    return LOCAL.sub(lambda m: f'href="{PATHS[LANG]}{m.group(1)}/', body) if LANG != "en" else body
 
 
 def arrow() -> str:
@@ -51,19 +79,7 @@ def arrow() -> str:
 
 # ------------------------------------------------------------------ chrome
 def consent() -> str:
-    return """<section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
-      <h2 id="ayvo-consent-title" class="ayvo-consent-title">Website analytics</h2>
-      <p class="ayvo-consent-text">With your consent we measure visits with Google Analytics 4 (provider: Google) to see how this website is used – no advertising. Without your consent nothing is sent to Google.</p>
-      <details class="ayvo-consent-details">
-        <summary>Details</summary>
-        <p class="ayvo-consent-text">Google then receives the page address and title, the previous page, browser, device and language, your IP address and a random ID stored in the _ga cookies. We keep your choice in this browser for 6 months; you can change it in the footer.</p>
-      </details>
-      <p class="ayvo-consent-status" data-consent-status data-text-granted="Current choice: analytics allowed." data-text-denied="Current choice: analytics declined." hidden></p>
-      <div class="ayvo-consent-actions">
-        <button type="button" class="ayvo-consent-btn" data-consent="granted">Allow analytics</button>
-        <button type="button" class="ayvo-consent-btn" data-consent="denied">Decline</button>
-      </div>
-    </section>"""
+    return CHROME[LANG]["consent"]
 
 
 def solutions_menu(current: str) -> str:
@@ -90,15 +106,17 @@ def nav_links(current: str) -> str:
     return "".join(out)
 
 
-def lang_menu() -> str:
+def lang_menu(slug: str) -> str:
+    """The language menu: every language links the SAME page."""
     items = "".join(
-        f'<a href="{PATHS[l]}" hreflang="{l}" lang="{l}" class="ayvo-lang" data-lang'
-        f'{" aria-current=\"page\"" if l == "en" else ""}>{CODES[l]} · {NAMES[l]}</a>'
+        f'<a href="{url(slug, l)}" hreflang="{l}" lang="{l}" class="ayvo-lang" data-lang'
+        f'{" aria-current=\"page\"" if l == LANG else ""}>{CODES[l]} · {NAMES[l]}</a>'
         for l in ORDER
     )
+    aria = a(CHROME[LANG]["lang_aria"])
     return f"""<details class="ayvo-langmenu" data-langmenu>
-          <summary class="ayvo-langmenu-btn" aria-label="{t('lang_aria')}: English">EN<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6"><path d="M0 0h10L5 6z" /></svg></summary>
-          <nav class="ayvo-langmenu-list" aria-label="{t('lang_aria')}">{items}<p class="ayvo-lang-note">{t('lang_note')}</p></nav>
+          <summary class="ayvo-langmenu-btn" aria-label="{aria}: {a(NAMES[LANG])}">{CODES[LANG]}<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6"><path d="M0 0h10L5 6z" /></svg></summary>
+          <nav class="ayvo-langmenu-list" aria-label="{aria}">{items}</nav>
         </details>"""
 
 
@@ -107,23 +125,23 @@ def header(current: str) -> str:
     contact_cur = ' aria-current="page"' if current == "contact" else ""
     return f"""<header class="ayvo-header">
       <div class="ayvo-wrap ayvo-header-row">
-        <a class="ayvo-brand" href="/"><img class="ayvo-wordmark" src="/assets/img/ayvo-wordmark.svg" alt="AYVO" width="3386" height="985" /></a>
+        <a class="ayvo-brand" href="{url('home')}"><img class="ayvo-wordmark" src="/assets/img/ayvo-wordmark.svg" alt="AYVO" width="3386" height="985" /></a>
         <nav class="ayvo-nav" aria-label="{t('nav_aria')}">
           <details class="ayvo-nav-sol{sol_cur}" data-navmenu>
             <summary class="ayvo-nav-link">{t('solutions')}<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6"><path d="M0 0h10L5 6z" /></svg></summary>
             <div class="ayvo-solmenu">{solutions_menu(current)}</div>
           </details>
           {nav_links(current)}
-          <a class="ayvo-nav-cta" href="/contact/"{contact_cur}>{t('contact')}</a>
+          <a class="ayvo-nav-cta" href="{url('contact')}"{contact_cur}>{t('contact')}</a>
         </nav>
         <div class="ayvo-header-tools">
-          {lang_menu()}
+          {lang_menu(current)}
           <details class="ayvo-mnav" data-navmenu>
             <summary class="ayvo-mnav-btn" aria-label="{t('menu')}"><span class="ayvo-burger" aria-hidden="true"></span><span class="ayvo-mnav-label">{t('menu')}</span></summary>
             <nav class="ayvo-mnav-panel" aria-label="{t('nav_aria')}">
               <p class="ayvo-mnav-k">{t('solutions')}</p>
               <div class="ayvo-mnav-sol">{solutions_menu(current)}</div>
-              <div class="ayvo-mnav-links">{nav_links(current)}<a class="ayvo-nav-link" href="/contact/"{contact_cur}>{t('contact')}</a></div>
+              <div class="ayvo-mnav-links">{nav_links(current)}<a class="ayvo-nav-link" href="{url('contact')}"{contact_cur}>{t('contact')}</a></div>
             </nav>
           </details>
         </div>
@@ -132,7 +150,7 @@ def header(current: str) -> str:
     <p class="ayvo-proto">{t('proto_badge')}</p>"""
 
 
-def footer() -> str:
+def footer(slug: str) -> str:
     sectors = "".join(f'<li><a href="{url(s)}">{t("s_" + SECTOR_KEY[s])}</a></li>' for s in SECTORS)
     company = "".join(
         f'<li><a href="{url(s)}">{t(k)}</a></li>'
@@ -141,8 +159,8 @@ def footer() -> str:
     )
     sep = '<span class="ayvo-lang-sep" aria-hidden="true">|</span>'
     langs = sep.join(
-        f'<a href="{PATHS[l]}" hreflang="{l}" lang="{l}" class="ayvo-lang" data-lang'
-        f'{" aria-current=\"page\"" if l == "en" else ""}>{CODES[l]}</a>'
+        f'<a href="{url(slug, l)}" hreflang="{l}" lang="{l}" class="ayvo-lang" data-lang'
+        f'{" aria-current=\"page\"" if l == LANG else ""}>{CODES[l]}</a>'
         for l in ORDER
     )
     return f"""<footer class="ayvo-footer ayvo-footer-x">
@@ -158,16 +176,20 @@ def footer() -> str:
         </div>
         <div class="ayvo-footer-row">
           <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
-          <nav class="ayvo-langs ayvo-langs-all" aria-label="{t('lang_aria')}">{langs}</nav>
+          <nav class="ayvo-langs ayvo-langs-all" aria-label="{a(CHROME[LANG]['lang_aria'])}">{langs}</nav>
         </div>
-        <div class="ayvo-legal">{t('footer_operated')} <strong>REvolaris, s.r.o.</strong>, {t('footer_legal')}</div>
-        <button type="button" class="ayvo-consent-open" data-consent-open hidden>{t('analytics_settings')}</button>
+        <div class="ayvo-legal">{CHROME[LANG]['legal']}</div>
+        <button type="button" class="ayvo-consent-open" data-consent-open hidden>{e(CHROME[LANG]['settings'])}</button>
       </div>
     </footer>"""
 
 
 def page(slug: str, title: str, desc: str, body: str, preload_hero: bool = False) -> str:
     canonical = ORIGIN + url(slug)
+    alternates = "\n".join(
+        f'    <link rel="alternate" hreflang="{l}" href="{ORIGIN}{url(slug, l)}" />' for l in ORDER
+    ) + f'\n    <link rel="alternate" hreflang="x-default" href="{ORIGIN}{url(slug, "en")}" />'
+    body = localise_links(body)
     preload = (
         """
     <link rel="preload" as="image" href="/assets/img/ayvo-hero-scene.webp" type="image/webp" media="(min-width: 861px)" fetchpriority="high" />
@@ -176,7 +198,7 @@ def page(slug: str, title: str, desc: str, body: str, preload_hero: bool = False
         else ""
     )
     return f"""<!doctype html>
-<html lang="en">
+<html lang="{LANG}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -184,9 +206,10 @@ def page(slug: str, title: str, desc: str, body: str, preload_hero: bool = False
     <title>{e(title)}</title>
     <meta name="description" content="{a(desc)}" />
     <link rel="canonical" href="{canonical}" />
+{alternates}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AYVO" />
-    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale" content="{ {'en': 'en_GB', 'cs': 'cs_CZ', 'de': 'de_DE'}.get(LANG) or OG_LOCALE[LANG]}" />
     <meta property="og:title" content="{a(title)}" />
     <meta property="og:description" content="{a(desc)}" />
     <meta property="og:url" content="{canonical}" />
@@ -199,13 +222,13 @@ def page(slug: str, title: str, desc: str, body: str, preload_hero: bool = False
     <script src="/assets/consent.js" defer></script>
   </head>
   <body class="ayvo-x">
-    <a class="ayvo-skip" href="#content">{t('skip')}</a>
+    <a class="ayvo-skip" href="#content">{e(CHROME[LANG]['skip'])}</a>
     {consent()}
     {header(slug)}
     <main id="content">
 {body}
     </main>
-    {footer()}
+    {footer(slug)}
   </body>
 </html>
 """
@@ -344,8 +367,8 @@ def visual(vid: str, fallback: str = "", cls: str = "") -> str:
     mobile = os.path.exists(os.path.join(SITE_DIR, v["mobile"]))
     srcset = f' srcset="/{v["mobile"]} {v["width"] // 2}w, /{v["file"]} {v["width"]}w" sizes="(max-width: 860px) 100vw, 50vw"' if mobile else ""
     return f"""<figure class="ayvo-visual {cls}">
-            <img src="/{v['file']}"{srcset} width="{v['width']}" height="{v['height']}" loading="lazy" decoding="async" alt="{a(v['alt'])}" />
-            <figcaption class="ayvo-visual-label">{e(v['label'])}</figcaption>
+            <img src="/{v['file']}"{srcset} width="{v['width']}" height="{v['height']}" loading="lazy" decoding="async" alt="{a(T['vis_alt_' + vid.replace('-', '_')])}" />
+            <figcaption class="ayvo-visual-label">{t('vis_label')}</figcaption>
           </figure>"""
 
 
@@ -381,12 +404,14 @@ def home() -> str:
           {unified_loop()}""",
     )
     # 3. Hospitality, dominant, with the three collections
+    st = SECTION_T[LANG]
+    soap, gel, sh, co, lo = (e(st[k]) for k in ("soap", "gel", "shampoo", "cond", "lotion"))
     coll = "".join(
         f'<li><strong>{n}</strong><span>{items}</span></li>'
         for n, items in [
-            ("Essential", "Liquid soap · Hair &amp; Body Wash"),
-            ("Premium", "Liquid soap · Shower gel · Shampoo · Conditioner"),
-            ("Signature", "Premium + Body lotion (subject to availability)"),
+            ("Essential", f"{soap} · Hair &amp; Body Wash"),
+            ("Premium", f"{soap} · {gel} · {sh} · {co}"),
+            ("Signature", f"Premium + {lo} ({e(st['avail'])})"),
         ]
     )
     hosp = f"""      <section id="hospitality" class="ayvo-section ayvo-feature">
@@ -441,7 +466,7 @@ def home() -> str:
         </div>
       </section>"""
     # 7. European operations, with For Groups and Innovation & Partnerships
-    deliveries = hotel_sections("en").split('<section id="deliveries"', 1)[1]
+    deliveries = hotel_sections(LANG).split('<section id="deliveries"', 1)[1]
     deliveries = deliveries.replace(' class="ayvo-section ayvo-darkband">', ' class="ayvo-section ayvo-darkband ayvo-europe">', 1)
     links = f"""<div class="ayvo-europe-links">
             <a class="ayvo-europe-link" href="/for-groups/"><strong>{t('eu_groups_h')}</strong><span>{t('eu_groups_p')}</span><span class="ayvo-sector-go">{t('groups')}{arrow()}</span></a>
@@ -468,13 +493,13 @@ def home() -> str:
 
 def qr_visual() -> str:
     """A schematic of a bottle's record (illustrative, no real data or code)."""
-    rows = [("Bottle", "AYV-B-······"), ("Status", "In circulation"), ("Circulations", "recorded per bottle"),
-            ("Last event", "Returned · processed"), ("Site", "Your property")]
+    rows = [(T["rec_bottle"], "AYV-B-······"), (T["rec_status"], T["rec_status_v"]),
+            (T["rec_circ"], T["rec_circ_v"]), (T["rec_last"], T["rec_last_v"]), (T["rec_site"], T["rec_site_v"])]
     lis = "".join(f'<li><span>{e(k)}</span><span>{e(v)}</span></li>' for k, v in rows)
-    return f"""<figure class="ayvo-record" aria-label="Illustration of a bottle record in AYVO OS">
+    return f"""<figure class="ayvo-record" aria-label="{a(T['rec_aria'])}">
             <div class="ayvo-record-qr" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <ul class="ayvo-record-rows">{lis}</ul>
-            <figcaption class="ayvo-record-cap">Illustration – not real data</figcaption>
+            <figcaption class="ayvo-record-cap">{t('rec_caption')}</figcaption>
           </figure>"""
 
 
@@ -506,7 +531,7 @@ def sector_page(slug: str) -> str:
         chips = "".join(f"<li>{e(x.strip())}</li>" for x in T[f"{p}_types"].split("·"))
         side += f'<p class="ayvo-eyebrow ayvo-mt24">{e(T[p + "_types_h"])}</p><ul class="ayvo-chips">{chips}</ul>'
     if slug == "health":
-        side += f'<div class="ayvo-scope" role="note"><strong>Scope</strong><p class="ayvo-p">{t("health_scope")}</p></div>'
+        side += f'<div class="ayvo-scope" role="note"><strong>{t('scope_label')}</strong><p class="ayvo-p">{t("health_scope")}</p></div>'
     intro = section(
         "needs",
         f"""<div class="ayvo-split">
@@ -543,7 +568,7 @@ def sector_page(slug: str) -> str:
             <div class="ayvo-panel"><p class="ayvo-eyebrow">{t('hosp_inc_k')}</p>{inc}<p class="ayvo-panel-strong">{t('hosp_inc_note')}</p></div>
           </div>""",
         )
-        config = fee + "\n      " + hotel_sections("en")
+        config = fee + "\n      " + hotel_sections(LANG)
     else:
         config = section(
             "configuration",
@@ -637,7 +662,7 @@ def ring() -> str:
             f'<circle class="ayvo-ring-node" cx="{x:.1f}" cy="{y:.1f}" r="7" />'
             f'<text class="ayvo-ring-label" x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anchor}">{e(lab)}</text>'
         )
-    return f"""<svg class="ayvo-ring" viewBox="-40 0 400 320" role="img" aria-label="{a('The AYVO loop: ' + ', '.join(labels))}">
+    return f"""<svg class="ayvo-ring" viewBox="-40 0 400 320" role="img" aria-label="{a(T['ring_aria'] + ': ' + ', '.join(labels))}">
             <circle class="ayvo-ring-track" cx="160" cy="160" r="118" />
             <text class="ayvo-ring-center" x="160" y="156" text-anchor="middle">AYVO</text>
             <text class="ayvo-ring-sub" x="160" y="178" text-anchor="middle">{e(T['slogan'])}</text>
@@ -728,7 +753,7 @@ def contact_page() -> str:
             <aside class="ayvo-contact-aside">
               <p class="ayvo-eyebrow">{t('contact')}</p>
               <p class="ayvo-p">{t('f_direct')} <a href="mailto:hello@ayvo.co">hello@ayvo.co</a></p>
-              <p class="ayvo-p ayvo-muted">REvolaris, s.r.o. · {t('footer_legal')}</p>
+              <p class="ayvo-p ayvo-muted">{CHROME[LANG]['legal']}</p>
               <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('pilot_note')}</p></div>
             </aside>
           </div>"""),
@@ -737,28 +762,65 @@ def contact_page() -> str:
 
 
 def sitemap() -> str:
-    urls = [ORIGIN + PATHS[l] for l in ORDER] + [ORIGIN + url(s) for s in PAGES]
-    body = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
+    """Every page in every language, each with all its alternates and x-default."""
+    out = []
+    for slug in ["home"] + PAGES:
+        alts = "".join(
+            f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{ORIGIN}{url(slug, l)}" />' for l in ORDER
+        ) + f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{ORIGIN}{url(slug, "en")}" />'
+        for l in ORDER:
+            out.append(f"  <url>\n    <loc>{ORIGIN}{url(slug, l)}</loc>{alts}\n  </url>")
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "\n</urlset>\n"
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(out) + "\n</urlset>\n"
     )
+
+
+def check_texts() -> None:
+    """No silent fallback: every language has every EN key, nothing empty, the same placeholders,
+    and nothing left in English except brand names and identical international words."""
+    keep = set(_json.load(open(os.path.join(os.path.dirname(__file__), "pages_keep.json"), encoding="utf-8")))
+    problems = []
+    for l in ORDER[1:]:
+        tl = TEXTS[l]
+        for k, v in T_EN.items():
+            if k not in tl:
+                problems.append(f"{l}: missing {k}")
+            elif not str(tl[k]).strip():
+                problems.append(f"{l}: empty {k}")
+            elif set(re.findall(r"{\w+}", v)) != set(re.findall(r"{\w+}", tl[k])):
+                problems.append(f"{l}: placeholders differ in {k}")
+            elif tl[k] == v and k not in keep and f"{l}:{k}" not in keep:
+                problems.append(f"{l}: untranslated {k}")
+            elif k.endswith("_title") and " – " not in tl[k]:
+                problems.append(f"{l}: {k} needs ' – ' (title format)")
+        for k in tl:
+            if k not in T_EN:
+                problems.append(f"{l}: extra key {k}")
+    if problems:
+        raise SystemExit("Translation check failed:\n" + "\n".join(problems[:60]) + f"\n({len(problems)} problems)")
 
 
 if __name__ == "__main__":
     SITE = sys.argv[1]
-    out = {"index.html": home()}
-    for s in SECTORS:
-        out[f"{s}/index.html"] = sector_page(s)
-    out["how-it-works/index.html"] = how_page()
-    out["technology/index.html"] = tech_page()
-    out["for-groups/index.html"] = groups_page()
-    out["innovation/index.html"] = innovation_page()
-    out["contact/index.html"] = contact_page()
-    for rel, html_ in out.items():
-        path = os.path.join(SITE, rel)
-        os.makedirs(os.path.dirname(path) or SITE, exist_ok=True)
-        open(path, "w", encoding="utf-8").write(html_)
-        print("wrote", rel)
+    check_texts()
+    for lang in ORDER:
+        set_lang(lang)
+        prefix = PATHS[lang].strip("/")
+        out = {"index.html": home()}
+        for s_ in SECTORS:
+            out[f"{s_}/index.html"] = sector_page(s_)
+        out["how-it-works/index.html"] = how_page()
+        out["technology/index.html"] = tech_page()
+        out["for-groups/index.html"] = groups_page()
+        out["innovation/index.html"] = innovation_page()
+        out["contact/index.html"] = contact_page()
+        for rel, html_ in out.items():
+            path = os.path.join(SITE, prefix, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, "w", encoding="utf-8").write(html_)
+        print("wrote", lang, len(out), "pages")
+    set_lang("en")
     open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8").write(sitemap())
     print("wrote sitemap.xml")
