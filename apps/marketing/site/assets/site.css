@@ -2992,3 +2992,102 @@ html.ayvo-consent-shown body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Subpages: cards become hairline statements (the same language as the homepage) */
+.ayvo-x .ayvo-xcard {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #d9d2c6;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 22px 6px 6px 0;
+}
+.ayvo-x .ayvo-ondark .ayvo-xcard,
+.ayvo-x .ayvo-darkband .ayvo-xcard {
+  border-top-color: rgba(227, 201, 143, 0.25);
+}
+.ayvo-x .ayvo-xcard-h {
+  font: 400 clamp(19px, 1.7vw, 23px) / 1.2 var(--serif);
+}
+.ayvo-x .ayvo-planned .ayvo-xcard {
+  border: 1.5px dashed #cdb488;
+  border-radius: 18px;
+  padding: 22px;
+}
+
+/* What each team receives */
+.ayvo-aud {
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid #1c1814;
+}
+.ayvo-aud li {
+  padding: 22px 24px 8px 0;
+}
+.ayvo-aud li + li {
+  padding-left: 24px;
+  border-left: 1px solid #d9d2c6;
+}
+.ayvo-aud-k {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7d5f30;
+}
+.ayvo-aud-p {
+  margin: 0;
+  font: 400 clamp(17px, 1.5vw, 20px) / 1.45 var(--serif);
+  color: var(--ink-strong);
+}
+
+/* An authentic system screen in a quiet browser frame */
+.ayvo-shot {
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #ddd5c8;
+  box-shadow: 0 30px 80px rgba(21, 17, 13, 0.14);
+}
+.ayvo-shot-bar {
+  display: flex;
+  gap: 7px;
+  padding: 12px 16px;
+  background: #f1ece4;
+  border-bottom: 1px solid #ddd5c8;
+}
+.ayvo-shot-bar span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cfc5b5;
+}
+.ayvo-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ayvo-shot figcaption {
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid #ece6dc;
+  background: #fbf9f6;
+}
+@media (max-width: 900px) {
+  .ayvo-aud {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-aud li,
+  .ayvo-aud li + li {
+    padding: 20px 0;
+    border-left: 0;
+    border-bottom: 1px solid #d9d2c6;
+  }
+}

@@ -207,3 +207,22 @@ def segment_list(exclude: str = "hospitality") -> str:
         for s in SECTORS if s != exclude
     )
     return f'<ul class="ayvo-seglist">{rows}</ul><p class="ayvo-note ayvo-muted">{t("pilot_badge")}</p>'
+
+
+def audiences(cls: str = "") -> str:
+    """What each team of a hotel group receives (procurement, sustainability, operations, management)."""
+    items = "".join(
+        f'<li><p class="ayvo-aud-k">{t(f"aud_{k}_h")}</p><p class="ayvo-aud-p">{t(f"aud_{k}_p")}</p></li>'
+        for k in ("proc", "sus", "ops", "exec")
+    )
+    return section("teams", f"""{head2(t('aud_k'), t('aud_h'))}
+          <ul class="ayvo-aud">{items}</ul>""", cls)
+
+
+def system_shot() -> str:
+    """An authentic screen of the AYVO hotel portal (test environment, synthetic hotels) in a frame."""
+    return f"""<figure class="ayvo-shot">
+            <div class="ayvo-shot-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <img src="/assets/img/ayvo-portal-deliveries.webp" srcset="/assets/img/ayvo-portal-deliveries-m.webp 520w, /assets/img/ayvo-portal-deliveries.webp 1040w" sizes="(max-width: 900px) 100vw, 1040px" width="1040" height="560" loading="lazy" decoding="async" alt="{a(T['tech_shot_alt'])}" />
+            <figcaption>{t('tech_shot_cap')}</figcaption>
+          </figure>"""

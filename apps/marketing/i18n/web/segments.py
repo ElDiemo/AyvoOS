@@ -100,5 +100,5 @@ def sector_page(slug: str) -> str:
           {segment_list(exclude=slug)}""",
         "ayvo-bg-soft",
     )
-    blocks = [hero, intro, scenario, benefits, ops, config, techb, pilot, others] if not is_h else [hero, intro, ops, config, benefits, techb, pilot, others]
+    blocks = [hero, intro, scenario, benefits, ops, config, techb, pilot, others] if not is_h else [hero, intro, ops, config, benefits, audiences(), techb, pilot, others]
     return page(slug, T[f"{p}_title"], T[f"{p}_desc"], "\n".join(b for b in blocks if b))

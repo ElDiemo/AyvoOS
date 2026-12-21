@@ -49,9 +49,11 @@ def tech_page() -> str:
             <div>{head2(t('tech_avail'), t('tech_h'))}<ol class="ayvo-caps">{caps}</ol></div>
             <div class="ayvo-techaside">{qr_visual()}</div>
           </div>"""),
+        section("system", f"""{head2(t('tech_shot_k'), t('tech_a3h'))}
+          {system_shot()}""", "ayvo-bg-soft"),
         section("planned", f"""{head2('AYVO OS', t('tech_planned'))}
           <div class="ayvo-planned">{planned}</div>
-          <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('tech_privacy')}</p></div>""", "ayvo-bg-soft"),
+          <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('tech_privacy')}</p></div>"""),
         pilot_block(t("contact_h"), t("contact_lead"), "technology"),
     ])
     return page("technology", T["tech_title"], T["tech_desc"], body)
@@ -68,6 +70,7 @@ def groups_page() -> str:
         section("capabilities", f"""{head2(t('groups'), t('groups_h1b'))}
           {items}
           <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('groups_note')}</p></div>"""),
+        audiences("ayvo-bg-soft"),
         pilot_block(t("contact_h"), t("contact_lead"), "groups", cta=t("cta_groups")),
     ])
     return page("for-groups", T["groups_title"], T["groups_desc"], body)
