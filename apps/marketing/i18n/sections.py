@@ -25,7 +25,6 @@ sys.path.insert(0, os.path.dirname(__file__))
 from sections_texts import T  # noqa: E402
 from translations import PATHS  # noqa: E402
 
-SITE = sys.argv[1]
 ORDER = ["en", "cs", "de", "fr", "es", "it", "pl", "nl", "sv", "da", "nb", "pt", "fi"]
 HOME_FILE = {l: ("index.html" if PATHS[l] == "/" else PATHS[l].strip("/") + "/index.html") for l in ORDER}
 
@@ -120,17 +119,19 @@ def sections(lang: str) -> str:
       </section>"""
 
 
-for lang in ORDER:
-    path = os.path.join(SITE, HOME_FILE[lang])
-    page = open(path, encoding="utf-8").read()
-    block = sections(lang)
-    existing = re.search(r'<section id="collections".*?<section id="deliveries".*?</section>', page, flags=re.S)
-    if existing:
-        page = page[: existing.start()] + block + page[existing.end() :]
-    else:
-        why = re.search(r'<section id="why".*?</section>', page, flags=re.S)
-        assert why, lang
-        page = page[: why.end()] + "\n      " + block + page[why.end() :]
-    open(path, "w", encoding="utf-8").write(page)
-    print("sections on", HOME_FILE[lang])
-print(len(COUNTRIES), "verified delivery countries")
+if __name__ == "__main__":
+    SITE = sys.argv[1]
+    for lang in ORDER:
+        path = os.path.join(SITE, HOME_FILE[lang])
+        page = open(path, encoding="utf-8").read()
+        block = sections(lang)
+        existing = re.search(r'<section id="collections".*?<section id="deliveries".*?</section>', page, flags=re.S)
+        if existing:
+            page = page[: existing.start()] + block + page[existing.end() :]
+        else:
+            why = re.search(r'<section id="why".*?</section>', page, flags=re.S)
+            assert why, lang
+            page = page[: why.end()] + "\n      " + block + page[why.end() :]
+        open(path, "w", encoding="utf-8").write(page)
+        print("sections on", HOME_FILE[lang])
+    print(len(COUNTRIES), "verified delivery countries")
