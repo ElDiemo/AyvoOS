@@ -125,7 +125,7 @@ break-even price     = (direct + central) / (rooms × (1 − commission − rese
 - The group price comes from the total costs and the total billed rooms, never from an average of hotel prices.
 - At the group price each hotel shows its contribution and its result after the central overhead allocated by rooms. A loss-making hotel is flagged.
 
-**Payback.** Payback = investment ÷ (monthly result + equipment amortisation). It is partial until working capital (payment terms, stock) and the first delivery are added (P1).
+**Payback.** One formula, defined in §7 ("One cash basis") and computed exactly so by the code: investment ÷ monthly operating cash, where the operating cash = result after overhead + equipment allocation + the owner's unpaid work. It is partial: working capital and the first delivery are not in it.
 
 ## 6. Stockholm reference scenario (regression)
 
@@ -177,6 +177,28 @@ Results of the complete variant (checked against an independent calculation):
 
 Every line in the result names its calculation, so the comparison can be made line by line once those inputs are documented.
 
+### What is missing for a usable Stockholm offer (for Codex, 2026-12-20)
+
+**Today the model computes the Stockholm group only with labelled test estimates.** It is not an offer: no value below is decided here, and nothing goes to the customer. Each missing input has its place in the existing model:
+
+| Input                                                                 | Today in the reference                                          | Where it comes from in the model                                                                                                 |
+| --------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Transport out and back per hotel (SE)                                 | missing (variant: synthetic 5 000 + 3 000 Kč)                   | Finance → transport routes and rates for SE (zone, site, postal code of each hotel); otherwise a labelled estimate per hotel row |
+| Postal codes and serving site of the 3 hotels                         | null                                                            | the hotel row (`postalCode`, `siteCode`); needed to pick a route                                                                 |
+| Crate capacity and crate rounds                                       | missing (variant: 24 and 2)                                     | request estimates `crateCapacity`, `crateRoundsInCirculation`, until the crate type is linked                                    |
+| Holders per room                                                      | missing (variant: 1, sensitivity 5)                             | estimate `holdersPerRoom`: an owner question                                                                                     |
+| Branding and installation                                             | missing (variant: 0)                                            | estimates `brandingPerHotelCzk`, `installationPerRoomCzk`                                                                        |
+| Product programme: recipes, consumption norms, price per litre        | from the request                                                | recipe prices in the request, or FILL_LITRE in Finance → cost rates via the linked catalogue product                             |
+| Central overhead                                                      | 50 000 Kč estimate                                              | Finance → cost rates, overhead items (ADR 0050); a request estimate replaces them, never adds to them                            |
+| Labour                                                                | 15 Kč per exchange (method A)                                   | method A rate, or method B time norms and hourly costs; owner vs. employee shares stay an owner decision                         |
+| Washing, damage, other operations, inbound freight, hotel fixed costs | working assumptions of 19. 12. 2026                             | request estimates; no Finance setting exists yet (ADR 0052)                                                                      |
+| Bottle and holder prices, sets in circulation, payback horizon        | estimates                                                       | request estimates; supplier documents once confirmed                                                                             |
+| Exchange rate CZK/EUR                                                 | 24.50 (regression rate)                                         | a dated rate per offer; never 1:1                                                                                                |
+| Target margin, price step, commission, reserve                        | 0 % commission and reserve; margin and step only in simulations | owner and sales decision per offer                                                                                               |
+| Working capital (payment and stock days, reserve)                     | not in the reference                                            | estimates in `workingCapital`; without a programme it is unknown                                                                 |
+
+**Until these inputs are documented, every Stockholm result stays INDICATIVE or INCOMPLETE.** The tested 28.90 EUR is not an approved price.
+
 ### Simulations, not approved prices (API e2e)
 
 These are simulations for comparison only. Neither is an approved price, and the default values stay unchanged.
@@ -205,12 +227,97 @@ The external model has 674 689 Kč of costs a month. This variant has 479 941.75
 
 The rest cannot be explained until the external model's line items are available. It is not attributed here.
 
-## 7. Not yet (P1/P2)
+## 7. Labour, working capital and stock (P1 without schema, methodology v1)
 
-- Labour capacity: FTE, time norms, owner vs. employee (cash vs. economic cost).
-- Working capital and cash flow.
-- Yearly simulation with stock.
-- Saved offers (frozen snapshots) and their revisions.
+### Labour
+
+Two methods are available. **Only one applies, never both for the same work.**
+
+- **A. NORMATIVE (default):** a summary rate per exchange (e.g. 15 Kč).
+- **B. CAPACITY:**
+  - minutes per exchange, summed over the activities: receiving returns, sorting and inspection, washing operation, filling, assembly, labelling, packing, dispatch;
+  - every step needs its time or a conscious 0 (a step not used); a missing step makes labour, and so the calculation, incomplete and lists the missing steps — no recommendation is derived from incomplete labour; each norm keeps its own source;
+  - × the hourly cost of whoever does the work, weighted by shares that must add up to exactly 100 % (decimal arithmetic, e.g. 0.02 + 67.82 + 32.16);
+  - in B the summary rate is not an input.
+
+Who does the work under method B:
+
+| Who       | Economic cost                             | Cash cost |
+| --------- | ----------------------------------------- | --------- |
+| Owner     | the cost of replacing them by an employee | 0         |
+| Employees | their hourly cost                         | the same  |
+| Externals | their hourly rate                         | the same  |
+
+The price includes the owner's economic value by default; the owner's replacement wage stays in economics only and is never paid out.
+
+### One cash basis
+
+```
+operating cash a month = economic result after overhead (after the commercial reserve)
+                       + equipment allocation + owner's unpaid work
+paid costs a month     = costs excl. commission − equipment allocation − owner's unpaid work
+payback (months)       = investment ÷ operating cash a month,
+                         rounded UP to 0.1 month
+```
+
+- **Investment:** the equipment (bottles, pumps, labels, holders, crates in circulation, branding, installation) plus the first fill, × the count of identical hotels.
+- **Equipment allocation:** equipment ÷ the input "payback horizon" (`paybackMonths`, default estimate 24). This horizon is an input that spreads the equipment over months; it is not the computed payback.
+- **The owner's unpaid work** (method B only) is the owner's replacement wage. It is inside the costs at its economic value and added back **once** to the operating cash. A paid employee at the same hourly cost gives the same economics, a lower operating cash by exactly that amount, and so a longer payback. Under method A there is no owner share, so 0 is added.
+- **No made-up payback:**
+  - with an operating cash of 0 or less, there is no payback (null) and no payback note;
+  - while the calculation is incomplete (any input missing), there is also no payback, and no investment or operating cash is guessed.
+- **Regression:** `finance-offer-quote.e2e.test.ts`, "payback at a fixed price" (owner vs. one paid employee, rounding, negative cash).
+
+The equipment is only an investment (bottles, pumps, labels, holders, crates, branding, installation, first fill); its monthly allocation is economic, not paid. The cash flow and the payback use the same basis.
+
+What the model reports:
+
+- hours a month;
+- FTE (hours ÷ hours per FTE);
+- capacity utilisation (FTE ÷ available FTE);
+- **a capacity warning (method B, information only):**
+  - It appears when the exact hours needed by all hotels (× count) exceed the total available hours of all people (available FTE × hours per FTE). It names the hours needed, available and still to cover.
+  - Unknown capacity is not 0, so it gives no warning. A capacity of 0 gives the whole need as missing, with no division.
+  - It changes no price, trust, wage, margin or capacity, and never proposes how to cover the hours.
+  - Method B values work at the hours used, not at a fixed monthly wage: paid idle time is not counted. Whether a fixed company-wide labour cost should replace the hours used is an open owner question.
+- the labour budget: production employees, externals, owner (economic and cash), administration, management;
+- labour cost per processed bottle.
+
+Administration and management, including the managing director's pay, are company-wide lines shown apart from the central overhead and counted once. A profit share is never an operating cost. If they are entered here, they must not also be inside the central overhead.
+
+### Working capital (partial)
+
+```
+receivables = revenue × customer payment days / 30
+payables    = cosmetics purchases × supplier payment days / 30
+stock       = cosmetics purchases × stock days / 30
+cash before the customer's first payment (partial estimate)
+            = investment + operating reserve
+            + paid costs × customer days / 30
+            − cosmetics × min(supplier days, customer days) / 30
+            + stock, only when supplier days < customer days
+```
+
+Assumptions (also returned with the result): the investment and the reserve are paid up front;
+commission is paid out of the customer's payment and the commercial reserve is not paid out; the
+supplier's term defers only the cosmetics bought from him, at most until the customer's first
+payment — wages and other paid costs stay. Without a programme the cosmetics (stock, payables) are
+unknown, never 0. It is a partial estimate without a payment schedule or the first dispatch, never
+called a maximum.
+
+### Stock simulation
+
+The simulation runs 1–36 months from zero, per hotel and product:
+
+- whole crates are delivered only when the stock does not cover the month;
+- the empties of a month come back at the next month's visit and are washed;
+- delivered = consumed + the stock left (tested).
+
+## 8. Not yet (P1/P2)
+
+- Saved offers (frozen snapshots) and their revisions. These need ADR 0052 rev. 2.
+- The settings registry. Until then, inputs are simulation estimates.
 - Plan vs. actual per hotel.
-- Consolidated AYVO result.
+- A full facility economics.
+- The consolidated AYVO result.
 - Norms updated from measured consumption.

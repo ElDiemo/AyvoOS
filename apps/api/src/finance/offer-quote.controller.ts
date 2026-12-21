@@ -1,5 +1,7 @@
 import { Body, Controller, HttpCode, Injectable, Post } from '@nestjs/common';
 import {
+  OFFER_LABOUR_ACTIVITIES,
+  OFFER_LABOUR_ACTIVITY_LABELS,
   OFFER_SCENARIOS,
   offerQuoteRequestSchema,
   type OfferEstimate,
@@ -17,7 +19,10 @@ import { pragueDay, rateOn } from './cost-rates.service.js';
 import { FinancePrismaService } from './finance-prisma.service.js';
 import {
   comparePrices,
+  cashBeforeFirstPayment,
   computeGroup,
+  simulateGroup,
+  type LabourCapacity,
   type HotelTransport,
   type Params,
   type ProgramProduct,
@@ -181,6 +186,8 @@ export class OfferQuoteService {
     const priceCurrencies = new Set(e.program?.recipes.map((r) => r.price?.currency) ?? []);
     for (const key of Object.keys(PARAMS) as OfferEstimateKey[]) {
       if (key === 'stressExchangesPerRoomMonth' && !req.stress) continue;
+      // Labour by capacity (method B) replaces the summary rate — never both.
+      if (key === 'labourPerExchangeCzk' && req.labour.method === 'CAPACITY') continue;
       if ((key === 'targetMarginPercent' || key === 'priceStep') && req.pricing.mode === 'MANUAL')
         continue;
       if (key === 'fxCzkPerSek' && req.currency !== 'SEK' && !priceCurrencies.has('SEK')) continue;
@@ -335,7 +342,131 @@ export class OfferQuoteService {
         : null;
     });
 
+    // Labour, method B: time norms × hourly costs weighted by who does the work.
+    const L = req.labour;
+    const labourParam = (
+      key: string,
+      labelText: string,
+      unit: string,
+      v: OfferEstimate | null,
+      required = true,
+    ) => {
+      // A value that does not change the cost (e.g. the rate of a role with a 0 % share, the
+      // FTE hours) is listed only when given — its absence never makes the result incomplete.
+      if (!v && !required) return null;
+      out.push({
+        key: `labour.${key}`,
+        label: labelText,
+        value: v?.value ?? null,
+        unit,
+        origin: v ? 'SIMULATION' : 'MISSING',
+        status: v ? v.status : 'MISSING',
+        source: v?.source ?? 'Nezadáno.',
+        settingsHref: null,
+      });
+      return v ? D(v.value) : null;
+    };
+    let labour: LabourCapacity | null = null;
+    if (L.method === 'CAPACITY') {
+      // Every step needs its time or a conscious 0; a missing step makes labour incomplete (never
+      // silently dropped), and each norm keeps its own source.
+      const missingSteps = OFFER_LABOUR_ACTIVITIES.filter((a) => !L.minutesPerExchange[a]);
+      const minutes = missingSteps.length
+        ? null
+        : OFFER_LABOUR_ACTIVITIES.reduce((t, a) => t.plus(L.minutesPerExchange[a]!.value), D(0));
+      out.push({
+        key: 'labour.minutes',
+        label: 'Časové normy na výměnu (min)',
+        value: minutes ? minutes.toFixed() : null,
+        unit: 'min',
+        origin: minutes ? 'SIMULATION' : 'MISSING',
+        status: minutes
+          ? OFFER_LABOUR_ACTIVITIES.some((a) => L.minutesPerExchange[a]!.status === 'ESTIMATED')
+            ? 'ESTIMATED'
+            : 'CONFIRMED'
+          : 'MISSING',
+        source: [
+          ...(missingSteps.length
+            ? [
+                `Chybí čas (nebo vědomá 0): ${missingSteps.map((a) => OFFER_LABOUR_ACTIVITY_LABELS[a]).join(', ')}.`,
+              ]
+            : []),
+          ...OFFER_LABOUR_ACTIVITIES.filter((a) => L.minutesPerExchange[a]).map((a) => {
+            const n = L.minutesPerExchange[a]!;
+            return `${OFFER_LABOUR_ACTIVITY_LABELS[a]} ${n.value} min (${n.source})`;
+          }),
+        ].join(' · '),
+        settingsHref: null,
+      });
+      const share = (v: Prisma.Decimal | null) => (v ? v.div(100) : null);
+      const so = share(labourParam('ownerShare', 'Podíl práce majitele', '%', L.ownerSharePercent));
+      const se = share(
+        labourParam('employeeShare', 'Podíl práce zaměstnanců', '%', L.employeeSharePercent),
+      );
+      const sx = share(
+        labourParam('externalShare', 'Podíl externí práce', '%', L.externalSharePercent),
+      );
+      const role = (shareV: Prisma.Decimal | null, rate: Prisma.Decimal | null) =>
+        shareV === null ? null : shareV.isZero() ? D(0) : rate ? rate.times(shareV) : null;
+      const emp = labourParam(
+        'employeeHourly',
+        'Hodinový náklad zaměstnance',
+        'Kč/h',
+        L.employeeHourlyCzk,
+        !se || !se.isZero(),
+      );
+      const ext = labourParam(
+        'externalHourly',
+        'Hodinová sazba externisty',
+        'Kč/h',
+        L.externalHourlyCzk,
+        !sx || !sx.isZero(),
+      );
+      const own = labourParam(
+        'ownerReplacementHourly',
+        'Ekonomická hodnota hodiny majitele (náhrada zaměstnancem)',
+        'Kč/h',
+        L.ownerReplacementHourlyCzk,
+        !so || !so.isZero(),
+      );
+      labour = {
+        minutesPerExchange: minutes,
+        employeeHourly: role(se, emp),
+        externalHourly: role(sx, ext),
+        ownerHourly: role(so, own),
+        source: `majitel ${L.ownerSharePercent?.value ?? '?'} %, zaměstnanci ${L.employeeSharePercent?.value ?? '?'} %, externisté ${L.externalSharePercent?.value ?? '?'} %`,
+        estimated: true,
+      };
+      labourParam('hoursPerFte', 'Hodin na jeden úvazek (FTE) měsíčně', 'h', L.hoursPerFte, false);
+      labourParam('availableFte', 'Dostupná kapacita (FTE)', 'FTE', L.availableFte, false);
+    }
+    const extraCentral = [
+      ...(L.adminMonthCzk
+        ? [
+            {
+              key: 'ADMIN',
+              label: 'Administrativa (jednou za firmu)',
+              source: L.adminMonthCzk.source,
+              amount: D(L.adminMonthCzk.value),
+              estimated: true,
+            },
+          ]
+        : []),
+      ...(L.managementMonthCzk
+        ? [
+            {
+              key: 'MANAGEMENT',
+              label: 'Management a odměna jednatele (bez podílu na zisku)',
+              source: L.managementMonthCzk.source,
+              amount: D(L.managementMonthCzk.value),
+              estimated: true,
+            },
+          ]
+        : []),
+    ];
     const input = {
+      labour,
+      extraCentral,
       hotels: req.hotels,
       scenario: req.scenario,
       stress: req.stress,
@@ -359,6 +490,66 @@ export class OfferQuoteService {
     ];
     const comparison = comparePrices(input, prices, req.stress ? [req.scenario] : OFFER_SCENARIOS);
 
+    // Labour budget and capacity (identical hotels × count).
+    const byCount = (f: (h: (typeof g.hotels)[number]) => Prisma.Decimal | null) =>
+      g.hotels.every((h) => f(h) !== null)
+        ? g.hotels.reduce((t, h, i) => t.plus(f(h)!.times(req.hotels[i]!.count)), D(0))
+        : null;
+    const hours = labour ? byCount((h) => h.labourHours) : null;
+    const split = labour
+      ? {
+          employee: byCount((h) => h.labourSplit?.employee ?? null),
+          external: byCount((h) => h.labourSplit?.external ?? null),
+          owner: byCount((h) => h.labourSplit?.owner ?? null),
+        }
+      : null;
+    const normative = labour
+      ? null
+      : byCount((h) => {
+          const l = h.lines.find((x) => x.key === 'LABOUR');
+          return l?.amount ? D(l.amount) : null;
+        });
+    const admin = L.adminMonthCzk ? D(L.adminMonthCzk.value) : D(0);
+    const management = L.managementMonthCzk ? D(L.managementMonthCzk.value) : D(0);
+    const production = split
+      ? split.employee && split.external && split.owner
+        ? split.employee.plus(split.external).plus(split.owner)
+        : null
+      : normative;
+    const exchangesTotal = byCount((h) => h.exchanges);
+    const hpf = L.hoursPerFte ? D(L.hoursPerFte.value) : null;
+    const fte = hours && hpf && !hpf.isZero() ? hours.div(hpf) : null;
+    const avail = L.availableFte ? D(L.availableFte.value) : null;
+    const m2 = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(2).toFixed(2) : null);
+    const labourOut = {
+      method: L.method,
+      hoursMonth: hours ? hours.toDecimalPlaces(1).toFixed() : null,
+      fte: fte ? fte.toDecimalPlaces(2).toFixed(2) : null,
+      utilisationPercent:
+        fte && avail && !avail.isZero()
+          ? fte.div(avail).times(100).toDecimalPlaces(1).toFixed()
+          : null,
+      productionEmployeeCzk: m2(split ? split.employee : null),
+      externalCzk: m2(split ? split.external : null),
+      ownerEconomicCzk: m2(split ? split.owner : null),
+      ownerCashCzk: split ? '0.00' : null,
+      adminCzk: m2(admin),
+      managementCzk: m2(management),
+      totalEconomicCzk: m2(production ? production.plus(admin).plus(management) : null),
+      totalCashCzk: m2(
+        production
+          ? production
+              .minus(split?.owner ?? D(0))
+              .plus(admin)
+              .plus(management)
+          : null,
+      ),
+      costPerBottleCzk:
+        production && exchangesTotal && !exchangesTotal.isZero()
+          ? production.div(exchangesTotal).toDecimalPlaces(2).toFixed(2)
+          : null,
+    };
+
     const allLines = [...g.hotels.flatMap((h) => h.lines), ...g.central];
     const incomplete =
       !products ||
@@ -374,6 +565,28 @@ export class OfferQuoteService {
       out.some((p) => p.status === 'ESTIMATED') ||
       allLines.some((l) => l.estimated) ||
       fxEstimated;
+    // Capacity (method B), information only: the exact hours needed by all hotels (× count) vs.
+    // the hours available in total (all people together: available FTE × hours per FTE), from
+    // the unrounded values. Unknown capacity is never 0 (no warning); 0 capacity needs no
+    // division. It changes no price, trust, wage, margin or capacity, and never assumes how the
+    // missing hours are covered.
+    if (L.method === 'CAPACITY' && hours && hpf && avail) {
+      const available = avail.times(hpf);
+      if (hours.greaterThan(available)) {
+        // At most 3 decimals for display; a positive value that would round to 0 is shown as
+        // "méně než 0,001" (never "0 h" missing), while a true 0 (no capacity) stays "0".
+        const h = (d: Prisma.Decimal) =>
+          d.isPositive() && d.lessThan('0.0005')
+            ? 'méně než 0,001'
+            : d.toDecimalPlaces(3, Prisma.Decimal.ROUND_HALF_UP).toFixed().replace('.', ',');
+        // The available hours exactly as entered (FTE × hours per FTE, ≤ 12 decimals), so they
+        // never look equal to the hours needed.
+        const exactly = (d: Prisma.Decimal) => d.toFixed().replace('.', ',');
+        warnings.push(
+          `Kapacita práce nestačí: potřeba ${h(hours)} h měsíčně, dostupné celkem ${exactly(available)} h, chybí ${h(hours.minus(available))} h.`,
+        );
+      }
+    }
     if (g.rateSumTooHigh)
       warnings.push(
         'Součet cílové marže, provize a rezervy je 100 % nebo víc: doporučenou cenu nelze spočítat.',
@@ -386,7 +599,7 @@ export class OfferQuoteService {
     });
     if (!incomplete && g.payback)
       warnings.push(
-        'Návratnost je orientační: investice obsahuje vybavení a první náplně, ale ne první expedici ani pracovní kapitál (splatnosti, zásoby) – cash flow je zatím jen částečný.',
+        'Návratnost je orientační: investice (vybavení a první náplně) ÷ provozní peněžní tok měsíčně (výsledek + rozpočítání vybavení + neplacená práce majitele, po obchodní rezervě); bez první expedice a pracovního kapitálu.',
       );
     if (req.hotels.some((h) => h.historicalUnitsPerYear !== null))
       warnings.push(
@@ -403,7 +616,63 @@ export class OfferQuoteService {
     const vol = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(3).toFixed() : null);
     const costsExcl = g.direct && g.centralAmount ? g.direct.plus(g.centralAmount) : null;
     const money = (d: Prisma.Decimal | null) => (d ? d.toDecimalPlaces(2).toFixed(2) : null);
+    // Partial working capital (balances by payment terms, the cosmetics stock, the reserve) and
+    // the cash before the customer's first payment — a partial estimate with named assumptions.
+    const W = req.workingCapital;
+    // Cosmetics per month; null without a programme or with an unknown line (never an empty-sum 0).
+    const cosmetics = byCount((h) => {
+      const c = h.lines.filter((l) => l.key.startsWith('COSMETICS:'));
+      return c.length && c.every((l) => l.amount)
+        ? c.reduce((t, l) => t.plus(l.amount!), D(0))
+        : null;
+    });
+    const dec = (v: OfferEstimate | null) => (v ? D(v.value) : null);
+    const daysOf = (v: OfferEstimate | null) => (v ? D(v.value).div(30) : null);
+    const revenueCzk = g.economics && !incomplete ? D(g.economics.revenueMonthCzk) : null;
+    const receivables =
+      revenueCzk && W.customerPaymentDays ? revenueCzk.times(daysOf(W.customerPaymentDays)!) : null;
+    const payables =
+      cosmetics && W.supplierPaymentDays ? cosmetics.times(daysOf(W.supplierPaymentDays)!) : null;
+    const stock = cosmetics && W.stockDays ? cosmetics.times(daysOf(W.stockDays)!) : null;
+    const reserveCash = dec(W.operatingReserveCzk);
+    const cash = cashBeforeFirstPayment({
+      investment: incomplete ? null : g.investment,
+      paidCostsMonth: incomplete ? null : g.paidCostsMonth,
+      cosmeticsMonth: cosmetics,
+      customerDays: dec(W.customerPaymentDays),
+      supplierDays: dec(W.supplierPaymentDays),
+      stockDays: dec(W.stockDays),
+      reserve: reserveCash,
+    });
+    const simulation = simulateGroup(
+      g.hotels.map((h, i) => ({
+        count: req.hotels[i]!.count,
+        perProduct: h.perProduct,
+        known: h.exchanges !== null,
+      })),
+      params.crateCapacity.value,
+      req.simulationMonths,
+    );
     return {
+      labour: labourOut,
+      operatingCashMonthCzk:
+        g.operatingCashMonth && !incomplete
+          ? g.operatingCashMonth.toDecimalPlaces(2).toFixed(2)
+          : null,
+      paidCostsMonthCzk: m2(incomplete ? null : g.paidCostsMonth),
+      workingCapital: {
+        receivablesCzk: m2(receivables),
+        payablesCzk: m2(payables),
+        stockCzk: m2(stock),
+        operatingReserveCzk: m2(reserveCash),
+        costsInCustomerTermCzk: m2(cash.costsInTerm),
+        supplierCreditCzk: m2(cash.supplierCredit),
+        stockPaidBeforeFirstPaymentCzk: m2(cash.stockPaid),
+        cashBeforeFirstPaymentCzk: m2(cash.amount),
+        assumptions: cash.assumptions,
+        partial: true as const,
+      },
+      simulation,
       asOf: asOf.toISOString(),
       methodology: `doc 072 v1 · ${
         req.pricing.method === 'ECONOMIC'

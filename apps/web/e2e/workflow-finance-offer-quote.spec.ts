@@ -175,6 +175,78 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await expect(result.getByTestId('offer-trust')).toContainText('Vysoká');
   await expect(result.getByTestId('offer-margin')).not.toContainText('44,21 %');
 
+  // Labour by capacity (method B) and working capital, typed into the advanced fields.
+  await page.getByLabel('Plán', { exact: true }).check();
+  await page.getByLabel('Metoda práce', { exact: true }).selectOption('CAPACITY');
+  const minutes: Record<string, string> = {
+    'Příjem vratek': '0.2',
+    'Třídění a kontrola': '0.2',
+    'Obsluha mytí': '0.3',
+    Plnění: '0.5',
+    Kompletace: '0.3',
+    Etiketování: '0.1',
+    Balení: '0.2',
+    Expedice: '0.2',
+  };
+  for (const [name, v] of Object.entries(minutes))
+    await page.getByLabel(`${name} (min/výměna)`, { exact: true }).fill(v);
+  const labour: Record<string, string> = {
+    'Podíl majitele (%)': '100',
+    'Podíl zaměstnanců (%)': '0',
+    'Podíl externistů (%)': '0',
+    'Hodina majitele – náhrada zaměstnancem (Kč/h)': '300',
+    'Hodin na úvazek měsíčně': '160',
+    'Dostupná kapacita (FTE)': '2',
+  };
+  for (const [name, v] of Object.entries(labour))
+    await page.getByLabel(name, { exact: true }).fill(v);
+  await page.getByLabel('Splatnost dodavatelů (dny)', { exact: true }).fill('30');
+  await page.getByLabel('Splatnost odběratele (dny)', { exact: true }).fill('30');
+  await page.getByLabel('Zásoba kosmetiky (dny)', { exact: true }).fill('30');
+  await page.getByLabel('Provozní rezerva (Kč)', { exact: true }).fill('100000');
+  // A typo in a share is refused before computing (no exception), then the fix computes; a Czech
+  // decimal comma is accepted and summed exactly.
+  await page.getByLabel('Podíl majitele (%)', { exact: true }).fill('20a');
+  await page.getByLabel('Podíl zaměstnanců (%)', { exact: true }).fill('80');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(page.getByTestId('offer-form').getByRole('alert')).toContainText(
+    'Zkontrolujte vstupy',
+  );
+  await expect(result).toHaveCount(0);
+  await page.getByLabel('Podíl majitele (%)', { exact: true }).fill('100,0');
+  await page.getByLabel('Podíl zaměstnanců (%)', { exact: true }).fill('0');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(page.getByTestId('offer-form').getByRole('alert')).toHaveCount(0);
+  await expect(result.getByTestId('offer-labour')).toContainText('161,7');
+  await expect(result.getByTestId('offer-labour')).toContainText('1,01');
+  await expect(result.getByTestId('offer-labour')).toContainText('50,5 %');
+  await expect(result.getByTestId('offer-operating-cash')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-paid-costs')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-cash-before')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-cash-assumptions')).toContainText('ne maximum');
+  await expect(result.getByTestId('offer-simulation').locator('tbody tr')).toHaveCount(12);
+  await page.screenshot({ path: 'test-results/offer-quote-p1-labour.png', fullPage: true });
+  // Capacity (information only): 2 FTE cover 161,7 h; 1 FTE of 160 h leaves 1,712 h to cover.
+  await expect(result.getByTestId('offer-labour-hint')).toContainText('podle využitých hodin');
+  await expect(result.getByTestId('offer-warnings')).not.toContainText('Kapacita práce nestačí');
+  const before = await result.getByTestId('offer-margin').textContent();
+  await page.getByLabel('Dostupná kapacita (FTE)', { exact: true }).fill('1');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(result.getByTestId('offer-warnings')).toContainText(
+    'Kapacita práce nestačí: potřeba 161,712 h měsíčně, dostupné celkem 160 h, chybí 1,712 h.',
+  );
+  await expect(result.getByTestId('offer-labour')).toContainText('101,1 %');
+  await expect(result.getByTestId('offer-margin')).toHaveText(before!);
+  await page.screenshot({ path: 'test-results/offer-quote-capacity-warning.png', fullPage: true });
+  // The same work by one paid employee instead of the owner (simulation): paid, not owner's.
+  await page.getByLabel('Podíl majitele (%)', { exact: true }).fill('0');
+  await page.getByLabel('Podíl zaměstnanců (%)', { exact: true }).fill('100');
+  await page.getByLabel('Hodinový náklad zaměstnance (Kč/h)', { exact: true }).fill('400');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(result.getByTestId('offer-labour')).toContainText('64 684,64');
+  await expect(result.getByTestId('offer-warnings')).toContainText('chybí 1,712 h.');
+  await page.screenshot({ path: 'test-results/offer-quote-paid-employee.png', fullPage: true });
+
   // A changed input never leaves the previous result on screen as current.
   await page.getByLabel('Pokojů na hotel 1').fill('460');
   await expect(page.getByTestId('offer-result')).toHaveCount(0);
@@ -304,3 +376,148 @@ test('a late answer, quick scenario switches, leaving stress and a bad import ne
   await expect(trust).toContainText('Vysoká');
   await expect(margin).toHaveText(expected.HIGH!);
 });
+
+test('an import replaces labour, working capital and the simulation length; a bad one changes nothing', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const T = (value: string, source: string) => ({ value, source, status: 'ESTIMATED' });
+  const steps = [
+    'RECEIVING',
+    'SORTING',
+    'WASHING',
+    'FILLING',
+    'ASSEMBLY',
+    'LABELLING',
+    'PACKING',
+    'DISPATCH',
+  ];
+  const base = ref as unknown as Record<string, unknown> & { estimates: Record<string, unknown> };
+  const withLabour = {
+    ...base,
+    estimates: { ...base.estimates, crateCapacity: T('24', 'přepravka po 24 (simulace)') },
+    labour: {
+      method: 'CAPACITY',
+      minutesPerExchange: Object.fromEntries(
+        steps.map((a) => [a, T('0.25', 'norma A (simulace)')]),
+      ),
+      ownerSharePercent: T('0', 'simulace'),
+      employeeSharePercent: T('100', 'simulace'),
+      externalSharePercent: T('0', 'simulace'),
+      employeeHourlyCzk: T('400', 'mzda zaměstnance A (simulace)'),
+      adminMonthCzk: T('20000', 'administrativa A (simulace)'),
+    },
+    workingCapital: {
+      supplierPaymentDays: T('60', 'splatnost dodavatele A'),
+      customerPaymentDays: T('30', 'splatnost odběratele A'),
+      stockDays: T('30', 'zásoba A'),
+      operatingReserveCzk: T('50000', 'rezerva A'),
+    },
+    simulationMonths: 6,
+  };
+  const load = async (json: string) => {
+    await page.getByLabel('Import celé kalkulace (JSON)').fill(json);
+    await page.getByRole('button', { name: 'Načíst' }).click();
+  };
+
+  await page.goto('/finance/offer-quote');
+  await page.getByText('Pokročilé: parametry simulace a import').click();
+  await load(JSON.stringify(withLabour));
+  await expect(page.getByLabel('Metoda práce', { exact: true })).toHaveValue('CAPACITY');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('0.25');
+  await expect(page.getByLabel('Zdroj Plnění (min/výměna)')).toHaveValue('norma A (simulace)');
+  await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('20000');
+  await expect(page.getByLabel('Zdroj Splatnost odběratele (dny)')).toHaveValue(
+    'splatnost odběratele A',
+  );
+  await expect(page.getByLabel('Délka simulace (měsíce, 1–36)')).toHaveValue('6');
+  const sent = page.waitForRequest((r) => r.url().includes('/offer-quote/preview'));
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  const body = (await sent).postDataJSON() as {
+    simulationMonths: number;
+    labour: { method: string; employeeHourlyCzk: { source: string } };
+    workingCapital: { customerPaymentDays: { source: string } };
+  };
+  expect(body.simulationMonths).toBe(6);
+  expect(body.labour.method).toBe('CAPACITY');
+  expect(body.labour.employeeHourlyCzk.source).toBe('mzda zaměstnance A (simulace)');
+  expect(body.workingCapital.customerPaymentDays.source).toBe('splatnost odběratele A');
+  await expect(
+    page.getByTestId('offer-result').getByTestId('offer-simulation').locator('tbody tr'),
+  ).toHaveCount(6);
+
+  // Another example without labour, working capital or a length: nothing carried over.
+  await load(JSON.stringify(ref));
+  await expect(page.getByTestId('offer-result')).toHaveCount(0);
+  await expect(page.getByLabel('Metoda práce', { exact: true })).toHaveValue('NORMATIVE');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Splatnost odběratele (dny)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Zdroj Splatnost odběratele (dny)')).toHaveValue('');
+  await expect(page.getByLabel('Provozní rezerva (Kč)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Délka simulace (měsíce, 1–36)')).toHaveValue('12');
+  await page.getByLabel('Metoda práce', { exact: true }).selectOption('CAPACITY');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('');
+
+  // A bad import (simulation length 37) changes nothing.
+  await page.getByLabel('Délka simulace (měsíce, 1–36)').fill('9');
+  await load(JSON.stringify({ ...withLabour, simulationMonths: 37 }));
+  await expect(page.getByTestId('offer-form').getByRole('alert')).toContainText(
+    'JSON nelze načíst.',
+  );
+  await expect(page.getByLabel('Délka simulace (měsíce, 1–36)')).toHaveValue('9');
+  await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('');
+});
+
+for (const width of [1280, 390])
+  test(`hotel rows at ${width} px: the hotel stays named next to every field, also the last`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/finance/offer-quote');
+    for (let i = 0; i < ref.hotels.length; i++) {
+      if (i > 0) await page.getByRole('button', { name: 'Přidat hotel' }).click();
+      await page.getByLabel(`Hotel / skupina ${i + 1}`).fill(ref.hotels[i]!.name);
+      await page.getByLabel(`Město ${i + 1}`).fill('Stockholm');
+    }
+    const table = page.getByTestId('offer-hotels');
+    const last = table.locator('tbody tr').nth(2);
+    const name = page.getByLabel('Hotel / skupina 3');
+    const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+    // The city is not cut: the whole word fits its field.
+    const city = page.getByLabel('Město 3');
+    expect(await city.evaluate((e: HTMLInputElement) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    // The pinned name keeps a readable width at every viewport.
+    expect((await box(name)).width).toBeGreaterThanOrEqual(width < 640 ? 90 : 170);
+    for (const n of [1, 2, 3])
+      await expect(page.getByTestId(`offer-hotel-row-${n}`)).toHaveText(`${n}.`);
+    // The number sits on the line of its name field, never above it.
+    const num = await box(page.getByTestId('offer-hotel-row-3'));
+    const nb = await box(name);
+    expect(Math.abs(num.y + num.height / 2 - (nb.y + nb.height / 2))).toBeLessThan(6);
+    // Keyboard: from the hotel name through every field of the row to the last one. The focused
+    // field is never under the pinned name, and the name stays in view.
+    await name.focus();
+    const fields = last.locator('input, select');
+    const count = await fields.count();
+    for (let k = 1; k < count; k++) {
+      await page.keyboard.press('Tab');
+      const active = fields.nth(k);
+      await expect(active).toBeFocused();
+      await page.keyboard.type('1');
+      const a = await box(active);
+      const n = await box(name);
+      const sticky = await box(last.locator('td').first());
+      expect(a.x, `field ${k} under the pinned name`).toBeGreaterThanOrEqual(
+        sticky.x + sticky.width - 1,
+      );
+      expect(a.x + a.width).toBeLessThanOrEqual(width);
+      expect(n.x).toBeGreaterThanOrEqual(0);
+      await expect(page.getByTestId('offer-hotel-row-3')).toBeInViewport();
+      expect(n.x + n.width).toBeLessThanOrEqual(a.x);
+    }
+    await expect(page.getByLabel('Historicky ks/rok 3')).toBeFocused();
+    await expect(name).toHaveValue(ref.hotels[2]!.name);
+    await page.screenshot({ path: `test-results/offer-quote-hotels-${width}.png` });
+  });

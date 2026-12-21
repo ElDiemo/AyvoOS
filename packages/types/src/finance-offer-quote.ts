@@ -235,6 +235,115 @@ export const offerHotelSchema = z
   );
 export type OfferHotel = z.infer<typeof offerHotelSchema>;
 
+/** Labour activities with a time norm (minutes per bottle exchange), method B. */
+export const OFFER_LABOUR_ACTIVITIES = [
+  'RECEIVING',
+  'SORTING',
+  'WASHING',
+  'FILLING',
+  'ASSEMBLY',
+  'LABELLING',
+  'PACKING',
+  'DISPATCH',
+] as const;
+export type OfferLabourActivity = (typeof OFFER_LABOUR_ACTIVITIES)[number];
+export const OFFER_LABOUR_ACTIVITY_LABELS: Record<OfferLabourActivity, string> = {
+  RECEIVING: 'Příjem vratek',
+  SORTING: 'Třídění a kontrola',
+  WASHING: 'Obsluha mytí',
+  FILLING: 'Plnění',
+  ASSEMBLY: 'Kompletace',
+  LABELLING: 'Etiketování',
+  PACKING: 'Balení',
+  DISPATCH: 'Expedice',
+};
+
+/** The contract's decimal format (the same as `decimal`): checked before any exact arithmetic. */
+const DECIMAL_FORMAT = /^\d{1,13}(\.\d{1,6})?$/;
+export const isOfferDecimal = (v: unknown): v is string =>
+  typeof v === 'string' && DECIMAL_FORMAT.test(v);
+
+/**
+ * Exact sum of non-negative decimal strings (no float), as a scaled integer and its scale; null
+ * when any value is not in the contract's format (never an exception — e.g. '20a' or '20,0').
+ */
+export function exactDecimalSum(
+  values: readonly unknown[],
+): { units: bigint; scale: number } | null {
+  if (!values.every(isOfferDecimal)) return null;
+  const scale = Math.max(0, ...values.map((v) => (v.split('.')[1] ?? '').length));
+  const units = values.reduce((t, v) => {
+    const [i, f = ''] = v.split('.');
+    return t + BigInt(`${i}${f.padEnd(scale, '0')}`);
+  }, 0n);
+  return { units, scale };
+}
+/**
+ * True when the decimal strings add up to exactly `target` (an integer); null when a value is not
+ * a valid decimal (its own format error is reported by the field, not by the sum).
+ */
+export const decimalsSumTo = (values: readonly unknown[], target: number): boolean | null => {
+  const sum = exactDecimalSum(values);
+  return sum ? sum.units === BigInt(target) * 10n ** BigInt(sum.scale) : null;
+};
+
+/**
+ * How labour is costed — one method, never both for the same work: NORMATIVE (a summary rate per
+ * exchange) or CAPACITY (time norms × the hourly cost of who does the work: the owner — cash 0,
+ * economic = the cost of replacing them by an employee —, employees, externals).
+ */
+export const offerLabourSchema = z
+  .strictObject({
+    method: z.enum(['NORMATIVE', 'CAPACITY']).default('NORMATIVE'),
+    minutesPerExchange: z
+      .strictObject(
+        Object.fromEntries(OFFER_LABOUR_ACTIVITIES.map((a) => [a, est])) as Record<
+          OfferLabourActivity,
+          typeof est
+        >,
+      )
+      .prefault({}),
+    employeeHourlyCzk: est,
+    externalHourlyCzk: est,
+    ownerReplacementHourlyCzk: est,
+    ownerSharePercent: est,
+    employeeSharePercent: est,
+    externalSharePercent: est,
+    hoursPerFte: est,
+    availableFte: est,
+    /** Administration and management per month (company-wide, apart from the central overhead). */
+    adminMonthCzk: est,
+    managementMonthCzk: est,
+  })
+  .refine(
+    (l) =>
+      l.method !== 'CAPACITY' ||
+      !l.ownerSharePercent ||
+      !l.employeeSharePercent ||
+      !l.externalSharePercent ||
+      // Zod runs this even after a failed field format: a malformed share is left to its own
+      // format error (null → not judged here), never thrown.
+      decimalsSumTo(
+        [l.ownerSharePercent.value, l.employeeSharePercent.value, l.externalSharePercent.value],
+        100,
+      ) !== false,
+    {
+      message: 'Podíly majitele, zaměstnanců a externistů musí dát dohromady 100 %.',
+      path: ['ownerSharePercent'],
+    },
+  )
+  .prefault({});
+
+/** Working capital inputs (partial cash flow; no payment schedule yet). */
+export const offerWorkingCapitalSchema = z
+  .strictObject({
+    supplierPaymentDays: est,
+    customerPaymentDays: est,
+    stockDays: est,
+    operatingReserveCzk: est,
+  })
+  .prefault({});
+
 export const offerQuoteRequestSchema = z.strictObject({
   currency: z.enum(OFFER_QUOTE_CURRENCIES),
   scenario: z.enum(OFFER_SCENARIOS).default('PLAN'),
@@ -250,6 +359,10 @@ export const offerQuoteRequestSchema = z.strictObject({
   }),
   hotels: z.array(offerHotelSchema).min(1).max(20),
   estimates: offerEstimatesSchema,
+  labour: offerLabourSchema,
+  workingCapital: offerWorkingCapitalSchema,
+  /** Months of the stock simulation (from zero). */
+  simulationMonths: z.int().min(1).max(36).default(12),
 });
 export type OfferQuoteRequest = z.infer<typeof offerQuoteRequestSchema>;
 export type OfferQuoteInput = z.input<typeof offerQuoteRequestSchema>;
@@ -371,6 +484,54 @@ export const offerQuoteSchema = z.object({
       scenario: z.enum(OFFER_SCENARIOS),
       resultMonthCzk: signed.nullable(),
       economicMarginPercent: signed.nullable(),
+    }),
+  ),
+  /** The labour budget and capacity (method A or B, never both). */
+  labour: z.object({
+    method: z.enum(['NORMATIVE', 'CAPACITY']),
+    hoursMonth: decimal.nullable(),
+    fte: decimal.nullable(),
+    utilisationPercent: decimal.nullable(),
+    productionEmployeeCzk: decimal.nullable(),
+    externalCzk: decimal.nullable(),
+    ownerEconomicCzk: decimal.nullable(),
+    ownerCashCzk: decimal.nullable(),
+    adminCzk: decimal.nullable(),
+    managementCzk: decimal.nullable(),
+    totalEconomicCzk: decimal.nullable(),
+    totalCashCzk: decimal.nullable(),
+    costPerBottleCzk: decimal.nullable(),
+  }),
+  /**
+   * Monthly operating cash: the economic result + the equipment allocation + the owner's unpaid
+   * work (after the commercial reserve) — the same basis as the payback (null while incomplete).
+   */
+  operatingCashMonthCzk: signed.nullable(),
+  /** Costs actually paid each month: excl. commission, equipment allocation and owner's work. */
+  paidCostsMonthCzk: decimal.nullable(),
+  /** Partial working capital and the cash before the customer's first payment (partial). */
+  workingCapital: z.object({
+    receivablesCzk: decimal.nullable(),
+    payablesCzk: decimal.nullable(),
+    stockCzk: decimal.nullable(),
+    operatingReserveCzk: decimal.nullable(),
+    costsInCustomerTermCzk: decimal.nullable(),
+    supplierCreditCzk: decimal.nullable(),
+    stockPaidBeforeFirstPaymentCzk: decimal.nullable(),
+    /** A partial estimate under the named assumptions — never the maximum. */
+    cashBeforeFirstPaymentCzk: decimal.nullable(),
+    assumptions: z.array(z.string()),
+    partial: z.literal(true),
+  }),
+  /** Month by month from zero: whole crates delivered, consumption, stock, returns, washed. */
+  simulation: z.array(
+    z.object({
+      month: z.int(),
+      deliveredBottles: z.int(),
+      consumedBottles: decimal,
+      stockEndBottles: decimal,
+      returnedBottles: decimal,
+      washedBottles: decimal,
     }),
   ),
   warnings: z.array(z.string()),
