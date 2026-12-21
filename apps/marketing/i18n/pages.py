@@ -21,6 +21,10 @@ from sections import sections as hotel_sections  # noqa: E402
 from translations import CODES, NAMES, PATHS  # noqa: E402
 
 ORIGIN = "https://ayvo.co"
+import json as _json
+
+VISUALS = {v["id"]: v for v in _json.load(open(os.path.join(os.path.dirname(__file__), "visuals.json"), encoding="utf-8"))["images"]}
+SITE_DIR = os.path.join(os.path.dirname(__file__), "..", "site")
 ORDER = ["en", "cs", "de", "fr", "es", "it", "pl", "nl", "sv", "da", "nb", "pt", "fi"]
 e = lambda s: html.escape(s, quote=False)  # noqa: E731
 a = lambda s: html.escape(s, quote=True)  # noqa: E731
@@ -332,6 +336,19 @@ def img_slot(key: str, ref: str, ratio: str = "wide", slug: str = "") -> str:
             {mark}<figcaption><span class="ayvo-imgslot-ref">{e(T['img_slot'])} · {ref}</span><span>{t(key)}</span></figcaption>
           </figure>"""
 
+def visual(vid: str, fallback: str = "", cls: str = "") -> str:
+    """A delivered visualisation (labelled), else the fallback (a real photo or the reserved area)."""
+    v = VISUALS[vid]
+    if not os.path.exists(os.path.join(SITE_DIR, v["file"])):
+        return fallback
+    mobile = os.path.exists(os.path.join(SITE_DIR, v["mobile"]))
+    srcset = f' srcset="/{v["mobile"]} {v["width"] // 2}w, /{v["file"]} {v["width"]}w" sizes="(max-width: 860px) 100vw, 50vw"' if mobile else ""
+    return f"""<figure class="ayvo-visual {cls}">
+            <img src="/{v['file']}"{srcset} width="{v['width']}" height="{v['height']}" loading="lazy" decoding="async" alt="{a(v['alt'])}" />
+            <figcaption class="ayvo-visual-label">{e(v['label'])}</figcaption>
+          </figure>"""
+
+
 # ------------------------------------------------------------------ pages
 def home() -> str:
     hero = f"""      <section id="top" class="ayvo-section ayvo-hero ayvo-hero-dark">
@@ -374,9 +391,9 @@ def home() -> str:
     )
     hosp = f"""      <section id="hospitality" class="ayvo-section ayvo-feature">
         <div class="ayvo-wrap ayvo-feature-in">
-          <figure class="ayvo-feature-photo">
+          {visual('hospitality-home', f"""<figure class="ayvo-feature-photo">
             <img src="/assets/img/ayvo-hotel-detail.webp" width="900" height="948" loading="lazy" decoding="async" alt="{a(T['hosp_photo_alt'])}" />
-          </figure>
+          </figure>""", 'ayvo-feature-photo')}
           <div class="ayvo-feature-text">
             <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_k')}</p>
             <h2 class="ayvo-display ayvo-wordwrap">{t('hosp_h')}</h2>
@@ -402,8 +419,8 @@ def home() -> str:
     product = section(
         "product",
         f"""<div class="ayvo-split">
-            <div>{head2(t('prod_k'), t('prod_h'))}<p class="ayvo-note ayvo-muted">{t('prod_note')}</p></div>
-            <div>{img_slot('img_exchange', 'V5', 'wide')}</div>
+            <div>{head2(t('prod_k'), t('prod_h'))}<p class="ayvo-note ayvo-muted">{t('prod_note')}</p>{visual('translucent', '', 'ayvo-visual-small')}</div>
+            <div>{visual('exchange', img_slot('img_exchange', 'V5', 'wide'))}</div>
           </div>
           {cards([(t('prod_1k'), t('prod_1p')), (t('prod_2k'), t('prod_2p')), (t('prod_3k'), t('prod_3p')), (t('prod_4k'), t('prod_4p')), (t('prod_5k'), t('prod_5p'))], cols=5)}""",
         "ayvo-editorial",
@@ -472,7 +489,7 @@ def seg_hero(slug: str, k: str, p: str, cta: str, tag: str) -> str:
             <p class="ayvo-subhero-lead">{t(p + '_hero_lead')}</p>
             {cta}
           </div>
-          {img_slot('img_' + slug, ref, 'tall', slug)}
+          {visual(slug + '-hero', img_slot('img_' + slug, ref, 'tall', slug), 'ayvo-visual-hero')}
         </div>
       </section>"""
 
@@ -504,6 +521,7 @@ def sector_page(slug: str) -> str:
           {icon(slug, 'ayvo-icon ayvo-icon-lg')}
           <div><p class="ayvo-eyebrow">{t(k + '_scn_h')}</p><p class="ayvo-scenario-p">{t(k + '_scn')}</p></div>
         </div>
+        {f'<div class="ayvo-wrap ayvo-scenario-img">{visual(slug + "-scene")}</div>' if visual(slug + "-scene") else ''}
       </section>"""
     benefits = section(
         "benefits",
@@ -598,7 +616,7 @@ def how_page() -> str:
     )
     visuals = section(
         "visuals",
-        f"""<div class="ayvo-xgrid ayvo-xgrid-2">{img_slot('img_exchange', 'V5', 'wide')}{img_slot('img_processing', 'V9', 'wide')}</div>""",
+        f"""<div class="ayvo-xgrid ayvo-xgrid-2">{visual('exchange', img_slot('img_exchange', 'V5', 'wide'))}{visual('processing', img_slot('img_processing', 'V9', 'wide'))}</div>""",
         "ayvo-editorial",
     )
     cta = pilot_block(t("contact_h"), t("contact_lead"), "")
@@ -633,7 +651,7 @@ def tech_page() -> str:
     planned = cards([(t(f"tech_p{i}h"), t(f"tech_p{i}p")) for i in range(1, 4)], cols=3)
     body = "\n".join([
         hero,
-        section("available", f"""<div class="ayvo-split"><div>{head2(t('tech_avail'), t('tech_h'))}<span class="ayvo-tag ayvo-tag-ok">{t('tech_avail')}</span></div><div>{qr_visual()}</div></div>
+        section("available", f"""<div class="ayvo-split"><div>{head2(t('tech_avail'), t('tech_h'))}<span class="ayvo-tag ayvo-tag-ok">{t('tech_avail')}</span></div><div>{visual('qr-macro', qr_visual())}</div></div>
           {avail}"""),
         section("planned", f"""{head2(t('tech_planned'), t('groups'))}<span class="ayvo-tag">{t('tech_planned')}</span>
           {planned}
@@ -647,8 +665,10 @@ def groups_page() -> str:
     hero = subhero(t("groups"), t("groups_h1a"), t("groups_h1b"), t("groups_lead"),
                    cta_btns((t("cta_groups"), "/contact/?area=groups"), (t("hero_cta1"), "/hospitality/"), dark=True))
     items = cards([(t(f"groups_{i}h"), t(f"groups_{i}p")) for i in range(1, 9)], cols=4, numbered=True)
+    band = visual("groups")
     body = "\n".join([
         hero,
+        *([section("visual", band, "ayvo-tight")] if band else []),
         section("capabilities", f"""{head2(t('groups'), t('groups_h1b'))}
           {items}
           <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('groups_note')}</p></div>"""),
@@ -661,8 +681,10 @@ def innovation_page() -> str:
     hero = subhero(t("innovation"), t("innov_h1a"), t("innov_h1b"), t("innov_page_lead"),
                    cta_btns((t("cta_innov"), "/contact/?area=other"), None, dark=True))
     items = cards([(t(f"innov_{i}h"), t(f"innov_{i}p")) for i in range(1, 9)], cols=4, numbered=True)
+    band = visual("innovation")
     body = "\n".join([
         hero,
+        *([section("visual", band, "ayvo-tight")] if band else []),
         section("areas", f"""{head2(t('innovation'), t('innov_h'))}
           {items}
           <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('innov_note')}</p></div>"""),

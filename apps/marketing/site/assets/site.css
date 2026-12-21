@@ -2406,3 +2406,48 @@ html.ayvo-consent-shown body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* Delivered visualisations: labelled, same radius and depth as the photo areas. */
+.ayvo-visual {
+  position: relative;
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #211a14;
+}
+.ayvo-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ayvo-visual-label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 17, 13, 0.72);
+  color: #f6f2ec;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ayvo-visual-hero {
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+}
+.ayvo-visual-small {
+  max-width: 260px;
+  margin-top: 24px;
+}
+.ayvo-scenario-img {
+  margin-top: 40px;
+}
+.ayvo-scenario-img .ayvo-visual {
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 960px) {
+  .ayvo-visual-hero {
+    aspect-ratio: 16 / 10;
+  }
+}

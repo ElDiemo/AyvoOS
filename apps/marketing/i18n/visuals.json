@@ -1,0 +1,206 @@
+{
+  "note": "Temporary photorealistic visualisations (owner 2026-12-21); every image is labelled 'Visualisation' on the site.",
+  "style": "Photorealistic architectural interior photograph, premium European design, natural daylight with soft warm accents, neutral palette (warm white, stone grey, oak, linen), honed natural stone and light oak, calm and uncluttered, shot on a full-frame camera, 35 mm lens, f/4, eye-level, subtle warm colour grading matching a black-and-gold brand, high dynamic range, no people's faces",
+  "product": "Where bottles appear they are the AYVO bottle: a matte white cylindrical bottle of about 330 ml with a black pump, a black wrap-around label framed by thin gold lines, a small gold QR code; keep the label free of readable text (the wordmark is composited later); use the reference image ayvo-hero-products.webp for shape and proportions",
+  "negative": "no logos, no brand names, no readable text, no hotel names, no signage, no people's faces, no children, no patients, no medical equipment, no glass-only packaging, no cartoon, no illustration, no CGI look, no fisheye, no oversaturation, no clutter, no watermarks",
+  "images": [
+    {
+      "id": "hospitality-hero",
+      "placement": "Hospitality page hero (right)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-hospitality-hero.webp",
+      "mobile": "assets/img/v/ayvo-hospitality-hero-m.webp",
+      "scene": "Premium hotel bathroom vanity in honed travertine with a light-oak frame, soft morning daylight from the left, a slim matte-black wall holder with two AYVO bottles beside the basin, folded white towel, small plant; elegant, quiet, five-star European feel.",
+      "alt": "Visualisation: a premium hotel bathroom with AYVO bottles in a wall holder",
+      "label": "Visualisation"
+    },
+    {
+      "id": "hospitality-home",
+      "placement": "Homepage – Hospitality section (left)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-hospitality-home.webp",
+      "mobile": "assets/img/v/ayvo-hospitality-home-m.webp",
+      "scene": "Close view of a luxury hotel shower niche in warm grey stone with a recessed shelf; a matte-black holder carries three AYVO bottles; rain shower out of focus; warm light, water droplets on stone.",
+      "alt": "Visualisation: AYVO bottles in a hotel shower niche",
+      "label": "Visualisation"
+    },
+    {
+      "id": "care-hero",
+      "placement": "Care page hero (right)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-care-hero.webp",
+      "mobile": "assets/img/v/ayvo-care-hero-m.webp",
+      "scene": "Calm bathroom of a contemporary senior-living residence: light oak, warm white walls, a sturdy grab rail, an accessible basin with a wall holder and two AYVO bottles, soft daylight, homely and dignified, no persons.",
+      "alt": "Visualisation: an accessible senior-living bathroom with AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "care-scene",
+      "placement": "Care page – scenario band",
+      "width": 2400,
+      "height": 1350,
+      "file": "assets/img/v/ayvo-care-scene.webp",
+      "mobile": "assets/img/v/ayvo-care-scene-m.webp",
+      "scene": "Bright corridor of a modern care residence in the morning; a care trolley with a reusable crate of full AYVO bottles parked beside a door; wooden handrail, linen-coloured walls; only a care assistant's hands and sleeve visible.",
+      "alt": "Visualisation: a morning round in a care residence with a crate of AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "workplace-hero",
+      "placement": "Workplace page hero (right)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-workplace-hero.webp",
+      "mobile": "assets/img/v/ayvo-workplace-hero-m.webp",
+      "scene": "High-end office or airport washroom: a long honed-stone counter with several basins, integrated matte-black holders with AYVO bottles, architectural lighting lines, oak slats, mirrors with soft reflections, no people.",
+      "alt": "Visualisation: a premium high-traffic washroom with AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "workplace-scene",
+      "placement": "Workplace page – scenario band",
+      "width": 2400,
+      "height": 1350,
+      "file": "assets/img/v/ayvo-workplace-scene.webp",
+      "mobile": "assets/img/v/ayvo-workplace-scene-m.webp",
+      "scene": "Wide view of a contemporary terminal or shopping-centre washroom entrance corridor, stone and oak, calm architectural symmetry; a cleaning trolley with a reusable crate of AYVO bottles at the side; no people's faces, no signage.",
+      "alt": "Visualisation: a busy-site washroom area with a crate of AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "active-hero",
+      "placement": "Active page hero (right)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-active-hero.webp",
+      "mobile": "assets/img/v/ayvo-active-hero-m.webp",
+      "scene": "Premium spa changing area: dark slate and warm oak benches, a walk-in shower with a matte-black holder holding AYVO bottles, steam haze, soft warm light, rolled towels.",
+      "alt": "Visualisation: a premium spa shower with AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "active-scene",
+      "placement": "Active page – scenario band",
+      "width": 2400,
+      "height": 1350,
+      "file": "assets/img/v/ayvo-active-scene.webp",
+      "mobile": "assets/img/v/ayvo-active-scene-m.webp",
+      "scene": "Wide shot of an upscale fitness club changing room in the evening: oak lockers, stone floor, a row of showers each with a holder and AYVO bottles, calm after-peak atmosphere, no people.",
+      "alt": "Visualisation: a fitness changing room with AYVO bottles in the showers",
+      "label": "Visualisation"
+    },
+    {
+      "id": "education-hero",
+      "placement": "Education page hero (right)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-education-hero.webp",
+      "mobile": "assets/img/v/ayvo-education-hero-m.webp",
+      "scene": "Bright modern university washroom: light terrazzo, birch plywood, large window with daylight, a row of basins with wall holders and AYVO bottles, clean and friendly, no people.",
+      "alt": "Visualisation: a bright university washroom with AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "education-scene",
+      "placement": "Education page – scenario band",
+      "width": 2400,
+      "height": 1350,
+      "file": "assets/img/v/ayvo-education-scene.webp",
+      "mobile": "assets/img/v/ayvo-education-scene-m.webp",
+      "scene": "Wide view of a contemporary school corridor near the washrooms in the early morning, daylight, wooden benches, a caretaker's trolley with a reusable crate of AYVO bottles; no children, no faces, no signage.",
+      "alt": "Visualisation: early morning at a school with a crate of AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "health-hero",
+      "placement": "Health page hero (right)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-health-hero.webp",
+      "mobile": "assets/img/v/ayvo-health-hero-m.webp",
+      "scene": "Clearly non-clinical visitor washroom of a modern clinic: warm white walls, light oak, a calm stone basin with a wall holder and two AYVO bottles; no medical equipment, no clinical room, no patients.",
+      "alt": "Visualisation: a non-clinical visitor washroom in a clinic with AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "health-scene",
+      "placement": "Health page – scenario band",
+      "width": 2400,
+      "height": 1350,
+      "file": "assets/img/v/ayvo-health-scene.webp",
+      "mobile": "assets/img/v/ayvo-health-scene-m.webp",
+      "scene": "Wide shot of a calm clinic waiting area and corridor leading to visitor washrooms, warm natural materials, plants, daylight; clearly non-clinical, no medical equipment, no people's faces.",
+      "alt": "Visualisation: a non-clinical clinic waiting area",
+      "label": "Visualisation"
+    },
+    {
+      "id": "exchange",
+      "placement": "Homepage – Product & design; How it works",
+      "width": 2400,
+      "height": 1600,
+      "file": "assets/img/v/ayvo-exchange.webp",
+      "mobile": "assets/img/v/ayvo-exchange-m.webp",
+      "scene": "Close-up of two hands exchanging bottles in a hotel bathroom: one hand places a full AYVO bottle into a matte-black wall holder, the other holds a used AYVO bottle; the pump stays on the bottle; a reusable crate softly out of focus; natural light.",
+      "alt": "Visualisation: exchanging a used AYVO bottle for a full one",
+      "label": "Visualisation"
+    },
+    {
+      "id": "processing",
+      "placement": "How it works – central processing",
+      "width": 2400,
+      "height": 1600,
+      "file": "assets/img/v/ayvo-processing.webp",
+      "mobile": "assets/img/v/ayvo-processing-m.webp",
+      "scene": "Clean, modern central processing room: stainless-steel washing and filling equipment, reusable crates of white AYVO bottles on racks, soft industrial daylight, orderly and hygienic, no visible faces, no brand logos.",
+      "alt": "Visualisation: concept of central washing and refilling of AYVO bottles",
+      "label": "Visualisation"
+    },
+    {
+      "id": "qr-macro",
+      "placement": "Technology page",
+      "width": 1600,
+      "height": 1600,
+      "file": "assets/img/v/ayvo-qr-macro.webp",
+      "mobile": "assets/img/v/ayvo-qr-macro-m.webp",
+      "scene": "Macro photograph of the gold QR code on the black label of an AYVO bottle, shallow depth of field, warm side light, matte texture; the QR pattern must be abstract and not scannable.",
+      "alt": "Visualisation: QR identity on an AYVO bottle label",
+      "label": "Visualisation"
+    },
+    {
+      "id": "groups",
+      "placement": "For Groups page – image band",
+      "width": 2400,
+      "height": 1350,
+      "file": "assets/img/v/ayvo-groups.webp",
+      "mobile": "assets/img/v/ayvo-groups-m.webp",
+      "scene": "Elegant corridor of a premium hotel with a row of identical guest-room doors in oak and stone, warm evening light, sense of scale and consistency across properties; no signage, no numbers, no logos, no people.",
+      "alt": "Visualisation: one standard across many properties",
+      "label": "Visualisation"
+    },
+    {
+      "id": "innovation",
+      "placement": "Innovation & Partnerships page – image band",
+      "width": 2400,
+      "height": 1350,
+      "file": "assets/img/v/ayvo-innovation.webp",
+      "mobile": "assets/img/v/ayvo-innovation-m.webp",
+      "scene": "Design studio table in warm daylight: material samples (frosted translucent plastic, recycled stone, oak), a translucent bottle prototype showing its fill level, sketches without readable text; calm, research-oriented, premium.",
+      "alt": "Visualisation: packaging and material development (concept)",
+      "label": "Visualisation"
+    },
+    {
+      "id": "translucent",
+      "placement": "Homepage – Product & design (future packaging)",
+      "width": 1600,
+      "height": 2000,
+      "file": "assets/img/v/ayvo-translucent.webp",
+      "mobile": "assets/img/v/ayvo-translucent-m.webp",
+      "scene": "Studio still life on honed stone: a translucent frosted bottle with a visible amber fill level and a black pump next to the current white AYVO bottle, warm side light, dark warm background.",
+      "alt": "Visualisation of planned translucent packaging – not an available product",
+      "label": "Visualisation"
+    }
+  ]
+}
