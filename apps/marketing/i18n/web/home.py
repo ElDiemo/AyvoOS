@@ -3,6 +3,7 @@
 from .context import *  # noqa: F401,F403 (shared helpers of the templates)
 from .chrome import *  # noqa: F401,F403 (shared helpers of the templates)
 from .blocks import *  # noqa: F401,F403 (shared helpers of the templates)
+from .standard import standard_section
 
 
 # ------------------------------------------------------------------ pages
@@ -32,7 +33,7 @@ def home() -> str:
             <div>{head2(t('sys_k'), t('sys_h'))}</div>
             <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('sys_lead')}</p><p class="ayvo-model">{t('sys_model')}</p></div>
           </div>
-          {cards([(t('sys_1k'), t('sys_1p')), (t('sys_2k'), t('sys_2p')), (t('sys_3k'), t('sys_3p'))], cols=3, numbered=True)}
+          {trio([(t('sys_1k'), t('sys_1p')), (t('sys_2k'), t('sys_2p')), (t('sys_3k'), t('sys_3p'))])}
           <p class="ayvo-eyebrow ayvo-mt48">{t('loop_k')}</p>
           {unified_loop()}""",
     )
@@ -57,6 +58,7 @@ def home() -> str:
             <h2 class="ayvo-display ayvo-wordwrap">{t('hosp_h')}</h2>
             <p class="ayvo-p">{t('hosp_lead')}</p>
             {checklist([t('hosp_b2'), t('hosp_b3'), t('hosp_b4')])}
+            <div class="ayvo-fee"><p class="ayvo-fee-h">{t('hosp_fee_h')}</p><p class="ayvo-fee-p">{t('hosp_fee_p')}</p></div>
             <p class="ayvo-eyebrow ayvo-eyebrow-light ayvo-mt24">{t('hosp_coll_k')}</p>
             <ul class="ayvo-colls">{coll}</ul>
             {cta_btns((t('hero_cta1'), '/hospitality/'), (t('cta_hosp'), '/contact/?area=hospitality'), dark=True)}
@@ -68,34 +70,44 @@ def home() -> str:
         "solutions",
         f"""<div class="ayvo-split">
             <div>{head2(t('sol_k'), t('sol_h'))}</div>
-            <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('sol_lead')}</p><span class="ayvo-tag">{t('pilot_badge')}</span></div>
+            <div><p class="ayvo-lead ayvo-p ayvo-muted">{t('sol_lead')}</p></div>
           </div>
-          {sector_cards()}""",
+          {segment_list()}""",
         "ayvo-bg-soft",
     )
-    # 5. Product & design (an image area instead of repeating the hero bottles)
+    # 5. Product & design: one large picture, the product's qualities as a list, the next packaging apart
+    feats = "".join(
+        f'<li><h3>{t(h)}</h3><p>{t(p)}</p></li>'
+        for h, p in [("prod_1k", "prod_1p"), ("prod_3k", "prod_3p"), ("prod_4k", "prod_4p"),
+                     ("sys_3k", "sys_3p"), ("proc_2h", "how_s2p"), ("proc_4h", "proc_4p")]
+    )
+    nxt = visual("translucent", "", "ayvo-visual-small")
     product = section(
         "product",
-        f"""<div class="ayvo-split">
-            <div>{head2(t('prod_k'), t('prod_h'))}<p class="ayvo-note ayvo-muted">{t('prod_note')}</p>{visual('translucent', '', 'ayvo-visual-small')}</div>
-            <div>{visual('exchange')}</div>
+        f"""<div class="ayvo-prod">
+            <div class="ayvo-prod-media">{visual('exchange')}</div>
+            <div class="ayvo-prod-text">
+              {head2(t('prod_k'), t('prod_h'))}
+              <ul class="ayvo-feats">{feats}</ul>
+              <a class="ayvo-textlink ayvo-textlink-dark" href="/hospitality/#collections">{t('hosp_coll_k')}: Essential · Premium · Signature{arrow()}</a>
+            </div>
           </div>
-          {cards([(t('prod_1k'), t('prod_1p')), (t('prod_2k'), t('prod_2p')), (t('prod_3k'), t('prod_3p')), (t('prod_4k'), t('prod_4p')), (t('prod_5k'), t('prod_5p'))], cols=5)}""",
+          <div class="ayvo-next">{nxt}<div><p class="ayvo-eyebrow">{t('prod_next_k')}</p><p class="ayvo-next-p">{t('prod_next_p')}</p><p class="ayvo-note ayvo-muted">{t('prod_note')}</p></div></div>""",
         "ayvo-editorial",
     )
     # 6. Technology & impact
-    ti = f"""      <section id="technology" class="ayvo-section ayvo-techband">
+    ti = f"""      <section id="technology" class="ayvo-section ayvo-techlight">
         <div class="ayvo-wrap">
           <div class="ayvo-split">
             <div>
-              <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('ti_k')}</p>
+              <p class="ayvo-eyebrow">{t('ti_k')}</p>
               <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('ti_h')}</h2>
-              <p class="ayvo-p">{t('ti_lead')}</p>
-              {cta_btns((t('tech_cta'), '/technology/'), None, dark=True)}
+              <p class="ayvo-p ayvo-muted">{t('ti_lead')}</p>
+              {cta_btns((t('tech_cta'), '/technology/'), None)}
             </div>
             {qr_visual()}
           </div>
-          <div class="ayvo-xgrid ayvo-xgrid-3 ayvo-ondark">{''.join(f'<div class="ayvo-xcard"><h3 class="ayvo-xcard-h">{t(k)}</h3><p class="ayvo-p">{t(v)}</p></div>' for k, v in [('ti_1k', 'ti_1p'), ('ti_2k', 'ti_2p'), ('ti_3k', 'ti_3p')])}</div>
+          {trio([(t(k), t(v)) for k, v in [('ti_1k', 'ti_1p'), ('ti_2k', 'ti_2p'), ('ti_3k', 'ti_3p')]])}
         </div>
       </section>"""
     # 7. European operations, with For Groups and Innovation & Partnerships
@@ -111,14 +123,14 @@ def home() -> str:
     europe = europe.rstrip()
     assert europe.endswith("</section>")
     europe = europe[: -len("</section>")] + f'<div class="ayvo-wrap">{links}</div>\n      </section>'
-    # 8. Contact
-    contact = f"""      <section id="contact" class="ayvo-section ayvo-closing">
+    # 8. Contact: the closing chord of the original homepage, light
+    contact = f"""      <section id="contact" class="ayvo-section ayvo-closing-light">
         <div class="ayvo-wrap ayvo-center ayvo-max760">
-          <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('contact_k')}</p>
+          <p class="ayvo-closing-slogan">{t('slogan')}</p>
           <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('contact_h')}</h2>
-          <p class="ayvo-p">{t('contact_lead')}</p>
-          {cta_btns((t('cta_hosp'), '/contact/?area=hospitality'), (t('cta_segment'), '/contact/'), dark=True)}
+          <p class="ayvo-p ayvo-muted">{t('contact_lead')}</p>
+          {cta_btns((t('cta_hosp'), '/contact/?area=hospitality'), (t('cta_segment'), '/contact/'))}
         </div>
       </section>"""
-    body = "\n".join([hero, system, hosp, solutions, product, ti, europe, contact])
+    body = "\n".join([hero, system, hosp, solutions, product, ti, standard_section(), europe, contact])
     return page("home", T["home_title"], T["home_desc"], body, preload_hero=True)

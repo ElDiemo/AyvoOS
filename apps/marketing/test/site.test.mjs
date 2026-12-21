@@ -139,7 +139,19 @@ describe('pages', () => {
           );
       // No CO2 figures, savings percentages or regulatory compliance promises on the site.
       const text = html.replace(/\shref="[^"]*"/g, '');
-      assert.doesNotMatch(text, /CO2|CO₂|\d+\s?%|regulat|regulac|Regulier/i);
+      assert.doesNotMatch(text, /CO2|CO₂|\d+\s?%/i);
+      // The European framework is named only as a pillar of The AYVO Standard (owner 2026-12-21),
+      // never as a compliance promise elsewhere; no certification name unless verified.
+      const outside = text.replace(/<section id="standard"[\s\S]*?<\/section>/, '');
+      assert.doesNotMatch(outside, /regulat|regulac|Regulier/i);
+      const certs = JSON.parse(
+        readFileSync(join(root, 'i18n', 'certifications.json'), 'utf8'),
+      ).certifications;
+      for (const c of certs.filter((x) => x.status !== 'verified'))
+        assert.ok(
+          !html.includes(c.name) && !/Nordic Swan|Ecolabel|ISO 22716|ISO 9001|ISO 14001/.test(html),
+          c.id,
+        );
       assert.doesNotMatch(html, /portal\.ayvo\.co/);
     });
   }
@@ -212,7 +224,17 @@ describe('pages', () => {
     }
     assert.deepEqual(
       [...read('index.html').matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]),
-      ['top', 'system', 'hospitality', 'solutions', 'product', 'technology', 'europe', 'contact'],
+      [
+        'top',
+        'system',
+        'hospitality',
+        'solutions',
+        'product',
+        'technology',
+        'standard',
+        'europe',
+        'contact',
+      ],
       'the 8 home blocks (owner 2026-12-21)',
     );
   });

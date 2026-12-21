@@ -97,7 +97,7 @@ def sector_page(slug: str) -> str:
     others = section(
         "more",
         f"""<p class="ayvo-eyebrow">{t('other_solutions')}</p>
-          {sector_cards(exclude=slug)}""",
+          {segment_list(exclude=slug)}""",
         "ayvo-bg-soft",
     )
     blocks = [hero, intro, scenario, benefits, ops, config, techb, pilot, others] if not is_h else [hero, intro, ops, config, benefits, techb, pilot, others]

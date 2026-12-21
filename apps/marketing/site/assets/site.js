@@ -163,3 +163,26 @@
     }
   });
 })();
+
+// Quiet motion (owner 2026-12-21): section content rises once when it comes into view. Nothing is
+// hidden without this script, with reduced motion, or for content already in view.
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const blocks = Array.from(document.querySelectorAll('main .ayvo-section:not(#top) > .ayvo-wrap'));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
+  );
+  for (const b of blocks) {
+    if (b.getBoundingClientRect().top < window.innerHeight) continue;
+    b.classList.add('ayvo-reveal');
+    io.observe(b);
+  }
+})();

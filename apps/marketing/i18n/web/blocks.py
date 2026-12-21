@@ -55,23 +55,6 @@ def cta_btns(primary: tuple[str, str], secondary: tuple[str, str] | None = None,
     return f'<div class="ayvo-cta"><a class="{cls}" href="{primary[1]}">{primary[0]}{arrow()}</a>{sec}</div>'
 
 
-def sector_cards(exclude: str = "") -> str:
-    out = []
-    n = 0
-    for s in SECTORS[1:]:
-        k = SECTOR_KEY[s]
-        if s == exclude:
-            continue
-        n += 1
-        out.append(
-            f'<a class="ayvo-sector" href="{url(s)}"><span class="ayvo-sector-k">{t("s_" + k + "_sub")}</span>'
-            f'<h3 class="ayvo-sector-h">{t("s_" + k)}</h3><p class="ayvo-sector-p">{t("c_" + k)}</p>'
-            f'<span class="ayvo-sector-go">{t("explore")}{arrow()}</span></a>'
-        )
-    four = " ayvo-sectors-4" if len(out) == 4 else ""
-    return f'<div class="ayvo-sectors{four}">{"".join(out)}</div>'
-
-
 def section(id_: str, inner: str, cls: str = "") -> str:
     return f"""      <section id="{id_}" class="ayvo-section {cls}">
         <div class="ayvo-wrap">
@@ -207,3 +190,20 @@ def seg_hero(slug: str, k: str, p: str, cta: str, tag: str) -> str:
           {visual(slug + '-hero', '', 'ayvo-visual-hero')}
         </div>
       </section>"""
+
+
+def trio(items: list[tuple[str, str]]) -> str:
+    """Three statements side by side, divided by hairlines (no boxes)."""
+    lis = "".join(f'<li><h3 class="ayvo-trio-h">{h}</h3><p class="ayvo-trio-p">{p}</p></li>' for h, p in items)
+    return f'<ul class="ayvo-trio">{lis}</ul>'
+
+
+def segment_list(exclude: str = "hospitality") -> str:
+    """The other segments as one typographic list: the same infrastructure in other environments."""
+    rows = "".join(
+        f'<li><a class="ayvo-seg" href="{url(s)}">{icon(s, "ayvo-seg-icon")}<strong class="ayvo-seg-name">{t("s_" + s)}</strong>'
+        f'<span class="ayvo-seg-sub">{t("s_" + s + "_sub")}</span><span class="ayvo-seg-p">{t("hosp_hero_lead" if s == "hospitality" else "c_" + s)}</span>'
+        f'<span class="ayvo-arrow" aria-hidden="true">→</span></a></li>'
+        for s in SECTORS if s != exclude
+    )
+    return f'<ul class="ayvo-seglist">{rows}</ul><p class="ayvo-note ayvo-muted">{t("pilot_badge")}</p>'
