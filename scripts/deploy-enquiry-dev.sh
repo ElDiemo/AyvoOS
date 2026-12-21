@@ -96,8 +96,9 @@ verify() {
   [[ $code == 400 ]] || die "an incomplete POST /enquiry must be refused with 400 (got $code)"
   code="$(curl -sS "${via[@]}" -o /dev/null -w '%{http_code}' -X POST "$base/enquiry/token")"
   [[ $code == 405 ]] || die "POST /enquiry/token must be refused (got $code)"
-  code="$(curl -sS "${via[@]}" -o /dev/null -w '%{http_code}' "$base/healthz")"
-  [[ $code == 404 ]] || die "/healthz must not be reachable through the edge (got $code)"
+  # /healthz on the edge is the static site's own; the intake's state (its queue) never shows there.
+  body="$(curl -sS "${via[@]}" "$base/healthz")"
+  [[ $body != *pending* ]] || die "the enquiry intake's /healthz must not be reachable through the edge"
   ok "$base/enquiry answers through the edge (token, refusals; health internal only)"
 }
 
