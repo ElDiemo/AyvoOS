@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { offerQuoteSchema, type OfferQuote, type OfferQuoteInput } from '@ayvo/types';
+import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { pragueDay } from '../src/finance/cost-rates.service.js';
 import { createFinanceTestApp, type FinanceTestApp } from './support/finance-app.js';
@@ -7,33 +9,68 @@ import { prepareInvitedUser, sessionCookie } from './support/sign-in.js';
 import { hasDatabase } from './support/test-app.js';
 
 /**
- * Finance → Kalkulace nabídky (owner 2026-12-19): a standalone offer calculation — no prospect,
- * hotel, contract or invoice; nothing stored. Synthetic rates and routes on the per-run database,
- * in countries no other test file uses (IS national, LI regional only), a run-unique site.
+ * Finance → Kalkulace nabídky, the economic model (doc 072) through the real API on the per-run
+ * database: the anonymized Stockholm reference (tariff-independent control values), a complete
+ * variant with explicit test estimates, identical hotels with their own logistics, the group
+ * price and its loss warning, route-priced transport and the trust states. Synthetic and
+ * reference values only — nothing written to shared data, no final prices for a customer.
  */
 const P = '/api/admin/finance/offer-quote/preview';
+const reference = JSON.parse(
+  readFileSync(new URL('./fixtures/offer-reference-stockholm.json', import.meta.url), 'utf8'),
+) as OfferQuoteInput;
+const T = (value: string, source: string) => ({ value, source, status: 'ESTIMATED' as const });
+/** Explicit test estimates (labelled), never a real tariff or price. */
+const complete = (o: Partial<OfferQuoteInput> = {}): OfferQuoteInput => ({
+  ...reference,
+  hotels: reference.hotels.map((h) => ({
+    ...h,
+    transportOutboundEstimate: T('5000', 'syntetický odhad expedice pro test, ne tarif'),
+    transportReturnEstimate: T('3000', 'syntetický odhad svozu pro test, ne tarif'),
+  })),
+  estimates: {
+    ...reference.estimates,
+    crateCapacity: T('24', 'příklad ze zadání: přepravka po 24 lahvích'),
+    crateRoundsInCirculation: T('2', 'předpoklad: přepravky u hotelu a v oběhu (mytí, cesta)'),
+    holdersPerRoom: T('1', 'předpoklad: jeden držák na koupelnu (otevřená otázka)'),
+    brandingPerHotelCzk: T('0', 'nezadáno v referenci – vědomá nula pro test'),
+    installationPerRoomCzk: T('0', 'nezadáno v referenci – vědomá nula pro test'),
+  },
+  ...o,
+});
 
-describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky (standalone)', () => {
+describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky: economic model (doc 072)', () => {
   let f: FinanceTestApp;
-  const today = pragueDay();
-  const site = `ZZ-OQ-${randomUUID().slice(0, 6).toUpperCase()}`;
-  const rate = async (o: Record<string, unknown>) => {
-    const res = await f.post('/api/admin/finance/transport-rates').send({
+  const quote = async (body: OfferQuoteInput) => {
+    const res = await f.post(P).send(body);
+    expect(res.status, JSON.stringify(res.body).slice(0, 500)).toBe(200);
+    return offerQuoteSchema.parse(res.body) as OfferQuote;
+  };
+
+  /** A synthetic per-crate rate and zone route (run-unique site) for the transport tests. */
+  const route = async (
+    site: string,
+    country: string,
+    direction: 'OUTBOUND' | 'RETURN',
+    price: string,
+    postal: [string, string] | null = null,
+  ) => {
+    const today = pragueDay();
+    const rate = await f.post('/api/admin/finance/transport-rates').send({
       requestId: randomUUID(),
       carrier: 'PPL',
-      service: `E2E nabídka ${randomUUID().slice(0, 4)}`,
+      service: `E2E nabídka ${direction} ${randomUUID().slice(0, 4)}`,
       siteCode: site,
-      countryCode: 'IS',
-      postalFrom: null,
-      postalTo: null,
-      direction: 'OUTBOUND',
+      countryCode: country,
+      postalFrom: postal?.[0] ?? null,
+      postalTo: postal?.[1] ?? null,
+      direction,
       model: 'PER_CRATE',
       palletUnit: null,
-      ...o,
       version: {
         effectiveFrom: today,
         source: 'QUOTE',
-        cratePrice: '150',
+        cratePrice: price,
         cratesPerPallet: null,
         palletTareKg: null,
         palletLengthMm: null,
@@ -48,174 +85,549 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky (standalone)', () 
         reason: 'syntetická sazba (e2e)',
       },
     });
-    expect(res.status, JSON.stringify(res.body)).toBe(201);
-    return (res.body as { code: string }).code;
-  };
-  const route = async (o: Record<string, unknown>) => {
-    const res = await f.post('/api/admin/finance/transport-routes').send({
+    expect(rate.status, JSON.stringify(rate.body)).toBe(201);
+    const r = await f.post('/api/admin/finance/transport-routes').send({
       requestId: randomUUID(),
       scope: 'ZONE',
-      direction: 'OUTBOUND',
+      direction,
       siteCode: site,
-      countryCode: 'IS',
-      postalFrom: null,
-      postalTo: null,
+      countryCode: country,
+      postalFrom: postal?.[0] ?? null,
+      postalTo: postal?.[1] ?? null,
       hotelId: null,
-      ...o,
-      version: { effectiveFrom: today, reason: 'e2e', ...(o.version as object) },
+      version: {
+        effectiveFrom: today,
+        rateCode: (rate.body as { code: string }).code,
+        reason: 'e2e',
+      },
     });
-    expect(res.status, JSON.stringify(res.body)).toBe(201);
-    return (res.body as { code: string }).code;
+    expect(r.status, JSON.stringify(r.body)).toBe(201);
   };
-  const quote = async (o: Partial<OfferQuoteInput> = {}) => {
-    const res = await f.post(P).send({
-      rooms: 120,
-      programCode: null,
-      countryCode: 'IS',
-      currency: 'CZK',
-      visitsPerMonth: 2,
-      siteCode: null,
-      ...o,
-    });
-    expect(res.status, JSON.stringify(res.body)).toBe(200);
-    return offerQuoteSchema.parse(res.body) as OfferQuote;
+  const noTransport = {
+    transportOutboundEstimate: null,
+    transportReturnEstimate: null,
+    transportJointEstimate: null,
   };
-  const keys = (q: OfferQuote) => q.missing.map((m) => m.key);
-  const ids = { out: '', ret: '', outRoute: '', retRoute: '' };
-
   beforeAll(async () => {
     f = await createFinanceTestApp();
-    ids.out = await rate({});
-    ids.ret = await rate({ direction: 'RETURN' });
-    ids.outRoute = await route({ version: { rateCode: ids.out } });
-    ids.retRoute = await route({ direction: 'RETURN', version: { rateCode: ids.ret } });
-    // LI: only a postal-range rate and route (a regional tariff).
-    const regional = await rate({ countryCode: 'LI', postalFrom: '9490', postalTo: '9499' });
-    await route({
-      countryCode: 'LI',
-      postalFrom: '9490',
-      postalTo: '9499',
-      version: { rateCode: regional },
-    });
   });
   afterAll(async () => {
     await f?.close();
   });
 
-  it('works without any prospect or hotel: the only national site is filled in, both directions', async () => {
-    const before = await f.prisma.transportRoute.count();
-    const q = await quote();
-    expect(q.siteCode).toBe(site);
-    const option = q.options.find((o) => o.siteCode === site)!;
-    expect(option.directions).toEqual([
-      expect.objectContaining({
-        direction: 'OUTBOUND',
-        status: 'OK',
-        routeCode: ids.outRoute,
-        rateCode: ids.out,
-        model: 'PER_CRATE',
-        test: false,
-      }),
-      expect.objectContaining({ direction: 'RETURN', status: 'OK', rateCode: ids.ret }),
-    ]);
-    // The transport line names its route and rate as the source; no price without the plan.
-    const out = q.lines.find((l) => l.key === 'TRANSPORT:OUTBOUND')!;
-    expect(out.source).toContain(ids.outRoute);
-    expect(out).toMatchObject({ amount: null, status: 'MISSING' });
-    // Nothing invented: no price, the missing settings listed; CZK needs no exchange rate.
-    expect(q.price).toBeNull();
-    expect(q.complete).toBe(false);
-    expect(keys(q)).toEqual(
-      expect.arrayContaining([
-        'SERVICE_NORM',
-        'COMMISSION_RATE',
-        'TARGET_MARGIN',
-        'CRATE_CAPACITY',
-        'EMPTY_CRATE_WEIGHT',
-      ]),
+  it('Stockholm reference: tariff-independent control values; incomplete without capacity, holders and transport', async () => {
+    const q = await quote(reference);
+    expect(q.roomsTotal).toBe(1215);
+    const guestNights = q.hotels.reduce((s, h) => s + Number(h.guestNightsYear), 0);
+    expect(guestNights.toFixed(3)).toBe('480283.425');
+    expect(q.totals.usedLitresYear).toBe('17290.203');
+    expect(q.totals.exchangesMonth).toBe('4851.348');
+    expect(q.totals.purchasedLitresMonth).toBe('1633.617');
+    expect(q.totals.revenueMonth).toBe('35113.50');
+    expect(q.totals.revenueYear).toBe('421362.00');
+    // Nothing invented: the missing inputs make it incomplete, without economics.
+    expect(q.trust).toBe('INCOMPLETE');
+    expect(q.economics).toBeNull();
+    const missing = q.params.filter((p) => p.status === 'MISSING').map((p) => p.key);
+    expect(missing).toEqual(
+      expect.arrayContaining(['crateCapacity', 'holdersPerRoom', 'brandingPerHotelCzk']),
     );
-    expect(keys(q)).not.toContain('FX_RATE');
-    expect(await f.prisma.transportRoute.count()).toBe(before); // writes nothing
+    expect(q.hotels[0]!.lines.find((l) => l.key === 'TRANSPORT_OUTBOUND')!.amount).toBeNull();
+    // Historical units are shown only.
+    expect(q.hotels.map((h) => h.historicalUnitsPerYear)).toEqual([19000, 16000, 6000]);
+    expect(q.warnings.join(' ')).toContain('Historická spotřeba je jen zobrazená');
   });
 
-  it('EUR or SEK: the exchange rate is a missing input, never 1:1', async () => {
-    for (const currency of ['EUR', 'SEK'] as const) {
-      const q = await quote({ currency });
-      expect(q.currency).toBe(currency);
-      expect(keys(q)).toContain('FX_RATE');
-      expect(q.price).toBeNull();
-    }
-  });
-
-  it('a regional tariff only: a precise zone is needed (no national route)', async () => {
-    const q = await quote({ countryCode: 'LI' });
-    expect(q.siteCode).toBeNull();
-    expect(q.options.find((o) => o.siteCode === site)!.directions[0]!.status).toBe('REGIONAL_ONLY');
-    expect(q.missing.find((m) => m.key === 'NO_NATIONAL_ROUTE')).toMatchObject({
-      settingsHref: '/finance/settings/transport-routes',
+  it('complete variant at 28.90 EUR: every cost traceable, central overhead once, indicative', async () => {
+    const q = await quote(complete());
+    expect(q.trust).toBe('INDICATIVE');
+    expect(q.hotels.map((h) => h.directMonthCzk)).toEqual(['160669.20', '146226.14', '123046.41']);
+    expect(q.hotels.map((h) => h.cratesPerDelivery)).toEqual([78, 72, 59]);
+    expect(q.central.filter((l) => l.key === 'CENTRAL')).toHaveLength(1);
+    expect(q.central[0]!.amount).toBe('50000.00');
+    expect(q.totals).toMatchObject({
+      directMonthCzk: '429941.75',
+      costsExclCommissionMonthCzk: '479941.75',
+      investmentCzk: '1679105.01',
     });
+    expect(q.economics).toMatchObject({
+      pricePerRoomMonth: '28.90',
+      pricePerRoomDay: '0.95',
+      revenueMonth: '35113.50',
+      revenueMonthCzk: '860280.75',
+      resultAfterOverheadMonthCzk: '380339.00',
+      economicMarginPercent: '44.21',
+    });
+    expect(q.breakEvenPricePerRoomMonth).toBe('16.13');
+    // Each line names its calculation and source.
+    const soap = q.hotels[0]!.lines.find((l) => l.key === 'COSMETICS:SOAP')!;
+    expect(soap.source).toContain('referenční nabídka CAHM');
+    expect(soap.estimated).toBe(true);
+    // Prices × scenarios side by side.
+    expect(q.comparison.map((c) => c.scenario)).toEqual(['LOW', 'MID', 'PLAN', 'HIGH']);
+    const low = q.comparison.find((c) => c.scenario === 'LOW')!;
+    const high = q.comparison.find((c) => c.scenario === 'HIGH')!;
+    expect(Number(low.resultMonthCzk)).toBeGreaterThan(Number(high.resultMonthCzk));
   });
 
-  it('a documented yearly estimate gives monthly units; an unknown product stays unpriced', async () => {
+  it('recommended price by the economic margin: rounded up to the step, everything from it', async () => {
+    const q = await quote(
+      complete({
+        pricing: {
+          mode: 'TARGET',
+          method: 'ECONOMIC',
+          manualPricePerRoomMonth: null,
+          comparePrices: ['28.90'],
+        },
+        estimates: {
+          ...complete().estimates,
+          targetMarginPercent: T('33', 'požadovaná marže pro test'),
+          priceStep: T('0.10', 'cenový krok EUR pro test'),
+        },
+      }),
+    );
+    expect(q.recommendedPricePerRoomMonth).toBe('24.10');
+    expect(q.economics!.pricePerRoomMonth).toBe('24.10');
+    expect(Number(q.economics!.economicMarginPercent)).toBeGreaterThanOrEqual(33);
+    expect(q.methodology).toContain('ekonomická marže');
+    expect(q.comparison.map((c) => c.pricePerRoomMonth)).toContain('28.90');
+  });
+
+  it('5 identical hotels of 400 rooms: each its own logistics, never one 2 000-room shipment', async () => {
+    const one = { ...complete().hotels[0]!, name: 'Syntetický hotel', rooms: 400 };
+    const asCount = await quote(complete({ hotels: [{ ...one, count: 5 }] }));
+    const asRows = await quote(
+      complete({ hotels: Array.from({ length: 5 }, (_, i) => ({ ...one, name: `H${i}` })) }),
+    );
+    const big = await quote(complete({ hotels: [{ ...one, rooms: 2000 }] }));
+    expect(asCount.totals.directMonthCzk).toBe(asRows.totals.directMonthCzk);
+    expect(asCount.hotels[0]!.cratesPerDelivery).toBe(asRows.hotels[0]!.cratesPerDelivery);
+    expect(asCount.hotels[0]!.cratesPerDelivery! * 5).toBeGreaterThanOrEqual(
+      big.hotels[0]!.cratesPerDelivery!,
+    );
+    // Five hotels carry five hotel fixed costs and five transports; one 2 000-room hotel one.
+    expect(Number(asCount.totals.directMonthCzk)).toBeGreaterThan(
+      Number(big.totals.directMonthCzk),
+    );
+    expect(asCount.roomsTotal).toBe(2000);
+  });
+
+  it('a group price from total costs and rooms; a loss-making hotel is flagged', async () => {
+    const base = complete().hotels[0]!;
+    const q = await quote(
+      complete({
+        pricing: {
+          mode: 'MANUAL',
+          method: 'ECONOMIC',
+          manualPricePerRoomMonth: '20.00',
+          comparePrices: [],
+        },
+        hotels: [
+          { ...base, name: 'Velký hotel', rooms: 800 },
+          { ...base, name: 'Malý hotel', rooms: 20 },
+        ],
+      }),
+    );
+    expect(q.hotels[1]!.atGroupPrice!.loss).toBe(true);
+    expect(q.warnings.join(' ')).toContain('„Malý hotel“ je při společné ceně ztrátový');
+    expect(q.hotels[0]!.atGroupPrice!.loss).toBe(false);
+  });
+
+  it('simulation values never make a calculation verified, even when marked confirmed', async () => {
+    const all = complete();
+    const estimates = Object.fromEntries(
+      Object.entries(all.estimates!).map(([k, v]) =>
+        k === 'program' || !v ? [k, v] : [k, { ...(v as object), status: 'CONFIRMED' }],
+      ),
+    );
+    const program = all.estimates!.program!;
     const q = await quote({
-      volumeEstimates: [{ productCode: 'SYN-NEZNAMY', unitsPerYear: 6000, note: 'syntetický' }],
-    });
-    // Consumption and shipped units are two quantities; shipped needs the crate capacity.
-    expect(q.quantities).toEqual([
-      {
-        productCode: 'SYN-NEZNAMY',
-        consumedPerMonth: '500',
-        cratesPerMonth: null,
-        shippedPerMonth: null,
-        source: 'Roční odhad 6000 ks ÷ 12 (syntetický)',
+      ...all,
+      hotels: all.hotels.map((h) => ({
+        ...h,
+        transportOutboundEstimate: {
+          ...h.transportOutboundEstimate!,
+          status: 'CONFIRMED' as const,
+        },
+        transportReturnEstimate: { ...h.transportReturnEstimate!, status: 'CONFIRMED' as const },
+      })),
+      estimates: {
+        ...estimates,
+        program: {
+          ...program,
+          products: program.products.map((p) => ({ ...p, normsStatus: 'CONFIRMED' as const })),
+        },
       },
-    ]);
-    expect(q.visits).toEqual([]);
-    expect(q.directCostMonthCzk).toBeNull();
-    expect(q.lines.find((l) => l.key === 'WASHING:SYN-NEZNAMY')!.amount).toBeNull();
-    expect(keys(q)).toContain('RETURN_PROFILE');
-    expect(q.lines.find((l) => l.key === 'FILL:SYN-NEZNAMY')).toMatchObject({
-      amount: null,
-      status: 'MISSING',
-      source: 'Produkt není v katalogu.',
     });
+    expect(q.trust).toBe('INDICATIVE');
   });
 
-  it('validation: whole rooms, one shared frequency, supported currencies, each product once', async () => {
-    const bad = (o: Record<string, unknown>) =>
-      f
+  it('a national route prices the hotel its own way (per crate, both directions apart)', async () => {
+    const site = `ZZ-OE-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const today = pragueDay();
+    for (const direction of ['OUTBOUND', 'RETURN'] as const) {
+      const rate = await f.post('/api/admin/finance/transport-rates').send({
+        requestId: randomUUID(),
+        carrier: 'PPL',
+        service: `E2E ekonomika ${direction}`,
+        siteCode: site,
+        countryCode: 'IS',
+        postalFrom: null,
+        postalTo: null,
+        direction,
+        model: 'PER_CRATE',
+        palletUnit: null,
+        version: {
+          effectiveFrom: today,
+          source: 'QUOTE',
+          cratePrice: direction === 'OUTBOUND' ? '100' : '40',
+          cratesPerPallet: null,
+          palletTareKg: null,
+          palletLengthMm: null,
+          palletWidthMm: null,
+          palletHeightMm: null,
+          stackable: null,
+          volumetricKgPerM3: null,
+          minChargeableKg: null,
+          chargeableStepKg: null,
+          bands: [],
+          surcharges: [],
+          reason: 'syntetická sazba (e2e)',
+        },
+      });
+      expect(rate.status, JSON.stringify(rate.body)).toBe(201);
+      const route = await f.post('/api/admin/finance/transport-routes').send({
+        requestId: randomUUID(),
+        scope: 'ZONE',
+        direction,
+        siteCode: site,
+        countryCode: 'IS',
+        postalFrom: null,
+        postalTo: null,
+        hotelId: null,
+        version: {
+          effectiveFrom: today,
+          rateCode: (rate.body as { code: string }).code,
+          reason: 'e2e',
+        },
+      });
+      expect(route.status, JSON.stringify(route.body)).toBe(201);
+    }
+    const h = {
+      ...complete().hotels[0]!,
+      countryCode: 'IS',
+      siteCode: site,
+      transportOutboundEstimate: null,
+      transportReturnEstimate: null,
+    };
+    const q = await quote(complete({ hotels: [h] }));
+    for (const key of ['TRANSPORT_OUTBOUND', 'TRANSPORT_RETURN']) {
+      const t = q.hotels[0]!.lines.find((l) => l.key === key)!;
+      expect(t.source).toContain('trasy: tam');
+      // A route price is a planning figure (no W1 weights, returns assumed): never verified.
+      expect(t.source).toContain('plánovací předpoklad');
+      expect(t.estimated).toBe(true);
+      expect(Number(t.amount)).toBeGreaterThan(0);
+    }
+    expect(q.trust).not.toBe('VERIFIED');
+  });
+
+  it('one written price for the whole trip counts once; never together with the directions', async () => {
+    const h = complete().hotels[0]!;
+    const joint = {
+      ...h,
+      transportOutboundEstimate: null,
+      transportReturnEstimate: null,
+      transportJointEstimate: T('8000', 'syntetická cena celé cesty pro test'),
+    };
+    const q = await quote(complete({ hotels: [joint] }));
+    const transport = q.hotels[0]!.lines.filter((l) => l.group === 'TRANSPORT');
+    expect(transport.map((l) => [l.key, l.amount])).toEqual([['TRANSPORT_JOINT', '8000.00']]);
+    await f
+      .post(P)
+      .send(complete({ hotels: [{ ...joint, transportOutboundEstimate: T('1', 'x') }] }))
+      .expect(400);
+  });
+
+  it('one recipe price for two positions (#10423 soap and shower gel): one change reprices both', async () => {
+    const base = await quote(complete());
+    const recipes = complete().estimates!.program!.recipes.map((r) =>
+      r.ref === '#10423' ? { ...r, price: { ...r.price!, amount: '39.3802' } } : r,
+    );
+    const doubled = await quote(
+      complete({
+        estimates: {
+          ...complete().estimates,
+          program: { ...complete().estimates!.program!, recipes },
+        },
+      }),
+    );
+    const amount = (q: OfferQuote, key: string) =>
+      Number(q.hotels[0]!.lines.find((l) => l.key === key)!.amount);
+    for (const key of ['COSMETICS:SOAP', 'COSMETICS:SHOWER'])
+      expect(amount(doubled, key)).toBeCloseTo(amount(base, key) * 2, 1);
+    expect(amount(doubled, 'COSMETICS:SHAMPOO')).toBe(amount(base, 'COSMETICS:SHAMPOO'));
+  });
+
+  it('central overhead apart from the commercial reserve; crates in circulation are a documented input', async () => {
+    const q = await quote(complete());
+    expect(q.central.map((l) => l.key)).toEqual(['CENTRAL', 'RESERVE']);
+    expect(q.central[1]!.amount).toBe('0.00');
+    const noRounds = await quote(
+      complete({ estimates: { ...complete().estimates, crateRoundsInCirculation: null } }),
+    );
+    expect(noRounds.totals.investmentCzk).toBeNull();
+    expect(noRounds.trust).toBe('INCOMPLETE');
+  });
+
+  it('the primary price is never a comparison price; a manual price has revenue without the costs', async () => {
+    const target = await quote({
+      ...reference,
+      pricing: {
+        mode: 'TARGET',
+        method: 'ECONOMIC',
+        manualPricePerRoomMonth: null,
+        comparePrices: ['25.00'],
+      },
+    });
+    expect(target.trust).toBe('INCOMPLETE');
+    expect(target.recommendedPricePerRoomMonth).toBeNull();
+    expect(target.totals.revenueMonth).toBeNull();
+    expect(
+      target.comparison.find((c) => c.pricePerRoomMonth === '25.00')!.resultMonthCzk,
+    ).toBeNull();
+    const manual = await quote({
+      ...reference,
+      pricing: {
+        mode: 'MANUAL',
+        method: 'ECONOMIC',
+        manualPricePerRoomMonth: '25.00',
+        comparePrices: [],
+      },
+    });
+    expect(manual.totals.revenueMonth).toBe('30375.00'); // 1 215 × 25
+    expect(manual.economics).toBeNull();
+  });
+
+  it('without a programme no false zeros: volumes and per-exchange costs unknown', async () => {
+    const q = await quote({ ...reference, estimates: { ...reference.estimates, program: null } });
+    expect(q.totals.usedLitresYear).toBeNull();
+    expect(q.totals.exchangesMonth).toBeNull();
+    expect(q.hotels[0]!.lines.find((l) => l.key === 'LABOUR')!.amount).toBeNull();
+    expect(q.trust).toBe('INCOMPLETE');
+  });
+
+  it('refuses impossible inputs with a clear 400 before any calculation', async () => {
+    const bad = async (o: Record<string, unknown>, estimates: Record<string, unknown> = {}) => {
+      const res = await f
         .post(P)
-        .send({
-          rooms: 120,
-          programCode: null,
-          countryCode: 'IS',
-          currency: 'CZK',
-          visitsPerMonth: 2,
-          siteCode: null,
-          ...o,
-        })
-        .expect(400);
-    await bad({ rooms: 0 });
-    await bad({ visitsPerMonth: 0 });
-    await bad({ currency: 'USD' });
-    await bad({ pricePerRoomMonth: '100' }); // no price per room is typed
-    // Settings can never come with a request (no commission, margin or rate is accepted).
-    await bad({ commissionPercent: '10' });
-    await bad({ targetMarginPercent: '30' });
-    await bad({ fx: { currency: 'EUR', czkPerUnit: '25' } });
-    await bad({ directCostMonth: '1000' });
+        .send({ ...complete(), ...o, estimates: { ...complete().estimates, ...estimates } });
+      expect(res.status, JSON.stringify(o) + JSON.stringify(estimates)).toBe(400);
+      return JSON.stringify(res.body);
+    };
+    const E = (value: string) => ({ value, source: 'test', status: 'ESTIMATED' });
+    expect(await bad({}, { fxCzkPerEur: E('0') })).toContain('Kurz CZK/EUR');
+    expect(await bad({}, { residualPercent: E('100') })).toContain('Zbytek');
+    expect(await bad({}, { fillLossPercent: E('100') })).toContain('Ztráty');
+    await bad({}, { crateCapacity: E('0') });
+    await bad({}, { crateCapacity: E('2.5') });
+    await bad({}, { priceStep: E('0') });
+    await bad({}, { priceStep: E('0.001') });
+    await bad({}, { holdersPerRoom: E('1.5') });
+    await bad({}, { paybackMonths: E('0') });
+    const recipes = complete().estimates!.program!.recipes.map((r, i) =>
+      i === 0 ? { ...r, price: { ...r.price!, perLitres: '0' } } : r,
+    );
+    await bad({}, { program: { ...complete().estimates!.program!, recipes } });
+    await bad({ hotels: [{ ...complete().hotels[0]!, occupancyPercent: '101' }] });
+    await bad({ hotels: [{ ...complete().hotels[0]!, guestsPerOccupiedRoom: '0' }] });
     await bad({
-      volumeEstimates: [
-        { productCode: 'X', unitsPerYear: 1, note: 'a' },
-        { productCode: 'X', unitsPerYear: 2, note: 'b' },
-      ],
+      pricing: {
+        mode: 'MANUAL',
+        method: 'ECONOMIC',
+        manualPricePerRoomMonth: '28.905',
+        comparePrices: [],
+      },
     });
+    // A real zero stays valid (commission 0 %).
+    await quote(
+      complete({ estimates: { ...complete().estimates, commissionPercent: E('0') as never } }),
+    );
   });
 
-  it('only with finance:cost_rates_read (ADMIN): another Finance role is refused', async () => {
+  it('one serving site per hotel: never directions of two sites; postal ranges need the code', async () => {
+    const sfx = randomUUID().slice(0, 4).toUpperCase();
+    const [a, b] = [`ZZ-OA-${sfx}`, `ZZ-OB-${sfx}`];
+    await route(a, 'LI', 'OUTBOUND', '100');
+    await route(b, 'LI', 'RETURN', '40');
+    const h = { ...complete().hotels[0]!, countryCode: 'LI', ...noTransport };
+    const unchosen = await quote(complete({ hotels: [h] }));
+    expect(unchosen.warnings.join(' ')).toContain('vyberte obsluhující provozovnu');
+    expect(unchosen.hotels[0]!.siteCode).toBeNull();
+    expect(
+      unchosen.hotels[0]!.lines.filter((l) => l.group === 'TRANSPORT').every(
+        (l) => l.amount === null,
+      ),
+    ).toBe(true);
+    const chosen = await quote(complete({ hotels: [{ ...h, siteCode: a }] }));
+    expect(chosen.hotels[0]!.siteCode).toBe(a);
+    expect(
+      chosen.hotels[0]!.lines.find((l) => l.key === 'TRANSPORT_OUTBOUND')!.amount,
+    ).not.toBeNull();
+    // Site A has no return route: never B's return combined with A's delivery.
+    expect(chosen.hotels[0]!.lines.find((l) => l.key === 'TRANSPORT_RETURN')!.amount).toBeNull();
+
+    const c = `ZZ-OC-${sfx}`;
+    await route(c, 'MT', 'OUTBOUND', '100', ['9000', '9099']);
+    await route(c, 'MT', 'RETURN', '40', ['9000', '9099']);
+    const m = { ...complete().hotels[0]!, countryCode: 'MT', siteCode: c, ...noTransport };
+    const noPostal = await quote(complete({ hotels: [m] }));
+    expect(noPostal.warnings.join(' ')).toContain('zadejte PSČ');
+    const withPostal = await quote(complete({ hotels: [{ ...m, postalCode: '9050' }] }));
+    expect(
+      withPostal.hotels[0]!.lines.find((l) => l.key === 'TRANSPORT_RETURN')!.amount,
+    ).not.toBeNull();
+  });
+
+  it('a documented direction estimate overrides the route for the simulation (source shown)', async () => {
+    const site = `ZZ-OD-${randomUUID().slice(0, 4).toUpperCase()}`;
+    await route(site, 'LU', 'OUTBOUND', '100');
+    await route(site, 'LU', 'RETURN', '40');
+    const h = {
+      ...complete().hotels[0]!,
+      countryCode: 'LU',
+      siteCode: site,
+      ...noTransport,
+      transportOutboundEstimate: T('7777', 'doložená nabídka dopravce pro test'),
+    };
+    const q = await quote(complete({ hotels: [h] }));
+    const out = q.hotels[0]!.lines.find((l) => l.key === 'TRANSPORT_OUTBOUND')!;
+    expect(out.amount).toBe('7777.00');
+    expect(out.source).toContain('nahrazuje trasu');
+    expect(q.hotels[0]!.lines.find((l) => l.key === 'TRANSPORT_RETURN')!.source).toContain(
+      'Provozovna',
+    );
+  });
+
+  it('stress: 5 bottle exchanges per room and month instead of the norms', async () => {
+    const q = await quote(
+      complete({
+        stress: true,
+        estimates: {
+          ...complete().estimates,
+          stressExchangesPerRoomMonth: T('5', 'zátěžový scénář ze zadání'),
+        },
+      }),
+    );
+    expect(q.stress).toBe(true);
+    expect(Number(q.totals.exchangesMonth)).toBeCloseTo(5 * 1215, 3);
+  });
+
+  it('a recipe linked to a catalogue product takes its FILL_LITRE rate (system, not an estimate)', async () => {
+    const sfx = randomUUID().slice(0, 6).toUpperCase();
+    const made = await request(f.core.app.getHttpServer())
+      .post('/api/admin/catalog/products')
+      .send({
+        requestId: randomUUID(),
+        code: `P-OQ-${sfx}`,
+        name: `Syntetické mýdlo ${sfx}`,
+        categoryCode: 'HAND_SOAP',
+        nominalQuantity: '330',
+        nominalUnitCode: 'ml',
+        reason: 'test kalkulace nabídky',
+      });
+    expect(made.status, JSON.stringify(made.body)).toBe(201);
+    const code = (made.body as { code: string }).code;
+    const rate = await f.post('/api/admin/finance/cost-rates').send({
+      requestId: randomUUID(),
+      kind: 'FILL_LITRE',
+      subjectKey: code,
+      amount: '80',
+      effectiveFrom: pragueDay(),
+      reason: 'syntetická sazba (e2e)',
+      expectedRevision: null,
+    });
+    expect(rate.status, JSON.stringify(rate.body)).toBe(201);
+    const program = complete().estimates!.program!;
+    const recipes = program.recipes.map((r) =>
+      r.ref === '#10422' ? { ...r, price: null, catalogProductCode: code } : r,
+    );
+    const q = await quote(
+      complete({ estimates: { ...complete().estimates, program: { ...program, recipes } } }),
+    );
+    const line = q.hotels[0]!.lines.find((l) => l.key === 'COSMETICS:SHAMPOO')!;
+    expect(line.source).toContain(`sazba náplně ${code}`);
+    expect(line.amount).not.toBeNull();
+    expect(Array.isArray(q.notes)).toBe(true);
+  });
+
+  it('simulation 25 EUR and a 25 % economic margin side by side; holders 1 vs 5 as a sensitivity', async () => {
+    const at25 = await quote(
+      complete({
+        pricing: {
+          mode: 'MANUAL',
+          method: 'ECONOMIC',
+          manualPricePerRoomMonth: '28.90',
+          comparePrices: ['25.00'],
+        },
+      }),
+    );
+    const row25 = at25.comparison.find(
+      (c) => c.pricePerRoomMonth === '25.00' && c.scenario === 'PLAN',
+    )!;
+    // 1 215 × 25 × 24.50 = 744 187.50 Kč revenue − 479 941.75 Kč costs.
+    expect(row25.resultMonthCzk).toBe('264245.75');
+    const m25 = await quote(
+      complete({
+        pricing: {
+          mode: 'TARGET',
+          method: 'ECONOMIC',
+          manualPricePerRoomMonth: null,
+          comparePrices: [],
+        },
+        estimates: {
+          ...complete().estimates,
+          targetMarginPercent: T('25', 'simulace 25 % (ne schválená cena)'),
+          priceStep: T('0.10', 'cenový krok EUR pro test'),
+        },
+      }),
+    );
+    expect(m25.recommendedPricePerRoomMonth).toBe('21.50');
+    const five = await quote(
+      complete({
+        estimates: {
+          ...complete().estimates,
+          holdersPerRoom: T('5', 'citlivost: 5 držáků na pokoj'),
+        },
+      }),
+    );
+    // 4 more holders × 1 215 rooms × 500 Kč ÷ 24 months = 101 250 Kč a month; 2 430 000 Kč invested.
+    expect(Number(five.totals.costsExclCommissionMonthCzk) - 479941.75).toBeCloseTo(101250, 2);
+    expect(Number(five.totals.investmentCzk) - 1679105.01).toBeCloseTo(2430000, 2);
+  });
+
+  it('validation and access: unknown fields and negative values refused; ADMIN finance only', async () => {
+    await f
+      .post(P)
+      .send({ ...reference, hotels: [] })
+      .expect(400);
+    await f
+      .post(P)
+      .send({ ...reference, directCostMonth: '1000' })
+      .expect(400);
+    await f
+      .post(P)
+      .send({
+        ...reference,
+        estimates: {
+          ...reference.estimates,
+          bottleCzk: { value: '-1', source: 'x', status: 'ESTIMATED' },
+        },
+      })
+      .expect(400);
     const real = await createFinanceTestApp({ core: { auth: 'real' } });
     try {
-      const roleCode = `FOQ_${randomUUID().slice(0, 8).toUpperCase()}`;
+      const roleCode = `FOE_${randomUUID().slice(0, 8).toUpperCase()}`;
       await real.core.prisma.role.create({
         data: { code: roleCode, name: 'Jen fakturace (test)', description: 'test' },
       });
@@ -223,23 +635,15 @@ describe.skipIf(!hasDatabase)('Finance → Kalkulace nabídky (standalone)', () 
         data: { roleCode, permissionCode: 'finance:billing_read' },
       });
       const user = await prepareInvitedUser(real.core, {
-        email: `offer-quote-${randomUUID()}@ayvo.test`,
+        email: `offer-econ-${randomUUID()}@ayvo.test`,
         displayName: 'Jen fakturace',
       });
       await real.core.prisma.userRole.create({
-        data: { userId: user.id, roleCode, grantReason: 'test: no cost rates' },
+        data: { userId: user.id, roleCode, grantReason: 'test' },
       });
-      const cookie = await sessionCookie(real.core, user.email);
       await real
-        .post(P, cookie)
-        .send({
-          rooms: 1,
-          programCode: null,
-          countryCode: 'IS',
-          currency: 'CZK',
-          visitsPerMonth: 1,
-          siteCode: null,
-        })
+        .post(P, await sessionCookie(real.core, user.email))
+        .send(reference)
         .expect(403);
     } finally {
       await real.close();

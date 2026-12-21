@@ -1,6 +1,6 @@
 # ADR 0052: Inputs of the standalone offer calculation (Finance → Kalkulace nabídky)
 
-- **Status:** Proposed. It is for independent review and the owner's approval before any schema or contract change. The draft #256 (the page and the server pass on existing data) does not depend on it.
+- **Status:** Proposed, **revision 2 (2026-12-19) for the owner's decision**. It is for independent review and the owner's approval before any schema or contract change. The draft #256 (the page and the server pass on existing data) does not depend on it.
 - **Date:** 2026-12-19, revised after the review of #256 on the same day.
 - **Deciders:** the owner (AYVO); proposed by Claude Code; independent review.
 - **Relates to:** ADR 0039 (Finance boundary), ADR 0050 (cost rates), ADR 0051 (transport routes), doc 025 §10 (W1 weights).
@@ -76,3 +76,81 @@ Finance reads the core's parameters only through the internal contract (ADR 0039
 1. The return profile: a share per product, or units per hotel type? And who approves it?
 2. Does an AYVO price profile need several variants, such as per programme or per country?
 3. **Stockholm 459 / 414 / 342 rooms.** The figures 19 000 / 16 000 / 6 000 are yearly, per hotel. Lola confirms the unit, the volume and the split by SKU. Until then they are not used in the calculation or in any fixture.
+
+## Revision 2 (2026-12-19): Finance → Nastavení ekonomiky (for the owner's decision)
+
+The owner asked that every commercial and economic input be managed in the administration, without code changes or a deployment (brief of 2026-12-19). The methodology is in doc 072. Nothing below is implemented until approved; the P0 calculation takes the missing values only as simulation estimates.
+
+### R2.1 One hub, no duplicate configuration
+
+**Finance → Nastavení ekonomiky** is a single overview of every input that affects an offer:
+
+- **Values Finance owns are managed there:** norms, the price profile, FX, the return profile, per-unit operating rates, equipment, working capital.
+- **Values other modules own are only shown** there, with their current value, source and a direct link: catalogue recipes and crate capacity, W1 weights, transport routes and rates, overhead items in Nákladové sazby. They are never copied.
+
+### R2.2 One source per value: one change reprices everything that uses it
+
+- **Recipe price.** A cosmetics price belongs to the **recipe**, e.g. CAHM #10423 at 19.6901 EUR per 5 l. A programme position references the recipe. Soap and shower gel both reference #10423, so one price change reprices both. There are no duplicate rates; the P0 contract already enforces one price per recipe.
+- **Supplier offers.** A new offer from CAHM, Geis, the bottle maker or the holder maker is one new version of the value it changes. Every calculation that uses the value picks it up from its validity date.
+
+### R2.3 A setting value
+
+**Proposed:** `finance.economic_setting_versions`, append-only like ADR 0050.
+
+Each version has:
+
+- a key and the scope it applies to;
+- value, unit and currency;
+- valid from;
+- revision and recorded time;
+- author;
+- source;
+- status (CONFIRMED, ESTIMATED, MEASURED);
+- a note.
+
+The allowed range is validated per key, in a catalogue defined in code. A correction is a new version. The answer as of a given time (`asOf`) is reproducible.
+
+### R2.4 Scopes and their priority
+
+One value is resolved in this order. The first match wins and the result shows where the value came from.
+
+1. Simulation override, for one calculation only, never stored.
+2. Customer.
+3. Programme × market.
+4. Programme.
+5. Market (country).
+6. Site.
+7. Global default.
+
+Only one exception per (key, scope) is valid on a given day; the database enforces it.
+
+### R2.5 Methodology version and frozen offers
+
+Saving an offer stores an immutable snapshot of:
+
+- every resolved input, with its version, scope and source;
+- the methodology version;
+- the result.
+
+A later change of a setting never changes a saved offer. A new **revision** of the offer recomputes it with the current values and can be compared with the previous revision, line by line.
+
+### R2.6 Working capital (P1)
+
+These keys are part of the same registry:
+
+- supplier and customer payment terms;
+- required stock;
+- financing of the initial investment;
+- operating reserve.
+
+The cash flow then shows the maximum cash need before the first payments. Until then, payback is labelled partial.
+
+### Decision asked from the owner
+
+1. Approve R2.1–R2.5: one settings table, versioned, with scopes in that priority and frozen snapshots on save.
+2. Confirm that the price belongs to the recipe and the norm to the programme position.
+3. Confirm the scope order in R2.4, in particular customer over programme × market.
+4. Then the next PRs follow:
+   - **P0b:** the settings registry and the Nastavení ekonomiky page; the calculation reads from it instead of the simulation;
+   - **P0c:** the core → Finance contract for crate capacity, BOM and W1 empty weight;
+   - **P1:** snapshots and revisions, working capital, labour capacity.
