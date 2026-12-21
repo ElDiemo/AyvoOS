@@ -241,6 +241,12 @@ export const MODULES: readonly NavModule[] = [
             permission: 'finance:cost_rates_read',
           },
           {
+            id: 'economics',
+            href: '/finance/settings/economics',
+            label: f.views.economics,
+            permission: 'finance:cost_rates_read',
+          },
+          {
             id: 'transportRates',
             href: '/finance/settings/transport-rates',
             label: f.views.transportRates,
@@ -498,6 +504,7 @@ export type FinanceViewId =
   | 'company'
   | 'prices'
   | 'costRates'
+  | 'economics'
   | 'transportRates'
   | 'transportRoutes';
 export type DispatchPageId = 'orders' | 'new' | 'pickups';

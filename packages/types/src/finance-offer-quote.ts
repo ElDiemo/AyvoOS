@@ -79,6 +79,30 @@ export const offerProgramProductSchema = z.strictObject({
   normsStatus: z.enum(OFFER_VALUE_STATES),
 });
 
+/** The programme code (a simulation programme, or one of Nastavení ekonomiky). */
+export const offerProgramCodeSchema = z.string().regex(/^[A-Z0-9-]{1,30}$/);
+/**
+ * A product programme: recipes (each ONE price) and the positions filled from them, with their
+ * norms. The same shape as a simulation programme and as a programme of Nastavení ekonomiky.
+ */
+export const offerProgramSchema = z
+  .strictObject({
+    code: offerProgramCodeSchema,
+    label: z.string().trim().min(1).max(80),
+    recipes: z.array(offerRecipeSchema).min(1).max(20),
+    products: z.array(offerProgramProductSchema).min(1).max(20),
+  })
+  .refine((p) => new Set(p.recipes.map((r) => r.ref)).size === p.recipes.length, 'Each recipe once')
+  .refine(
+    (p) => p.products.every((x) => p.recipes.some((r) => r.ref === x.recipeRef)),
+    'Every product names a listed recipe',
+  )
+  .refine(
+    (p) => new Set(p.products.map((x) => x.key)).size === p.products.length,
+    'Each position once',
+  );
+export type OfferProgram = z.infer<typeof offerProgramSchema>;
+
 /** The allowed range of each simulation value (also checked by the form before computing). */
 export const OFFER_ESTIMATE_RULES: Record<
   string,
@@ -122,27 +146,7 @@ export const OFFER_ESTIMATE_RULES: Record<
 /** Simulation-only estimates (never stored, never a system rate). Each null = not given. */
 export const offerEstimatesSchema = z
   .strictObject({
-    program: z
-      .strictObject({
-        code: z.string().regex(/^[A-Z0-9-]{1,30}$/),
-        label: z.string().trim().min(1).max(80),
-        recipes: z.array(offerRecipeSchema).min(1).max(20),
-        products: z.array(offerProgramProductSchema).min(1).max(20),
-      })
-      .refine(
-        (p) => new Set(p.recipes.map((r) => r.ref)).size === p.recipes.length,
-        'Each recipe once',
-      )
-      .refine(
-        (p) => p.products.every((x) => p.recipes.some((r) => r.ref === x.recipeRef)),
-        'Every product names a listed recipe',
-      )
-      .refine(
-        (p) => new Set(p.products.map((x) => x.key)).size === p.products.length,
-        'Each position once',
-      )
-      .nullable()
-      .default(null),
+    program: offerProgramSchema.nullable().default(null),
     bottleMl: est,
     residualPercent: est,
     fillLossPercent: est,
@@ -358,6 +362,11 @@ export const offerQuoteRequestSchema = z.strictObject({
     comparePrices: z.array(offerPrice).max(6).default([]),
   }),
   hotels: z.array(offerHotelSchema).min(1).max(20),
+  /**
+   * A programme of Finance → Nastavení → Ekonomika (ADR 0052 rev. 3), used when the request has
+   * no simulation programme of its own (`estimates.program` wins, for this preview only).
+   */
+  programCode: offerProgramCodeSchema.nullable().default(null),
   estimates: offerEstimatesSchema,
   labour: offerLabourSchema,
   workingCapital: offerWorkingCapitalSchema,

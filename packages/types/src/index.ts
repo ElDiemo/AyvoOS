@@ -15,6 +15,7 @@ export * from './filling.js';
 export * from './finance.js';
 export * from './finance-billing.js';
 export * from './finance-cost-rates.js';
+export * from './finance-economic-settings.js';
 export * from './finance-result.js';
 export * from './finance-transport-rates.js';
 export * from './finance-acquisition.js';

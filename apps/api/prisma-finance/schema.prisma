@@ -264,6 +264,49 @@ model CostRateVersion {
   @@schema("finance")
 }
 
+/// Nastavení ekonomiky (ADR 0052 rev. 3, P0b): one append-only version of an offer input.
+model EconomicSettingVersion {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision        BigInt   @unique
+  key             String
+  value           Decimal? @db.Decimal(19, 6)
+  costRateSubject String?  @map("cost_rate_subject")
+  unit            String
+  currency        String?  @db.Char(3)
+  status          String
+  effectiveFrom   DateTime @map("effective_from") @db.Date
+  source          String
+  note            String?
+  recordedAt      DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy      String   @map("recorded_by") @db.Uuid
+  recordedByName  String   @map("recorded_by_name")
+  requestId       String   @unique @map("request_id") @db.Uuid
+
+  @@index([key, effectiveFrom, revision], map: "economic_setting_versions_lookup_idx")
+  @@map("economic_setting_versions")
+  @@schema("finance")
+}
+
+/// A product programme of the offer (ADR 0052 rev. 3): recipes with one fill price, positions + norms.
+model OfferProgramVersion {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision       BigInt   @unique
+  code           String
+  label          String
+  content        Json
+  effectiveFrom  DateTime @map("effective_from") @db.Date
+  source         String
+  note           String?
+  recordedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedByName String   @map("recorded_by_name")
+  requestId      String   @unique @map("request_id") @db.Uuid
+
+  @@index([code, effectiveFrom, revision], map: "offer_program_versions_lookup_idx")
+  @@map("offer_program_versions")
+  @@schema("finance")
+}
+
 /// Dopravní sazby (ADR 0050 §5): a rate line — carrier, service, site, zone, direction, model.
 model TransportRate {
   id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
