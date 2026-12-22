@@ -3,11 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>AYVO Health – Cirkulär hygien för icke-kliniska vårdmiljöer</title>
     <meta
       name="description"
-      content="En cirkulär hygientjänst för vanliga toaletter och icke-kliniska utrymmen på sjukhus och kliniker, med förbehåll för lokala hygienkrav."
+      content="Cirkulär hygien för vanliga tvättrum och icke-kliniska utrymmen på sjukhus och kliniker, enligt verksamhetens hygienregler."
     />
     <link rel="canonical" href="https://ayvo.co/sv/health/" />
     <link rel="alternate" hreflang="en" href="https://ayvo.co/health/" />
@@ -33,7 +32,7 @@
     />
     <meta
       property="og:description"
-      content="En cirkulär hygientjänst för vanliga toaletter och icke-kliniska utrymmen på sjukhus och kliniker, med förbehåll för lokala hygienkrav."
+      content="Cirkulär hygien för vanliga tvättrum och icke-kliniska utrymmen på sjukhus och kliniker, enligt verksamhetens hygienregler."
     />
     <meta property="og:url" content="https://ayvo.co/sv/health/" />
     <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
@@ -50,14 +49,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Webbplatsstatistik</h2>
       <p class="ayvo-consent-text">
         Med ditt samtycke mäter vi besök med Google Analytics 4 (leverantör: Google) för att se hur
-        webbplatsen används – utan reklam. Utan ditt samtycke skickas ingenting till Google.
+        webbplatsen används – utan reklam. Utan ditt samtycke startar webbplatsen inte Google
+        Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Detaljer</summary>
         <p class="ayvo-consent-text">
           Google får då sidans adress och titel, föregående sida, webbläsare, enhet och språk, din
           IP-adress och ett slumpmässigt ID som sparas i _ga-kakorna. Vi sparar ditt val i den här
-          webbläsaren i 6 månader; du kan ändra det i sidfoten.
+          webbläsaren i 180 dagar; du kan ändra det i sidfoten.
         </p>
       </details>
       <p
@@ -194,7 +194,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Designförslag för granskning – ej publicerat</p>
+    <p class="ayvo-proto" data-dev-only hidden>Designförslag för granskning – ej publicerat</p>
     <main id="content">
       <section id="top" class="ayvo-subhero ayvo-subhero-seg">
         <div class="ayvo-wrap ayvo-subhero-grid">
@@ -284,8 +284,8 @@
           <div>
             <p class="ayvo-eyebrow">Besökstoaletter</p>
             <p class="ayvo-scenario-p">
-              I de avtalade icke-kliniska utrymmena byter personalen flaskor enligt planen; varje
-              byte är spårbart via flaskans QR-identitet.
+              I de avtalade icke-kliniska utrymmena byter personalen enligt planen ut tomma flaskor
+              mot fulla – ingen påfyllning på plats.
             </p>
           </div>
         </div>
@@ -324,9 +324,9 @@
             </div>
             <div class="ayvo-xcard">
               <span class="ayvo-num">02</span>
-              <h3 class="ayvo-xcard-h">Spårbarhet</h3>
+              <h3 class="ayvo-xcard-h">Tydlig registrering</h3>
               <p class="ayvo-p ayvo-muted">
-                QR-registreringar av var varje flaska använts och när den kom tillbaka.
+                Leveranser och returer av flaskor registrerade i AYVO OS.
               </p>
             </div>
             <div class="ayvo-xcard">
@@ -358,8 +358,8 @@
               <span class="ayvo-loop-n">01</span>
               <h3 class="ayvo-loop-h">Leverera</h3>
               <p class="ayvo-p ayvo-muted">
-                AYVO planerar leveranser utifrån rum och beläggning och anpassar dem efter
-                leveranser och returer.
+                Vi planerar den första leveransen efter verksamhetens behov. Sedan anpassar vi
+                leveranserna efter hur många flaskor som levererats och returnerats.
               </p>
             </li>
             <li class="ayvo-loop-step">
@@ -381,7 +381,8 @@
               <span class="ayvo-loop-n">04</span>
               <h3 class="ayvo-loop-h">Bearbeta</h3>
               <p class="ayvo-p ayvo-muted">
-                AYVO kontrollerar, bearbetar hygieniskt och fyller varje flaska centralt.
+                AYVO kontrollerar varje returnerad flaska centralt; bara flaskor som klarar
+                kontrollen efter bearbetningen fylls på igen.
               </p>
             </li>
             <li class="ayvo-loop-step">
@@ -416,33 +417,30 @@
             Leveranser som lär sig av er verksamhet.
           </h2>
           <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
-            AYVO planerar leveranser från första dagen och förfinar dem för varje bytescykel, så att
-            ert team har fulla flaskor när de behövs.
+            AYVO planerar den första leveransen för er verksamhet och anpassar de följande efter
+            levererade och returnerade flaskor, så att fulla flaskor finns när ert team behöver dem.
           </p>
           <ol class="ayvo-sp">
             <li>
               <span class="ayvo-sp-n">01</span>
               <h3 class="ayvo-sp-h">Första uppskattning</h3>
               <p class="ayvo-p ayvo-muted">
-                Den första planen bygger på referensvärden, besökare och personal i de avtalade
-                icke-kliniska utrymmena, öppettider och varje produkts särdrag.
+                Vi avgränsar tjänsten med den som ansvarar för hygienen och planerar den första
+                leveransen efter besökare, personal och öppettider i de valda icke-kliniska
+                utrymmena.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">02</span>
               <h3 class="ayvo-sp-h">Operativ kalibrering</h3>
               <p class="ayvo-p ayvo-muted">
-                Under de första bytescyklerna jämför AYVO leveranser, returnerade flaskor och lagret
-                på plats med planen.
+                Efter de första bytena jämför vi leveranser, returer och kvarvarande lager.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">03</span>
               <h3 class="ayvo-sp-h">Löpande optimering</h3>
-              <p class="ayvo-p ayvo-muted">
-                Följande leveranser anpassas steg för steg till anläggningens verkliga behov –
-                mängder, datum och produktmix.
-              </p>
+              <p class="ayvo-p ayvo-muted">Utifrån resultaten anpassar vi mängder och datum.</p>
             </li>
           </ol>
           <p class="ayvo-sp-note">
@@ -480,8 +478,8 @@
               AYVO OS – systemet bakom varje flaska.
             </h2>
             <p class="ayvo-p">
-              QR-identiteter ger en spårbar registrering av leveranser, byten och returer per
-              utrymme.
+              Varje flaska har en QR-kod för information; verksamheten får en avtalad översikt över
+              leveranser och returer.
             </p>
 
             <p>

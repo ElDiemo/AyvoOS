@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>AYVO OS – digitaalinen identiteetti ja elinkaaren seuranta jokaiselle pullolle</title>
     <meta
       name="description"
@@ -50,15 +49,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Sivuston tilastot</h2>
       <p class="ayvo-consent-text">
         Suostumuksellasi mittaamme käyntejä Google Analytics 4 -palvelulla (palveluntarjoaja:
-        Google) nähdäksemme, miten sivustoa käytetään – ilman mainontaa. Ilman suostumustasi
-        Googlelle ei lähetetä mitään.
+        Google) nähdäksemme, miten sivustoa käytetään – ilman mainontaa. Ilman suostumustasi sivusto
+        ei käynnistä Google Analyticsia.
       </p>
       <details class="ayvo-consent-details">
         <summary>Lisätiedot</summary>
         <p class="ayvo-consent-text">
           Google saa tällöin sivun osoitteen ja otsikon, edellisen sivun, selaimen, laitteen ja
           kielen, IP-osoitteesi sekä satunnaisen tunnisteen, joka tallennetaan _ga-evästeisiin.
-          Säilytämme valintasi tässä selaimessa 6 kuukautta; voit muuttaa sen alatunnisteessa.
+          Säilytämme valintasi tässä selaimessa 180 päivää; voit muuttaa sen alatunnisteessa.
         </p>
       </details>
       <p
@@ -198,7 +197,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Suunnitteluehdotus arvioitavaksi – ei julkaistu</p>
+    <p class="ayvo-proto" data-dev-only hidden>Suunnitteluehdotus arvioitavaksi – ei julkaistu</p>
     <main id="content">
       <section id="top" class="ayvo-tp-hero">
         <div class="ayvo-wrap ayvo-tp-hero-in">
@@ -251,12 +250,11 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Hotelliportaali</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">
-              Kaikki, mitä hotellinne näkee, yhdessä portaalissa.
-            </h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Hotellinne palvelu yhdellä silmäyksellä.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Toimitukset, pullojen kierto, ympäristötulokset ja raportit – tutustu
-              AYVO-hotelliportaaliin.
+              Tutustukaa toimituksiin ja pullojen kiertoon esimerkkihotellissa. Valmistelemme
+              päästölaskentaa; esikatselun arvot perustuvat mallitietoihin eivätkä kuvaa todellisen
+              hotellin tuloksia.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -384,7 +382,8 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    Seuraavat näkymät esittävät mallihotellia Demo Hotel Aurora.
+                    Esimerkki 22. joulukuuta 2026. Seuraavat näkymät esittävät mallihotellia Demo
+                    Hotel Aurora.
                   </p>
                 </div>
                 <div
@@ -607,7 +606,8 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    Toimitusta seuraavana kuukautena palautetut pullot (toimitukset tammi–marraskuu)
+                    Osuus tammi–marraskuun toimitusten pulloista, jotka palautettiin seuraavana
+                    kuukautena
                   </p>
                 </div>
                 <div
@@ -645,11 +645,11 @@
                     </li>
                     <li>
                       <p class="ayvo-pd-num">36 960</p>
-                      <p class="ayvo-pd-k">Korvatut kertakäyttöpakkaukset</p>
+                      <p class="ayvo-pd-k">Vastaava määrä 40 ml:n kertakäyttöpakkauksia</p>
                     </li>
                     <li>
                       <p class="ayvo-pd-num">2 kierron jälkeen</p>
-                      <p class="ayvo-pd-k">Ympäristön takaisinmaksupiste</p>
+                      <p class="ayvo-pd-k">Hiilen takaisinmaksupiste</p>
                     </li>
                   </ul>
                   <figure class="ayvo-ch">
@@ -1032,6 +1032,8 @@
                         <span>Elinkaaren loppu, poistettua pulloa kohden</span
                         ><span>0,050 kg CO₂e</span>
                       </li>
+                      <li><span>AYVO-pullon muovi</span><span>38 g</span></li>
+                      <li><span>Pumpun muovi</span><span>12 g</span></li>
                       <li>
                         <span>Alkuperäinen 40 ml:n pakkaus, kappaleelta</span
                         ><span>0,030 kg CO₂e · 6 g</span>
@@ -1048,9 +1050,9 @@
           <details class="ayvo-em">
             <summary>Näin laskemme ympäristövaikutuksen</summary>
             <p class="ayvo-p">
-              AYVOn laskentamalli (menetelmäversio 0.1) vertaa AYVO-pullojen dokumentoitua
-              elinkaarta niiden korvaamaan kertakäyttöjärjestelmään samoilla toimitetuilla
-              litroilla.
+              Valmistelemme päästölaskentaa AYVO OS:ssä. Sen malli (menetelmäversio 0.1) vertaa
+              AYVO-pullojen dokumentoitua elinkaarta korvattuun kertakäyttöjärjestelmään samoilla
+              toimitetuilla litroilla.
             </p>
             <ul class="ayvo-em-list">
               <li>
@@ -1066,7 +1068,10 @@
                 materiaali, kukin osa laskettuna kerran.
               </li>
               <li>Pesu, sanitointi ja täyttö – kohdistettuna kuhunkin kiertoon.</li>
-              <li>Vesi ja energia – pesun ja täytön mitatusta kulutuksesta.</li>
+              <li>
+                Vesi ja energia – pesun ja täytön mitatusta kulutuksesta, kun mittaukset ovat
+                käytettävissä.
+              </li>
               <li>
                 Kuljetus – toimitukset ja käytettyjen pullojen nouto molempiin suuntiin lähetyksen
                 kuorman mukaan.
@@ -1087,8 +1092,7 @@
             <p class="ayvo-em-k">Viitemenetelmät</p>
             <p class="ayvo-em-refs">
               GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
-              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors · kosmetiikan käyttöä
-              koskevat eurooppalaiset tutkimukset · hotellien toimitusten alan menetelmät
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
             </p>
             <p class="ayvo-em-note">
               Esikatselun luvut ovat havainnollistavia. Ne eivät tarkoita sertifiointia eivätkä
@@ -1104,34 +1108,31 @@
             Toimitukset, jotka oppivat toiminnastanne.
           </h2>
           <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
-            AYVO suunnittelee toimitukset ensimmäisestä päivästä ja tarkentaa niitä jokaisella
-            vaihtokierrolla, jotta tiimillänne on täysiä pulloja, kun niitä tarvitaan.
+            AYVO suunnittelee ensimmäisen toimituksen toimintaanne ja mukauttaa seuraavat
+            toimitettujen ja palautettujen pullojen mukaan, jotta täydet pullot ovat valmiina, kun
+            tiiminne tarvitsee niitä.
           </p>
           <ol class="ayvo-sp">
             <li>
               <span class="ayvo-sp-n">01</span>
               <h3 class="ayvo-sp-h">Alkuarvio</h3>
               <p class="ayvo-p ayvo-muted">
-                Ensimmäinen suunnitelma perustuu kulutuksen viitearvoihin, kohteen kapasiteettiin,
-                käyttöasteeseen tai käyttäjämäärään, sesonkeihin ja kunkin tuotteen
-                erityispiirteisiin.
+                Suunnittelemme ensimmäisen toimituksen kohteen tarpeiden mukaan – kapasiteetti,
+                käyttöaste tai käyttäjämäärä sekä tuotevalikoima.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">02</span>
               <h3 class="ayvo-sp-h">Toiminnallinen kalibrointi</h3>
               <p class="ayvo-p ayvo-muted">
-                Ensimmäisten vaihtokiertojen aikana AYVO vertaa toimituksia, palautettuja pulloja ja
-                paikan päällä olevaa varastoa suunnitelmaan.
+                Ensimmäisten vaihtojen jälkeen vertaamme toimituksia, palautuksia ja jäljellä olevaa
+                varastoa.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">03</span>
               <h3 class="ayvo-sp-h">Jatkuva optimointi</h3>
-              <p class="ayvo-p ayvo-muted">
-                Seuraavat toimitukset sovitetaan vaiheittain kohteen todellisiin tarpeisiin –
-                määrät, ajankohdat ja tuotevalikoima.
-              </p>
+              <p class="ayvo-p ayvo-muted">Tulosten perusteella mukautamme määriä ja ajankohtia.</p>
             </li>
           </ol>
           <p class="ayvo-sp-note">Optimoimme toimituksia – tuotteiden käyttöä emme rajoita.</p>
@@ -1166,7 +1167,7 @@
           </div>
           <div class="ayvo-pilot-actions">
             <div class="ayvo-cta">
-              <a class="ayvo-btn ayvo-btn-gold" href="/fi/contact/?area=technology"
+              <a class="ayvo-btn ayvo-btn-gold" href="/fi/contact/"
                 >Keskustele tarpeistanne<span class="ayvo-arrow" aria-hidden="true">→</span></a
               >
             </div>

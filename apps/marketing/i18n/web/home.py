@@ -46,7 +46,7 @@ def home() -> str:
         for n, items in [
             ("Essential", f"{soap} · Hair &amp; Body Wash"),
             ("Premium", f"{soap} · {gel} · {sh} · {co}"),
-            ("Signature", f"Premium + {lo} ({e(st['avail'])})"),
+            ("Signature", f"Premium + {lo}"),
         ]
     )
     hosp = f"""      <section id="hospitality" class="ayvo-section ayvo-feature">

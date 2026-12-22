@@ -304,6 +304,8 @@ function esgPreview(lang, L) {
       ['pv_a_back', co2(k.transportBack, '')],
       ['pv_a_crate', co2(k.crate, '')],
       ['pv_a_eol', co2(k.endOfLife, '')],
+      ['pv_a_bottle_g', `${num(INPUTS.plasticG.bottle)} g`],
+      ['pv_a_pump_g', `${num(INPUTS.plasticG.pump)} g`],
       [
         'pv_a_pack',
         `${co2(INPUTS.reference.packKg, '')} · ${num(INPUTS.reference.packPlasticG)} g`,

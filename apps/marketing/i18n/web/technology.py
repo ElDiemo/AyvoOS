@@ -106,7 +106,7 @@ def portal_demo() -> str:
             <details class="ayvo-pd-method"><summary>{t('pv_method')}</summary><p>{t('pv_method_p')}</p><ul class="ayvo-pd-assume">{assumptions}</ul></details>"""
     write_report_csv(V)
     panels = {
-        "hotels": f"""<div class="ayvo-pd-head"><div><h3 class="ayvo-pd-h">{e(o['title'])}</h3><p class="ayvo-pd-intro">{e(o['count'])}</p></div></div><ul class="ayvo-pd-list">{hotels}</ul><p class="ayvo-pd-note">{t('pv_aurora_note')}</p>""",
+        "hotels": f"""<div class="ayvo-pd-head"><div><h3 class="ayvo-pd-h">{e(o['title'])}</h3><p class="ayvo-pd-intro">{e(o['count'])}</p></div></div><ul class="ayvo-pd-list">{hotels}</ul><p class="ayvo-pd-note">{t('pv_asof')} {t('pv_aurora_note')}</p>""",
         "deliveries": f"""<div class="ayvo-pd-head"><div><p class="ayvo-pd-eyebrow">{e(d['hotel'])}</p><h3 class="ayvo-pd-h">{e(d['current'])}</h3></div></div><ul class="ayvo-pd-list">{current}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['planTitle'])} <span class="ayvo-pd-badge ayvo-pd-badge-plan">{e(d['planBadge'])}</span></p><ul class="ayvo-pd-chips">{plan}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['history'])}</p><ul class="ayvo-pd-list">{past}</ul>""",
@@ -187,7 +187,7 @@ def chart(V: dict) -> str:
 def write_report_csv(V: dict) -> None:
     """The downloadable sample report of the preview: one row per month and the year, same numbers."""
     head = [T["pv_month"], T["pv_delivered"], T["pv_returned"], T["pv_reused"], T["pv_completed"],
-            f"{T['pv_ref']} (kg CO₂e)", f"{T['pv_ayvo']} (kg CO₂e)", f"{T['pv_diff']} (kg CO₂e)", f"{T['pv_plastic']} (kg)"]
+            f"{T['pv_ref']} (kg CO₂e)", f"{T['pv_ayvo']} (kg CO₂e)", f"{T['pv_diff']} (kg CO₂e; {T['pv_sign']})", f"{T['pv_plastic']} (kg; {T['pv_sign']})"]
     # Saving = original system − AYVO (negative = an increase); three decimals; the total row is computed
     # from unrounded values (owner review 2026-12-22).
     q = lambda x: '"' + str(x).replace('"', '""') + '"'  # noqa: E731
@@ -222,6 +222,6 @@ def tech_page() -> str:
         portal_demo(),
         planning_block(),
         status_section(),
-        pilot_block(t("contact_h"), t("contact_lead"), "technology"),
+        pilot_block(t("contact_h"), t("contact_lead"), ""),
     ])
     return page("technology", T["tech_title"], T["tech_desc"], body)

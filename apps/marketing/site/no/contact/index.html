@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Kontakt AYVO – henvendelser og piloter</title>
     <meta
       name="description"
@@ -47,14 +46,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Nettstedstatistikk</h2>
       <p class="ayvo-consent-text">
         Med ditt samtykke måler vi besøk med Google Analytics 4 (leverandør: Google) for å se
-        hvordan nettstedet brukes – uten reklame. Uten ditt samtykke sendes ingenting til Google.
+        hvordan nettstedet brukes – uten reklame. Uten ditt samtykke starter nettstedet ikke Google
+        Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Detaljer</summary>
         <p class="ayvo-consent-text">
           Google mottar da sidens adresse og tittel, forrige side, nettleser, enhet og språk,
           IP-adressen din og en tilfeldig ID lagret i _ga-informasjonskapslene. Vi lagrer valget
-          ditt i denne nettleseren i 6 måneder; du kan endre det i bunnteksten.
+          ditt i denne nettleseren i 180 dager; du kan endre det i bunnteksten.
         </p>
       </details>
       <p
@@ -191,18 +191,18 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Designforslag til vurdering – ikke publisert</p>
+    <p class="ayvo-proto" data-dev-only hidden>Designforslag til vurdering – ikke publisert</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Kontakt</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>La oss snakke sammen.</span>
-            <span class="ayvo-display-gold">Om organisasjonen deres.</span>
+            <span>Hvordan kan vi hjelpe</span>
+            <span class="ayvo-display-gold">virksomheten deres?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Fortell oss om organisasjonen deres, så tar vi kontakt. For hoteller starter tjenesten
-            med en pilot på hotellet deres; andre områder starter med en individuell samtale.
+            Fortell oss hvor dere vil bruke tjenesten og hvor stor virksomheten er. Vi kommer
+            tilbake med et forslag til neste steg.
           </p>
         </div>
       </section>
@@ -220,7 +220,7 @@
                 data-sending="Sender…"
                 data-err-required="Fyll ut dette feltet."
                 data-err-email="Oppgi en gyldig e-postadresse."
-                data-err-privacy="Bekreft hvordan vi kan bruke opplysningene dine."
+                data-err-privacy="Bekreft samtykket ditt."
                 data-err-invalid="Kontroller dette feltet."
                 data-err-check="Kontroller de markerte feltene."
                 data-err-token="Skjemaet er utløpt. Send det på nytt."
@@ -323,7 +323,14 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Melding</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Ikke oppgi opplysninger om pasienter, beboere eller barn.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -353,7 +360,8 @@
                 Foretrekker du e-post? Skriv til <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Drevet av <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Tsjekkia
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1, Tsjekkia · org.nr. 23261781 ·
+                byretten i Praha, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

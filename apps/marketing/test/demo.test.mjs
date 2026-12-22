@@ -102,17 +102,12 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.match(html, /<p class="pp-count" data-testid="reuse-cycles" data-env="cycles">8<\/p>/);
     // An example status and a clearly fictitious hotel, in the same rows as on a real passport.
     assert.match(html, /data-testid="fact-status">[^]*?data-i18n="exampleStatus">In a hotel</);
-    assert.match(
-      html,
-      /data-testid="fact-place">[^]*?data-i18n="exampleHotel">Hotel Aurora \(example\)</,
-    );
+    assert.match(html, /data-testid="fact-place">[^]*?data-i18n="exampleHotel">Demo Hotel Aurora</);
     assert.equal(t.en.exampleStatus, 'In a hotel');
     assert.equal(t.cs.exampleStatus, 'V hotelu');
-    assert.equal(t.en.exampleHotel, 'Hotel Aurora (example)');
-    assert.equal(t.cs.exampleHotel, 'Hotel Aurora (ukázka)');
-    // The fictitious hotel always says it is an example; no real name or brand.
-    assert.match(t.en.exampleHotel, /\(example\)$/);
-    assert.match(t.cs.exampleHotel, /\(ukázka\)$/);
+    // The same fictitious model hotel as the website's preview (owner audit 2026-12-22).
+    assert.equal(t.en.exampleHotel, 'Demo Hotel Aurora');
+    assert.equal(t.cs.exampleHotel, 'Demo Hotel Aurora');
     assert.doesNotMatch(`${html}\n${js}`, /radisson|hilton|marriott|accor|ihg|hyatt|wyndham/i);
     assert.match(html, /<dd class="pp-code" data-testid="bottle-code">AYV-B-DEMO<\/dd>/);
     assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Fictitious|Refillable/);
@@ -179,16 +174,12 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       'end of life',
     ])
       assert.ok(t.en.methodText.includes(part), part);
-    assert.ok(
-      html.includes(
-        'href="https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products"',
-      ),
-    );
-    assert.ok(
-      html.includes('href="https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf"'),
-    );
-    assert.match(t.en.methodStudyNote, /values are not transferred to AYVO/);
-    assert.match(t.cs.methodStudyNote, /nepřenášíme/);
+    // One description of the method for the whole site (owner audit 2026-12-22): the passport links to
+    // "How we calculate environmental impact" on Technology, in the visitor's language.
+    assert.match(html, /<a href="\/technology\/" data-i18n="methodWri">/);
+    assert.doesNotMatch(html, /wri\.org|obersteiner|methodStudy/);
+    // A saving, an increase or no change is worded by its sign.
+    for (const l of Object.keys(t)) assert.ok(t[l].co2More && t[l].co2Same, l);
   });
 
   it('one product photo from the site asset in a thin gold frame, 330 ml; no pair, no QR panel', () => {
@@ -241,7 +232,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       for (const [k, v] of Object.entries(t[l]))
         assert.ok(String(v).trim().length > 0, `${l}.${k}`);
       // The fictitious hotel says it is an example, in every language.
-      assert.match(t[l].exampleHotel, /^Hôtel Aurora \(|^Hotel Aurora \(/, l);
+      assert.equal(t[l].exampleHotel, 'Demo Hotel Aurora', l);
       // No figure and no savings claim in the guest texts and the CO2e row.
       const words = [
         t[l].inviteLead,

@@ -1,6 +1,6 @@
 ﻿Interaktywny podgląd · Dane przykładowe
 Demo Hotel Aurora · styczeń 2026 – grudzień 2026
-"Miesiąc","Dostarczone butelki","Zwrócone butelki","Dostawy w ponownie użytych butelkach","Zakończone obiegi","CO₂e dotychczasowego systemu jednorazowego (kg CO₂e)","CO₂e z AYVO (kg CO₂e)","Oszczędność (kg CO₂e)","Zaoszczędzony plastik (kg)"
+"Miesiąc","Dostarczone butelki","Zwrócone butelki","Dostawy w ponownie użytych butelkach","Zakończone obiegi","CO₂e dotychczasowego systemu jednorazowego (kg CO₂e)","CO₂e z AYVO (kg CO₂e)","Oszczędność (kg CO₂e; wartość ujemna = wzrost)","Zaoszczędzony plastik (kg; wartość ujemna = wzrost)"
 "sty","320","0","0","0","79.200","118.176","-38.976","-0.160"
 "lut","280","301","280","301","69.300","17.639","51.661","13.692"
 "mar","320","263","273","263","79.200","34.087","45.113","13.322"

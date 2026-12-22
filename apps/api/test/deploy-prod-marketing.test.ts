@@ -435,3 +435,52 @@ echo "TAG $MARKETING_RELEASE"`,
     }, 240_000);
   },
 );
+
+describe('the enquiry intake on PROD (ADR 0054): prepared, never started implicitly', () => {
+  const compose = readFileSync(join(root, 'deploy/prod/compose.marketing.yml'), 'utf8');
+  const edge = readFileSync(join(root, 'deploy/prod/sites/marketing.caddy'), 'utf8');
+  const service = compose.slice(
+    compose.indexOf('\n  enquiry:\n'),
+    compose.indexOf('\n  qr-edge:\n'),
+  );
+
+  it('only behind its own profile, production settings, no simulation, no DEV prefix source', () => {
+    expect(service).toMatch(/profiles:\n\s+- enquiry\n/);
+    expect(service).toMatch(/ENQUIRY_ENV: production\n/);
+    expect(service).toMatch(/ENQUIRY_MAIL: google-relay\n/);
+    expect(service).toMatch(/ENQUIRY_ORIGIN: https:\/\/\$\{MARKETING_DOMAIN:-\}\n/);
+    expect(service).not.toMatch(/simulation|test-smtp|dev\.ayvo|8443/);
+    expect(service).toMatch(/read_only: true[^]*cap_drop:\n\s+- ALL/);
+    expect(compose).toMatch(/volumes:\n\s+# [^\n]*\n\s+enquiry-spool:/);
+    // the marketing container stays on its internal network only
+    const marketing = compose.slice(
+      compose.indexOf('\n  marketing:\n'),
+      compose.indexOf('\n  enquiry:\n'),
+    );
+    expect(marketing.replace(/^\s*#.*$/gm, '')).not.toMatch(/enquiry-egress/);
+  });
+
+  it('the edge forwards exactly POST /enquiry and GET /enquiry/token on the apex, capped, without credentials', () => {
+    const routes = [...edge.matchAll(/\n\t@(enquiry_\w+) \{\n([^]*?\n)\t\}/g)].map((m) => [
+      m[1],
+      m[2],
+    ]);
+    expect(routes.map((r) => r[0])).toEqual(['enquiry_post', 'enquiry_token']);
+    expect(routes[0]?.[1]).toMatch(
+      /host \{\$MARKETING_DOMAIN\}\n\s+method POST\n\s+path \/enquiry\n/,
+    );
+    expect(routes[1]?.[1]).toMatch(
+      /host \{\$MARKETING_DOMAIN\}\n\s+method GET\n\s+path \/enquiry\/token\n/,
+    );
+    expect(edge).toMatch(/max_size 16KB/);
+    expect(
+      (
+        edge.match(
+          /reverse_proxy enquiry:8081 \{\n\s+header_up -Cookie\n\s+header_up -Authorization/g,
+        ) ?? []
+      ).length,
+    ).toBe(2);
+    // the enquiry routes come before the GET/HEAD site and the 405 catch-all
+    expect(edge.indexOf('@enquiry_post')).toBeLessThan(edge.indexOf('@read {'));
+  });
+});

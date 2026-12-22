@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="noindex" />
     <title>Informativa privacy – AYVO</title>
     <meta
       name="description"
@@ -47,15 +47,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Statistiche del sito</h2>
       <p class="ayvo-consent-text">
         Con il suo consenso misuriamo le visite con Google Analytics 4 (fornitore: Google) per
-        capire come viene usato questo sito – senza pubblicità. Senza il suo consenso a Google non
-        viene inviato nulla.
+        capire come viene usato questo sito – senza pubblicità. Senza il suo consenso il sito non
+        avvia Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Dettagli</summary>
         <p class="ayvo-consent-text">
           Google riceve in tal caso l’indirizzo e il titolo della pagina, la pagina precedente, il
           browser, il dispositivo e la lingua, il suo indirizzo IP e un identificativo casuale
-          salvato nei cookie _ga. Conserviamo la sua scelta in questo browser per 6 mesi; può
+          salvato nei cookie _ga. Conserviamo la sua scelta in questo browser per 180 giorni; può
           modificarla in fondo alla pagina.
         </p>
       </details>
@@ -195,7 +195,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Proposta di design in revisione – non pubblicata</p>
+    <p class="ayvo-proto" data-dev-only hidden>Proposta di design in revisione – non pubblicata</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
@@ -215,42 +215,64 @@
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Titolare</h2>
               <p class="ayvo-p">
-                REvolaris, s.r.o., n. identificativo 23261781, Praga, Repubblica Ceca, titolare del
-                marchio AYVO. Contatto: hello@ayvo.co.
+                REvolaris, s.r.o., sede legale Příčná 1892/4, 110 00 Praha 1, Repubblica Ceca, n.
+                identificativo 23261781, iscritta nel registro delle imprese del Tribunale
+                municipale di Praga, sezione C, fascicolo 423467; titolare del marchio AYVO.
+                Contatto: hello@ayvo.co. La sede legale non è il luogo in cui sono trattati i dati
+                (vedi Fornitori di servizi).
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Richieste</h2>
               <p class="ayvo-p">
-                Quando inviate il modulo di richiesta trattiamo i dati inseriti – organizzazione,
-                paese, ambito, dimensione dell'attività, referente, e-mail e, se indicati, telefono
-                e messaggio – per rispondere alla vostra richiesta. Base giuridica: il vostro
-                consenso nel modulo e le misure precontrattuali adottate su vostra richiesta.
+                Quando inviate il modulo di richiesta, trattiamo i dati inseriti – organizzazione,
+                paese, ambito, dimensioni della struttura, persona di contatto, e-mail e, se
+                indicati, telefono e messaggio – per rispondere alla richiesta e, se lo desiderate,
+                preparare un'offerta. La verifica legale assegna la base giuridica a ogni finalità;
+                proposta: misure precontrattuali su vostra richiesta (art. 6, par. 1, lett. b) GDPR)
+                e il nostro legittimo interesse a rispondere alle richieste commerciali (art. 6,
+                par. 1, lett. f) GDPR). Non inserite dati su pazienti, ospiti delle strutture o
+                bambini.
+              </p>
+            </div>
+            <div class="ayvo-pp-part">
+              <h2 class="ayvo-pp-h">Sicurezza</h2>
+              <p class="ayvo-p">
+                Il sito è servito solo tramite HTTPS. Per proteggere il modulo dagli abusi, il
+                servizio di ricezione conta gli invii per indirizzo IP solo nella propria memoria,
+                con un hash salato che cambia ogni giorno, per al massimo 24 ore; l'indirizzo non
+                viene salvato. Il sito non conserva log di accesso delle visite.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Conservazione</h2>
               <p class="ayvo-p">
-                La richiesta viene recapitata ad AYVO via e-mail e ricevete una breve conferma. Una
-                copia tecnica per il recapito affidabile viene cancellata dopo 30 giorni. La
+                La richiesta viene consegnata via e-mail alla casella di AYVO e ricevete una breve
+                conferma. Il servizio di ricezione conserva una copia tecnica per una consegna
+                affidabile e la elimina 30 giorni dopo il completamento della consegna. La
                 corrispondenza è conservata per il tempo necessario a gestire la richiesta e
-                l'eventuale contratto.
+                l'eventuale contratto; i termini esatti, backup compresi, sono fissati dalla
+                verifica legale.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Fornitori</h2>
               <p class="ayvo-p">
-                Utilizziamo Google Workspace per l'e-mail e, solo con il vostro consenso, Google
-                Analytics 4. Ulteriori fornitori saranno indicati qui al termine della revisione
-                legale.
+                La posta elettronica funziona su Google Workspace (Google). Google Analytics 4
+                (Google) è utilizzato solo con il vostro consenso. Il fornitore di hosting del sito
+                e del servizio di ricezione e l'eventuale trasferimento al di fuori dello Spazio
+                economico europeo saranno completati nella verifica legale.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Analisi e cookie</h2>
               <p class="ayvo-p">
-                Google Analytics 4 si attiva solo dopo il vostro consenso nel pannello di analisi;
-                senza consenso nulla viene inviato a Google. Potete modificare la scelta in
-                qualsiasi momento in «Impostazioni di analisi» a piè di pagina.
+                Google Analytics 4 si avvia solo dopo che lo avete consentito nel banner di analisi;
+                senza il vostro consenso il sito non avvia Google Analytics. La vostra scelta è
+                salvata nel browser (local storage) per 180 giorni. Con il vostro consenso, Google
+                Analytics imposta cookie _ga che scadono al massimo dopo 180 giorni. Potete
+                modificare la scelta in qualsiasi momento in «Impostazioni statistiche» nel piè di
+                pagina.
               </p>
             </div>
             <div class="ayvo-pp-part">

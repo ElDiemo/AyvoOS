@@ -297,7 +297,11 @@ describe('pages', () => {
       assert.equal(premium.length, 4);
       assert.deepEqual(signature.slice(0, 4), premium);
       assert.equal(signature.length, 5);
-      assert.match(signature[4], /^[^<]+ <span class="ayvo-avail">\([^<]+\)<\/span>$/);
+      assert.match(
+        signature[4],
+        /^[^<(]+$/,
+        'every collection product can be delivered – no availability note',
+      );
       const deliveries = flat(html.match(/<section id="deliveries"[\s\S]*?<\/section>/)[0]);
       assert.match(
         deliveries,
@@ -356,7 +360,7 @@ describe('links and assets', () => {
   const htmlFiles = files(site).filter((f) => f.endsWith('.html'));
 
   it('every local href/src resolves to a file; every #anchor exists on its page', () => {
-    for (const f of htmlFiles) {
+    for (const f of files(site).filter((x) => x.endsWith('.html'))) {
       const html = readFileSync(f, 'utf8');
       const own = new Set(ids(html));
       const sources = f.endsWith(join('demo', 'index.html')) ? DEMO_METHOD_SOURCES : new Set();
@@ -534,10 +538,50 @@ describe('robots, sitemap, Caddy', () => {
     for (const l of links) assert.ok(existsSync(resolve(root, l)), l);
   });
 
+  it('indexing follows the environment (one artifact): only drafts, result pages and 404 say noindex; the DEV notice is hidden', () => {
+    for (const f of files(site).filter((x) => x.endsWith('.html'))) {
+      const html = readFileSync(f, 'utf8');
+      const own = /<meta name="robots" content="noindex" \/>/.test(html);
+      const expected =
+        /\/(privacy|contact\/thanks|contact\/error|demo)\/index\.html$|404\.html$/.test(f);
+      assert.equal(own, expected, f);
+      assert.doesNotMatch(html, /noindex, nofollow/, f);
+      if (html.includes('ayvo-proto'))
+        assert.match(html, /<p class="ayvo-proto" data-dev-only hidden>/, f);
+    }
+  });
+
   it('the 404 page links back to every language', () => {
     const html = read('404.html');
     for (const p of HOMES) assert.ok(html.includes(`href="${p.path}"`));
     assert.match(html, /<meta name="robots" content="noindex" \/>/);
     assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /Refill|ayvo-tagline/);
   });
+});
+
+it('privacy draft (audit 2026-12-22): full identification, per-purpose bases as proposals, real infrastructure facts', () => {
+  for (const l of ['en', 'cz', 'de', 'fr', 'es', 'it', 'pl', 'nl', 'sv', 'da', 'no', 'pt', 'fi']) {
+    const prefix = l === 'en' ? '' : `${l}/`;
+    const html = readFileSync(join(site, `${prefix}privacy/index.html`), 'utf8').replace(
+      /\s+/g,
+      ' ',
+    );
+    const contact = readFileSync(join(site, `${prefix}contact/index.html`), 'utf8').replace(
+      /\s+/g,
+      ' ',
+    );
+    for (const page of [html, contact]) {
+      assert.match(page, /REvolaris, s\.r\.o\./, l);
+      assert.match(page, /Příčná 1892\/4, 110 00 Praha 1/, l);
+      assert.match(page, /23261781/, l);
+      assert.match(page, /423467/, l);
+    }
+    assert.equal((html.match(/<div class="ayvo-pp-part">/g) ?? []).length, 7, l);
+    assert.match(html, /6\s?\(?1\)?/, l); // GDPR article 6(1) named per purpose
+    assert.match(html, /180/, l); // consent choice and _ga cookies
+    assert.match(html, /30/, l); // technical copy of an enquiry
+    assert.match(html, /24/, l); // in-memory rate limit window
+    assert.match(html, /Google Workspace/, l);
+    assert.match(html, /name="robots" content="noindex"/, l);
+  }
 });

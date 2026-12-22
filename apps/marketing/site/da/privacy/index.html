@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="noindex" />
     <title>Privatlivspolitik – AYVO</title>
     <meta
       name="description"
@@ -47,14 +47,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Hjemmesidestatistik</h2>
       <p class="ayvo-consent-text">
         Med dit samtykke måler vi besøg med Google Analytics 4 (udbyder: Google) for at se, hvordan
-        hjemmesiden bruges – uden reklamer. Uden dit samtykke sendes der intet til Google.
+        hjemmesiden bruges – uden reklamer. Uden dit samtykke starter hjemmesiden ikke Google
+        Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Detaljer</summary>
         <p class="ayvo-consent-text">
           Google modtager så sidens adresse og titel, den forrige side, browser, enhed og sprog, din
-          IP-adresse og et tilfældigt ID gemt i _ga-cookies. Vi gemmer dit valg i denne browser i 6
-          måneder; du kan ændre det i sidefoden.
+          IP-adresse og et tilfældigt ID gemt i _ga-cookies. Vi gemmer dit valg i denne browser i
+          180 dage; du kan ændre det i sidefoden.
         </p>
       </details>
       <p
@@ -191,7 +192,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Designforslag til gennemsyn – ikke offentliggjort</p>
+    <p class="ayvo-proto" data-dev-only hidden>Designforslag til gennemsyn – ikke offentliggjort</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
@@ -211,40 +212,61 @@
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Dataansvarlig</h2>
               <p class="ayvo-p">
-                REvolaris, s.r.o., id-nr. 23261781, Prag, Tjekkiet, som driver varemærket AYVO.
-                Kontakt: hello@ayvo.co.
+                REvolaris, s.r.o., hjemsted Příčná 1892/4, 110 00 Praha 1, Tjekkiet, id-nr.
+                23261781, registreret i handelsregistret ved byretten i Prag, afdeling C, sag
+                423467; driver varemærket AYVO. Kontakt: hello@ayvo.co. Hjemstedet er ikke stedet,
+                hvor data behandles (se Tjenesteudbydere).
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Henvendelser</h2>
               <p class="ayvo-p">
-                Når du sender henvendelsesformularen, behandler vi de oplysninger, du indtaster –
-                organisation, land, område, driftens størrelse, kontaktperson, e-mail og eventuelt
-                telefon og besked – for at besvare din henvendelse. Retsgrundlag: dit samtykke i
-                formularen og foranstaltninger forud for en aftale på din anmodning.
+                Når I sender henvendelsesformularen, behandler vi de oplysninger, I angiver –
+                organisation, land, område, driftens størrelse, kontaktperson, e-mail og, hvis
+                angivet, telefon og besked – for at besvare henvendelsen og efter ønske udarbejde et
+                tilbud. Den juridiske gennemgang fastlægger retsgrundlaget for hvert formål;
+                forslag: foranstaltninger på jeres anmodning før indgåelse af en kontrakt (art. 6,
+                stk. 1, litra b, GDPR) og vores legitime interesse i at besvare
+                forretningshenvendelser (art. 6, stk. 1, litra f, GDPR). Angiv ikke oplysninger om
+                patienter, beboere eller børn.
+              </p>
+            </div>
+            <div class="ayvo-pp-part">
+              <h2 class="ayvo-pp-h">Sikkerhed</h2>
+              <p class="ayvo-p">
+                Hjemmesiden leveres kun via HTTPS. For at beskytte formularen mod misbrug tæller
+                modtagelsestjenesten indsendelser pr. IP-adresse kun i sin hukommelse, under en
+                saltet hash, der skifter dagligt, i højst 24 timer; adressen gemmes ikke.
+                Hjemmesiden fører ingen adgangslogs over besøg.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Opbevaring</h2>
               <p class="ayvo-p">
-                Din henvendelse leveres til AYVO via e-mail, og du får en kort bekræftelse. En
-                teknisk kopi til sikker levering slettes efter 30 dage. Korrespondance opbevares, så
-                længe den er nødvendig for at behandle henvendelsen og en eventuel aftale.
+                Jeres henvendelse leveres via e-mail til AYVO's postkasse, og I modtager en kort
+                bekræftelse. Modtagelsestjenesten gemmer en teknisk kopi af hensyn til sikker
+                levering og sletter den 30 dage efter, at leveringen er afsluttet. Korrespondance
+                gemmes, så længe det er nødvendigt for henvendelsen og en eventuel kontrakt; præcise
+                frister, inklusive backup, fastsættes i den juridiske gennemgang.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Leverandører</h2>
               <p class="ayvo-p">
-                Til e-mail bruger vi Google Workspace og kun med dit samtykke Google Analytics 4.
-                Yderligere leverandører anføres her, når den juridiske gennemgang er afsluttet.
+                E-mail kører på Google Workspace (Google). Google Analytics 4 (Google) bruges kun
+                med jeres samtykke. Hostingudbyderen af hjemmesiden og modtagelsestjenesten samt
+                eventuel overførsel uden for Det Europæiske Økonomiske Samarbejdsområde suppleres i
+                den juridiske gennemgang.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Analyse og cookies</h2>
               <p class="ayvo-p">
-                Google Analytics 4 starter først, når du har tilladt det i analysepanelet; uden dit
-                samtykke sendes intet til Google. Du kan til enhver tid ændre dit valg under
-                “Analyseindstillinger” i sidefoden.
+                Google Analytics 4 starter først, når I har tilladt det i analysebanneret; uden
+                jeres samtykke starter hjemmesiden ikke Google Analytics. Jeres valg gemmes i
+                browseren (local storage) i 180 dage. Med jeres samtykke sætter Google Analytics
+                _ga-cookies, der udløber efter højst 180 dage. I kan altid ændre valget under
+                »Statistikindstillinger« i sidefoden.
               </p>
             </div>
             <div class="ayvo-pp-part">

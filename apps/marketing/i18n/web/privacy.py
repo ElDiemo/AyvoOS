@@ -6,7 +6,7 @@ from .context import *  # noqa: F401,F403 (shared helpers of the templates)
 from .chrome import *  # noqa: F401,F403 (shared helpers of the templates)
 from .blocks import *  # noqa: F401,F403 (shared helpers of the templates)
 
-PARTS = ("controller", "enquiry", "retention", "processors", "analytics", "rights")
+PARTS = ("controller", "enquiry", "security", "retention", "processors", "analytics", "rights")
 
 
 def privacy_page() -> str:
@@ -16,4 +16,4 @@ def privacy_page() -> str:
         for k in PARTS
     )
     body = "\n".join([hero, section("notice", f'<div class="ayvo-pp">{items}</div>')])
-    return page("privacy", T["pp_title"], T["pp_desc"], body)
+    return page("privacy", T["pp_title"], T["pp_desc"], body, noindex=True)  # draft until legal approval

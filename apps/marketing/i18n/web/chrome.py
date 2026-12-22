@@ -77,7 +77,7 @@ def header(current: str) -> str:
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">{t('proto_badge')}</p>"""
+    <p class="ayvo-proto" data-dev-only hidden>{t('proto_badge')}</p>"""
 
 
 def footer(slug: str) -> str:
@@ -114,7 +114,9 @@ def footer(slug: str) -> str:
     </footer>"""
 
 
-def page(slug: str, title: str, desc: str, body: str, preload_hero: bool = False) -> str:
+def page(slug: str, title: str, desc: str, body: str, preload_hero: bool = False, noindex: bool = False) -> str:
+    # Indexing is the environment's decision (X-Robots-Tag of the site's Caddy: DEV noindex, production
+    # all) – one artifact for both. Only a page that must stay out of search everywhere says so itself.
     canonical = ORIGIN + url(slug)
     alternates = "\n".join(
         f'    <link rel="alternate" hreflang="{l}" href="{ORIGIN}{url(slug, l)}" />' for l in ORDER
@@ -132,8 +134,7 @@ def page(slug: str, title: str, desc: str, body: str, preload_hero: bool = False
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>{e(title)}</title>
+{'    <meta name="robots" content="noindex" />' + chr(10) if noindex else ''}    <title>{e(title)}</title>
     <meta name="description" content="{a(desc)}" />
     <link rel="canonical" href="{canonical}" />
 {alternates}

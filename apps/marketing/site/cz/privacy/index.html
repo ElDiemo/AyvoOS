@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="noindex" />
     <title>Ochrana osobních údajů – AYVO</title>
     <meta name="description" content="Jak AYVO zpracovává osobní údaje z poptávek a webu." />
     <link rel="canonical" href="https://ayvo.co/cz/privacy/" />
@@ -41,14 +41,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Analytika návštěvnosti</h2>
       <p class="ayvo-consent-text">
         Se souhlasem měříme návštěvnost nástrojem Google Analytics 4 (poskytovatel Google), abychom
-        věděli, jak se web používá – bez reklamy. Bez souhlasu Googlu nic neposíláme.
+        věděli, jak se web používá – bez reklamy. Bez vašeho souhlasu web nespouští Google
+        Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Podrobnosti</summary>
         <p class="ayvo-consent-text">
           Google pak dostane adresu a název stránky, předchozí stránku, prohlížeč, zařízení a jazyk,
           vaši IP adresu a náhodný identifikátor uložený v cookies _ga. Volbu si v tomto prohlížeči
-          pamatujeme 6 měsíců; změníte ji v patičce.
+          pamatujeme 180 dní; změníte ji v patičce.
         </p>
       </details>
       <p
@@ -186,7 +187,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Návrh k posouzení – nezveřejněno</p>
+    <p class="ayvo-proto" data-dev-only hidden>Návrh k posouzení – nezveřejněno</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
@@ -206,8 +207,10 @@
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Správce</h2>
               <p class="ayvo-p">
-                REvolaris, s.r.o., IČO 23261781, Praha, Česká republika, provozovatel značky AYVO.
-                Kontakt: hello@ayvo.co.
+                REvolaris, s.r.o., se sídlem Příčná 1892/4, 110 00 Praha 1, IČO 23261781, zapsaná v
+                obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 423467;
+                provozovatel značky AYVO. Kontakt: hello@ayvo.co. Sídlo společnosti není místem
+                zpracování údajů (viz Poskytovatelé služeb).
               </p>
             </div>
             <div class="ayvo-pp-part">
@@ -215,30 +218,47 @@
               <p class="ayvo-p">
                 Když odešlete poptávkový formulář, zpracujeme údaje, které vyplníte – organizaci,
                 zemi, oblast, velikost provozu, kontaktní osobu, e-mail a případně telefon a zprávu
-                – abychom mohli na poptávku odpovědět. Právní základ: váš souhlas ve formuláři a
-                jednání před uzavřením smlouvy na vaši žádost.
+                – abychom mohli na poptávku odpovědět a na přání připravit nabídku. Právní základ
+                každému účelu přiřadí právní kontrola; navrhujeme: jednání před uzavřením smlouvy na
+                vaši žádost (čl. 6 odst. 1 písm. b) GDPR) a náš oprávněný zájem odpovídat na
+                obchodní poptávky (čl. 6 odst. 1 písm. f) GDPR). Neuvádějte prosím údaje o
+                pacientech, klientech ani dětech.
+              </p>
+            </div>
+            <div class="ayvo-pp-part">
+              <h2 class="ayvo-pp-h">Zabezpečení</h2>
+              <p class="ayvo-p">
+                Web se poskytuje pouze přes HTTPS. Na ochranu formuláře před zneužitím počítá služba
+                pro příjem poptávek odeslání podle IP adresy jen ve své paměti, pod solenou hashí,
+                která se denně mění, nejvýše 24 hodin; adresu neukládá. Web nevede přístupové logy
+                návštěv.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Uložení a doba uchování</h2>
               <p class="ayvo-p">
-                Poptávka se do AYVO doručí e-mailem a vám přijde krátké potvrzení. Technická kopie
-                pro spolehlivé doručení se po 30 dnech maže. Korespondenci uchováváme po dobu
-                potřebnou k vyřízení poptávky a případné smlouvy.
+                Poptávka se do schránky AYVO doručí e-mailem a vám přijde krátké potvrzení. Služba
+                pro příjem poptávek uchovává technickou kopii pro spolehlivé doručení a maže ji 30
+                dní po dokončení doručení. Korespondenci uchováváme po dobu potřebnou k vyřízení
+                poptávky a případné smlouvy; přesné lhůty včetně záloh stanoví právní kontrola.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Poskytovatelé služeb</h2>
               <p class="ayvo-p">
-                Pro e-mail používáme Google Workspace a jen s vaším souhlasem Google Analytics 4.
-                Další poskytovatele zde uvedeme po dokončení právní kontroly.
+                E-mail provozujeme v Google Workspace (Google). Google Analytics 4 (Google)
+                používáme jen s vaším souhlasem. Poskytovatele hostingu webu a služby pro příjem
+                poptávek a případné předání údajů mimo Evropský hospodářský prostor doplní právní
+                kontrola.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Analytika a cookies</h2>
               <p class="ayvo-p">
-                Google Analytics 4 se spustí až poté, co ji povolíte na liště analytiky; bez
-                souhlasu Googlu nic neposíláme. Volbu můžete kdykoli změnit v patičce pod „Nastavení
+                Google Analytics 4 se spustí až poté, co ji povolíte na liště analytiky; bez vašeho
+                souhlasu web Google Analytics nespustí. Vaši volbu ukládáme ve vašem prohlížeči
+                (local storage) na 180 dní. S vaším souhlasem nastaví Google Analytics cookies _ga s
+                platností nejvýše 180 dní. Volbu můžete kdykoli změnit v patičce pod „Nastavení
                 analytiky“.
               </p>
             </div>

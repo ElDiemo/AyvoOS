@@ -77,7 +77,7 @@ def sections(lang: str, media: str = "") -> str:
     """`media`: the collections' picture area (three photos, one shown); else the hotel photo."""
     t = T[lang]
     soap, gel, shampoo, cond = e(t["soap"]), e(t["gel"]), e(t["shampoo"]), e(t["cond"])
-    lotion = f'{e(t["lotion"])} <span class="ayvo-avail">({e(t["avail"])})</span>'
+    lotion = e(t["lotion"])  # every product of the three collections can be delivered (owner 2026-12-22)
     names = country_names(lang)
     if names:
         heading = deliver_heading(lang, len(names))

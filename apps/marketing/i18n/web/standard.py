@@ -96,7 +96,7 @@ def standard_section() -> str:
           <p class="ayvo-std-tech"><a class="ayvo-textlink" href="/technology/">{t('tech_cta')}{arrow()}</a></p>
           <details class="ayvo-std-docs">
             <summary><span class="ayvo-eyebrow ayvo-eyebrow-light">{t('doc_k')}</span><span class="ayvo-std-docs-h">{t('doc_h')}</span></summary>
-            <dl class="ayvo-std-docs-list">{''.join(f'<div><dt>{t(f"doc_{k}_h")}</dt><dd>{t(f"doc_{k}_p")}</dd></div>' for k in ("prod", "ayvo", "legal"))}</dl>
+            <dl class="ayvo-std-docs-list">{''.join(f'<div><dt>{t(f"doc_{k}_h")}</dt><dd>{t(f"doc_{k}_p")}</dd></div>' for k in ("prod", "ayvo"))}</dl>
             <p class="ayvo-std-docs-note">{t('doc_note')}</p>
           </details>
           {certifications_block()}

@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>AYVO OS – digitální identita a evidence životního cyklu každé lahve</title>
     <meta
       name="description"
@@ -50,14 +49,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Analytika návštěvnosti</h2>
       <p class="ayvo-consent-text">
         Se souhlasem měříme návštěvnost nástrojem Google Analytics 4 (poskytovatel Google), abychom
-        věděli, jak se web používá – bez reklamy. Bez souhlasu Googlu nic neposíláme.
+        věděli, jak se web používá – bez reklamy. Bez vašeho souhlasu web nespouští Google
+        Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Podrobnosti</summary>
         <p class="ayvo-consent-text">
           Google pak dostane adresu a název stránky, předchozí stránku, prohlížeč, zařízení a jazyk,
           vaši IP adresu a náhodný identifikátor uložený v cookies _ga. Volbu si v tomto prohlížeči
-          pamatujeme 6 měsíců; změníte ji v patičce.
+          pamatujeme 180 dní; změníte ji v patičce.
         </p>
       </details>
       <p
@@ -195,7 +195,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Návrh k posouzení – nezveřejněno</p>
+    <p class="ayvo-proto" data-dev-only hidden>Návrh k posouzení – nezveřejněno</p>
     <main id="content">
       <section id="top" class="ayvo-tp-hero">
         <div class="ayvo-wrap ayvo-tp-hero-in">
@@ -246,10 +246,11 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Hotelový portál</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Vše, co váš hotel vidí, v jednom portálu.</h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Služba vašeho hotelu na první pohled.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Dodávky, oběh lahví, environmentální výsledky a reporty – vyzkoušejte hotelový portál
-              AYVO.
+              Prohlédněte si dodávky a oběh lahví v ukázkovém hotelu. Výpočet emisí připravujeme.
+              Hodnoty v ukázce vycházejí z modelových vstupů a nepopisují výsledky skutečného
+              hotelu.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -374,7 +375,10 @@
                       </div>
                     </li>
                   </ul>
-                  <p class="ayvo-pd-note">Další pohledy ukazují modelový Demo Hotel Aurora.</p>
+                  <p class="ayvo-pd-note">
+                    Ukázka ke dni 22. prosince 2026. Další pohledy ukazují modelový Demo Hotel
+                    Aurora.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -591,7 +595,8 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    Lahve vrácené v měsíci po dodání (dodávky leden–listopad)
+                    Podíl lahví z lednových až listopadových dodávek, které se vrátily v
+                    následujícím měsíci
                   </p>
                 </div>
                 <div
@@ -629,11 +634,11 @@
                     </li>
                     <li>
                       <p class="ayvo-pd-num">36 960</p>
-                      <p class="ayvo-pd-k">Nahrazená jednorázová balení</p>
+                      <p class="ayvo-pd-k">Ekvivalent jednorázových balení po 40 ml</p>
                     </li>
                     <li>
                       <p class="ayvo-pd-num">po 2 obězích</p>
-                      <p class="ayvo-pd-k">Bod environmentální návratnosti</p>
+                      <p class="ayvo-pd-k">Bod uhlíkové návratnosti</p>
                     </li>
                   </ul>
                   <figure class="ayvo-ch">
@@ -1011,6 +1016,8 @@
                       <li>
                         <span>Konec životnosti, na vyřazenou lahev</span><span>0,050 kg CO₂e</span>
                       </li>
+                      <li><span>Plast lahve AYVO</span><span>38 g</span></li>
+                      <li><span>Plast pumpičky</span><span>12 g</span></li>
                       <li>
                         <span>Původní balení 40 ml, na kus</span><span>0,030 kg CO₂e · 6 g</span>
                       </li>
@@ -1026,8 +1033,9 @@
           <details class="ayvo-em">
             <summary>Jak počítáme environmentální dopad</summary>
             <p class="ayvo-p">
-              Výpočetní model AYVO (metodika verze 0.1) porovnává doložený životní cyklus lahví AYVO
-              s jednorázovým systémem, který nahrazují, pro stejné dodané litry.
+              Výpočet emisí v AYVO OS připravujeme. Jeho model (metodika verze 0.1) porovnává
+              doložený životní cyklus lahví AYVO s jednorázovým systémem, který nahrazují, pro
+              stejné dodané litry.
             </p>
             <ul class="ayvo-em-list">
               <li>
@@ -1043,7 +1051,9 @@
                 započtená jednou.
               </li>
               <li>Mytí, sanitace a plnění – přiřazené ke každému cyklu.</li>
-              <li>Voda a energie – z měřené spotřeby mytí a plnění.</li>
+              <li>
+                Voda a energie – z měřené spotřeby mytí a plnění, jakmile budou měření k dispozici.
+              </li>
               <li>Doprava – dodávky i svoz použitých lahví oběma směry podle vytížení zásilky.</li>
               <li>
                 Životnost a vyřazení – lahve a pumpičky vyřazené při kontrole včetně konce jejich
@@ -1061,8 +1071,7 @@
             <p class="ayvo-em-k">Referenční metodiky</p>
             <p class="ayvo-em-refs">
               GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
-              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors · relevantní evropské
-              studie spotřeby kosmetiky · oborové metodiky hotelového zásobování
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
             </p>
             <p class="ayvo-em-note">
               Čísla v ukázce jsou ilustrativní. Nejde o certifikaci ani garantovanou úsporu.
@@ -1077,33 +1086,29 @@
             Zásobování, které se učí z vašeho provozu.
           </h2>
           <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
-            AYVO plánuje dodávky od prvního dne a s každým výměnným cyklem je zpřesňuje, aby váš tým
-            měl plné lahve vždy, když je potřebuje.
+            AYVO naplánuje první dodávku pro váš provoz a další upravuje podle dodaných a vrácených
+            lahví, aby byly plné lahve připravené, když je váš tým potřebuje.
           </p>
           <ol class="ayvo-sp">
             <li>
               <span class="ayvo-sp-n">01</span>
               <h3 class="ayvo-sp-h">Výchozí odhad</h3>
               <p class="ayvo-p ayvo-muted">
-                První plán vychází z referenčních hodnot spotřeby, kapacity provozovny, obsazenosti
-                nebo počtu uživatelů, sezónnosti a specifik jednotlivých produktů.
+                První dodávku naplánujeme podle potřeb vašeho provozu – kapacity, obsazenosti nebo
+                počtu uživatelů a skladby produktů.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">02</span>
               <h3 class="ayvo-sp-h">Provozní kalibrace</h3>
               <p class="ayvo-p ayvo-muted">
-                Během prvních výměnných cyklů AYVO porovnává dodávky, vrácené lahve a zásobu na
-                místě s plánem.
+                Po prvních výměnách porovnáme dodávky, vratky a zbývající zásobu.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">03</span>
               <h3 class="ayvo-sp-h">Průběžná optimalizace</h3>
-              <p class="ayvo-p ayvo-muted">
-                Další dodávky postupně přizpůsobujeme skutečným potřebám provozovny – množství,
-                termíny i skladbu produktů.
-              </p>
+              <p class="ayvo-p ayvo-muted">Podle výsledků upravíme množství i termíny.</p>
             </li>
           </ol>
           <p class="ayvo-sp-note">
@@ -1138,7 +1143,7 @@
           </div>
           <div class="ayvo-pilot-actions">
             <div class="ayvo-cta">
-              <a class="ayvo-btn ayvo-btn-gold" href="/cz/contact/?area=technology"
+              <a class="ayvo-btn ayvo-btn-gold" href="/cz/contact/"
                 >Probrat vaše potřeby<span class="ayvo-arrow" aria-hidden="true">→</span></a
               >
             </div>

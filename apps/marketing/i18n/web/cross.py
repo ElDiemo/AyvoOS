@@ -63,6 +63,6 @@ def innovation_page() -> str:
         section("areas", f"""{head2(t('innovation'), t('innov_h'))}
           {items}
           <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('innov_note')}</p></div>"""),
-        pilot_block(t("innov_h"), t("innov_lead"), "other", cta=t("cta_innov")),
+        pilot_block(t("innov_cta_h"), t("innov_lead"), "other", cta=t("cta_innov")),
     ])
     return page("innovation", T["innov_title"], T["innov_desc"], body)

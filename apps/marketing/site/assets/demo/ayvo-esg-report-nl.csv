@@ -1,6 +1,6 @@
 ﻿Interactieve preview · Illustratieve gegevens
 Demo Hotel Aurora · januari 2026 – december 2026
-"Maand","Geleverde flessen","Teruggekomen flessen","Leveringen in hergebruikte flessen","Voltooide omlopen","CO₂e van het oorspronkelijke wegwerpsysteem (kg CO₂e)","CO₂e met AYVO (kg CO₂e)","Besparing (kg CO₂e)","Bespaard plastic (kg)"
+"Maand","Geleverde flessen","Teruggekomen flessen","Leveringen in hergebruikte flessen","Voltooide omlopen","CO₂e van het oorspronkelijke wegwerpsysteem (kg CO₂e)","CO₂e met AYVO (kg CO₂e)","Besparing (kg CO₂e; negatieve waarde = toename)","Bespaard plastic (kg; negatieve waarde = toename)"
 "jan","320","0","0","0","79.200","118.176","-38.976","-0.160"
 "feb","280","301","280","301","69.300","17.639","51.661","13.692"
 "mrt","320","263","273","263","79.200","34.087","45.113","13.322"

@@ -72,7 +72,7 @@ def pilot_block(h: str, p: str, mail_subject: str, dark: bool = True, cta: str =
             <p class="ayvo-p">{p}</p>
           </div>
           <div class="ayvo-pilot-actions">
-            {cta_btns((cta or t('cta_segment'), '/contact/?area=' + mail_subject), None, dark=True)}
+            {cta_btns((cta or t('cta_segment'), '/contact/' + (f'?area={mail_subject}' if mail_subject else '')), None, dark=True)}
           </div>
         </div>
       </section>"""
@@ -227,7 +227,7 @@ def audiences(cls: str = "") -> str:
           <ul class="ayvo-aud">{items}</ul>""", cls)
 
 
-FAQ_GROUPS = (("proc", ("fee", "brand", "cert", "pilot")), ("hk", ("exch", "lock", "store", "collect")), ("mgmt", ("mat", "deliv", "trace")))
+FAQ_GROUPS = (("proc", ("fee", "brand", "cert", "pilot")), ("hk", ("exch", "scan", "lock", "store", "collect")), ("mgmt", ("mat", "fill", "deliv", "trace")))
 
 
 def faq_block() -> str:

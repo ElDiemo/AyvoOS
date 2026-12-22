@@ -1,6 +1,6 @@
 ﻿Interaktiv forhåndsvisning · Illustrative data
 Demo Hotel Aurora · januar 2026 – desember 2026
-"Måned","Leverte flasker","Returnerte flasker","Leveranser i gjenbrukte flasker","Fullførte omløp","CO₂e for det tidligere engangssystemet (kg CO₂e)","CO₂e med AYVO (kg CO₂e)","Besparelse (kg CO₂e)","Spart plast (kg)"
+"Måned","Leverte flasker","Returnerte flasker","Leveranser i gjenbrukte flasker","Fullførte omløp","CO₂e for det tidligere engangssystemet (kg CO₂e)","CO₂e med AYVO (kg CO₂e)","Besparelse (kg CO₂e; negativ verdi = økning)","Spart plast (kg; negativ verdi = økning)"
 "jan","320","0","0","0","79.200","118.176","-38.976","-0.160"
 "feb","280","301","280","301","69.300","17.639","51.661","13.692"
 "mar","320","263","273","263","79.200","34.087","45.113","13.322"

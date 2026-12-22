@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>AYVO OS – identidade digital e rastreio do ciclo de vida de cada frasco</title>
     <meta
       name="description"
@@ -50,15 +49,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Estatísticas do site</h2>
       <p class="ayvo-consent-text">
         Com o seu consentimento medimos as visitas com o Google Analytics 4 (fornecedor: Google)
-        para perceber como este site é utilizado – sem publicidade. Sem o seu consentimento nada é
-        enviado à Google.
+        para perceber como este site é utilizado – sem publicidade. Sem o seu consentimento, o site
+        não ativa o Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Detalhes</summary>
         <p class="ayvo-consent-text">
           A Google recebe então o endereço e o título da página, a página anterior, o navegador, o
           dispositivo e o idioma, o seu endereço IP e um identificador aleatório guardado nos
-          cookies _ga. Guardamos a sua escolha neste navegador durante 6 meses; pode alterá-la no
+          cookies _ga. Guardamos a sua escolha neste navegador durante 180 dias; pode alterá-la no
           rodapé.
         </p>
       </details>
@@ -197,7 +196,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Proposta de design para revisão – não publicada</p>
+    <p class="ayvo-proto" data-dev-only hidden>Proposta de design para revisão – não publicada</p>
     <main id="content">
       <section id="top" class="ayvo-tp-hero">
         <div class="ayvo-wrap ayvo-tp-hero-in">
@@ -250,10 +249,11 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Portal do hotel</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Tudo o que o seu hotel vê, num só portal.</h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">O serviço do seu hotel num relance.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Entregas, circulação de frascos, resultados ambientais e relatórios – explore o portal
-              de hotéis AYVO.
+              Explore as entregas e a circulação de frascos num hotel de exemplo. Estamos a preparar
+              o cálculo de emissões; os valores da pré-visualização resultam de dados modelo e não
+              descrevem resultados de um hotel real.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -379,7 +379,8 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    As vistas seguintes mostram o hotel modelo Demo Hotel Aurora.
+                    Exemplo a 22 de dezembro de 2026. As vistas seguintes mostram o hotel modelo
+                    Demo Hotel Aurora.
                   </p>
                 </div>
                 <div
@@ -602,7 +603,8 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    Frascos devolvidos no mês seguinte à entrega (entregas de janeiro a novembro)
+                    Proporção de frascos das entregas de janeiro a novembro devolvidos no mês
+                    seguinte
                   </p>
                 </div>
                 <div
@@ -640,11 +642,11 @@
                     </li>
                     <li>
                       <p class="ayvo-pd-num">36 960</p>
-                      <p class="ayvo-pd-k">Embalagens de uso único substituídas</p>
+                      <p class="ayvo-pd-k">Equivalente em embalagens de uso único de 40 ml</p>
                     </li>
                     <li>
                       <p class="ayvo-pd-num">após 2 ciclos</p>
-                      <p class="ayvo-pd-k">Ponto de equilíbrio ambiental</p>
+                      <p class="ayvo-pd-k">Ponto de equilíbrio de carbono</p>
                     </li>
                   </ul>
                   <figure class="ayvo-ch">
@@ -1030,6 +1032,8 @@
                       <li>
                         <span>Fim de vida, por frasco retirado</span><span>0,050 kg CO₂e</span>
                       </li>
+                      <li><span>Plástico de um frasco AYVO</span><span>38 g</span></li>
+                      <li><span>Plástico de uma bomba</span><span>12 g</span></li>
                       <li>
                         <span>Embalagem original de 40 ml, por unidade</span
                         ><span>0,030 kg CO₂e · 6 g</span>
@@ -1046,9 +1050,9 @@
           <details class="ayvo-em">
             <summary>Como calculamos o impacto ambiental</summary>
             <p class="ayvo-p">
-              O modelo de cálculo da AYVO (metodologia versão 0.1) compara o ciclo de vida
-              documentado dos frascos AYVO com o sistema de uso único que substituem, para os mesmos
-              litros entregues.
+              Estamos a preparar o cálculo de emissões no AYVO OS. O seu modelo (metodologia versão
+              0.1) compara o ciclo de vida documentado dos frascos AYVO com o sistema de uso único
+              substituído, para os mesmos litros entregues.
             </p>
             <ul class="ayvo-em-list">
               <li>
@@ -1064,7 +1068,10 @@
                 recarga, cada componente contado uma vez.
               </li>
               <li>Lavagem, higienização e enchimento – atribuídos a cada ciclo.</li>
-              <li>Água e energia – a partir do consumo medido da lavagem e do enchimento.</li>
+              <li>
+                Água e energia – a partir do consumo medido na lavagem e no enchimento, quando
+                houver medições.
+              </li>
               <li>
                 Transporte – entregas e recolha de frascos usados, ida e volta, segundo a carga da
                 expedição.
@@ -1085,8 +1092,7 @@
             <p class="ayvo-em-k">Metodologias de referência</p>
             <p class="ayvo-em-refs">
               GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
-              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors · estudos europeus
-              relevantes sobre o uso de cosméticos · métodos do setor para o abastecimento hoteleiro
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
             </p>
             <p class="ayvo-em-note">
               Os números da pré-visualização são ilustrativos. Não implicam certificação nem
@@ -1102,33 +1108,30 @@
             Um abastecimento que aprende com a sua operação.
           </h2>
           <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
-            A AYVO planeia as entregas desde o primeiro dia e afina-as a cada ciclo de troca, para
-            que a sua equipa tenha frascos cheios quando precisa.
+            A AYVO planeia a primeira entrega para a sua operação e ajusta as seguintes aos frascos
+            entregues e devolvidos, para que haja frascos cheios quando a sua equipa precisar.
           </p>
           <ol class="ayvo-sp">
             <li>
               <span class="ayvo-sp-n">01</span>
               <h3 class="ayvo-sp-h">Estimativa inicial</h3>
               <p class="ayvo-p ayvo-muted">
-                O primeiro plano baseia-se em valores de referência de consumo, na capacidade do
-                local, na ocupação ou no número de utilizadores, na sazonalidade e nas
-                especificidades de cada produto.
+                Planeamos a primeira entrega de acordo com as necessidades do local – capacidade,
+                ocupação ou número de utilizadores e combinação de produtos.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">02</span>
               <h3 class="ayvo-sp-h">Calibração operacional</h3>
               <p class="ayvo-p ayvo-muted">
-                Durante os primeiros ciclos de troca, a AYVO compara as entregas, os frascos
-                devolvidos e o stock no local com o plano.
+                Após as primeiras trocas comparamos entregas, devoluções e o stock restante.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">03</span>
               <h3 class="ayvo-sp-h">Otimização contínua</h3>
               <p class="ayvo-p ayvo-muted">
-                As entregas seguintes ajustam-se passo a passo às necessidades reais do local –
-                quantidades, datas e combinação de produtos.
+                Com base nos resultados ajustamos quantidades e datas.
               </p>
             </li>
           </ol>
@@ -1166,7 +1169,7 @@
           </div>
           <div class="ayvo-pilot-actions">
             <div class="ayvo-cta">
-              <a class="ayvo-btn ayvo-btn-gold" href="/pt/contact/?area=technology"
+              <a class="ayvo-btn ayvo-btn-gold" href="/pt/contact/"
                 >Falar sobre as suas necessidades<span class="ayvo-arrow" aria-hidden="true"
                   >→</span
                 ></a

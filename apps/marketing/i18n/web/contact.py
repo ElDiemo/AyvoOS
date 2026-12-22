@@ -46,7 +46,7 @@ def contact_page() -> str:
               {fld('f-name', t('f_name'), '<input id="f-name" name="name" autocomplete="name" required />', True)}
               {fld('f-email', t('f_email'), '<input id="f-email" name="email" type="email" autocomplete="email" required />', True)}
               {fld('f-phone', t('f_phone'), '<input id="f-phone" name="phone" type="tel" autocomplete="tel" />')}
-              {fld('f-message', t('f_message'), '<textarea id="f-message" name="message" rows="5"></textarea>', cls='ayvo-field-wide')}
+              {fld('f-message', t('f_message'), '<textarea id="f-message" name="message" rows="5" aria-describedby="f-message-hint"></textarea><span class="ayvo-hint" id="f-message-hint">' + t('f_message_hint') + '</span>', cls='ayvo-field-wide')}
             </div>
             <div class="ayvo-field ayvo-field-check" data-field="f-privacy"><input id="f-privacy" name="privacy" type="checkbox" required /><label for="f-privacy">{t('f_privacy')}</label><span class="ayvo-err" id="f-privacy-err" hidden></span></div>
             <p class="ayvo-form-status" role="alert" data-form-status hidden></p>
@@ -60,7 +60,7 @@ def contact_page() -> str:
             <aside class="ayvo-contact-aside">
               <p class="ayvo-eyebrow">{t('contact')}</p>
               <p class="ayvo-p">{t('f_direct')} <a href="mailto:hello@ayvo.co">hello@ayvo.co</a></p>
-              <p class="ayvo-p ayvo-muted">{CHROME[cur.lang]['legal']}</p>
+              <p class="ayvo-p ayvo-muted">{t('contact_company')}</p>
               <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('pilot_note')}</p></div>
             </aside>
           </div>"""),
@@ -75,4 +75,4 @@ def result_page(ok: bool) -> str:
         (t("back_contact"), url("contact")), None, dark=True)
     lead = t(f"{key}_p") + ("" if ok else ' <a class="ayvo-textlink-dark" href="mailto:hello@ayvo.co">hello@ayvo.co</a>')
     body = subhero(t("contact"), t(f"{key}_h1a"), t(f"{key}_h1b"), lead, links)
-    return page(f"contact/{key}", T[f"{key}_title"], T[f"{key}_title"], body)
+    return page(f"contact/{key}", T[f"{key}_title"], T[f"{key}_title"], body, noindex=True)
