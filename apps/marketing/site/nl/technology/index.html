@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AYVO OS – digitale identiteit en levenscyclustracering voor elke fles</title>
+    <meta
+      name="description"
+      content="AYVO OS: een unieke QR-identiteit voor elke fles, levenscyclustracking, leveringen en retouren, het hotelportaal en ESG-rapportage."
+    />
+    <link rel="canonical" href="https://ayvo.co/nl/technology/" />
+    <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
+    <link rel="alternate" hreflang="cs" href="https://ayvo.co/cz/technology/" />
+    <link rel="alternate" hreflang="de" href="https://ayvo.co/de/technology/" />
+    <link rel="alternate" hreflang="fr" href="https://ayvo.co/fr/technology/" />
+    <link rel="alternate" hreflang="es" href="https://ayvo.co/es/technology/" />
+    <link rel="alternate" hreflang="it" href="https://ayvo.co/it/technology/" />
+    <link rel="alternate" hreflang="pl" href="https://ayvo.co/pl/technology/" />
+    <link rel="alternate" hreflang="nl" href="https://ayvo.co/nl/technology/" />
+    <link rel="alternate" hreflang="sv" href="https://ayvo.co/sv/technology/" />
+    <link rel="alternate" hreflang="da" href="https://ayvo.co/da/technology/" />
+    <link rel="alternate" hreflang="nb" href="https://ayvo.co/no/technology/" />
+    <link rel="alternate" hreflang="pt" href="https://ayvo.co/pt/technology/" />
+    <link rel="alternate" hreflang="fi" href="https://ayvo.co/fi/technology/" />
+    <link rel="alternate" hreflang="x-default" href="https://ayvo.co/technology/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AYVO" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta
+      property="og:title"
+      content="AYVO OS – digitale identiteit en levenscyclustracering voor elke fles"
+    />
+    <meta
+      property="og:description"
+      content="AYVO OS: een unieke QR-identiteit voor elke fles, levenscyclustracking, leveringen en retouren, het hotelportaal en ESG-rapportage."
+    />
+    <meta property="og:url" content="https://ayvo.co/nl/technology/" />
+    <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
+    <link rel="icon" href="/assets/icons/ayvo-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/icons/ayvo-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/icons/ayvo-180.png" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/consent.js" defer></script>
+  </head>
+  <body class="ayvo-x">
+    <a class="ayvo-skip" href="#content">Naar de inhoud</a>
+    <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
+      <h2 id="ayvo-consent-title" class="ayvo-consent-title">Website-statistieken</h2>
+      <p class="ayvo-consent-text">
+        Met je toestemming meten we bezoeken met Google Analytics 4 (aanbieder: Google) om te zien
+        hoe deze website wordt gebruikt – zonder advertenties. Zonder je toestemming start de
+        website Google Analytics niet.
+      </p>
+      <details class="ayvo-consent-details">
+        <summary>Details</summary>
+        <p class="ayvo-consent-text">
+          Google ontvangt dan het adres en de titel van de pagina, de vorige pagina, browser,
+          apparaat en taal, je IP-adres en een willekeurige ID die in de _ga-cookies wordt
+          opgeslagen. We bewaren je keuze 180 dagen in deze browser; je kunt die wijzigen in de
+          voettekst.
+        </p>
+      </details>
+      <p
+        class="ayvo-consent-status"
+        data-consent-status
+        data-text-granted="Current choice: analytics allowed."
+        data-text-denied="Current choice: analytics declined."
+        hidden
+      ></p>
+      <div class="ayvo-consent-actions">
+        <button type="button" class="ayvo-consent-btn" data-consent="granted">
+          Statistieken toestaan
+        </button>
+        <button type="button" class="ayvo-consent-btn" data-consent="denied">Weigeren</button>
+      </div>
+    </section>
+    <header class="ayvo-header">
+      <div class="ayvo-wrap ayvo-header-row">
+        <a class="ayvo-brand" href="/nl/"
+          ><img
+            class="ayvo-wordmark"
+            src="/assets/img/ayvo-wordmark.svg"
+            alt="AYVO"
+            width="3386"
+            height="985"
+        /></a>
+        <nav class="ayvo-nav" aria-label="Hoofdnavigatie">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Oplossingen<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/nl/hospitality/"
+                ><strong>AYVO Hospitality</strong><small>Hotels, resorts &amp; hotelgroepen</small
+                ><span class="ayvo-tag ayvo-tag-gold">Kernspecialisatie</span></a
+              ><a class="ayvo-sol-item" href="/nl/care/"
+                ><strong>AYVO Care</strong><small>Ouderenzorg &amp; sociale zorg</small></a
+              ><a class="ayvo-sol-item" href="/nl/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Kantoren, commerciële &amp; openbare ruimtes</small></a
+              ><a class="ayvo-sol-item" href="/nl/active/"
+                ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+              ><a class="ayvo-sol-item" href="/nl/education/"
+                ><strong>AYVO Education</strong><small>Scholen &amp; universiteiten</small></a
+              ><a class="ayvo-sol-item" href="/nl/health/"
+                ><strong>AYVO Health</strong><small>Niet-klinische zorgruimtes</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/nl/how-it-works/">Zo werkt het</a
+          ><a class="ayvo-nav-link" href="/nl/technology/" aria-current="page">Technologie</a
+          ><a class="ayvo-nav-link" href="/nl/for-groups/">Voor groepen</a
+          ><a class="ayvo-nav-link" href="/nl/innovation/">Innovatie &amp; partnerschappen</a>
+          <a class="ayvo-nav-cta" href="/nl/contact/">Contact</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Taal: Nederlands">
+              NL<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Taal">
+              <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang
+                >EN · English</a
+              ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang
+                >CZ · Čeština</a
+              ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang
+                >DE · Deutsch</a
+              ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang
+                >FR · Français</a
+              ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang
+                >ES · Español</a
+              ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang
+                >IT · Italiano</a
+              ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang
+                >PL · Polski</a
+              ><a
+                href="/nl/technology/"
+                hreflang="nl"
+                lang="nl"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >NL · Nederlands</a
+              ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang
+                >SV · Svenska</a
+              ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang
+                >DA · Dansk</a
+              ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang
+                >NO · Norsk</a
+              ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang
+                >PT · Português</a
+              ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang
+                >FI · Suomi</a
+              >
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Menu">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Menu</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Hoofdnavigatie">
+              <p class="ayvo-mnav-k">Oplossingen</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/nl/hospitality/"
+                  ><strong>AYVO Hospitality</strong><small>Hotels, resorts &amp; hotelgroepen</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Kernspecialisatie</span></a
+                ><a class="ayvo-sol-item" href="/nl/care/"
+                  ><strong>AYVO Care</strong><small>Ouderenzorg &amp; sociale zorg</small></a
+                ><a class="ayvo-sol-item" href="/nl/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Kantoren, commerciële &amp; openbare ruimtes</small></a
+                ><a class="ayvo-sol-item" href="/nl/active/"
+                  ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+                ><a class="ayvo-sol-item" href="/nl/education/"
+                  ><strong>AYVO Education</strong><small>Scholen &amp; universiteiten</small></a
+                ><a class="ayvo-sol-item" href="/nl/health/"
+                  ><strong>AYVO Health</strong><small>Niet-klinische zorgruimtes</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/nl/how-it-works/">Zo werkt het</a
+                ><a class="ayvo-nav-link" href="/nl/technology/" aria-current="page">Technologie</a
+                ><a class="ayvo-nav-link" href="/nl/for-groups/">Voor groepen</a
+                ><a class="ayvo-nav-link" href="/nl/innovation/">Innovatie &amp; partnerschappen</a
+                ><a class="ayvo-nav-link" href="/nl/contact/">Contact</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="content">
+      <section id="top" class="ayvo-tp-hero">
+        <div class="ayvo-wrap ayvo-tp-hero-in">
+          <div class="ayvo-tp-copy">
+            <p class="ayvo-subhero-k">Technologie</p>
+            <h1 class="ayvo-display ayvo-tp-h1 ayvo-wordwrap">
+              <span>AYVO OS.</span>
+              <span class="ayvo-display-gold">Eén platform voor elke fles.</span>
+            </h1>
+            <p class="ayvo-tp-lead">
+              AYVO OS is het gedeelde technologieplatform van het AYVO-systeem. Het identificeert
+              elke fles en registreert wat ermee gebeurt – in alle toepassingen.
+            </p>
+            <div id="passport" class="ayvo-tp-pass">
+              <p class="ayvo-eyebrow ayvo-eyebrow-light">Digitaal flespaspoort</p>
+              <p class="ayvo-tp-pass-p">
+                Zo ziet het paspoort eruit dat een gast via de QR-code op een fles opent.
+              </p>
+              <div class="ayvo-tp-pass-act">
+                <img
+                  class="ayvo-tp-qr"
+                  src="/assets/img/qr/ayvo-demo-nl.svg"
+                  width="200"
+                  height="200"
+                  decoding="async"
+                  alt="QR-code die de demo van het flespaspoort opent"
+                />
+                <div>
+                  <p class="ayvo-tp-scan">Scan met uw telefoon</p>
+                  <a class="ayvo-btn ayvo-tp-open" href="/demo/?lang=nl"
+                    >Paspoort openen<span class="ayvo-arrow" aria-hidden="true">→</span></a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ayvo-phone">
+            <div class="ayvo-phone-screen">
+              <iframe
+                src="/demo/?lang=nl"
+                title="Digitaal flespaspoort – voorbeeld"
+                loading="lazy"
+                referrerpolicy="same-origin"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="portal" class="ayvo-section ayvo-tp-portal">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head ayvo-tp-head-c">
+            <p class="ayvo-eyebrow">Hotelportaal</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">De dienst van uw hotel in één oogopslag.</h2>
+            <p class="ayvo-tp-p ayvo-muted">
+              Bekijk leveringen en flessenomloop in een voorbeeldhotel. We bereiden de
+              emissieberekening voor; de waarden in de preview komen uit modelinvoer en beschrijven
+              geen resultaten van een echt hotel.
+            </p>
+          </div>
+          <div class="ayvo-pd" data-portal-demo>
+            <div class="ayvo-pd-tabs" role="tablist" aria-label="Weergaven van het portaal">
+              <button
+                type="button"
+                role="tab"
+                id="pd-tab-hotels"
+                aria-controls="pd-hotels"
+                aria-selected="true"
+                tabindex="0"
+              >
+                Mijn hotels</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-deliveries"
+                aria-controls="pd-deliveries"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leveringen</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leveringsplan</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-circ"
+                aria-controls="pd-circ"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Circulariteit</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG &amp; CO₂e</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-report"
+                aria-controls="pd-report"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Rapport
+              </button>
+            </div>
+            <div class="ayvo-pd-window">
+              <div class="ayvo-pd-bar">
+                <span class="ayvo-pd-dots" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+                <img
+                  class="ayvo-pd-logo"
+                  src="/assets/img/ayvo-wordmark.svg"
+                  width="3386"
+                  height="985"
+                  alt="AYVO"
+                />
+                <span class="ayvo-pd-portal">Hotelportaal</span>
+                <span class="ayvo-pd-demo">Interactieve preview · Illustratieve gegevens</span>
+              </div>
+              <div class="ayvo-pd-body">
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-hotels"
+                  aria-labelledby="pd-tab-hotels"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <h3 class="ayvo-pd-h">Mijn hotels</h3>
+                      <p class="ayvo-pd-intro">3 hotels</p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                        <p class="ayvo-pd-sub">Laatste levering 5 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Volgende verzending (gepland)</p>
+                        <p class="ayvo-pd-v">5 januari 2027</p>
+                        <p class="ayvo-pd-sub">4 kratten · 160 flessen</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                        <p class="ayvo-pd-sub">Laatste levering 16 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Volgende verzending (gepland)</p>
+                        <p class="ayvo-pd-v">29 december 2026</p>
+                        <p class="ayvo-pd-sub">2 kratten · 80 flessen</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                        <p class="ayvo-pd-sub">Laatste levering 10 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Volgende verzending (gepland)</p>
+                        <p class="ayvo-pd-v">7 januari 2027</p>
+                        <p class="ayvo-pd-sub">3 kratten · 120 flessen</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Voorbeeld per 22 december 2026. De volgende weergaven tonen het modelhotel Demo
+                    Hotel Aurora.
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-deliveries"
+                  aria-labelledby="pd-tab-deliveries"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
+                      <h3 class="ayvo-pd-h">Lopende bestellingen</h3>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Bestelling DEMO-0412</p>
+                        <p class="ayvo-pd-sub">overgedragen aan de vervoerder 19 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">Onderweg</span>
+                        <p class="ayvo-pd-sub">4 kratten · 160 flessen</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Bestelling DEMO-0419</p>
+                        <p class="ayvo-pd-sub">
+                          geplande verzending 5 januari 2027 · Regelmatige levering
+                        </p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-planned">Gepland</span>
+                        <p class="ayvo-pd-sub">4 kratten · 160 flessen</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Leveringsplan · komende 60 dagen
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicatief</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Leveringsgeschiedenis</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Bestelling DEMO-0398</p>
+                      <p class="ayvo-pd-sub">geleverd 5 december 2026 · 4 kratten · 160 flessen</p>
+                    </li>
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Bestelling DEMO-0391</p>
+                      <p class="ayvo-pd-sub">geleverd 19 november 2026 · 4 kratten · 160 flessen</p>
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 kamers</p>
+                      <h3 class="ayvo-pd-h">Leveringsplan</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Planregels</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 kratten · Dagen van de maand: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 kratten · Dagen van de maand: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 kratten</p>
+                      <p class="ayvo-pd-k">Per maand volgens het huidige plan</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Leveringsplan · komende 60 dagen
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicatief</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Geleverde kratten per maand</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">jan</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">feb</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">mrt</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">apr</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">mei</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">jun</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">jul</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">aug</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">sep</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">okt</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">nov</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">dec</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Bestellingen worden automatisch 14 dagen vooraf uit het plan aangemaakt. Het
+                    plan kan het seizoen van het hotel volgen – in de zomermaanden gold hier een
+                    groter plan.
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-circ"
+                  aria-labelledby="pd-tab-circ"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 kamers</p>
+                      <h3 class="ayvo-pd-h">Circulariteit</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">4.480</p>
+                      <p class="ayvo-pd-k">Geleverde flessen</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3.910</p>
+                      <p class="ayvo-pd-k">Teruggekomen flessen</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3.795</p>
+                      <p class="ayvo-pd-k">Leveringen in hergebruikte flessen</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3.910</p>
+                      <p class="ayvo-pd-k">Voltooide omlopen</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">94,0%</p>
+                      <p class="ayvo-pd-k">Retourpercentage</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Aandeel flessen uit leveringen van januari–november dat de maand erna terugkwam
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-esg"
+                  aria-labelledby="pd-tab-esg"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 kamers</p>
+                      <h3 class="ayvo-pd-h">ESG &amp; CO₂e</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <div class="ayvo-pd-vs">
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e van het oorspronkelijke wegwerpsysteem</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1.108,8 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e met AYVO</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489,4 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">Besparing</p>
+                      <p class="ayvo-pd-big">619,4 kg <span class="ayvo-pd-pct">55,9%</span></p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">185,2 kg</p>
+                      <p class="ayvo-pd-k">Bespaard plastic</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">36.960</p>
+                      <p class="ayvo-pd-k">Equivalent in wegwerpverpakkingen van 40 ml</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">na 2 omlopen</p>
+                      <p class="ayvo-pd-k">CO₂-break-evenpunt</p>
+                    </li>
+                  </ul>
+                  <figure class="ayvo-ch">
+                    <figcaption>
+                      <span class="ayvo-pd-k">CO₂e per maand (kg CO₂e)</span>
+                      <span class="ayvo-ch-legend"
+                        ><span class="ayvo-ch-key ayvo-ch-key-ref"></span>Oorspronkelijk
+                        systeem<span class="ayvo-ch-key ayvo-ch-key-ayvo"></span>AYVO</span
+                      >
+                    </figcaption>
+                    <svg viewBox="0 0 600 240" role="img" aria-label="CO₂e per maand">
+                      <line x1="40" x2="600" y1="212.0" y2="212.0" class="ayvo-ch-grid" />
+                      <text x="34" y="216.0" class="ayvo-ch-ax" text-anchor="end">0</text>
+                      <line x1="40" x2="600" y1="144.7" y2="144.7" class="ayvo-ch-grid" />
+                      <text x="34" y="148.7" class="ayvo-ch-ax" text-anchor="end">40</text>
+                      <line x1="40" x2="600" y1="77.3" y2="77.3" class="ayvo-ch-grid" />
+                      <text x="34" y="81.3" class="ayvo-ch-ax" text-anchor="end">80</text>
+                      <line x1="40" x2="600" y1="10.0" y2="10.0" class="ayvo-ch-grid" />
+                      <text x="34" y="14.0" class="ayvo-ch-ax" text-anchor="end">120</text>
+                      <rect
+                        x="46.5"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="64.4"
+                        y="13.0"
+                        width="15.9"
+                        height="199.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="40.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jan · Oorspronkelijk systeem: 79,2 kg · AYVO: 118,2 kg</title>
+                      </rect>
+                      <text x="63.3" y="232" class="ayvo-ch-ax" text-anchor="middle">jan</text>
+                      <rect
+                        x="93.2"
+                        y="95.3"
+                        width="15.9"
+                        height="116.7"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="111.1"
+                        y="182.4"
+                        width="15.9"
+                        height="29.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="86.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>feb · Oorspronkelijk systeem: 69,3 kg · AYVO: 17,6 kg</title>
+                      </rect>
+                      <text x="110.0" y="232" class="ayvo-ch-ax" text-anchor="middle">feb</text>
+                      <rect
+                        x="139.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="157.7"
+                        y="154.6"
+                        width="15.9"
+                        height="57.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="133.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>mrt · Oorspronkelijk systeem: 79,2 kg · AYVO: 34,1 kg</title>
+                      </rect>
+                      <text x="156.7" y="232" class="ayvo-ch-ax" text-anchor="middle">mrt</text>
+                      <rect
+                        x="186.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="204.4"
+                        y="140.6"
+                        width="15.9"
+                        height="71.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="180.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>apr · Oorspronkelijk systeem: 89,1 kg · AYVO: 42,4 kg</title>
+                      </rect>
+                      <text x="203.3" y="232" class="ayvo-ch-ax" text-anchor="middle">apr</text>
+                      <rect
+                        x="233.2"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="251.1"
+                        y="134.4"
+                        width="15.9"
+                        height="77.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="226.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>mei · Oorspronkelijk systeem: 99,0 kg · AYVO: 46,1 kg</title>
+                      </rect>
+                      <text x="250.0" y="232" class="ayvo-ch-ax" text-anchor="middle">mei</text>
+                      <rect
+                        x="279.9"
+                        y="28.7"
+                        width="15.9"
+                        height="183.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="297.7"
+                        y="128.8"
+                        width="15.9"
+                        height="83.2"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="273.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jun · Oorspronkelijk systeem: 108,9 kg · AYVO: 49,4 kg</title>
+                      </rect>
+                      <text x="296.7" y="232" class="ayvo-ch-ax" text-anchor="middle">jun</text>
+                      <rect
+                        x="326.5"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="344.4"
+                        y="123.6"
+                        width="15.9"
+                        height="88.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="320.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jul · Oorspronkelijk systeem: 118,8 kg · AYVO: 52,5 kg</title>
+                      </rect>
+                      <text x="343.3" y="232" class="ayvo-ch-ax" text-anchor="middle">jul</text>
+                      <rect
+                        x="373.2"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="391.1"
+                        y="142.1"
+                        width="15.9"
+                        height="69.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="366.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>aug · Oorspronkelijk systeem: 118,8 kg · AYVO: 41,5 kg</title>
+                      </rect>
+                      <text x="390.0" y="232" class="ayvo-ch-ax" text-anchor="middle">aug</text>
+                      <rect
+                        x="419.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="437.7"
+                        y="169.1"
+                        width="15.9"
+                        height="42.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="413.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>sep · Oorspronkelijk systeem: 99,0 kg · AYVO: 25,5 kg</title>
+                      </rect>
+                      <text x="436.7" y="232" class="ayvo-ch-ax" text-anchor="middle">sep</text>
+                      <rect
+                        x="466.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="484.4"
+                        y="174.1"
+                        width="15.9"
+                        height="37.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="460.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>okt · Oorspronkelijk systeem: 89,1 kg · AYVO: 22,5 kg</title>
+                      </rect>
+                      <text x="483.3" y="232" class="ayvo-ch-ax" text-anchor="middle">okt</text>
+                      <rect
+                        x="513.2"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="531.1"
+                        y="178.2"
+                        width="15.9"
+                        height="33.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="506.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>nov · Oorspronkelijk systeem: 79,2 kg · AYVO: 20,1 kg</title>
+                      </rect>
+                      <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">nov</text>
+                      <rect
+                        x="559.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="577.7"
+                        y="179.2"
+                        width="15.9"
+                        height="32.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>dec · Oorspronkelijk systeem: 79,2 kg · AYVO: 19,5 kg</title>
+                      </rect>
+                      <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">dec</text>
+                    </svg>
+                    <details class="ayvo-ch-table">
+                      <summary>Maandcijfers als tabel</summary>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Maand</th>
+                            <th scope="col">Oorspronkelijk systeem</th>
+                            <th scope="col">AYVO</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">jan</th>
+                            <td>79,2 kg</td>
+                            <td>118,2 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">feb</th>
+                            <td>69,3 kg</td>
+                            <td>17,6 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">mrt</th>
+                            <td>79,2 kg</td>
+                            <td>34,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">apr</th>
+                            <td>89,1 kg</td>
+                            <td>42,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">mei</th>
+                            <td>99,0 kg</td>
+                            <td>46,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">jun</th>
+                            <td>108,9 kg</td>
+                            <td>49,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">jul</th>
+                            <td>118,8 kg</td>
+                            <td>52,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">aug</th>
+                            <td>118,8 kg</td>
+                            <td>41,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">sep</th>
+                            <td>99,0 kg</td>
+                            <td>25,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">okt</th>
+                            <td>89,1 kg</td>
+                            <td>22,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">nov</th>
+                            <td>79,2 kg</td>
+                            <td>20,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">dec</th>
+                            <td>79,2 kg</td>
+                            <td>19,5 kg</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-report"
+                  aria-labelledby="pd-tab-report"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 kamers</p>
+                      <h3 class="ayvo-pd-h">Jaarlijks ESG-rapport</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-p">
+                    De leveringen, flessenomloop en milieuresultaten van het hotel over het jaar in
+                    één bestand.
+                  </p>
+                  <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-nl.csv" download
+                    >Voorbeeldrapport downloaden (CSV)</a
+                  >
+                  <details class="ayvo-pd-method">
+                    <summary>Zo worden de cijfers berekend</summary>
+                    <p>
+                      AYVO: productie van elke fles en pomp één keer, wassen, vullen,
+                      navulverpakking, transport heen en terug, kratten en einde levensduur.
+                      Oorspronkelijk systeem: de wegwerpverpakkingen die voor dezelfde liters nodig
+                      zijn. Illustratieve invoer:
+                    </p>
+                    <ul class="ayvo-pd-assume">
+                      <li><span>Fles met etiket, productie</span><span>0,250 kg CO₂e</span></li>
+                      <li><span>Pomp, productie</span><span>0,090 kg CO₂e</span></li>
+                      <li><span>Wassen, per fles</span><span>0,012 kg CO₂e</span></li>
+                      <li><span>Vullen, per fles</span><span>0,004 kg CO₂e</span></li>
+                      <li><span>Navulverpakking, per liter</span><span>0,010 kg CO₂e</span></li>
+                      <li>
+                        <span>Transport naar het hotel, per fles</span><span>0,020 kg CO₂e</span>
+                      </li>
+                      <li><span>Retourtransport, per fles</span><span>0,015 kg CO₂e</span></li>
+                      <li><span>Krat, per omloop en fles</span><span>0,002 kg CO₂e</span></li>
+                      <li>
+                        <span>Einde levensduur, per afgekeurde fles</span><span>0,050 kg CO₂e</span>
+                      </li>
+                      <li><span>Plastic van een AYVO-fles</span><span>38 g</span></li>
+                      <li><span>Plastic van een pomp</span><span>12 g</span></li>
+                      <li>
+                        <span>Oorspronkelijke verpakking van 40 ml, per stuk</span
+                        ><span>0,030 kg CO₂e · 6 g</span>
+                      </li>
+                      <li><span>Teruggekomen in de volgende maand</span><span>94,0%</span></li>
+                      <li><span>Afgekeurd bij controle</span><span>2,0%</span></li>
+                      <li><span>Nieuwe pomp, per wasbeurt</span><span>5,0%</span></li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="ayvo-em">
+            <summary>Zo berekenen we de milieu-impact</summary>
+            <p class="ayvo-p">
+              We bereiden de emissieberekening in AYVO OS voor. Het model (methodologie versie 0.1)
+              vergelijkt de gedocumenteerde levenscyclus van AYVO-flessen met het vervangen
+              wegwerpsysteem voor dezelfde geleverde liters.
+            </p>
+            <ul class="ayvo-em-list">
+              <li>
+                Referentiescenario – de oorspronkelijke wegwerpverpakking van de locatie voor
+                hetzelfde product en dezelfde hoeveelheid, gedocumenteerd door de locatie.
+              </li>
+              <li>
+                Werkelijke omlopen – de eigen leveringen, retouren en voltooide omlopen van elke
+                fles uit AYVO OS, nooit een aangenomen aantal keren gebruik.
+              </li>
+              <li>
+                Verpakking – productie en materiaal van flessen, pompen, etiketten en
+                navulverpakkingen, elk onderdeel één keer geteld.
+              </li>
+              <li>Wassen, desinfectie en vullen – toegerekend aan elke omloop.</li>
+              <li>
+                Water en energie – uit het gemeten verbruik van wassen en vullen, zodra metingen
+                beschikbaar zijn.
+              </li>
+              <li>
+                Transport – leveringen en ophaling van gebruikte flessen, heen en terug, naar
+                belading van de zending.
+              </li>
+              <li>
+                Levensduur en afkeur – bij controle afgekeurde flessen en pompen, met hun einde
+                levensduur.
+              </li>
+              <li>
+                Emissiefactoren – elk met bron, versie, eenheid en geldigheid; elk resultaat
+                vermeldt de gebruikte versies.
+              </li>
+              <li>
+                Gemeten gegevens en schattingen worden gescheiden gehouden; een resultaat verschijnt
+                pas als de benodigde invoer compleet is.
+              </li>
+            </ul>
+            <p class="ayvo-em-k">Referentiemethodologieën</p>
+            <p class="ayvo-em-refs">
+              GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
+            </p>
+            <p class="ayvo-em-note">
+              De cijfers in de preview zijn illustratief. Er is geen sprake van certificering of
+              gegarandeerde besparing.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="planning" class="ayvo-section ayvo-editorial">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">Intelligente leveringsplanning</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Bevoorrading die leert van uw bedrijf.
+          </h2>
+          <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
+            AYVO plant de eerste levering voor uw locatie en stemt de volgende af op de geleverde en
+            geretourneerde flessen, zodat volle flessen klaarstaan wanneer uw team ze nodig heeft.
+          </p>
+          <ol class="ayvo-sp">
+            <li>
+              <span class="ayvo-sp-n">01</span>
+              <h3 class="ayvo-sp-h">Eerste inschatting</h3>
+              <p class="ayvo-p ayvo-muted">
+                We plannen de eerste levering op basis van de behoeften van uw locatie – capaciteit,
+                bezetting of aantal gebruikers en productmix.
+              </p>
+            </li>
+            <li>
+              <span class="ayvo-sp-n">02</span>
+              <h3 class="ayvo-sp-h">Operationele kalibratie</h3>
+              <p class="ayvo-p ayvo-muted">
+                Na de eerste wissels vergelijken we leveringen, retouren en de resterende voorraad.
+              </p>
+            </li>
+            <li>
+              <span class="ayvo-sp-n">03</span>
+              <h3 class="ayvo-sp-h">Doorlopende optimalisatie</h3>
+              <p class="ayvo-p ayvo-muted">
+                Op basis van de resultaten passen we hoeveelheden en data aan.
+              </p>
+            </li>
+          </ol>
+          <p class="ayvo-sp-note">
+            We optimaliseren de bevoorrading – nooit het gebruik van de producten.
+          </p>
+        </div>
+      </section>
+      <section id="available" class="ayvo-section ayvo-bg-soft">
+        <div class="ayvo-wrap">
+          <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">
+            AYVO OS – het systeem achter elke fles.
+          </h2>
+          <ul class="ayvo-tstat ayvo-tstat-grid">
+            <li>Unieke flesidentiteit</li>
+            <li>Levenscyclustracering</li>
+            <li>Leveringen en retouren</li>
+            <li>Klantportaal voor hotels</li>
+            <li>Milieurapportage</li>
+            <li>Groepsoverzichten</li>
+          </ul>
+        </div>
+      </section>
+      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap ayvo-pilot-in">
+          <div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Pilotsamenwerking</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              Vind de juiste AYVO-oplossing voor uw organisatie.
+            </h2>
+            <p class="ayvo-p">
+              Vertel ons over uw organisatie. Voor hotels begint de service met een pilot in uw
+              accommodatie; andere sectoren beginnen met een individueel gesprek.
+            </p>
+          </div>
+          <div class="ayvo-pilot-actions">
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/nl/contact/"
+                >Bespreek uw wensen<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="ayvo-footer ayvo-footer-x">
+      <div class="ayvo-wrap">
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
+            <img
+              class="ayvo-wordmark ayvo-wordmark-footer"
+              src="/assets/img/ayvo-wordmark.svg"
+              alt="AYVO"
+              width="3386"
+              height="985"
+            />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">Eén systeem. Meerdere sectoren. Een circulaire toekomst.</p>
+          </div>
+          <nav aria-label="Oplossingen">
+            <p class="ayvo-footer-k">Oplossingen</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/nl/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/nl/care/">AYVO Care</a></li>
+              <li><a href="/nl/workplace/">AYVO Workplace</a></li>
+              <li><a href="/nl/active/">AYVO Active</a></li>
+              <li><a href="/nl/education/">AYVO Education</a></li>
+              <li><a href="/nl/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/nl/how-it-works/">Zo werkt het</a></li>
+              <li><a href="/nl/technology/">Technologie</a></li>
+              <li><a href="/nl/for-groups/">Voor groepen</a></li>
+              <li><a href="/nl/innovation/">Innovatie &amp; partnerschappen</a></li>
+              <li><a href="/nl/contact/">Contact</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
+          <nav class="ayvo-langs ayvo-langs-all" aria-label="Taal">
+            <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a
+              href="/nl/technology/"
+              hreflang="nl"
+              lang="nl"
+              class="ayvo-lang"
+              data-lang
+              aria-current="page"
+              >NL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI</a>
+          </nav>
+        </div>
+        <div class="ayvo-legal">
+          Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië ·
+          <a href="/nl/privacy/">Privacyverklaring</a>
+        </div>
+        <button type="button" class="ayvo-consent-open" data-consent-open hidden>
+          Statistiekinstellingen
+        </button>
+      </div>
+    </footer>
+  </body>
+</html>
