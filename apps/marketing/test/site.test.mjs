@@ -593,7 +593,7 @@ it('privacy notice, public version (owner 2026-12-22): full identification, lega
     assert.match(html, /Google Workspace/, l);
     assert.doesNotMatch(html, /name="robots" content="noindex"/, l);
     assert.match(html, /Hetzner Online GmbH/, l);
-    assert.match(html, /Helsin/, l); // the production data centre (hel1-dc2)
+    assert.match(html, /Helsin|Helsínq/, l); // the production data centre (hel1-dc2)
     assert.match(html, /Data Privacy Framework/, l);
     assert.match(html, /14/, l); // Google Analytics, at most 14 months
     // No internal notes on the public page (owner 2026-12-22).
