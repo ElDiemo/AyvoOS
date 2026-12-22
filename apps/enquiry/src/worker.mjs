@@ -98,10 +98,14 @@ export class Worker {
     const items = this.spool.list();
     const pending = items.filter((i) => i.state === 'pending');
     const oldest = pending.length ? this.now() - Date.parse(pending[0].createdAt) : 0;
+    const failed = items.filter((i) => i.state === 'failed');
     return {
       pending: pending.length,
       oldestPendingMs: oldest,
-      failed: items.filter((i) => i.state === 'failed').length,
+      failed: failed.length,
+      // Failures of the last 24 h: what the PROD check alerts on (a failed item stays in the spool
+      // for 30 days, so the total alone would keep the alarm on for a month).
+      failedRecent: failed.filter((i) => this.now() - Date.parse(i.finishedAt) < DAY).length,
     };
   }
 }
