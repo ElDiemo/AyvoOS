@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { all } from '../i18n/portal_texts.mjs';
+import { DEMO, all, overview } from '../i18n/portal_texts.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const site = join(root, 'site');
@@ -46,12 +46,13 @@ describe('Technology: passport, portal demo, reporting', () => {
       assert.match(html, new RegExp(`src="/assets/img/qr/ayvo-demo-${lang}\\.svg"`));
       const svg = readFileSync(join(site, 'assets', 'img', 'qr', `ayvo-demo-${lang}.svg`), 'utf8');
       assert.match(svg, /^<svg width="200" height="200" /);
-      for (const v of ['hotels', 'deliveries', 'invoices', 'esg']) {
+      for (const v of ['hotels', 'deliveries', 'invoices']) {
         assert.ok(html.includes(`id="pd-${v}"`), v);
         assert.ok(html.includes(portal[lang].nav[v]), `${v} label from the portal`);
       }
       assert.match(html, /ayvo-pd-status-live[\s\S]*ayvo-pd-status-prep[\s\S]*ayvo-pd-status-dev/);
-      assert.ok(html.includes(portal[lang].demo), 'marked as synthetic demo data');
+      assert.doesNotMatch(html, /id="pd-esg"/, 'ESG is shown once, in the reporting section');
+      assert.match(html, /<details class="ayvo-tr-more">/, 'methodology behind a disclosure');
       for (const r of portal[lang].esg.reasons)
         assert.ok(html.includes(r.replace(/'/g, '&#x27;')) || html.includes(r), r);
       assert.doesNotMatch(html, /ayvo-portal-deliveries/);
@@ -64,6 +65,39 @@ describe('Technology: passport, portal demo, reporting', () => {
       assert.match(html, new RegExp(`href="/demo/\\?lang=${lang}"`));
     });
   }
+
+  it('demo data: one source – the overview matches the deliveries detail in every language', () => {
+    // Derived from the one order list: next = the first order not yet with the carrier.
+    for (const h of overview()) {
+      assert.ok(h.next && h.last, h.name);
+      assert.ok(['PREPARED', 'PLANNED'].includes(h.next.state));
+    }
+    for (const [, lang] of LANGS) {
+      const p = portal[lang];
+      const aurora = p.overview.hotels[0];
+      const row = p.deliveries.rows.find((r) => r.when.includes(aurora.next));
+      assert.ok(row, `${lang}: the overview's next dispatch is an order in the detail`);
+      assert.equal(row.qty, aurora.qty, `${lang}: same crates and bottles in overview and detail`);
+      const lastDate = aurora.last.replace(/^.*?(\d)/, '$1');
+      assert.ok(
+        p.deliveries.past[0].when.includes(lastDate.slice(0, 2).trim()),
+        `${lang}: last delivery`,
+      );
+    }
+    assert.equal(DEMO.orders.filter((o) => o.hotel === 0 && o.state !== 'DELIVERED').length, 3);
+  });
+
+  it('homepage collections: room for product photos, never an empty placeholder', () => {
+    for (const [prefix] of LANGS) {
+      const html = page(prefix, '');
+      const colls = html.match(/<ul class="ayvo-colls">[\s\S]*?<\/ul>/)[0];
+      for (const n of ['essential', 'premium', 'signature']) {
+        const file = join(site, 'assets', 'img', 'v', `ayvo-collection-${n}.webp`);
+        assert.equal(colls.includes(`ayvo-collection-${n}`), existsSync(file), n);
+      }
+      assert.doesNotMatch(colls, /placeholder|ayvo-coll-photo"><\/figure>/);
+    }
+  });
 
   it('visualisations: processing is a concept, translucent planned, exchange a working visual', () => {
     const v = JSON.parse(readFileSync(join(root, 'i18n', 'visuals.json'), 'utf8')).images;

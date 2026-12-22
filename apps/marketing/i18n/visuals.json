@@ -239,6 +239,39 @@
       "alt": "Visualisation of planned translucent packaging – not an available product",
       "label": "Visualisation",
       "label_key": "vis_label_planned"
+    },
+    {
+      "id": "collection-essential",
+      "placement": "Homepage – Hospitality collections (Essential), shown only once delivered",
+      "width": 1200,
+      "height": 1200,
+      "file": "assets/img/v/ayvo-collection-essential.webp",
+      "mobile": "assets/img/v/ayvo-collection-essential-m.webp",
+      "scene": "Product photograph of the Essential collection set (to be delivered).",
+      "alt": "The AYVO Essential collection",
+      "label": "Visualisation"
+    },
+    {
+      "id": "collection-premium",
+      "placement": "Homepage – Hospitality collections (Premium), shown only once delivered",
+      "width": 1200,
+      "height": 1200,
+      "file": "assets/img/v/ayvo-collection-premium.webp",
+      "mobile": "assets/img/v/ayvo-collection-premium-m.webp",
+      "scene": "Product photograph of the Premium collection set (to be delivered).",
+      "alt": "The AYVO Premium collection",
+      "label": "Visualisation"
+    },
+    {
+      "id": "collection-signature",
+      "placement": "Homepage – Hospitality collections (Signature), shown only once delivered",
+      "width": 1200,
+      "height": 1200,
+      "file": "assets/img/v/ayvo-collection-signature.webp",
+      "mobile": "assets/img/v/ayvo-collection-signature-m.webp",
+      "scene": "Product photograph of the Signature collection set (to be delivered).",
+      "alt": "The AYVO Signature collection",
+      "label": "Visualisation"
     }
   ],
   "mobile_rule": "mobile_crop = [left, top, width, height] in source pixels, chosen by hand so that whole bottles, the AYVO logo, the pumps and the holder lock stay in the phone crop; mobile_size is the written mobile WebP (served below 960 px).",

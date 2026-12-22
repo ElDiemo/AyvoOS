@@ -20,7 +20,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 December 2026",
           "last": "Last delivery 14 December 2026",
-          "qty": "3 crates · 120 bottles"
+          "qty": "2 crates · 80 bottles"
         },
         {
           "name": "Demo Hotel Linden",
@@ -32,7 +32,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 January 2027",
           "last": "Last delivery 10 December 2026",
-          "qty": "2 crates · 80 bottles"
+          "qty": "3 crates · 120 bottles"
         }
       ],
       "open": "Show profile"
@@ -155,6 +155,7 @@
           "note": "Bottles returned and individually identified in this period."
         }
       ],
+      "methodology": "Methodology and data availability",
       "notShown": "What we do not show yet",
       "reasons": [
         "Consumption – we measure deliveries, not actual consumption.",
@@ -184,7 +185,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23. prosince 2026",
           "last": "Poslední doručení 14. prosince 2026",
-          "qty": "3 bedny · 120 lahví"
+          "qty": "2 bedny · 80 lahví"
         },
         {
           "name": "Demo Hotel Linden",
@@ -196,7 +197,7 @@
           "name": "Demo Hotel Riva",
           "next": "5. ledna 2027",
           "last": "Poslední doručení 10. prosince 2026",
-          "qty": "2 bedny · 80 lahví"
+          "qty": "3 bedny · 120 lahví"
         }
       ],
       "open": "Zobrazit profil"
@@ -319,6 +320,7 @@
           "note": "Lahve vrácené a jednotlivě identifikované v tomto období."
         }
       ],
+      "methodology": "Metodika a dostupnost údajů",
       "notShown": "Co zatím neuvádíme",
       "reasons": [
         "Spotřeba – měříme dodávky, ne skutečnou spotřebu.",
@@ -348,7 +350,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23. Dezember 2026",
           "last": "Letzte Lieferung 14. Dezember 2026",
-          "qty": "3 Kisten · 120 Flaschen"
+          "qty": "2 Kisten · 80 Flaschen"
         },
         {
           "name": "Demo Hotel Linden",
@@ -360,7 +362,7 @@
           "name": "Demo Hotel Riva",
           "next": "5. Januar 2027",
           "last": "Letzte Lieferung 10. Dezember 2026",
-          "qty": "2 Kisten · 80 Flaschen"
+          "qty": "3 Kisten · 120 Flaschen"
         }
       ],
       "open": "Profil anzeigen"
@@ -483,6 +485,7 @@
           "note": "In diesem Zeitraum zurückgegebene und einzeln identifizierte Flaschen."
         }
       ],
+      "methodology": "Methodik und Verfügbarkeit der Daten",
       "notShown": "Was wir noch nicht angeben",
       "reasons": [
         "Verbrauch – wir messen Lieferungen, nicht den tatsächlichen Verbrauch.",
@@ -512,7 +515,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 décembre 2026",
           "last": "Dernière livraison 14 décembre 2026",
-          "qty": "3 caisses · 120 flacons"
+          "qty": "2 caisses · 80 flacons"
         },
         {
           "name": "Demo Hotel Linden",
@@ -524,7 +527,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 janvier 2027",
           "last": "Dernière livraison 10 décembre 2026",
-          "qty": "2 caisses · 80 flacons"
+          "qty": "3 caisses · 120 flacons"
         }
       ],
       "open": "Voir le profil"
@@ -647,6 +650,7 @@
           "note": "Flacons retournés et identifiés individuellement sur cette période."
         }
       ],
+      "methodology": "Méthodologie et disponibilité des données",
       "notShown": "Ce que nous n'indiquons pas encore",
       "reasons": [
         "Consommation – nous mesurons les livraisons, pas la consommation réelle.",
@@ -676,7 +680,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 de diciembre de 2026",
           "last": "Última entrega 14 de diciembre de 2026",
-          "qty": "3 cajas · 120 botellas"
+          "qty": "2 cajas · 80 botellas"
         },
         {
           "name": "Demo Hotel Linden",
@@ -688,7 +692,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 de enero de 2027",
           "last": "Última entrega 10 de diciembre de 2026",
-          "qty": "2 cajas · 80 botellas"
+          "qty": "3 cajas · 120 botellas"
         }
       ],
       "open": "Ver perfil"
@@ -811,6 +815,7 @@
           "note": "Botellas devueltas e identificadas individualmente en este periodo."
         }
       ],
+      "methodology": "Metodología y disponibilidad de los datos",
       "notShown": "Lo que aún no indicamos",
       "reasons": [
         "Consumo: medimos entregas, no el consumo real.",
@@ -840,7 +845,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 dicembre 2026",
           "last": "Ultima consegna 14 dicembre 2026",
-          "qty": "3 casse · 120 flaconi"
+          "qty": "2 casse · 80 flaconi"
         },
         {
           "name": "Demo Hotel Linden",
@@ -852,7 +857,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 gennaio 2027",
           "last": "Ultima consegna 10 dicembre 2026",
-          "qty": "2 casse · 80 flaconi"
+          "qty": "3 casse · 120 flaconi"
         }
       ],
       "open": "Mostra profilo"
@@ -975,6 +980,7 @@
           "note": "Flaconi restituiti e identificati singolarmente in questo periodo."
         }
       ],
+      "methodology": "Metodologia e disponibilità dei dati",
       "notShown": "Cosa non indichiamo ancora",
       "reasons": [
         "Consumo – misuriamo le consegne, non il consumo effettivo.",
@@ -1004,7 +1010,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 grudnia 2026",
           "last": "Ostatnia dostawa 14 grudnia 2026",
-          "qty": "3 skrzynki · 120 butelek"
+          "qty": "2 skrzynki · 80 butelek"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1016,7 +1022,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 stycznia 2027",
           "last": "Ostatnia dostawa 10 grudnia 2026",
-          "qty": "2 skrzynki · 80 butelek"
+          "qty": "3 skrzynki · 120 butelek"
         }
       ],
       "open": "Pokaż profil"
@@ -1139,6 +1145,7 @@
           "note": "Butelki zwrócone i indywidualnie zidentyfikowane w tym okresie."
         }
       ],
+      "methodology": "Metodyka i dostępność danych",
       "notShown": "Czego jeszcze nie podajemy",
       "reasons": [
         "Zużycie – mierzymy dostawy, nie rzeczywiste zużycie.",
@@ -1168,7 +1175,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 december 2026",
           "last": "Laatste levering 14 december 2026",
-          "qty": "3 kratten · 120 flessen"
+          "qty": "2 kratten · 80 flessen"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1180,7 +1187,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 januari 2027",
           "last": "Laatste levering 10 december 2026",
-          "qty": "2 kratten · 80 flessen"
+          "qty": "3 kratten · 120 flessen"
         }
       ],
       "open": "Profiel tonen"
@@ -1303,6 +1310,7 @@
           "note": "Flessen die in deze periode zijn teruggekomen en afzonderlijk geïdentificeerd."
         }
       ],
+      "methodology": "Methodiek en beschikbaarheid van gegevens",
       "notShown": "Wat we nog niet tonen",
       "reasons": [
         "Verbruik – we meten leveringen, niet het werkelijke verbruik.",
@@ -1332,7 +1340,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 december 2026",
           "last": "Senaste leverans 14 december 2026",
-          "qty": "3 backar · 120 flaskor"
+          "qty": "2 backar · 80 flaskor"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1344,7 +1352,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 januari 2027",
           "last": "Senaste leverans 10 december 2026",
-          "qty": "2 backar · 80 flaskor"
+          "qty": "3 backar · 120 flaskor"
         }
       ],
       "open": "Visa profil"
@@ -1467,6 +1475,7 @@
           "note": "Flaskor som returnerats och identifierats var för sig under perioden."
         }
       ],
+      "methodology": "Metod och datatillgång",
       "notShown": "Det vi ännu inte anger",
       "reasons": [
         "Förbrukning – vi mäter leveranser, inte faktisk förbrukning.",
@@ -1496,7 +1505,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23. december 2026",
           "last": "Seneste levering 14. december 2026",
-          "qty": "3 kasser · 120 flasker"
+          "qty": "2 kasser · 80 flasker"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1508,7 +1517,7 @@
           "name": "Demo Hotel Riva",
           "next": "5. januar 2027",
           "last": "Seneste levering 10. december 2026",
-          "qty": "2 kasser · 80 flasker"
+          "qty": "3 kasser · 120 flasker"
         }
       ],
       "open": "Vis profil"
@@ -1631,6 +1640,7 @@
           "note": "Flasker returneret og identificeret enkeltvis i perioden."
         }
       ],
+      "methodology": "Metode og datatilgængelighed",
       "notShown": "Hvad vi endnu ikke angiver",
       "reasons": [
         "Forbrug – vi måler leveringer, ikke det faktiske forbrug.",
@@ -1660,7 +1670,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23. desember 2026",
           "last": "Siste levering 14. desember 2026",
-          "qty": "3 kasser · 120 flasker"
+          "qty": "2 kasser · 80 flasker"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1672,7 +1682,7 @@
           "name": "Demo Hotel Riva",
           "next": "5. januar 2027",
           "last": "Siste levering 10. desember 2026",
-          "qty": "2 kasser · 80 flasker"
+          "qty": "3 kasser · 120 flasker"
         }
       ],
       "open": "Vis profil"
@@ -1795,6 +1805,7 @@
           "note": "Flasker returnert og identifisert enkeltvis i perioden."
         }
       ],
+      "methodology": "Metode og datatilgjengelighet",
       "notShown": "Hva vi ennå ikke oppgir",
       "reasons": [
         "Forbruk – vi måler leveranser, ikke faktisk forbruk.",
@@ -1824,7 +1835,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23 de dezembro de 2026",
           "last": "Última entrega 14 de dezembro de 2026",
-          "qty": "3 caixas · 120 frascos"
+          "qty": "2 caixas · 80 frascos"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1836,7 +1847,7 @@
           "name": "Demo Hotel Riva",
           "next": "5 de janeiro de 2027",
           "last": "Última entrega 10 de dezembro de 2026",
-          "qty": "2 caixas · 80 frascos"
+          "qty": "3 caixas · 120 frascos"
         }
       ],
       "open": "Ver perfil"
@@ -1959,6 +1970,7 @@
           "note": "Frascos devolvidos e identificados individualmente neste período."
         }
       ],
+      "methodology": "Metodologia e disponibilidade dos dados",
       "notShown": "O que ainda não indicamos",
       "reasons": [
         "Consumo – medimos entregas, não o consumo real.",
@@ -1988,7 +2000,7 @@
           "name": "Demo Hotel Aurora",
           "next": "23. joulukuuta 2026",
           "last": "Viimeisin toimitus 14. joulukuuta 2026",
-          "qty": "3 laatikkoa · 120 pulloa"
+          "qty": "2 laatikkoa · 80 pulloa"
         },
         {
           "name": "Demo Hotel Linden",
@@ -2000,7 +2012,7 @@
           "name": "Demo Hotel Riva",
           "next": "5. tammikuuta 2027",
           "last": "Viimeisin toimitus 10. joulukuuta 2026",
-          "qty": "2 laatikkoa · 80 pulloa"
+          "qty": "3 laatikkoa · 120 pulloa"
         }
       ],
       "open": "Näytä profiili"
@@ -2123,6 +2135,7 @@
           "note": "Tällä kaudella palautetut ja yksitellen tunnistetut pullot."
         }
       ],
+      "methodology": "Menetelmä ja tietojen saatavuus",
       "notShown": "Mitä emme vielä ilmoita",
       "reasons": [
         "Kulutus – mittaamme toimituksia, emme todellista kulutusta.",

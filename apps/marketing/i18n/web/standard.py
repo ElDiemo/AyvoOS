@@ -85,10 +85,6 @@ def standard_section() -> str:
         f'<li class="ayvo-std-pillar">{pictogram(k)}<h3 class="ayvo-std-h">{t(f"std_{k}_h")}</h3><p class="ayvo-std-p">{t(f"std_{k}_p")}</p></li>'
         for k in PILLARS
     )
-    links = "".join(
-        f'<a class="ayvo-std-link" href="{href}"><strong>{t(f"std_{k}_h")}</strong><span>{t(f"std_{k}_p")}</span><span class="ayvo-arrow" aria-hidden="true">→</span></a>'
-        for k, href in [("os", "/technology/#available"), ("env", "/technology/#planned"), ("coll", "/hospitality/#collections")]
-    )
     return f"""      <section id="standard" class="ayvo-section ayvo-standard">
         <div class="ayvo-wrap">
           <div class="ayvo-std-head">
@@ -97,13 +93,12 @@ def standard_section() -> str:
             <p class="ayvo-p">{t('std_lead')}</p>
           </div>
           <ul class="ayvo-std-grid">{pillars}</ul>
-          <div class="ayvo-std-links"><p class="ayvo-eyebrow ayvo-eyebrow-light">{t('std_links_k')}</p><div class="ayvo-std-link-row">{links}</div></div>
-          <div class="ayvo-std-docs">
-            <div class="ayvo-std-docs-head"><p class="ayvo-eyebrow ayvo-eyebrow-light">{t('doc_k')}</p><h3 class="ayvo-std-docs-h">{t('doc_h')}</h3></div>
+          <p class="ayvo-std-tech"><a class="ayvo-textlink" href="/technology/">{t('tech_cta')}{arrow()}</a></p>
+          <details class="ayvo-std-docs">
+            <summary><span class="ayvo-eyebrow ayvo-eyebrow-light">{t('doc_k')}</span><span class="ayvo-std-docs-h">{t('doc_h')}</span></summary>
             <dl class="ayvo-std-docs-list">{''.join(f'<div><dt>{t(f"doc_{k}_h")}</dt><dd>{t(f"doc_{k}_p")}</dd></div>' for k in ("prod", "ayvo", "legal"))}</dl>
             <p class="ayvo-std-docs-note">{t('doc_note')}</p>
-          </div>
+          </details>
           {certifications_block()}
-          <p class="ayvo-std-note">{t('std_note')}</p>
         </div>
       </section>"""

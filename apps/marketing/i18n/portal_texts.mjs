@@ -10,23 +10,24 @@ import { writeFileSync } from 'node:fs';
 const LANGS = ['en', 'cs', 'de', 'fr', 'es', 'it', 'pl', 'nl', 'sv', 'da', 'nb', 'pt', 'fi'];
 const LOCALE = { nb: 'nb-NO', cs: 'cs-CZ', en: 'en-GB', pt: 'pt-PT' };
 
-/** The synthetic demo: fictitious "Demo Hotel" names, round quantities, whole crates of 40. */
+/**
+ * The synthetic demo: fictitious "Demo Hotel" names, whole crates of 40. ONE list of orders is the
+ * only source: the overview (next dispatch, last delivery) is derived from it, never stated twice.
+ */
 export const DEMO = {
-  hotels: [
-    { name: 'Demo Hotel Aurora', next: '2026-12-23', last: '2026-12-14', crates: 3 },
-    { name: 'Demo Hotel Linden', next: '2026-12-29', last: '2026-12-16', crates: 2 },
-    { name: 'Demo Hotel Riva', next: '2027-01-05', last: '2026-12-10', crates: 2 },
-  ],
-  current: [
-    { order: 'DEMO-0412', state: 'IN_TRANSIT', at: '2026-12-21', crates: 3 },
-    { order: 'DEMO-0415', state: 'PREPARED', at: '2026-12-23', crates: 2 },
-    { order: 'DEMO-0419', state: 'PLANNED', at: '2026-12-29', crates: 2, plan: true },
+  hotels: ['Demo Hotel Aurora', 'Demo Hotel Linden', 'Demo Hotel Riva'],
+  orders: [
+    { hotel: 0, order: 'DEMO-0391', state: 'DELIVERED', at: '2026-12-07', crates: 2 },
+    { hotel: 0, order: 'DEMO-0398', state: 'DELIVERED', at: '2026-12-14', crates: 3 },
+    { hotel: 0, order: 'DEMO-0412', state: 'IN_TRANSIT', at: '2026-12-21', crates: 3 },
+    { hotel: 0, order: 'DEMO-0415', state: 'PREPARED', at: '2026-12-23', crates: 2 },
+    { hotel: 0, order: 'DEMO-0419', state: 'PLANNED', at: '2026-12-29', crates: 2, plan: true },
+    { hotel: 1, order: 'DEMO-0402', state: 'DELIVERED', at: '2026-12-16', crates: 2 },
+    { hotel: 1, order: 'DEMO-0421', state: 'PLANNED', at: '2026-12-29', crates: 2, plan: true },
+    { hotel: 2, order: 'DEMO-0395', state: 'DELIVERED', at: '2026-12-10', crates: 2 },
+    { hotel: 2, order: 'DEMO-0426', state: 'PLANNED', at: '2027-01-05', crates: 3, plan: true },
   ],
   plan: ['2027-01-05', '2027-01-12', '2027-01-19'],
-  history: [
-    { order: 'DEMO-0398', at: '2026-12-14', crates: 3 },
-    { order: 'DEMO-0391', at: '2026-12-07', crates: 2 },
-  ],
   invoices: [
     {
       number: 'DEMO-2026-0011',
@@ -56,6 +57,18 @@ export const DEMO = {
   },
 };
 
+/** Per hotel: the next order not yet with the carrier, and the last delivered one. */
+export function overview() {
+  return DEMO.hotels.map((name, i) => {
+    const own = DEMO.orders.filter((o) => o.hotel === i);
+    return {
+      name,
+      next: own.find((o) => o.state === 'PREPARED' || o.state === 'PLANNED'),
+      last: own.filter((o) => o.state === 'DELIVERED').at(-1),
+    };
+  });
+}
+
 const fmtDate = (lang, iso) =>
   new Intl.DateTimeFormat(LOCALE[lang] ?? lang, {
     day: 'numeric',
@@ -82,6 +95,8 @@ export async function render(lang) {
   const d = (iso) => fmtDate(lang, iso);
   const qty = (c) => `${L.deliveries.crates(c)} · ${L.deliveries.bottles(c * 40)}`;
   const e = DEMO.esg;
+  const ov = overview();
+  const mine = DEMO.orders.filter((o) => o.hotel === 0);
   const litres = (n) => `${fmtNum(lang, (n * e.ml) / 1000, 1)} l`;
   return {
     portalName: L.portalName,
@@ -98,39 +113,44 @@ export async function render(lang) {
       summary: L.summary.title,
       count: L.summary.count(DEMO.hotels.length),
       nextLabel: L.home.nextDispatch,
-      hotels: DEMO.hotels.map((h) => ({
+      hotels: ov.map((h) => ({
         name: h.name,
-        next: d(h.next),
-        last: L.home.lastDelivered(d(h.last)),
-        qty: qty(h.crates),
+        next: d(h.next.at),
+        last: L.home.lastDelivered(d(h.last.at)),
+        qty: qty(h.next.crates),
       })),
       open: L.hotels.open,
     },
     deliveries: {
       title: L.deliveries.eyebrow,
-      hotel: DEMO.hotels[0].name,
+      hotel: DEMO.hotels[0],
       current: L.deliveries.current,
       currentHelp: L.deliveries.currentHelp,
-      rows: DEMO.current.map((r) => ({
-        order: `${L.deliveries.order} ${r.order}`,
-        state: L.deliveries.states[r.state],
-        key: r.state,
-        when:
-          r.state === 'IN_TRANSIT'
-            ? L.deliveries.handedOverOn(d(r.at))
-            : L.deliveries.shipOn(d(r.at)),
-        qty: qty(r.crates),
-        plan: r.plan ? L.deliveries.fromPlan : '',
-      })),
+      rows: mine
+        .filter((o) => o.state !== 'DELIVERED')
+        .map((r) => ({
+          order: `${L.deliveries.order} ${r.order}`,
+          state: L.deliveries.states[r.state],
+          key: r.state,
+          when:
+            r.state === 'IN_TRANSIT'
+              ? L.deliveries.handedOverOn(d(r.at))
+              : L.deliveries.shipOn(d(r.at)),
+          qty: qty(r.crates),
+          plan: r.plan ? L.deliveries.fromPlan : '',
+        })),
       planTitle: L.deliveries.planTitle,
       planBadge: L.deliveries.planBadge,
       plan: DEMO.plan.map(d),
       history: L.deliveries.history,
-      past: DEMO.history.map((r) => ({
-        order: `${L.deliveries.order} ${r.order}`,
-        when: L.deliveries.deliveredOn(d(r.at)),
-        qty: qty(r.crates),
-      })),
+      past: mine
+        .filter((o) => o.state === 'DELIVERED')
+        .reverse()
+        .map((r) => ({
+          order: `${L.deliveries.order} ${r.order}`,
+          when: L.deliveries.deliveredOn(d(r.at)),
+          qty: qty(r.crates),
+        })),
     },
     invoices: {
       title: L.invoices.title,
@@ -192,6 +212,7 @@ export async function render(lang) {
           note: L.esg.metrics.completedNote,
         },
       ],
+      methodology: L.esg.ui.methodology,
       notShown: L.esg.notShown,
       reasons: ['consumption', 'plasticSaved', 'co2e', 'returnRate'].map(
         (k) => L.esg.notShownReasons[k],

@@ -144,7 +144,7 @@ describe('pages', () => {
       // The ESG overview names CO₂e only in its list of what it does NOT show (no methodology yet).
       const text = html
         .replace(/\shref="[^"]*"/g, '')
-        .replace(/<div class="ayvo-tr-not">[\s\S]*?<\/div>/, '');
+        .replace(/<details class="ayvo-tr-more">[\s\S]*?<\/details>/, '');
       assert.doesNotMatch(text, /CO2|CO₂|\d+\s?%/i);
       // The European framework is named only as a pillar of The AYVO Standard (owner 2026-12-21),
       // never as a compliance promise elsewhere; no certification name unless verified.
@@ -230,18 +230,8 @@ describe('pages', () => {
     }
     assert.deepEqual(
       [...read('index.html').matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]),
-      [
-        'top',
-        'system',
-        'hospitality',
-        'solutions',
-        'product',
-        'technology',
-        'standard',
-        'europe',
-        'contact',
-      ],
-      'the 8 home blocks (owner 2026-12-21)',
+      ['top', 'system', 'hospitality', 'solutions', 'product', 'standard', 'europe', 'contact'],
+      'the 8 home blocks (owner 2026-12-22: the technology block merged into the Standard)',
     );
   });
 
