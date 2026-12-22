@@ -1,0 +1,415 @@
+/*
+ * AYVO digital bottle passport — the approved design (AYVO-PAS-APPROVED, owner 2026-12-08), also
+ * used by the real public passport (apps/web components/passport/bottle-passport.tsx): the whole
+ * passport in a thin gold line on warm cream, a gold top band, a clean AYVO header, a large product
+ * photo, the product block and title, the guest invitation, the large count beside its label and
+ * compact fact rows. No font files, no external requests.
+ */
+
+:root {
+  --pp-ink: #111;
+  --pp-text: #2a2a2a;
+  --pp-muted: #5f5a53; /* 6.4:1 on the card colours */
+  --pp-gold: #b08d57; /* lines and accents only */
+  --pp-gold-text: #7d5f30; /* small gold text: 5.5:1 on cream */
+  --pp-band: #cdb68e;
+  --pp-line: #dccbb0;
+  --pp-rule: #e6dccd;
+  --pp-page: #f3eee6;
+  --pp-paper: #fcf9f4;
+  --pp-panel: #efebe5;
+  --pp-card: #f5efe6;
+  --pp-sans:
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --pp-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  --pp-serif:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body.pp {
+  margin: 0;
+  background: var(--pp-page);
+  color: var(--pp-text);
+  font-family: var(--pp-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+p,
+h1,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pp-gold);
+  outline-offset: 2px;
+}
+
+.pp-page {
+  padding: 12px;
+}
+
+/* The whole passport: one card in a thin gold line on warm cream. */
+.pp-passport {
+  overflow: hidden;
+  max-width: 640px;
+  margin: 0 auto;
+  border: 1px solid var(--pp-line);
+  border-radius: 18px;
+  background: var(--pp-paper);
+}
+
+.pp-band {
+  min-height: 34px;
+  padding: 9px 16px;
+  background: var(--pp-band);
+  color: var(--pp-ink); /* 9.6:1 on the band */
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.pp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 18px 14px;
+}
+
+.pp-brand {
+  display: inline-flex;
+}
+
+.pp-wordmark {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+
+/* 13 European languages: a compact native select in the pill style of the design. */
+.pp-langs {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 62%;
+}
+
+.pp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pp-lang-select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  min-height: 36px;
+  padding: 6px 32px 6px 14px;
+  border: 1px solid var(--pp-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pp-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  appearance: none;
+}
+
+.pp-lang-chevron {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 10px;
+  height: 6px;
+  fill: var(--pp-ink);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Photo | product + title; the invitation under them on a phone, beside the photo when wide. */
+.pp-hero {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  grid-template-areas:
+    'photo head'
+    'invite invite';
+  column-gap: 16px;
+  row-gap: 16px;
+  padding: 0 18px 0 0;
+}
+
+.pp-photo {
+  grid-area: photo;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 210px;
+  padding: 14px 10px;
+  border-radius: 0 16px 16px 0;
+  background: var(--pp-panel);
+}
+
+.pp-photo-img {
+  display: block;
+  width: auto;
+  height: 190px;
+}
+
+.pp-head {
+  grid-area: head;
+  align-self: center;
+}
+
+.pp-product {
+  color: var(--pp-gold-text);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pp-volume {
+  margin-top: 2px;
+  color: var(--pp-text);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.pp-h1 {
+  margin-top: 10px;
+  color: var(--pp-ink);
+  font-family: var(--pp-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.pp-invite {
+  grid-area: invite;
+  padding-left: 18px;
+}
+
+.pp-invite-lead {
+  color: var(--pp-ink);
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.pp-invite-text {
+  margin-top: 6px;
+  color: var(--pp-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* The count beside its label, then compact fact rows. */
+.pp-card {
+  margin: 20px 14px 14px;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: var(--pp-card);
+}
+
+.pp-cycles {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pp-rule);
+}
+
+.pp-count {
+  min-width: 52px;
+  padding-right: 18px;
+  border-right: 1px solid var(--pp-rule);
+  color: var(--pp-ink);
+  font-family: var(--pp-serif);
+  font-size: 60px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-count-label {
+  color: var(--pp-text);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.pp-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--pp-rule);
+}
+
+.pp-fact dt {
+  color: var(--pp-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.pp-fact dd {
+  color: var(--pp-ink);
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.pp-sub {
+  display: block;
+  margin-top: 3px;
+  color: var(--pp-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+.pp-code {
+  font-family: var(--pp-mono);
+  font-weight: 400;
+}
+
+.pp-details {
+  margin-top: 12px;
+  color: var(--pp-text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pp-details summary {
+  display: inline-block;
+  min-height: 32px;
+  padding: 4px 0;
+  color: var(--pp-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pp-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.pp-details p {
+  margin-top: 8px;
+}
+
+.pp-details a {
+  color: var(--pp-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (min-width: 560px) {
+  .pp-page {
+    padding: 32px 24px;
+  }
+
+  .pp-header {
+    padding: 22px 28px 18px;
+  }
+
+  .pp-wordmark {
+    height: 40px;
+  }
+
+  .pp-hero {
+    grid-template-areas:
+      'photo head'
+      'photo invite';
+    column-gap: 26px;
+    row-gap: 14px;
+    padding-right: 28px;
+  }
+
+  .pp-photo {
+    min-height: 330px;
+  }
+
+  .pp-photo-img {
+    height: 290px;
+  }
+
+  .pp-head {
+    align-self: end;
+  }
+
+  .pp-invite {
+    align-self: start;
+    padding-left: 0;
+  }
+
+  .pp-h1 {
+    font-size: 44px;
+  }
+
+  .pp-invite-lead,
+  .pp-invite-text {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .pp-card {
+    margin: 26px 22px 22px;
+    padding: 22px 28px 18px;
+  }
+
+  .pp-count {
+    font-size: 72px;
+    min-width: 70px;
+  }
+
+  .pp-count-label {
+    font-size: 19px;
+  }
+
+  .pp-fact dt {
+    font-size: 16px;
+  }
+
+  .pp-fact dd {
+    font-size: 17px;
+  }
+
+  .pp-sub {
+    font-size: 13px;
+  }
+}

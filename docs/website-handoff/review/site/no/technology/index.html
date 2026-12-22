@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>AYVO OS – digital identitet og livsløpssporing for hver flaske</title>
+    <meta
+      name="description"
+      content="AYVO OS: unik QR-identitet for hver flaske, livsløpssporing, leveranser og returer, lokasjoner, kundeportal og rapportering – tilgjengelige og planlagte funksjoner."
+    />
+    <link rel="canonical" href="https://ayvo.co/no/technology/" />
+    <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
+    <link rel="alternate" hreflang="cs" href="https://ayvo.co/cz/technology/" />
+    <link rel="alternate" hreflang="de" href="https://ayvo.co/de/technology/" />
+    <link rel="alternate" hreflang="fr" href="https://ayvo.co/fr/technology/" />
+    <link rel="alternate" hreflang="es" href="https://ayvo.co/es/technology/" />
+    <link rel="alternate" hreflang="it" href="https://ayvo.co/it/technology/" />
+    <link rel="alternate" hreflang="pl" href="https://ayvo.co/pl/technology/" />
+    <link rel="alternate" hreflang="nl" href="https://ayvo.co/nl/technology/" />
+    <link rel="alternate" hreflang="sv" href="https://ayvo.co/sv/technology/" />
+    <link rel="alternate" hreflang="da" href="https://ayvo.co/da/technology/" />
+    <link rel="alternate" hreflang="nb" href="https://ayvo.co/no/technology/" />
+    <link rel="alternate" hreflang="pt" href="https://ayvo.co/pt/technology/" />
+    <link rel="alternate" hreflang="fi" href="https://ayvo.co/fi/technology/" />
+    <link rel="alternate" hreflang="x-default" href="https://ayvo.co/technology/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AYVO" />
+    <meta property="og:locale" content="nb_NO" />
+    <meta
+      property="og:title"
+      content="AYVO OS – digital identitet og livsløpssporing for hver flaske"
+    />
+    <meta
+      property="og:description"
+      content="AYVO OS: unik QR-identitet for hver flaske, livsløpssporing, leveranser og returer, lokasjoner, kundeportal og rapportering – tilgjengelige og planlagte funksjoner."
+    />
+    <meta property="og:url" content="https://ayvo.co/no/technology/" />
+    <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
+    <link rel="icon" href="/assets/icons/ayvo-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/icons/ayvo-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/icons/ayvo-180.png" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/consent.js" defer></script>
+  </head>
+  <body class="ayvo-x">
+    <a class="ayvo-skip" href="#content">Hopp til innholdet</a>
+    <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
+      <h2 id="ayvo-consent-title" class="ayvo-consent-title">Nettstedstatistikk</h2>
+      <p class="ayvo-consent-text">
+        Med ditt samtykke måler vi besøk med Google Analytics 4 (leverandør: Google) for å se
+        hvordan nettstedet brukes – uten reklame. Uten ditt samtykke sendes ingenting til Google.
+      </p>
+      <details class="ayvo-consent-details">
+        <summary>Detaljer</summary>
+        <p class="ayvo-consent-text">
+          Google mottar da sidens adresse og tittel, forrige side, nettleser, enhet og språk,
+          IP-adressen din og en tilfeldig ID lagret i _ga-informasjonskapslene. Vi lagrer valget
+          ditt i denne nettleseren i 6 måneder; du kan endre det i bunnteksten.
+        </p>
+      </details>
+      <p
+        class="ayvo-consent-status"
+        data-consent-status
+        data-text-granted="Current choice: analytics allowed."
+        data-text-denied="Current choice: analytics declined."
+        hidden
+      ></p>
+      <div class="ayvo-consent-actions">
+        <button type="button" class="ayvo-consent-btn" data-consent="granted">
+          Tillat statistikk
+        </button>
+        <button type="button" class="ayvo-consent-btn" data-consent="denied">Avslå</button>
+      </div>
+    </section>
+    <header class="ayvo-header">
+      <div class="ayvo-wrap ayvo-header-row">
+        <a class="ayvo-brand" href="/no/"
+          ><img
+            class="ayvo-wordmark"
+            src="/assets/img/ayvo-wordmark.svg"
+            alt="AYVO"
+            width="3386"
+            height="985"
+        /></a>
+        <nav class="ayvo-nav" aria-label="Hovednavigasjon">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Løsninger<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/no/hospitality/"
+                ><strong>AYVO Hospitality</strong><small>Hoteller, resorter og hotellkjeder</small
+                ><span class="ayvo-tag ayvo-tag-gold">Kjerneområde</span></a
+              ><a class="ayvo-sol-item" href="/no/care/"
+                ><strong>AYVO Care</strong><small>Omsorgsboliger og sosial omsorg</small></a
+              ><a class="ayvo-sol-item" href="/no/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Kontorer, nærings- og offentlige bygg</small></a
+              ><a class="ayvo-sol-item" href="/no/active/"
+                ><strong>AYVO Active</strong><small>Trening, velvære og spa</small></a
+              ><a class="ayvo-sol-item" href="/no/education/"
+                ><strong>AYVO Education</strong><small>Skoler og universiteter</small></a
+              ><a class="ayvo-sol-item" href="/no/health/"
+                ><strong>AYVO Health</strong><small>Ikke-kliniske helsemiljøer</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/no/how-it-works/">Slik fungerer det</a
+          ><a class="ayvo-nav-link" href="/no/technology/" aria-current="page">Teknologi</a
+          ><a class="ayvo-nav-link" href="/no/for-groups/">For konsern</a
+          ><a class="ayvo-nav-link" href="/no/innovation/">Innovasjon og partnerskap</a>
+          <a class="ayvo-nav-cta" href="/no/contact/">Kontakt</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Språk: Norsk">
+              NO<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Språk">
+              <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang
+                >EN · English</a
+              ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang
+                >CZ · Čeština</a
+              ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang
+                >DE · Deutsch</a
+              ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang
+                >FR · Français</a
+              ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang
+                >ES · Español</a
+              ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang
+                >IT · Italiano</a
+              ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang
+                >PL · Polski</a
+              ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang
+                >NL · Nederlands</a
+              ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang
+                >SV · Svenska</a
+              ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang
+                >DA · Dansk</a
+              ><a
+                href="/no/technology/"
+                hreflang="nb"
+                lang="nb"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >NO · Norsk</a
+              ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang
+                >PT · Português</a
+              ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang
+                >FI · Suomi</a
+              >
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Meny">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Meny</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Hovednavigasjon">
+              <p class="ayvo-mnav-k">Løsninger</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/no/hospitality/"
+                  ><strong>AYVO Hospitality</strong><small>Hoteller, resorter og hotellkjeder</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Kjerneområde</span></a
+                ><a class="ayvo-sol-item" href="/no/care/"
+                  ><strong>AYVO Care</strong><small>Omsorgsboliger og sosial omsorg</small></a
+                ><a class="ayvo-sol-item" href="/no/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Kontorer, nærings- og offentlige bygg</small></a
+                ><a class="ayvo-sol-item" href="/no/active/"
+                  ><strong>AYVO Active</strong><small>Trening, velvære og spa</small></a
+                ><a class="ayvo-sol-item" href="/no/education/"
+                  ><strong>AYVO Education</strong><small>Skoler og universiteter</small></a
+                ><a class="ayvo-sol-item" href="/no/health/"
+                  ><strong>AYVO Health</strong><small>Ikke-kliniske helsemiljøer</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/no/how-it-works/">Slik fungerer det</a
+                ><a class="ayvo-nav-link" href="/no/technology/" aria-current="page">Teknologi</a
+                ><a class="ayvo-nav-link" href="/no/for-groups/">For konsern</a
+                ><a class="ayvo-nav-link" href="/no/innovation/">Innovasjon og partnerskap</a
+                ><a class="ayvo-nav-link" href="/no/contact/">Kontakt</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <p class="ayvo-proto">Designforslag til vurdering – ikke publisert</p>
+    <main id="content">
+      <section id="top" class="ayvo-subhero">
+        <div class="ayvo-wrap ayvo-subhero-in">
+          <p class="ayvo-subhero-k">Teknologi</p>
+          <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
+            <span>AYVO OS.</span>
+            <span class="ayvo-display-gold">Én plattform for hver flaske.</span>
+          </h1>
+          <p class="ayvo-subhero-lead">
+            AYVO OS er AYVO-systemets felles teknologiplattform. Den identifiserer hver flaske og
+            registrerer hva som skjer med den – på alle bruksområder.
+          </p>
+        </div>
+      </section>
+      <section id="passport" class="ayvo-section ayvo-tp ayvo-tp-pass">
+        <div class="ayvo-wrap ayvo-tp-pass-in">
+          <div class="ayvo-tp-copy">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Digitalt flaskepass</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Skann en flaske. Se historien.</h2>
+            <p class="ayvo-tp-p">
+              Den ekte demoen av passet en gjest åpner fra QR-koden på en flaske – med illustrative
+              data.
+            </p>
+            <div class="ayvo-tp-qr">
+              <img
+                src="/assets/img/qr/ayvo-demo-nb.svg"
+                width="200"
+                height="200"
+                loading="lazy"
+                decoding="async"
+                alt="QR-kode som åpner demoen av flaskepasset"
+              />
+              <p>Skann med telefonen</p>
+            </div>
+            <a class="ayvo-btn primary ayvo-tp-open" href="/demo/?lang=nb"
+              >Åpne passet<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            >
+          </div>
+          <div class="ayvo-phone">
+            <div class="ayvo-phone-screen">
+              <iframe
+                src="/demo/?lang=nb"
+                title="Digitalt flaskepass – illustrativ demo"
+                loading="lazy"
+                referrerpolicy="same-origin"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="portal" class="ayvo-section ayvo-tp ayvo-tp-portal">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow">Hotellportal</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Hotelldriften på ett blikk.</h2>
+            <p class="ayvo-tp-p ayvo-muted">
+              En interaktiv demo av dagens AYVO-hotellportal, med syntetiske hoteller og tall.
+            </p>
+          </div>
+          <div class="ayvo-pd" data-portal-demo>
+            <div class="ayvo-pd-bar">
+              <span class="ayvo-pd-dots" aria-hidden="true"
+                ><span></span><span></span><span></span
+              ></span>
+              <img
+                class="ayvo-pd-logo"
+                src="/assets/img/ayvo-wordmark.svg"
+                width="3386"
+                height="985"
+                alt="AYVO"
+              />
+              <span class="ayvo-pd-portal">Hotellportal</span>
+              <span class="ayvo-pd-demo">DEMO · Syntetiske data</span>
+            </div>
+            <div class="ayvo-pd-tabs" role="tablist" aria-label="Portalens visninger">
+              <button
+                type="button"
+                role="tab"
+                id="pd-tab-hotels"
+                aria-controls="pd-hotels"
+                aria-selected="true"
+                tabindex="0"
+              >
+                Mine hoteller</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-deliveries"
+                aria-controls="pd-deliveries"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leveranser</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-invoices"
+                aria-controls="pd-invoices"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Fakturaer</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG
+              </button>
+            </div>
+            <div class="ayvo-pd-body">
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-hotels"
+                aria-labelledby="pd-tab-hotels"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">Tilgjengelig</span>
+                <h3 class="ayvo-pd-h">Mine hoteller</h3>
+                <p class="ayvo-pd-intro">Oversikt over hoteller · 3 hoteller</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                      <p class="ayvo-pd-sub">Siste levering 14. desember 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Neste forsendelse (planlagt)</p>
+                      <p class="ayvo-pd-v">23. desember 2026</p>
+                      <p class="ayvo-pd-sub">3 kasser · 120 flasker</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                      <p class="ayvo-pd-sub">Siste levering 16. desember 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Neste forsendelse (planlagt)</p>
+                      <p class="ayvo-pd-v">29. desember 2026</p>
+                      <p class="ayvo-pd-sub">2 kasser · 80 flasker</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                      <p class="ayvo-pd-sub">Siste levering 10. desember 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Neste forsendelse (planlagt)</p>
+                      <p class="ayvo-pd-v">5. januar 2027</p>
+                      <p class="ayvo-pd-sub">2 kasser · 80 flasker</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-deliveries"
+                aria-labelledby="pd-tab-deliveries"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">Tilgjengelig</span>
+                <p class="ayvo-pd-eyebrow">Hotellets leveranser · Demo Hotel Aurora</p>
+                <h3 class="ayvo-pd-h">Aktuelle bestillinger</h3>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Bestilling DEMO-0412</p>
+                      <p class="ayvo-pd-sub">overlevert til transportøren 21. desember 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">På vei</span>
+                      <p class="ayvo-pd-sub">3 kasser · 120 flasker</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Bestilling DEMO-0415</p>
+                      <p class="ayvo-pd-sub">planlagt forsendelse 23. desember 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
+                        >Klargjøres for forsendelse</span
+                      >
+                      <p class="ayvo-pd-sub">2 kasser · 80 flasker</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Bestilling DEMO-0419</p>
+                      <p class="ayvo-pd-sub">
+                        planlagt forsendelse 29. desember 2026 · Fast leveranse
+                      </p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-planned">Planlagt</span>
+                      <p class="ayvo-pd-sub">2 kasser · 80 flasker</p>
+                    </div>
+                  </li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">
+                  Leveringsplan · neste 60 dager
+                  <span class="ayvo-pd-badge ayvo-pd-badge-plan">Veiledende</span>
+                </p>
+                <ul class="ayvo-pd-chips">
+                  <li>5. januar 2027</li>
+                  <li>12. januar 2027</li>
+                  <li>19. januar 2027</li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">Leveransehistorikk</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Bestilling DEMO-0398</p>
+                    <p class="ayvo-pd-sub">levert 14. desember 2026 · 3 kasser · 120 flasker</p>
+                  </li>
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Bestilling DEMO-0391</p>
+                    <p class="ayvo-pd-sub">levert 7. desember 2026 · 2 kasser · 80 flasker</p>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-invoices"
+                aria-labelledby="pd-tab-invoices"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-prep">Under forberedelse</span>
+                <h3 class="ayvo-pd-h">Fakturaer</h3>
+                <ul class="ayvo-pd-invs">
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0011</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Ubetalt</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Periode</dt>
+                        <dd>november 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Utstedt</dt>
+                        <dd>1. desember 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Forfall</dt>
+                        <dd>15. desember 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Last ned PDF</span>
+                  </li>
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0010</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-paid">Betalt</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Periode</dt>
+                        <dd>oktober 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Utstedt</dt>
+                        <dd>2. november 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Forfall</dt>
+                        <dd>16. november 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Last ned PDF</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-esg"
+                aria-labelledby="pd-tab-esg"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-dev">Under utvikling</span>
+                <h3 class="ayvo-pd-h">ESG-oversikt</h3>
+                <p class="ayvo-pd-intro">oktober 2026 – desember 2026</p>
+                <ul class="ayvo-pd-metrics">
+                  <li>
+                    <p class="ayvo-pd-k">Leverte flasker</p>
+                    <p class="ayvo-pd-num">1 440</p>
+                    <p class="ayvo-pd-sub">Leverte kasser: 36</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Leveranser i gjenbrukte flasker</p>
+                    <p class="ayvo-pd-num">1 020</p>
+                    <p class="ayvo-pd-sub">av totalt 1 440 leverte flasker</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Dokumentert volum</p>
+                    <p class="ayvo-pd-num">475,2 l</p>
+                    <p class="ayvo-pd-sub">Påfylling dokumentert for 1 440 av 1 440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Returnert hittil</p>
+                    <p class="ayvo-pd-num">1 150 av 1 440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Fullførte kretsløp</p>
+                    <p class="ayvo-pd-num">980</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="ayvo-tp-note">
+            Kun demodata – ingen kundedata og ingen tilkobling til AYVO OS. Betegnelsene kommer fra
+            selve portalen.
+          </p>
+        </div>
+      </section>
+      <section id="reporting" class="ayvo-section ayvo-tp ayvo-tp-report">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Miljørapportering</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Dokumentert. Aldri anslått.</h2>
+            <p class="ayvo-tp-p">
+              ESG-oversikten i AYVO OS holder leveranser, returer og gjenbruk adskilt – og viser
+              bare det som er dokumentert.
+            </p>
+            <p class="ayvo-tr-period">DEMO · Syntetiske data · oktober 2026 – desember 2026</p>
+          </div>
+          <ol class="ayvo-tr-list">
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Leverte flasker</p>
+              <p class="ayvo-tr-num">1 440</p>
+              <p class="ayvo-tr-hint">Leverte kasser: 36</p>
+              <p class="ayvo-tr-note">Levering bekreftet av transportøren i perioden.</p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Leveranser i gjenbrukte flasker</p>
+              <p class="ayvo-tr-num">1 020</p>
+              <p class="ayvo-tr-hint">av totalt 1 440 leverte flasker</p>
+              <p class="ayvo-tr-note">
+                Den samme fysiske flasken, vasket og fylt på nytt etter returen (påfylling knyttet
+                til «Etter vask»), levert i perioden. En ny flaskes påfylling teller bare blant
+                leverte flasker; en retur er ingen ny leveranse.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Dokumentert volum</p>
+              <p class="ayvo-tr-num">475,2 l</p>
+              <p class="ayvo-tr-hint">Påfylling dokumentert for 1 440 av 1 440</p>
+              <p class="ayvo-tr-note">
+                Fra påfyllingsregisteret; flasker uten bilag telles ikke og anslås aldri.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Returnert hittil</p>
+              <p class="ayvo-tr-num">1 150 av 1 440</p>
+              <p class="ayvo-tr-note">
+                Av flaskene levert i perioden, de som er returnert hittil. Dette er ikke en
+                returrate.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Fullførte kretsløp</p>
+              <p class="ayvo-tr-num">980</p>
+              <p class="ayvo-tr-note">Flasker returnert og identifisert enkeltvis i perioden.</p>
+            </li>
+          </ol>
+          <div class="ayvo-tr-not">
+            <p class="ayvo-tr-label">Hva vi ennå ikke oppgir</p>
+            <ul>
+              <li>Forbruk – vi måler leveranser, ikke faktisk forbruk.</li>
+              <li>Spart plast – ennå ingen godkjent metodikk.</li>
+              <li>CO₂e – ennå ingen godkjent metodikk og utslippsfaktorer.</li>
+              <li>Returrate – avslutningen av kohorten er ennå ikke besluttet.</li>
+            </ul>
+          </div>
+          <p class="ayvo-tp-note ayvo-tp-note-dark">
+            Syntetiske demotall. ESG-oversikten er en arbeidsversjon i AYVO OS; omfanget avtales med
+            hver kunde.
+          </p>
+        </div>
+      </section>
+      <section id="available" class="ayvo-section">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">Tilgjengelig i dag</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            AYVO OS – systemet bak hver flaske.
+          </h2>
+          <ol class="ayvo-caps ayvo-caps-wide">
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">01</span>
+              <div>
+                <h3 class="ayvo-cap-h">Unik flaskeidentitet</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Hver flaske har sin egen QR-kode med en stabil identitet gjennom hele sitt fysiske
+                  liv.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">02</span>
+              <div>
+                <h3 class="ayvo-cap-h">Livsløpssporing</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Etikettering, påfylling, levering, retur, behandling og utfasing registreres per
+                  flaske.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">03</span>
+              <div>
+                <h3 class="ayvo-cap-h">Leveranser og returer</h3>
+                <p class="ayvo-p ayvo-muted">Sendinger, hentinger og kasser styrt i ett system.</p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">04</span>
+              <div>
+                <h3 class="ayvo-cap-h">Kundeportal for hoteller</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Hotellene ser leveransene og tjenesteinformasjonen sin på nett.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section id="planned" class="ayvo-section ayvo-bg-soft">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">AYVO OS</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Under utvikling eller etter individuell avtale
+          </h2>
+
+          <div class="ayvo-planned">
+            <div class="ayvo-xgrid ayvo-xgrid-3">
+              <div class="ayvo-xcard">
+                <h3 class="ayvo-xcard-h">Miljørapportering</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Indikatorer basert på dokumenterte data og metode, omfanget avtales med hver
+                  kunde.
+                </p>
+              </div>
+              <div class="ayvo-xcard">
+                <h3 class="ayvo-xcard-h">Konsernoversikter</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Samlede visninger på tvers av flere lokasjoner eller hoteller.
+                </p>
+              </div>
+              <div class="ayvo-xcard">
+                <h3 class="ayvo-xcard-h">Lokasjonsstyring for andre bransjer</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Konfigurasjon av lokasjoner og serviceplaner for nye bruksområder, utviklet med
+                  pilotpartnere.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="ayvo-scope" role="note">
+            <p class="ayvo-p">
+              AYVO publiserer ingen interne tekniske detaljer. Kundetilgangen er beskyttet og
+              begrenset til kundens egne data.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap ayvo-pilot-in">
+          <div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Pilotsamarbeid</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              Finn riktig AYVO-løsning for organisasjonen deres.
+            </h2>
+            <p class="ayvo-p">
+              Fortell oss om organisasjonen deres. Hotellpiloter er tilgjengelige i dag; andre
+              bruksområder starter med en individuell samtale eller en pilotsamtale.
+            </p>
+          </div>
+          <div class="ayvo-pilot-actions">
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/no/contact/?area=technology"
+                >Diskuter behovene deres<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="ayvo-footer ayvo-footer-x">
+      <div class="ayvo-wrap">
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
+            <img
+              class="ayvo-wordmark ayvo-wordmark-footer"
+              src="/assets/img/ayvo-wordmark.svg"
+              alt="AYVO"
+              width="3386"
+              height="985"
+            />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">Ett system. Flere bransjer. En sirkulær fremtid.</p>
+          </div>
+          <nav aria-label="Løsninger">
+            <p class="ayvo-footer-k">Løsninger</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/no/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/no/care/">AYVO Care</a></li>
+              <li><a href="/no/workplace/">AYVO Workplace</a></li>
+              <li><a href="/no/active/">AYVO Active</a></li>
+              <li><a href="/no/education/">AYVO Education</a></li>
+              <li><a href="/no/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/no/how-it-works/">Slik fungerer det</a></li>
+              <li><a href="/no/technology/">Teknologi</a></li>
+              <li><a href="/no/for-groups/">For konsern</a></li>
+              <li><a href="/no/innovation/">Innovasjon og partnerskap</a></li>
+              <li><a href="/no/contact/">Kontakt</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
+          <nav class="ayvo-langs ayvo-langs-all" aria-label="Språk">
+            <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang>NL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a
+              href="/no/technology/"
+              hreflang="nb"
+              lang="nb"
+              class="ayvo-lang"
+              data-lang
+              aria-current="page"
+              >NO</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI</a>
+          </nav>
+        </div>
+        <div class="ayvo-legal">
+          Drevet av <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Tsjekkia
+        </div>
+        <button type="button" class="ayvo-consent-open" data-consent-open hidden>
+          Statistikkinnstillinger
+        </button>
+      </div>
+    </footer>
+  </body>
+</html>

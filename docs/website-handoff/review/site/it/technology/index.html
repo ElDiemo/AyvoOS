@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>AYVO OS – identità digitale e tracciamento del ciclo di vita di ogni flacone</title>
+    <meta
+      name="description"
+      content="AYVO OS: identità QR univoca per ogni flacone, tracciamento del ciclo di vita, consegne e resi, sedi, portale clienti e reporting – funzioni disponibili e previste."
+    />
+    <link rel="canonical" href="https://ayvo.co/it/technology/" />
+    <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
+    <link rel="alternate" hreflang="cs" href="https://ayvo.co/cz/technology/" />
+    <link rel="alternate" hreflang="de" href="https://ayvo.co/de/technology/" />
+    <link rel="alternate" hreflang="fr" href="https://ayvo.co/fr/technology/" />
+    <link rel="alternate" hreflang="es" href="https://ayvo.co/es/technology/" />
+    <link rel="alternate" hreflang="it" href="https://ayvo.co/it/technology/" />
+    <link rel="alternate" hreflang="pl" href="https://ayvo.co/pl/technology/" />
+    <link rel="alternate" hreflang="nl" href="https://ayvo.co/nl/technology/" />
+    <link rel="alternate" hreflang="sv" href="https://ayvo.co/sv/technology/" />
+    <link rel="alternate" hreflang="da" href="https://ayvo.co/da/technology/" />
+    <link rel="alternate" hreflang="nb" href="https://ayvo.co/no/technology/" />
+    <link rel="alternate" hreflang="pt" href="https://ayvo.co/pt/technology/" />
+    <link rel="alternate" hreflang="fi" href="https://ayvo.co/fi/technology/" />
+    <link rel="alternate" hreflang="x-default" href="https://ayvo.co/technology/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AYVO" />
+    <meta property="og:locale" content="it_IT" />
+    <meta
+      property="og:title"
+      content="AYVO OS – identità digitale e tracciamento del ciclo di vita di ogni flacone"
+    />
+    <meta
+      property="og:description"
+      content="AYVO OS: identità QR univoca per ogni flacone, tracciamento del ciclo di vita, consegne e resi, sedi, portale clienti e reporting – funzioni disponibili e previste."
+    />
+    <meta property="og:url" content="https://ayvo.co/it/technology/" />
+    <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
+    <link rel="icon" href="/assets/icons/ayvo-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/icons/ayvo-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/icons/ayvo-180.png" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/consent.js" defer></script>
+  </head>
+  <body class="ayvo-x">
+    <a class="ayvo-skip" href="#content">Vai al contenuto</a>
+    <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
+      <h2 id="ayvo-consent-title" class="ayvo-consent-title">Statistiche del sito</h2>
+      <p class="ayvo-consent-text">
+        Con il suo consenso misuriamo le visite con Google Analytics 4 (fornitore: Google) per
+        capire come viene usato questo sito – senza pubblicità. Senza il suo consenso a Google non
+        viene inviato nulla.
+      </p>
+      <details class="ayvo-consent-details">
+        <summary>Dettagli</summary>
+        <p class="ayvo-consent-text">
+          Google riceve in tal caso l’indirizzo e il titolo della pagina, la pagina precedente, il
+          browser, il dispositivo e la lingua, il suo indirizzo IP e un identificativo casuale
+          salvato nei cookie _ga. Conserviamo la sua scelta in questo browser per 6 mesi; può
+          modificarla in fondo alla pagina.
+        </p>
+      </details>
+      <p
+        class="ayvo-consent-status"
+        data-consent-status
+        data-text-granted="Current choice: analytics allowed."
+        data-text-denied="Current choice: analytics declined."
+        hidden
+      ></p>
+      <div class="ayvo-consent-actions">
+        <button type="button" class="ayvo-consent-btn" data-consent="granted">
+          Consenti statistiche
+        </button>
+        <button type="button" class="ayvo-consent-btn" data-consent="denied">Rifiuta</button>
+      </div>
+    </section>
+    <header class="ayvo-header">
+      <div class="ayvo-wrap ayvo-header-row">
+        <a class="ayvo-brand" href="/it/"
+          ><img
+            class="ayvo-wordmark"
+            src="/assets/img/ayvo-wordmark.svg"
+            alt="AYVO"
+            width="3386"
+            height="985"
+        /></a>
+        <nav class="ayvo-nav" aria-label="Navigazione principale">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Soluzioni<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/it/hospitality/"
+                ><strong>AYVO Hospitality</strong><small>Hotel, resort e gruppi alberghieri</small
+                ><span class="ayvo-tag ayvo-tag-gold">Specializzazione principale</span></a
+              ><a class="ayvo-sol-item" href="/it/care/"
+                ><strong>AYVO Care</strong
+                ><small>Residenze per anziani e assistenza sociale</small></a
+              ><a class="ayvo-sol-item" href="/it/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Uffici, spazi commerciali e pubblici</small></a
+              ><a class="ayvo-sol-item" href="/it/active/"
+                ><strong>AYVO Active</strong><small>Fitness, benessere e spa</small></a
+              ><a class="ayvo-sol-item" href="/it/education/"
+                ><strong>AYVO Education</strong><small>Scuole e università</small></a
+              ><a class="ayvo-sol-item" href="/it/health/"
+                ><strong>AYVO Health</strong><small>Spazi sanitari non clinici</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/it/how-it-works/">Come funziona</a
+          ><a class="ayvo-nav-link" href="/it/technology/" aria-current="page">Tecnologia</a
+          ><a class="ayvo-nav-link" href="/it/for-groups/">Per i gruppi</a
+          ><a class="ayvo-nav-link" href="/it/innovation/">Innovazione e partnership</a>
+          <a class="ayvo-nav-cta" href="/it/contact/">Contatti</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Lingua: Italiano">
+              IT<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Lingua">
+              <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang
+                >EN · English</a
+              ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang
+                >CZ · Čeština</a
+              ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang
+                >DE · Deutsch</a
+              ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang
+                >FR · Français</a
+              ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang
+                >ES · Español</a
+              ><a
+                href="/it/technology/"
+                hreflang="it"
+                lang="it"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >IT · Italiano</a
+              ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang
+                >PL · Polski</a
+              ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang
+                >NL · Nederlands</a
+              ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang
+                >SV · Svenska</a
+              ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang
+                >DA · Dansk</a
+              ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang
+                >NO · Norsk</a
+              ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang
+                >PT · Português</a
+              ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang
+                >FI · Suomi</a
+              >
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Menu">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Menu</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Navigazione principale">
+              <p class="ayvo-mnav-k">Soluzioni</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/it/hospitality/"
+                  ><strong>AYVO Hospitality</strong><small>Hotel, resort e gruppi alberghieri</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Specializzazione principale</span></a
+                ><a class="ayvo-sol-item" href="/it/care/"
+                  ><strong>AYVO Care</strong
+                  ><small>Residenze per anziani e assistenza sociale</small></a
+                ><a class="ayvo-sol-item" href="/it/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Uffici, spazi commerciali e pubblici</small></a
+                ><a class="ayvo-sol-item" href="/it/active/"
+                  ><strong>AYVO Active</strong><small>Fitness, benessere e spa</small></a
+                ><a class="ayvo-sol-item" href="/it/education/"
+                  ><strong>AYVO Education</strong><small>Scuole e università</small></a
+                ><a class="ayvo-sol-item" href="/it/health/"
+                  ><strong>AYVO Health</strong><small>Spazi sanitari non clinici</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/it/how-it-works/">Come funziona</a
+                ><a class="ayvo-nav-link" href="/it/technology/" aria-current="page">Tecnologia</a
+                ><a class="ayvo-nav-link" href="/it/for-groups/">Per i gruppi</a
+                ><a class="ayvo-nav-link" href="/it/innovation/">Innovazione e partnership</a
+                ><a class="ayvo-nav-link" href="/it/contact/">Contatti</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <p class="ayvo-proto">Proposta di design in revisione – non pubblicata</p>
+    <main id="content">
+      <section id="top" class="ayvo-subhero">
+        <div class="ayvo-wrap ayvo-subhero-in">
+          <p class="ayvo-subhero-k">Tecnologia</p>
+          <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
+            <span>AYVO OS.</span>
+            <span class="ayvo-display-gold">Una piattaforma per ogni flacone.</span>
+          </h1>
+          <p class="ayvo-subhero-lead">
+            AYVO OS è la piattaforma tecnologica condivisa del sistema AYVO. Identifica ogni flacone
+            e registra ciò che gli accade – in tutte le applicazioni.
+          </p>
+        </div>
+      </section>
+      <section id="passport" class="ayvo-section ayvo-tp ayvo-tp-pass">
+        <div class="ayvo-wrap ayvo-tp-pass-in">
+          <div class="ayvo-tp-copy">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Passaporto digitale del flacone</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Scansiona un flacone. Scopri la sua storia.</h2>
+            <p class="ayvo-tp-p">
+              La vera demo del passaporto che un ospite apre dal codice QR di un flacone – con dati
+              illustrativi.
+            </p>
+            <div class="ayvo-tp-qr">
+              <img
+                src="/assets/img/qr/ayvo-demo-it.svg"
+                width="200"
+                height="200"
+                loading="lazy"
+                decoding="async"
+                alt="Codice QR che apre la demo del passaporto del flacone"
+              />
+              <p>Scansiona con il telefono</p>
+            </div>
+            <a class="ayvo-btn primary ayvo-tp-open" href="/demo/?lang=it"
+              >Apri il passaporto<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            >
+          </div>
+          <div class="ayvo-phone">
+            <div class="ayvo-phone-screen">
+              <iframe
+                src="/demo/?lang=it"
+                title="Passaporto digitale del flacone – demo illustrativa"
+                loading="lazy"
+                referrerpolicy="same-origin"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="portal" class="ayvo-section ayvo-tp ayvo-tp-portal">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow">Portale hotel</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Le operazioni dell'hotel a colpo d'occhio.</h2>
+            <p class="ayvo-tp-p ayvo-muted">
+              Una demo interattiva dell'attuale portale hotel AYVO, con hotel e dati sintetici.
+            </p>
+          </div>
+          <div class="ayvo-pd" data-portal-demo>
+            <div class="ayvo-pd-bar">
+              <span class="ayvo-pd-dots" aria-hidden="true"
+                ><span></span><span></span><span></span
+              ></span>
+              <img
+                class="ayvo-pd-logo"
+                src="/assets/img/ayvo-wordmark.svg"
+                width="3386"
+                height="985"
+                alt="AYVO"
+              />
+              <span class="ayvo-pd-portal">Portale hotel</span>
+              <span class="ayvo-pd-demo">DEMO · Dati sintetici</span>
+            </div>
+            <div class="ayvo-pd-tabs" role="tablist" aria-label="Viste del portale">
+              <button
+                type="button"
+                role="tab"
+                id="pd-tab-hotels"
+                aria-controls="pd-hotels"
+                aria-selected="true"
+                tabindex="0"
+              >
+                I miei hotel</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-deliveries"
+                aria-controls="pd-deliveries"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Consegne</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-invoices"
+                aria-controls="pd-invoices"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Fatture</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG
+              </button>
+            </div>
+            <div class="ayvo-pd-body">
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-hotels"
+                aria-labelledby="pd-tab-hotels"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">Disponibile</span>
+                <h3 class="ayvo-pd-h">I miei hotel</h3>
+                <p class="ayvo-pd-intro">Panoramica degli hotel · 3 hotel</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                      <p class="ayvo-pd-sub">Ultima consegna 14 dicembre 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Prossima spedizione (prevista)</p>
+                      <p class="ayvo-pd-v">23 dicembre 2026</p>
+                      <p class="ayvo-pd-sub">3 casse · 120 flaconi</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                      <p class="ayvo-pd-sub">Ultima consegna 16 dicembre 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Prossima spedizione (prevista)</p>
+                      <p class="ayvo-pd-v">29 dicembre 2026</p>
+                      <p class="ayvo-pd-sub">2 casse · 80 flaconi</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                      <p class="ayvo-pd-sub">Ultima consegna 10 dicembre 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Prossima spedizione (prevista)</p>
+                      <p class="ayvo-pd-v">5 gennaio 2027</p>
+                      <p class="ayvo-pd-sub">2 casse · 80 flaconi</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-deliveries"
+                aria-labelledby="pd-tab-deliveries"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">Disponibile</span>
+                <p class="ayvo-pd-eyebrow">Consegne dell'hotel · Demo Hotel Aurora</p>
+                <h3 class="ayvo-pd-h">Ordini in corso</h3>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Ordine DEMO-0412</p>
+                      <p class="ayvo-pd-sub">affidata al corriere 21 dicembre 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">In viaggio</span>
+                      <p class="ayvo-pd-sub">3 casse · 120 flaconi</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Ordine DEMO-0415</p>
+                      <p class="ayvo-pd-sub">spedizione prevista 23 dicembre 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
+                        >In preparazione per la spedizione</span
+                      >
+                      <p class="ayvo-pd-sub">2 casse · 80 flaconi</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Ordine DEMO-0419</p>
+                      <p class="ayvo-pd-sub">
+                        spedizione prevista 29 dicembre 2026 · Consegna periodica
+                      </p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-planned">Prevista</span>
+                      <p class="ayvo-pd-sub">2 casse · 80 flaconi</p>
+                    </div>
+                  </li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">
+                  Piano di fornitura · prossimi 60 giorni
+                  <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicativo</span>
+                </p>
+                <ul class="ayvo-pd-chips">
+                  <li>5 gennaio 2027</li>
+                  <li>12 gennaio 2027</li>
+                  <li>19 gennaio 2027</li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">Storico delle consegne</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Ordine DEMO-0398</p>
+                    <p class="ayvo-pd-sub">consegnata 14 dicembre 2026 · 3 casse · 120 flaconi</p>
+                  </li>
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Ordine DEMO-0391</p>
+                    <p class="ayvo-pd-sub">consegnata 7 dicembre 2026 · 2 casse · 80 flaconi</p>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-invoices"
+                aria-labelledby="pd-tab-invoices"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-prep">In preparazione</span>
+                <h3 class="ayvo-pd-h">Fatture</h3>
+                <ul class="ayvo-pd-invs">
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0011</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Non pagata</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Periodo</dt>
+                        <dd>novembre 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Emessa</dt>
+                        <dd>1 dicembre 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Scadenza</dt>
+                        <dd>15 dicembre 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Scarica PDF</span>
+                  </li>
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0010</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-paid">Pagata</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Periodo</dt>
+                        <dd>ottobre 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Emessa</dt>
+                        <dd>2 novembre 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Scadenza</dt>
+                        <dd>16 novembre 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Scarica PDF</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-esg"
+                aria-labelledby="pd-tab-esg"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-dev">In sviluppo</span>
+                <h3 class="ayvo-pd-h">Panoramica ESG</h3>
+                <p class="ayvo-pd-intro">ottobre 2026 – dicembre 2026</p>
+                <ul class="ayvo-pd-metrics">
+                  <li>
+                    <p class="ayvo-pd-k">Flaconi consegnati</p>
+                    <p class="ayvo-pd-num">1440</p>
+                    <p class="ayvo-pd-sub">Casse consegnate: 36</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Consegne in flaconi riutilizzati</p>
+                    <p class="ayvo-pd-num">1020</p>
+                    <p class="ayvo-pd-sub">su 1440 flaconi consegnati in totale</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Volume documentato</p>
+                    <p class="ayvo-pd-num">475,2 l</p>
+                    <p class="ayvo-pd-sub">Riempimento documentato per 1440 su 1440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Restituiti finora</p>
+                    <p class="ayvo-pd-num">1150 su 1440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Cicli completati</p>
+                    <p class="ayvo-pd-num">980</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="ayvo-tp-note">
+            Solo dati dimostrativi – nessun dato cliente e nessun collegamento ad AYVO OS. Le
+            etichette provengono dal portale stesso.
+          </p>
+        </div>
+      </section>
+      <section id="reporting" class="ayvo-section ayvo-tp ayvo-tp-report">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Reporting ambientale</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Documentato. Mai stimato.</h2>
+            <p class="ayvo-tp-p">
+              La panoramica ESG di AYVO OS tiene separati consegne, resi e riutilizzo – e mostra
+              solo ciò che è documentato.
+            </p>
+            <p class="ayvo-tr-period">DEMO · Dati sintetici · ottobre 2026 – dicembre 2026</p>
+          </div>
+          <ol class="ayvo-tr-list">
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Flaconi consegnati</p>
+              <p class="ayvo-tr-num">1440</p>
+              <p class="ayvo-tr-hint">Casse consegnate: 36</p>
+              <p class="ayvo-tr-note">Consegna confermata dal corriere in questo periodo.</p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Consegne in flaconi riutilizzati</p>
+              <p class="ayvo-tr-num">1020</p>
+              <p class="ayvo-tr-hint">su 1440 flaconi consegnati in totale</p>
+              <p class="ayvo-tr-note">
+                Lo stesso flacone fisico, lavato e riempito di nuovo dopo il reso (riempimento
+                collegato a «Dopo il lavaggio»), consegnato nel periodo. Il riempimento di un
+                flacone nuovo conta solo tra i flaconi consegnati; un reso non è una nuova consegna.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Volume documentato</p>
+              <p class="ayvo-tr-num">475,2 l</p>
+              <p class="ayvo-tr-hint">Riempimento documentato per 1440 su 1440</p>
+              <p class="ayvo-tr-note">
+                Dal registro di riempimento; i flaconi senza documentazione non vengono contati né
+                stimati.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Restituiti finora</p>
+              <p class="ayvo-tr-num">1150 su 1440</p>
+              <p class="ayvo-tr-note">
+                Dei flaconi consegnati nel periodo, quelli restituiti finora. Non è un tasso di
+                ritorno.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Cicli completati</p>
+              <p class="ayvo-tr-num">980</p>
+              <p class="ayvo-tr-note">
+                Flaconi restituiti e identificati singolarmente in questo periodo.
+              </p>
+            </li>
+          </ol>
+          <div class="ayvo-tr-not">
+            <p class="ayvo-tr-label">Cosa non indichiamo ancora</p>
+            <ul>
+              <li>Consumo – misuriamo le consegne, non il consumo effettivo.</li>
+              <li>Plastica risparmiata – ancora senza metodologia approvata.</li>
+              <li>CO₂e – ancora senza metodologia e fattori di emissione approvati.</li>
+              <li>Tasso di ritorno – la chiusura della coorte non è ancora decisa.</li>
+            </ul>
+          </div>
+          <p class="ayvo-tp-note ayvo-tp-note-dark">
+            Dati dimostrativi sintetici. La panoramica ESG è una versione di lavoro in AYVO OS;
+            l'ambito viene concordato con ogni cliente.
+          </p>
+        </div>
+      </section>
+      <section id="available" class="ayvo-section">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">Disponibile oggi</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            AYVO OS – il sistema dietro ogni flacone.
+          </h2>
+          <ol class="ayvo-caps ayvo-caps-wide">
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">01</span>
+              <div>
+                <h3 class="ayvo-cap-h">Identità univoca del flacone</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Ogni flacone porta il proprio codice QR con un'identità stabile per tutta la sua
+                  vita fisica.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">02</span>
+              <div>
+                <h3 class="ayvo-cap-h">Tracciamento del ciclo di vita</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Etichettatura, riempimento, consegna, reso, trattamento e dismissione registrati
+                  per ogni flacone.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">03</span>
+              <div>
+                <h3 class="ayvo-cap-h">Consegne e resi</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Spedizioni, ritiri e casse gestiti in un unico sistema.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">04</span>
+              <div>
+                <h3 class="ayvo-cap-h">Portale clienti per hotel</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Gli hotel vedono online le loro consegne e le informazioni sul servizio.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section id="planned" class="ayvo-section ayvo-bg-soft">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">AYVO OS</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            In sviluppo o concordato individualmente
+          </h2>
+
+          <div class="ayvo-planned">
+            <div class="ayvo-xgrid ayvo-xgrid-3">
+              <div class="ayvo-xcard">
+                <h3 class="ayvo-xcard-h">Reporting ambientale</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Indicatori basati su dati e metodologia documentati, con ambito concordato con
+                  ogni cliente.
+                </p>
+              </div>
+              <div class="ayvo-xcard">
+                <h3 class="ayvo-xcard-h">Panoramiche di gruppo</h3>
+                <p class="ayvo-p ayvo-muted">Viste consolidate su più sedi o strutture.</p>
+              </div>
+              <div class="ayvo-xcard">
+                <h3 class="ayvo-xcard-h">Gestione delle sedi per altri settori</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Configurazione di sedi e piani di servizio per nuove applicazioni, sviluppata con
+                  partner pilota.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="ayvo-scope" role="note">
+            <p class="ayvo-p">
+              AYVO non pubblica dettagli tecnici interni. L'accesso dei clienti è protetto e
+              limitato ai loro dati.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap ayvo-pilot-in">
+          <div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Collaborazione pilota</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              Trovate la soluzione AYVO giusta per la vostra organizzazione.
+            </h2>
+            <p class="ayvo-p">
+              Raccontateci della vostra organizzazione. I progetti pilota nell'hotellerie sono
+              disponibili oggi; le altre applicazioni iniziano con un confronto individuale o
+              pilota.
+            </p>
+          </div>
+          <div class="ayvo-pilot-actions">
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/it/contact/?area=technology"
+                >Parlare delle vostre esigenze<span class="ayvo-arrow" aria-hidden="true"
+                  >→</span
+                ></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="ayvo-footer ayvo-footer-x">
+      <div class="ayvo-wrap">
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
+            <img
+              class="ayvo-wordmark ayvo-wordmark-footer"
+              src="/assets/img/ayvo-wordmark.svg"
+              alt="AYVO"
+              width="3386"
+              height="985"
+            />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">Un sistema. Più settori. Un futuro circolare.</p>
+          </div>
+          <nav aria-label="Soluzioni">
+            <p class="ayvo-footer-k">Soluzioni</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/it/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/it/care/">AYVO Care</a></li>
+              <li><a href="/it/workplace/">AYVO Workplace</a></li>
+              <li><a href="/it/active/">AYVO Active</a></li>
+              <li><a href="/it/education/">AYVO Education</a></li>
+              <li><a href="/it/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/it/how-it-works/">Come funziona</a></li>
+              <li><a href="/it/technology/">Tecnologia</a></li>
+              <li><a href="/it/for-groups/">Per i gruppi</a></li>
+              <li><a href="/it/innovation/">Innovazione e partnership</a></li>
+              <li><a href="/it/contact/">Contatti</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
+          <nav class="ayvo-langs ayvo-langs-all" aria-label="Lingua">
+            <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a
+              href="/it/technology/"
+              hreflang="it"
+              lang="it"
+              class="ayvo-lang"
+              data-lang
+              aria-current="page"
+              >IT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang>NL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI</a>
+          </nav>
+        </div>
+        <div class="ayvo-legal">
+          Gestito da <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, Repubblica Ceca
+        </div>
+        <button type="button" class="ayvo-consent-open" data-consent-open hidden>
+          Impostazioni statistiche
+        </button>
+      </div>
+    </footer>
+  </body>
+</html>
