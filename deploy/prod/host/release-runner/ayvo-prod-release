@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# AYVO OS — run scripts/deploy-prod.sh of an APPROVED commit on AyvoOS-PROD (ADR 0056).
+#
+#   sudo /usr/local/sbin/ayvo-prod-release <commit40> <deploy-prod.sh arguments…>
+#
+# Installed root-owned by deploy/prod/host/release-runner/install.sh; the only command `ayvo` may run
+# with sudo without a password. It runs nothing that is not on origin/main (merged = approved):
+#   1. <commit40> must be a full commit that origin/main contains (fetched as `ayvo` with its
+#      read-only deploy key, exactly like deploy-prod.sh's own check);
+#   2. the release checkout /opt/ayvo/repos/AyvoOS-release-<commit7> is created from it as `ayvo`
+#      (a git worktree, like the manual releases) — or, when it exists, must be exactly that commit
+#      with a clean tree;
+#   3. then that checkout's scripts/deploy-prod.sh runs with the remaining arguments — the same
+#      script and the same checks as a manual `sudo …/deploy-prod.sh`.
+# Every call is appended to /var/log/ayvo-prod-release.log (time, caller, commit, arguments).
+set -Eeuo pipefail
+umask 022
+readonly OWNER=ayvo
+readonly REPO=/opt/ayvo/repos/AyvoOS
+readonly LOG=/var/log/ayvo-prod-release.log
+die() { echo "ayvo-prod-release: $*" >&2; exit 1; }
+[[ $(id -u) == 0 ]] || die "run with sudo"
+commit=${1:-}
+[[ $commit =~ ^[0-9a-f]{40}$ ]] || die "the first argument must be a full 40-character commit on origin/main"
+shift
+(($#)) || die "no deploy-prod.sh arguments given (see deploy-prod.sh --help)"
+as_owner() { runuser -u "$OWNER" -- env HOME="$(getent passwd "$OWNER" | cut -d: -f6)" "$@"; }
+as_owner git -C "$REPO" fetch --quiet origin main || die "cannot fetch origin/main"
+as_owner git -C "$REPO" cat-file -e "$commit^{commit}" 2>/dev/null || die "commit $commit is not in the repository"
+as_owner git -C "$REPO" merge-base --is-ancestor "$commit" origin/main ||
+  die "$commit is not on origin/main: only a merged (approved) commit is released"
+dir="/opt/ayvo/repos/AyvoOS-release-${commit:0:7}"
+if [[ -e $dir ]]; then
+  [[ $(as_owner git -C "$dir" rev-parse HEAD 2>/dev/null) == "$commit" ]] ||
+    die "$dir exists but is not $commit: inspect it by hand"
+  [[ -z $(as_owner git -C "$dir" status --porcelain 2>/dev/null) ]] ||
+    die "$dir has local changes: inspect it by hand"
+else
+  as_owner git -C "$REPO" worktree add --quiet --detach "$dir" "$commit" || die "cannot create $dir"
+fi
+printf '%s caller=%s commit=%s args=%s\n' "$(date -u +%FT%TZ)" "${SUDO_USER:-root}" "$commit" "$*" >>"$LOG"
+exec "$dir/scripts/deploy-prod.sh" "$@"
