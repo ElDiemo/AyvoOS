@@ -228,10 +228,3 @@
   };
   for (const p of picks) p.addEventListener('click', () => show(p.dataset.pick));
 })();
-
-// The "design proposal" notice belongs to the DEV preview only: the same files run on DEV and in
-// production, so the notice is shown only on a dev.* host.
-(() => {
-  if (!/^dev\./.test(window.location.hostname)) return;
-  for (const el of document.querySelectorAll('[data-dev-only]')) el.hidden = false;
-})();
