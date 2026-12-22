@@ -8,7 +8,6 @@ import {
   primaryButton,
   StatePill,
   summarize,
-  surface,
 } from './delivery-summary';
 
 /**
@@ -31,7 +30,7 @@ export async function HotelCard({
   const t = L.allDeliveries;
   return (
     <article
-      className={`flex h-full flex-col gap-5 p-6 transition-shadow hover:shadow-md ${surface}`}
+      className="grid items-center gap-4 py-5 [overflow-wrap:anywhere] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
       aria-labelledby={`hotel-${hotel.id}`}
     >
       <div>
@@ -44,11 +43,13 @@ export async function HotelCard({
         <p className="mt-0.5 text-sm text-stone-500">
           {hotel.addressLine1}, {hotel.postalCode} {hotel.city}
         </p>
+        {s?.lastDelivered?.deliveredAt && (
+          <p className="mt-2 text-xs text-stone-600">
+            {L.home.lastDelivered(F.dateTime(s.lastDelivered.deliveredAt))}
+          </p>
+        )}
       </div>
-      <div
-        className="flex flex-col gap-3 border-t border-stone-100 pt-4"
-        data-testid="home-dispatch"
-      >
+      <div className="flex min-w-0 flex-col gap-3" data-testid="home-dispatch">
         {s === null ? (
           <p className="text-sm text-amber-800" data-testid="home-dispatch-unavailable">
             {L.home.unavailable}
@@ -84,7 +85,7 @@ export async function HotelCard({
           </>
         )}
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 md:max-w-48 md:flex-col md:items-end">
         <Link
           href={`/hotels/${hotel.id}/deliveries`}
           className={primaryButton}
