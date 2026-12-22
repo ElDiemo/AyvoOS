@@ -458,3 +458,23 @@ sudo docker exec ayvo-prod-enquiry-1 cat /spool/<ENQ-…>.json
 checks); `--enquiry-stop` stops only the intake (record `STOPPED`, the check then stays quiet). The
 spool volume `enquiry-spool` is never removed: waiting enquiries are delivered when an intake runs
 again. Removing the routes is an OS rollback to a release without them.
+
+## 12. Releases from the DEV session (ADR 0056)
+
+Installed once by the owner on AyvoOS-PROD:
+
+```bash
+sudo bash /opt/ayvo/repos/AyvoOS-release-<commit7>/deploy/prod/host/release-runner/install.sh '<DEV public key line>'
+```
+
+From DEV (after the owner's GO; the key's forced command allows only these requests):
+
+```bash
+ssh -i ~/.ssh/ayvo-prod-deploy ayvo@100.88.139.2 status
+ssh -i ~/.ssh/ayvo-prod-deploy ayvo@100.88.139.2 "upload <archive name>" < /opt/ayvo/artifacts/<…>/<archive name>
+ssh -i ~/.ssh/ayvo-prod-deploy ayvo@100.88.139.2 release <commit40> --marketing --image-archive /home/ayvo/release/<archive name> --expect-image <id> --expect-digest <digest>
+```
+
+`release` runs the commit's own `scripts/deploy-prod.sh` (any of its modes) only if origin/main
+contains the commit. Calls are logged in `/var/log/ayvo-prod-release.log`. Removal:
+`sudo bash …/release-runner/install.sh --remove`.
