@@ -1,35 +1,22 @@
-# Test results – 2026-12-22, commit `9c3c6a11`
+# Test results – 2026-12-22, commit `a330f73d` (release candidate)
 
-| Check                                                                                                                           | Result                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Marketing site tests (`apps/marketing`, incl. Docker container tests with the real headers)                                     | 665 / 665 pass                                                                      |
-| Enquiry intake tests (`apps/enquiry`)                                                                                           | 24 / 24 pass                                                                        |
-| Formatting (`prettier --check apps/marketing`)                                                                                  | clean                                                                               |
-| Translation build check (13 languages: missing, empty, untranslated, placeholders)                                              | 0 problems                                                                          |
-| Portal demo texts = the portal's current texts (`portal_texts.json` re-rendered in the test)                                    | equal                                                                               |
-| Demo data consistency: overview vs. deliveries detail (next dispatch, crates, bottles, last delivery), 13 languages             | equal                                                                               |
-| Screenshots: every image loaded and visible (60 captures)                                                                       | 0 not visible                                                                       |
-| One saving metric (original − AYVO): cards = CSV total row (3 decimals, unrounded) = passport, 13 languages                     | consistent                                                                          |
-| Supply planning (3 phases, segment units) on Technology and all segment pages; impact methodology without coefficients or links | as expected                                                                         |
-| Collections picture area: Premium by default, names choose, lists visible without JS; enquiry preset `?area=hospitality`        | as expected                                                                         |
-| Supply plan = orders = model (plan days, crates per delivery and per month)                                                     | consistent                                                                          |
-| Illustrative model: months → year, CO₂e difference and %, reuse ≤ returns, chart = CSV = model, passport = model                | consistent                                                                          |
-| Preview: one label, no development states, 6 working tabs, 12-month chart with tooltips and table, CSV per language             | as expected                                                                         |
-| QR codes on Technology (13), decoded                                                                                            | 13 / 13 open `https://ayvo.co/demo/?lang=<language>`                                |
-| Widths 320, 390, 768, 959, 960, 961, 1440 px × 196 pages on DEV (1 372 page loads)                                              | 0 horizontal overflow, 0 console errors, 0 broken images                            |
-| Headers on DEV: `/demo/` framable by the same origin only; every other page `DENY`                                              | as expected                                                                         |
-| Enquiry intake on DEV: token endpoint, cross-origin and incomplete posts refused                                                | as expected; the delivered real test enquiry of 2026-12-21 is the only spooled item |
-
-## What the site tests cover
-
-Every page in 13 languages with its own title, description, canonical, hreflang, Open Graph and
-sitemap entry; every local link, anchor and asset resolves; image dimensions match the files and every
-image has alt text; nothing loads from elsewhere except the opt-in analytics; no CO₂ figures,
-percentages or compliance promises outside the stated places; no certification name unless verified;
-the contact form, honeypot and result pages; the passport demo's language selection (13 languages,
-`?lang=`); the Technology page (live demo, QR per language, portal views with their status) and the
-Hospitality FAQ in every language.
-
-## Page sizes
-
-See `SIZES.md`.
+| Check                                                                                                                                                                                 | Result                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Marketing site tests (`apps/marketing`, incl. Docker container tests with the real headers, `AYVO_DOCKER_TESTS=1`)                                                                    | 667 / 667 pass, 0 skipped                                            |
+| Enquiry intake tests (`apps/enquiry`)                                                                                                                                                 | 24 / 24 pass                                                         |
+| Deployment tests: DEV marketing, PROD marketing release, PROD public edge with the real Caddy (`apps/api`, Docker)                                                                    | 32 / 32 pass, incl. the new PROD enquiry routes and profile          |
+| Typecheck of the changed test file                                                                                                                                                    | 0 errors                                                             |
+| Formatting (`prettier --check apps/marketing apps/enquiry deploy apps/api/test`)                                                                                                      | clean                                                                |
+| Translation build check (13 languages: missing, empty, untranslated, placeholders)                                                                                                    | 0 problems                                                           |
+| Audit texts: 89 keys × 13 languages, privacy 8 keys × 13, final content check 5 keys × 13                                                                                             | applied                                                              |
+| Own content scan of all 196 pages (empty `?area=`, "Hotel Aurora (example)", "nothing is sent to Google", "6 months", availability notes, QR-as-proof wording, external method links) | 0 hits                                                               |
+| Meta descriptions                                                                                                                                                                     | all ≤ 160 characters                                                 |
+| Indexing: meta `noindex` only on privacy, result pages, `/demo/`, 404; DEV adds `X-Robots-Tag: noindex, nofollow` on every answer (checked on DEV)                                    | as expected                                                          |
+| `robots.txt` (Allow, sitemap `https://ayvo.co/sitemap.xml`), `sitemap.xml` (156 URLs, no privacy / demo / result pages)                                                               | as expected                                                          |
+| Enquiry on DEV: token issued; invalid fields → 400 JSON with field list / 303 to the error page; foreign origin refused (303 to the error page); `PUT /enquiry` → 405                 | as expected (no real enquiry sent – it would reach the live mailbox) |
+| Analytics: GA4 only from the one opt-in script, only after "Allow", consent 180 days in local storage, `_ga` ≤ 180 days (marketing tests of the files and the served headers)         | pass                                                                 |
+| QR codes on Technology (13), decoded                                                                                                                                                  | 13 / 13 open `https://ayvo.co/demo/?lang=<language>`                 |
+| Passport demo: Demo Hotel Aurora, saving worded by its sign (less / more / no change), method link to Technology in the visitor's language                                            | pass                                                                 |
+| ESG preview: one label "Interactive preview · Illustrative data", "as of" date, CSV sign described, plastic per bottle and pump among the assumptions                                 | pass                                                                 |
+| Widths 320, 390, 768, 959, 960, 961, 1440 px × 196 pages on DEV (1 372 page loads)                                                                                                    | 0 horizontal overflow, 0 console errors, 0 broken images             |
+| Screenshots (60 page captures + preview tabs and passport)                                                                                                                            | 0 images not visible                                                 |

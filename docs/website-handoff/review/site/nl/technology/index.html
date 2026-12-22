@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>AYVO OS – digitale identiteit en levenscyclustracering voor elke fles</title>
     <meta
       name="description"
@@ -50,15 +49,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Website-statistieken</h2>
       <p class="ayvo-consent-text">
         Met je toestemming meten we bezoeken met Google Analytics 4 (aanbieder: Google) om te zien
-        hoe deze website wordt gebruikt – zonder advertenties. Zonder je toestemming wordt er niets
-        naar Google gestuurd.
+        hoe deze website wordt gebruikt – zonder advertenties. Zonder je toestemming start de
+        website Google Analytics niet.
       </p>
       <details class="ayvo-consent-details">
         <summary>Details</summary>
         <p class="ayvo-consent-text">
           Google ontvangt dan het adres en de titel van de pagina, de vorige pagina, browser,
           apparaat en taal, je IP-adres en een willekeurige ID die in de _ga-cookies wordt
-          opgeslagen. We bewaren je keuze 6 maanden in deze browser; je kunt die wijzigen in de
+          opgeslagen. We bewaren je keuze 180 dagen in deze browser; je kunt die wijzigen in de
           voettekst.
         </p>
       </details>
@@ -196,7 +195,9 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Ontwerpvoorstel ter beoordeling – niet gepubliceerd</p>
+    <p class="ayvo-proto" data-dev-only hidden>
+      Ontwerpvoorstel ter beoordeling – niet gepubliceerd
+    </p>
     <main id="content">
       <section id="top" class="ayvo-tp-hero">
         <div class="ayvo-wrap ayvo-tp-hero-in">
@@ -249,10 +250,11 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Hotelportaal</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Alles wat uw hotel ziet, in één portaal.</h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">De dienst van uw hotel in één oogopslag.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Leveringen, flessenomloop, milieuresultaten en rapporten – ontdek het
-              AYVO-hotelportaal.
+              Bekijk leveringen en flessenomloop in een voorbeeldhotel. We bereiden de
+              emissieberekening voor; de waarden in de preview komen uit modelinvoer en beschrijven
+              geen resultaten van een echt hotel.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -378,7 +380,8 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    De volgende weergaven tonen het modelhotel Demo Hotel Aurora.
+                    Voorbeeld per 22 december 2026. De volgende weergaven tonen het modelhotel Demo
+                    Hotel Aurora.
                   </p>
                 </div>
                 <div
@@ -597,7 +600,7 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    Flessen teruggekomen in de maand na levering (leveringen januari–november)
+                    Aandeel flessen uit leveringen van januari–november dat de maand erna terugkwam
                   </p>
                 </div>
                 <div
@@ -635,11 +638,11 @@
                     </li>
                     <li>
                       <p class="ayvo-pd-num">36.960</p>
-                      <p class="ayvo-pd-k">Vervangen wegwerpverpakkingen</p>
+                      <p class="ayvo-pd-k">Equivalent in wegwerpverpakkingen van 40 ml</p>
                     </li>
                     <li>
                       <p class="ayvo-pd-num">na 2 omlopen</p>
-                      <p class="ayvo-pd-k">Ecologisch break-evenpunt</p>
+                      <p class="ayvo-pd-k">CO₂-break-evenpunt</p>
                     </li>
                   </ul>
                   <figure class="ayvo-ch">
@@ -1019,6 +1022,8 @@
                       <li>
                         <span>Einde levensduur, per afgekeurde fles</span><span>0,050 kg CO₂e</span>
                       </li>
+                      <li><span>Plastic van een AYVO-fles</span><span>38 g</span></li>
+                      <li><span>Plastic van een pomp</span><span>12 g</span></li>
                       <li>
                         <span>Oorspronkelijke verpakking van 40 ml, per stuk</span
                         ><span>0,030 kg CO₂e · 6 g</span>
@@ -1035,9 +1040,9 @@
           <details class="ayvo-em">
             <summary>Zo berekenen we de milieu-impact</summary>
             <p class="ayvo-p">
-              Het AYVO-rekenmodel (methodologie versie 0.1) vergelijkt de gedocumenteerde
-              levenscyclus van AYVO-flessen met het wegwerpsysteem dat ze vervangen, voor dezelfde
-              geleverde liters.
+              We bereiden de emissieberekening in AYVO OS voor. Het model (methodologie versie 0.1)
+              vergelijkt de gedocumenteerde levenscyclus van AYVO-flessen met het vervangen
+              wegwerpsysteem voor dezelfde geleverde liters.
             </p>
             <ul class="ayvo-em-list">
               <li>
@@ -1053,7 +1058,10 @@
                 navulverpakkingen, elk onderdeel één keer geteld.
               </li>
               <li>Wassen, desinfectie en vullen – toegerekend aan elke omloop.</li>
-              <li>Water en energie – uit het gemeten verbruik van wassen en vullen.</li>
+              <li>
+                Water en energie – uit het gemeten verbruik van wassen en vullen, zodra metingen
+                beschikbaar zijn.
+              </li>
               <li>
                 Transport – leveringen en ophaling van gebruikte flessen, heen en terug, naar
                 belading van de zending.
@@ -1074,8 +1082,7 @@
             <p class="ayvo-em-k">Referentiemethodologieën</p>
             <p class="ayvo-em-refs">
               GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
-              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors · relevante Europese
-              studies naar cosmeticagebruik · branchemethoden voor hotelbevoorrading
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
             </p>
             <p class="ayvo-em-note">
               De cijfers in de preview zijn illustratief. Er is geen sprake van certificering of
@@ -1091,33 +1098,30 @@
             Bevoorrading die leert van uw bedrijf.
           </h2>
           <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
-            AYVO plant leveringen vanaf de eerste dag en verfijnt ze met elke wisselcyclus, zodat uw
-            team volle flessen heeft wanneer het ze nodig heeft.
+            AYVO plant de eerste levering voor uw locatie en stemt de volgende af op de geleverde en
+            geretourneerde flessen, zodat volle flessen klaarstaan wanneer uw team ze nodig heeft.
           </p>
           <ol class="ayvo-sp">
             <li>
               <span class="ayvo-sp-n">01</span>
               <h3 class="ayvo-sp-h">Eerste inschatting</h3>
               <p class="ayvo-p ayvo-muted">
-                Het eerste plan is gebaseerd op referentiewaarden voor verbruik, de capaciteit van
-                de locatie, de bezetting of het aantal gebruikers, seizoensinvloeden en de
-                eigenschappen van elk product.
+                We plannen de eerste levering op basis van de behoeften van uw locatie – capaciteit,
+                bezetting of aantal gebruikers en productmix.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">02</span>
               <h3 class="ayvo-sp-h">Operationele kalibratie</h3>
               <p class="ayvo-p ayvo-muted">
-                Tijdens de eerste wisselcycli vergelijkt AYVO leveringen, teruggekomen flessen en de
-                voorraad ter plaatse met het plan.
+                Na de eerste wissels vergelijken we leveringen, retouren en de resterende voorraad.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">03</span>
               <h3 class="ayvo-sp-h">Doorlopende optimalisatie</h3>
               <p class="ayvo-p ayvo-muted">
-                Volgende leveringen worden stap voor stap afgestemd op de werkelijke behoeften van
-                de locatie – hoeveelheden, data en productmix.
+                Op basis van de resultaten passen we hoeveelheden en data aan.
               </p>
             </li>
           </ol>
@@ -1155,7 +1159,7 @@
           </div>
           <div class="ayvo-pilot-actions">
             <div class="ayvo-cta">
-              <a class="ayvo-btn ayvo-btn-gold" href="/nl/contact/?area=technology"
+              <a class="ayvo-btn ayvo-btn-gold" href="/nl/contact/"
                 >Bespreek uw wensen<span class="ayvo-arrow" aria-hidden="true">→</span></a
               >
             </div>

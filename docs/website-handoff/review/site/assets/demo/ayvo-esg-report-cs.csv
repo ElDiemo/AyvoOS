@@ -1,6 +1,6 @@
 ﻿Interaktivní náhled · Ilustrativní data
 Demo Hotel Aurora · leden 2026 – prosinec 2026
-"Měsíc","Dodané lahve","Vrácené lahve","Dodání v opakovaně použitých lahvích","Dokončené oběhy","CO₂e původního jednorázového řešení (kg CO₂e)","CO₂e s AYVO (kg CO₂e)","Úspora (kg CO₂e)","Ušetřený plast (kg)"
+"Měsíc","Dodané lahve","Vrácené lahve","Dodání v opakovaně použitých lahvích","Dokončené oběhy","CO₂e původního jednorázového řešení (kg CO₂e)","CO₂e s AYVO (kg CO₂e)","Úspora (kg CO₂e; záporná hodnota = zvýšení)","Ušetřený plast (kg; záporná hodnota = zvýšení)"
 "led","320","0","0","0","79.200","118.176","-38.976","-0.160"
 "úno","280","301","280","301","69.300","17.639","51.661","13.692"
 "bře","320","263","273","263","79.200","34.087","45.113","13.322"

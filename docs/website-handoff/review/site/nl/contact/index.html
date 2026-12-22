@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Contact met AYVO – aanvragen en pilots</title>
     <meta
       name="description"
@@ -47,15 +46,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Website-statistieken</h2>
       <p class="ayvo-consent-text">
         Met je toestemming meten we bezoeken met Google Analytics 4 (aanbieder: Google) om te zien
-        hoe deze website wordt gebruikt – zonder advertenties. Zonder je toestemming wordt er niets
-        naar Google gestuurd.
+        hoe deze website wordt gebruikt – zonder advertenties. Zonder je toestemming start de
+        website Google Analytics niet.
       </p>
       <details class="ayvo-consent-details">
         <summary>Details</summary>
         <p class="ayvo-consent-text">
           Google ontvangt dan het adres en de titel van de pagina, de vorige pagina, browser,
           apparaat en taal, je IP-adres en een willekeurige ID die in de _ga-cookies wordt
-          opgeslagen. We bewaren je keuze 6 maanden in deze browser; je kunt die wijzigen in de
+          opgeslagen. We bewaren je keuze 180 dagen in deze browser; je kunt die wijzigen in de
           voettekst.
         </p>
       </details>
@@ -193,18 +192,19 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Ontwerpvoorstel ter beoordeling – niet gepubliceerd</p>
+    <p class="ayvo-proto" data-dev-only hidden>
+      Ontwerpvoorstel ter beoordeling – niet gepubliceerd
+    </p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Contact</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>Laten we praten.</span>
-            <span class="ayvo-display-gold">Over uw organisatie.</span>
+            <span>Hoe kunnen we</span> <span class="ayvo-display-gold">uw organisatie helpen?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Vertel ons over uw organisatie, dan nemen we contact op. Voor hotels begint de service
-            met een pilot in uw accommodatie; andere sectoren beginnen met een individueel gesprek.
+            Vertel ons waar u de dienst wilt gebruiken en hoe groot uw organisatie is. We nemen
+            contact op met een voorstel voor de volgende stappen.
           </p>
         </div>
       </section>
@@ -222,7 +222,7 @@
                 data-sending="Bezig met verzenden…"
                 data-err-required="Vul dit veld in."
                 data-err-email="Voer een geldig e-mailadres in."
-                data-err-privacy="Bevestig hoe wij uw gegevens mogen gebruiken."
+                data-err-privacy="Bevestig uw toestemming."
                 data-err-invalid="Controleer dit veld."
                 data-err-check="Controleer de gemarkeerde velden."
                 data-err-token="Het formulier is verlopen. Verstuur het opnieuw."
@@ -325,7 +325,14 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Bericht</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Vermeld geen gegevens over patiënten, bewoners of kinderen.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -355,7 +362,8 @@
                 Liever per e-mail? Schrijf naar <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1, Tsjechië · identificatienummer
+                23261781 · gemeentelijke rechtbank Praag, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

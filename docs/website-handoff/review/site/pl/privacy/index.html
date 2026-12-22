@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="noindex" />
     <title>Ochrona danych osobowych – AYVO</title>
     <meta
       name="description"
@@ -47,15 +47,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Statystyki strony</h2>
       <p class="ayvo-consent-text">
         Za Twoją zgodą mierzymy odwiedziny za pomocą Google Analytics 4 (dostawca: Google), aby
-        wiedzieć, jak korzystasz z tej strony – bez reklam. Bez Twojej zgody nic nie jest wysyłane
-        do Google.
+        wiedzieć, jak korzystasz z tej strony – bez reklam. Bez Twojej zgody strona nie uruchamia
+        Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Szczegóły</summary>
         <p class="ayvo-consent-text">
           Google otrzymuje wtedy adres i tytuł strony, poprzednią stronę, przeglądarkę, urządzenie i
           język, Twój adres IP oraz losowy identyfikator zapisany w plikach cookie _ga. Twój wybór
-          zapamiętujemy w tej przeglądarce przez 6 miesięcy; możesz go zmienić w stopce.
+          zapamiętujemy w tej przeglądarce przez 180 dni; możesz go zmienić w stopce.
         </p>
       </details>
       <p
@@ -195,7 +195,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Projekt do oceny – nieopublikowany</p>
+    <p class="ayvo-proto" data-dev-only hidden>Projekt do oceny – nieopublikowany</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
@@ -215,41 +215,62 @@
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Administrator</h2>
               <p class="ayvo-p">
-                REvolaris, s.r.o., nr identyfikacyjny 23261781, Praga, Czechy, właściciel marki
-                AYVO. Kontakt: hello@ayvo.co.
+                REvolaris, s.r.o., z siedzibą Příčná 1892/4, 110 00 Praha 1, Czechy, nr
+                identyfikacyjny 23261781, wpisana do rejestru handlowego prowadzonego przez Sąd
+                Miejski w Pradze, dział C, pozycja 423467; właściciel marki AYVO. Kontakt:
+                hello@ayvo.co. Siedziba nie jest miejscem przetwarzania danych (zob. Dostawcy
+                usług).
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Zapytania</h2>
               <p class="ayvo-p">
-                Gdy wysyłasz formularz zapytania, przetwarzamy wpisane dane – organizację, kraj,
-                obszar, wielkość działalności, osobę kontaktową, e-mail oraz ewentualnie telefon i
-                wiadomość – aby odpowiedzieć na zapytanie. Podstawa prawna: Twoja zgoda w formularzu
-                oraz działania przed zawarciem umowy podejmowane na Twoje żądanie.
+                Gdy wysyłasz formularz zapytania, przetwarzamy podane dane – organizację, kraj,
+                obszar, wielkość obiektu, osobę kontaktową, e-mail oraz, jeśli je podasz, telefon i
+                wiadomość – aby odpowiedzieć na zapytanie i na życzenie przygotować ofertę. Podstawę
+                prawną dla każdego celu przypisze weryfikacja prawna; proponujemy: działania przed
+                zawarciem umowy na Twoje żądanie (art. 6 ust. 1 lit. b RODO) oraz nasz prawnie
+                uzasadniony interes w odpowiadaniu na zapytania biznesowe (art. 6 ust. 1 lit. f
+                RODO). Prosimy nie podawać danych pacjentów, podopiecznych ani dzieci.
+              </p>
+            </div>
+            <div class="ayvo-pp-part">
+              <h2 class="ayvo-pp-h">Bezpieczeństwo</h2>
+              <p class="ayvo-p">
+                Strona jest udostępniana wyłącznie przez HTTPS. Aby chronić formularz przed
+                nadużyciami, usługa przyjmowania zapytań liczy zgłoszenia według adresu IP tylko w
+                swojej pamięci, pod solonym skrótem zmienianym codziennie, najwyżej przez 24
+                godziny; adres nie jest zapisywany. Strona nie prowadzi dzienników dostępu
+                odwiedzin.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Przechowywanie</h2>
               <p class="ayvo-p">
-                Zapytanie trafia do AYVO e-mailem, a Ty otrzymujesz krótkie potwierdzenie. Kopia
-                techniczna służąca niezawodnemu doręczeniu jest usuwana po 30 dniach. Korespondencję
-                przechowujemy tak długo, jak jest to potrzebne do obsługi zapytania i ewentualnej
-                umowy.
+                Zapytanie jest dostarczane e-mailem do skrzynki AYVO, a Ty otrzymujesz krótkie
+                potwierdzenie. Usługa przyjmowania zapytań przechowuje kopię techniczną dla
+                niezawodnego doręczenia i usuwa ją 30 dni po zakończeniu doręczenia. Korespondencję
+                przechowujemy tak długo, jak to potrzebne do obsługi zapytania i ewentualnej umowy;
+                dokładne okresy, w tym kopie zapasowe, określi weryfikacja prawna.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Dostawcy usług</h2>
               <p class="ayvo-p">
-                Do poczty e-mail używamy Google Workspace, a wyłącznie za Twoją zgodą Google
-                Analytics 4. Pozostałych dostawców wskażemy tu po zakończeniu weryfikacji prawnej.
+                Poczta e-mail działa w Google Workspace (Google). Google Analytics 4 (Google)
+                używamy tylko za Twoją zgodą. Dostawcę hostingu strony i usługi przyjmowania zapytań
+                oraz ewentualne przekazanie danych poza Europejski Obszar Gospodarczy uzupełni
+                weryfikacja prawna.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Analityka i pliki cookie</h2>
               <p class="ayvo-p">
-                Google Analytics 4 uruchamia się dopiero po wyrażeniu zgody w panelu analityki; bez
-                zgody nic nie jest wysyłane do Google. Wybór możesz zmienić w dowolnym momencie w
-                stopce w „Ustawieniach analityki”.
+                Google Analytics 4 uruchamia się dopiero po wyrażeniu zgody na pasku analityki; bez
+                Twojej zgody strona nie uruchamia Google Analytics. Twój wybór jest zapisywany w
+                przeglądarce (local storage) na 180 dni. Za Twoją zgodą Google Analytics ustawia
+                pliki cookie _ga, które wygasają najpóźniej po 180 dniach. Wybór możesz w każdej
+                chwili zmienić w stopce w „Ustawieniach statystyk”.
               </p>
             </div>
             <div class="ayvo-pp-part">

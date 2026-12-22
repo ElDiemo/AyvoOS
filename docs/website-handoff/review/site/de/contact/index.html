@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Kontakt AYVO – Anfragen und Pilotprojekte</title>
     <meta
       name="description"
@@ -47,14 +46,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Webanalyse</h2>
       <p class="ayvo-consent-text">
         Mit Ihrer Einwilligung messen wir die Nutzung dieser Website mit Google Analytics 4
-        (Anbieter: Google) – ohne Werbung. Ohne Ihre Einwilligung wird nichts an Google gesendet.
+        (Anbieter: Google) – ohne Werbung. Ohne Ihre Einwilligung startet die Website Google
+        Analytics nicht.
       </p>
       <details class="ayvo-consent-details">
         <summary>Details</summary>
         <p class="ayvo-consent-text">
           Google erhält dann Adresse und Titel der Seite, die vorherige Seite, Browser, Gerät und
           Sprache, Ihre IP-Adresse und eine zufällige Kennung in den _ga-Cookies. Ihre Wahl
-          speichern wir in diesem Browser für 6 Monate; Sie können sie in der Fußzeile ändern.
+          speichern wir in diesem Browser für 180 Tage; Sie können sie in der Fußzeile ändern.
         </p>
       </details>
       <p
@@ -193,19 +193,17 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Entwurf zur Prüfung – nicht veröffentlicht</p>
+    <p class="ayvo-proto" data-dev-only hidden>Entwurf zur Prüfung – nicht veröffentlicht</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Kontakt</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>Sprechen wir.</span>
-            <span class="ayvo-display-gold">Über Ihre Organisation.</span>
+            <span>Wie können wir</span> <span class="ayvo-display-gold">Ihrem Betrieb helfen?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Erzählen Sie uns von Ihrer Organisation, wir melden uns. Für Hotels beginnt der Service
-            mit einem Pilotbetrieb in Ihrem Haus; andere Bereiche beginnen mit einem individuellen
-            Gespräch.
+            Schreiben Sie uns, wo Sie den Service nutzen möchten und wie groß Ihr Betrieb ist. Wir
+            melden uns mit einem Vorschlag für die nächsten Schritte.
           </p>
         </div>
       </section>
@@ -223,7 +221,7 @@
                 data-sending="Wird gesendet…"
                 data-err-required="Bitte füllen Sie dieses Feld aus."
                 data-err-email="Bitte geben Sie eine gültige E-Mail-Adresse ein."
-                data-err-privacy="Bitte bestätigen Sie, wie wir Ihre Angaben verwenden dürfen."
+                data-err-privacy="Bitte bestätigen Sie Ihre Einwilligung."
                 data-err-invalid="Bitte prüfen Sie dieses Feld."
                 data-err-check="Bitte prüfen Sie die markierten Felder."
                 data-err-token="Das Formular ist abgelaufen. Bitte senden Sie es erneut."
@@ -326,7 +324,14 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Nachricht</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Bitte geben Sie keine Daten über Patienten, Bewohner oder Kinder an.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -356,8 +361,8 @@
                 Lieber per E-Mail? Schreiben Sie an <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Betrieben von <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Prag, Tschechische
-                Republik
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1, Tschechische Republik · ID-Nr.
+                23261781 · Stadtgericht Prag, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

@@ -1,0 +1,366 @@
+[
+ {
+  "lang": "en",
+  "page": "home",
+  "tag": "desktop",
+  "height": 6941,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "hospitality",
+  "tag": "desktop",
+  "height": 9408,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "care",
+  "tag": "desktop",
+  "height": 7275,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "workplace",
+  "tag": "desktop",
+  "height": 7325,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "active",
+  "tag": "desktop",
+  "height": 7178,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "education",
+  "tag": "desktop",
+  "height": 7219,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "health",
+  "tag": "desktop",
+  "height": 7281,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "how-it-works",
+  "tag": "desktop",
+  "height": 3225,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "technology",
+  "tag": "desktop",
+  "height": 4468,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "for-groups",
+  "tag": "desktop",
+  "height": 3876,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "innovation",
+  "tag": "desktop",
+  "height": 3305,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "contact",
+  "tag": "desktop",
+  "height": 2094,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "privacy",
+  "tag": "desktop",
+  "height": 2682,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "home",
+  "tag": "desktop",
+  "height": 6930,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "hospitality",
+  "tag": "desktop",
+  "height": 9357,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "care",
+  "tag": "desktop",
+  "height": 7261,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "workplace",
+  "tag": "desktop",
+  "height": 7327,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "active",
+  "tag": "desktop",
+  "height": 7150,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "education",
+  "tag": "desktop",
+  "height": 7261,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "health",
+  "tag": "desktop",
+  "height": 7352,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "how-it-works",
+  "tag": "desktop",
+  "height": 3225,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "technology",
+  "tag": "desktop",
+  "height": 4531,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "for-groups",
+  "tag": "desktop",
+  "height": 3954,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "innovation",
+  "tag": "desktop",
+  "height": 3330,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "contact",
+  "tag": "desktop",
+  "height": 2094,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "privacy",
+  "tag": "desktop",
+  "height": 2682,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "home",
+  "tag": "mobile",
+  "height": 10247,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "hospitality",
+  "tag": "mobile",
+  "height": 13671,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "care",
+  "tag": "mobile",
+  "height": 9509,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "workplace",
+  "tag": "mobile",
+  "height": 10011,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "active",
+  "tag": "mobile",
+  "height": 9370,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "education",
+  "tag": "mobile",
+  "height": 9565,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "health",
+  "tag": "mobile",
+  "height": 9815,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "how-it-works",
+  "tag": "mobile",
+  "height": 4000,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "technology",
+  "tag": "mobile",
+  "height": 5833,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "for-groups",
+  "tag": "mobile",
+  "height": 4756,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "innovation",
+  "tag": "mobile",
+  "height": 3906,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "contact",
+  "tag": "mobile",
+  "height": 3168,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "privacy",
+  "tag": "mobile",
+  "height": 3548,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "home",
+  "tag": "mobile",
+  "height": 10204,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "hospitality",
+  "tag": "mobile",
+  "height": 13544,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "care",
+  "tag": "mobile",
+  "height": 9507,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "workplace",
+  "tag": "mobile",
+  "height": 9913,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "active",
+  "tag": "mobile",
+  "height": 9278,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "education",
+  "tag": "mobile",
+  "height": 9435,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "health",
+  "tag": "mobile",
+  "height": 9809,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "how-it-works",
+  "tag": "mobile",
+  "height": 3964,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "technology",
+  "tag": "mobile",
+  "height": 5801,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "for-groups",
+  "tag": "mobile",
+  "height": 4814,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "innovation",
+  "tag": "mobile",
+  "height": 3931,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "contact",
+  "tag": "mobile",
+  "height": 3122,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "privacy",
+  "tag": "mobile",
+  "height": 3541,
+  "bad": []
+ }
+]

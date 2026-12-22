@@ -1,6 +1,6 @@
 ﻿Interaktiivinen esikatselu · Havainnollistavat tiedot
 Demo Hotel Aurora · tammikuu 2026 – joulukuu 2026
-"Kuukausi","Toimitetut pullot","Palautetut pullot","Toimitukset uudelleenkäytetyissä pulloissa","Päättyneet kierrot","Alkuperäisen kertakäyttöjärjestelmän CO₂e (kg CO₂e)","CO₂e AYVOlla (kg CO₂e)","Säästö (kg CO₂e)","Säästetty muovi (kg)"
+"Kuukausi","Toimitetut pullot","Palautetut pullot","Toimitukset uudelleenkäytetyissä pulloissa","Päättyneet kierrot","Alkuperäisen kertakäyttöjärjestelmän CO₂e (kg CO₂e)","CO₂e AYVOlla (kg CO₂e)","Säästö (kg CO₂e; negatiivinen arvo = kasvu)","Säästetty muovi (kg; negatiivinen arvo = kasvu)"
 "tammi","320","0","0","0","79.200","118.176","-38.976","-0.160"
 "helmi","280","301","280","301","69.300","17.639","51.661","13.692"
 "maalis","320","263","273","263","79.200","34.087","45.113","13.322"

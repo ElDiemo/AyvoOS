@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Contactar a AYVO – pedidos e pilotos</title>
     <meta
       name="description"
@@ -47,15 +46,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Estatísticas do site</h2>
       <p class="ayvo-consent-text">
         Com o seu consentimento medimos as visitas com o Google Analytics 4 (fornecedor: Google)
-        para perceber como este site é utilizado – sem publicidade. Sem o seu consentimento nada é
-        enviado à Google.
+        para perceber como este site é utilizado – sem publicidade. Sem o seu consentimento, o site
+        não ativa o Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Detalhes</summary>
         <p class="ayvo-consent-text">
           A Google recebe então o endereço e o título da página, a página anterior, o navegador, o
           dispositivo e o idioma, o seu endereço IP e um identificador aleatório guardado nos
-          cookies _ga. Guardamos a sua escolha neste navegador durante 6 meses; pode alterá-la no
+          cookies _ga. Guardamos a sua escolha neste navegador durante 180 dias; pode alterá-la no
           rodapé.
         </p>
       </details>
@@ -194,18 +193,17 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Proposta de design para revisão – não publicada</p>
+    <p class="ayvo-proto" data-dev-only hidden>Proposta de design para revisão – não publicada</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Contacto</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>Vamos conversar.</span>
-            <span class="ayvo-display-gold">Sobre a sua organização.</span>
+            <span>Como podemos ajudar</span> <span class="ayvo-display-gold">a sua operação?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Fale-nos da sua organização e entraremos em contacto. Para hotéis, o serviço começa com
-            um piloto na sua unidade; os outros setores começam com uma conversa individual.
+            Diga-nos onde quer usar o serviço e qual a dimensão da sua operação. Responderemos com
+            uma proposta para os próximos passos.
           </p>
         </div>
       </section>
@@ -223,7 +221,7 @@
                 data-sending="A enviar…"
                 data-err-required="Preencha este campo."
                 data-err-email="Introduza um endereço de correio eletrónico válido."
-                data-err-privacy="Confirme como podemos utilizar os seus dados."
+                data-err-privacy="Confirme o seu consentimento."
                 data-err-invalid="Verifique este campo."
                 data-err-check="Verifique os campos assinalados."
                 data-err-token="O formulário expirou. Envie-o novamente."
@@ -326,7 +324,14 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Mensagem</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Não indique dados de doentes, residentes ou crianças.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -356,7 +361,8 @@
                 <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Operado por <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, Chéquia
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1, República Checa · n.º de
+                identificação 23261781 · Tribunal Municipal de Praga, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

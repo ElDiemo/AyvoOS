@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Contacter AYVO – demandes et pilotes</title>
     <meta
       name="description"
@@ -47,16 +46,16 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Statistiques du site</h2>
       <p class="ayvo-consent-text">
         Avec votre accord, nous mesurons les visites avec Google Analytics 4 (fournisseur : Google)
-        pour savoir comment ce site est utilisé – sans publicité. Sans votre accord, rien n’est
-        envoyé à Google.
+        pour savoir comment ce site est utilisé – sans publicité. Sans votre accord, le site ne
+        lance pas Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Détails</summary>
         <p class="ayvo-consent-text">
           Google reçoit alors l’adresse et le titre de la page, la page précédente, le navigateur,
           l’appareil et la langue, votre adresse IP et un identifiant aléatoire enregistré dans les
-          cookies _ga. Nous conservons votre choix dans ce navigateur pendant 6 mois ; vous pouvez
-          le modifier en bas de page.
+          cookies _ga. Nous conservons votre choix dans ce navigateur pendant 180 jours ; vous
+          pouvez le modifier en bas de page.
         </p>
       </details>
       <p
@@ -196,18 +195,18 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Proposition de design à valider – non publiée</p>
+    <p class="ayvo-proto" data-dev-only hidden>Proposition de design à valider – non publiée</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Contact</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>Parlons-en.</span> <span class="ayvo-display-gold">De votre organisation.</span>
+            <span>Comment pouvons-nous aider</span>
+            <span class="ayvo-display-gold">votre établissement ?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Parlez-nous de votre organisation, nous vous recontacterons. Pour les hôtels, le service
-            commence par un pilote dans votre établissement ; les autres secteurs commencent par un
-            échange individuel.
+            Dites-nous où vous souhaitez utiliser le service et quelle est la taille de votre
+            activité. Nous revenons vers vous avec une proposition pour la suite.
           </p>
         </div>
       </section>
@@ -225,7 +224,7 @@
                 data-sending="Envoi en cours…"
                 data-err-required="Veuillez remplir ce champ."
                 data-err-email="Veuillez saisir une adresse e-mail valide."
-                data-err-privacy="Veuillez confirmer comment nous pouvons utiliser vos informations."
+                data-err-privacy="Merci de donner votre consentement."
                 data-err-invalid="Veuillez vérifier ce champ."
                 data-err-check="Veuillez vérifier les champs signalés."
                 data-err-token="Le formulaire a expiré. Veuillez l&#x27;envoyer à nouveau."
@@ -328,7 +327,15 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Message</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Merci de ne pas indiquer de données sur des patients, des résidents ou des
+                      enfants.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -357,8 +364,8 @@
                 Vous préférez l'e-mail ? Écrivez à <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Exploité par <strong>REvolaris, s.r.o.</strong>, IČO : 23261781 · Prague, République
-                tchèque
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1, République tchèque · n°
+                d'identification 23261781 · tribunal municipal de Prague, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

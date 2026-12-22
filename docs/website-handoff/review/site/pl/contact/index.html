@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Kontakt z AYVO – zapytania i pilotaże</title>
     <meta
       name="description"
@@ -47,15 +46,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Statystyki strony</h2>
       <p class="ayvo-consent-text">
         Za Twoją zgodą mierzymy odwiedziny za pomocą Google Analytics 4 (dostawca: Google), aby
-        wiedzieć, jak korzystasz z tej strony – bez reklam. Bez Twojej zgody nic nie jest wysyłane
-        do Google.
+        wiedzieć, jak korzystasz z tej strony – bez reklam. Bez Twojej zgody strona nie uruchamia
+        Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Szczegóły</summary>
         <p class="ayvo-consent-text">
           Google otrzymuje wtedy adres i tytuł strony, poprzednią stronę, przeglądarkę, urządzenie i
           język, Twój adres IP oraz losowy identyfikator zapisany w plikach cookie _ga. Twój wybór
-          zapamiętujemy w tej przeglądarce przez 6 miesięcy; możesz go zmienić w stopce.
+          zapamiętujemy w tej przeglądarce przez 180 dni; możesz go zmienić w stopce.
         </p>
       </details>
       <p
@@ -195,17 +194,17 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Projekt do oceny – nieopublikowany</p>
+    <p class="ayvo-proto" data-dev-only hidden>Projekt do oceny – nieopublikowany</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Kontakt</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>Porozmawiajmy.</span> <span class="ayvo-display-gold">O Twojej organizacji.</span>
+            <span>Jak możemy pomóc</span> <span class="ayvo-display-gold">Twojemu obiektowi?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Opowiedz nam o swojej organizacji, a odezwiemy się. W hotelach usługa zaczyna się od
-            pilotażu w Twoim obiekcie; pozostałe obszary zaczynają się od indywidualnej rozmowy.
+            Napisz, gdzie chcesz korzystać z usługi i jak duży jest Twój obiekt. Odezwiemy się z
+            propozycją dalszych kroków.
           </p>
         </div>
       </section>
@@ -223,7 +222,7 @@
                 data-sending="Wysyłanie…"
                 data-err-required="Wypełnij to pole."
                 data-err-email="Podaj prawidłowy adres e-mail."
-                data-err-privacy="Potwierdź, w jaki sposób możemy wykorzystać Twoje dane."
+                data-err-privacy="Potwierdź zgodę."
                 data-err-invalid="Sprawdź to pole."
                 data-err-check="Sprawdź zaznaczone pola."
                 data-err-token="Formularz wygasł. Wyślij go ponownie."
@@ -326,7 +325,14 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Wiadomość</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Nie podawaj danych pacjentów, podopiecznych ani dzieci.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -356,7 +362,8 @@
                 Wolisz e-mail? Napisz na <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Operator: <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, Czechy
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1, Czechy · nr identyfikacyjny
+                23261781 · Sąd Miejski w Pradze, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

@@ -1,6 +1,6 @@
 ﻿Interactive preview · Illustrative data
 Demo Hotel Aurora · January 2026 – December 2026
-"Month","Delivered bottles","Returned bottles","Deliveries in reused bottles","Completed cycles","CO₂e of the original single-use system (kg CO₂e)","CO₂e with AYVO (kg CO₂e)","Saving (kg CO₂e)","Plastic saved (kg)"
+"Month","Delivered bottles","Returned bottles","Deliveries in reused bottles","Completed cycles","CO₂e of the original single-use system (kg CO₂e)","CO₂e with AYVO (kg CO₂e)","Saving (kg CO₂e; negative = increase)","Plastic saved (kg; negative = increase)"
 "Jan","320","0","0","0","79.200","118.176","-38.976","-0.160"
 "Feb","280","301","280","301","69.300","17.639","51.661","13.692"
 "Mar","320","263","273","263","79.200","34.087","45.113","13.322"

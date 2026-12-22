@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Kontakt AYVO – poptávky a piloty</title>
     <meta
       name="description"
@@ -47,14 +46,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Analytika návštěvnosti</h2>
       <p class="ayvo-consent-text">
         Se souhlasem měříme návštěvnost nástrojem Google Analytics 4 (poskytovatel Google), abychom
-        věděli, jak se web používá – bez reklamy. Bez souhlasu Googlu nic neposíláme.
+        věděli, jak se web používá – bez reklamy. Bez vašeho souhlasu web nespouští Google
+        Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Podrobnosti</summary>
         <p class="ayvo-consent-text">
           Google pak dostane adresu a název stránky, předchozí stránku, prohlížeč, zařízení a jazyk,
           vaši IP adresu a náhodný identifikátor uložený v cookies _ga. Volbu si v tomto prohlížeči
-          pamatujeme 6 měsíců; změníte ji v patičce.
+          pamatujeme 180 dní; změníte ji v patičce.
         </p>
       </details>
       <p
@@ -192,18 +192,17 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Návrh k posouzení – nezveřejněno</p>
+    <p class="ayvo-proto" data-dev-only hidden>Návrh k posouzení – nezveřejněno</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Kontakt</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>Pojďme si promluvit.</span>
-            <span class="ayvo-display-gold">O vaší organizaci.</span>
+            <span>Jak můžeme pomoci</span> <span class="ayvo-display-gold">vašemu provozu?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Napište nám o své organizaci a ozveme se vám. U hotelů služba začíná pilotním provozem
-            ve vašem objektu; ostatní oblasti začínají individuální domluvou.
+            Napište nám, kde chcete službu využít a jak velký je váš provoz. Ozveme se vám s návrhem
+            dalšího postupu.
           </p>
         </div>
       </section>
@@ -221,7 +220,7 @@
                 data-sending="Odesílám…"
                 data-err-required="Vyplňte prosím toto pole."
                 data-err-email="Zadejte prosím platnou e-mailovou adresu."
-                data-err-privacy="Potvrďte prosím, jak smíme vaše údaje použít."
+                data-err-privacy="Potvrďte prosím souhlas."
                 data-err-invalid="Zkontrolujte prosím toto pole."
                 data-err-check="Zkontrolujte prosím označená pole."
                 data-err-token="Platnost formuláře vypršela. Odešlete ho prosím znovu."
@@ -324,7 +323,14 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Zpráva</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Neuvádějte údaje o pacientech, klientech ani dětech.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -353,8 +359,8 @@
                 Raději e-mailem? Napište na <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Provozováno společností <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha,
-                Česká republika
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1 · IČO 23261781 · Městský soud v
+                Praze, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

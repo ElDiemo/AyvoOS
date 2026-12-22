@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>AYVO OS – digital identitet og livsløpssporing for hver flaske</title>
     <meta
       name="description"
@@ -50,14 +49,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Nettstedstatistikk</h2>
       <p class="ayvo-consent-text">
         Med ditt samtykke måler vi besøk med Google Analytics 4 (leverandør: Google) for å se
-        hvordan nettstedet brukes – uten reklame. Uten ditt samtykke sendes ingenting til Google.
+        hvordan nettstedet brukes – uten reklame. Uten ditt samtykke starter nettstedet ikke Google
+        Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Detaljer</summary>
         <p class="ayvo-consent-text">
           Google mottar da sidens adresse og tittel, forrige side, nettleser, enhet og språk,
           IP-adressen din og en tilfeldig ID lagret i _ga-informasjonskapslene. Vi lagrer valget
-          ditt i denne nettleseren i 6 måneder; du kan endre det i bunnteksten.
+          ditt i denne nettleseren i 180 dager; du kan endre det i bunnteksten.
         </p>
       </details>
       <p
@@ -194,7 +194,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Designforslag til vurdering – ikke publisert</p>
+    <p class="ayvo-proto" data-dev-only hidden>Designforslag til vurdering – ikke publisert</p>
     <main id="content">
       <section id="top" class="ayvo-tp-hero">
         <div class="ayvo-wrap ayvo-tp-hero-in">
@@ -247,10 +247,11 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Hotellportal</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Alt hotellet ditt ser, i én portal.</h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Hotellets tjeneste på ett blikk.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Leveranser, flaskesirkulasjon, miljøresultater og rapporter – utforsk AYVOs
-              hotellportal.
+              Se leveranser og flaskesirkulasjon på et eksempelhotell. Vi forbereder
+              utslippsberegningen; verdiene i forhåndsvisningen kommer fra modelldata og beskriver
+              ikke resultatene til et ekte hotell.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -376,7 +377,8 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    De neste visningene viser modellhotellet Demo Hotel Aurora.
+                    Eksempel per 22. desember 2026. De neste visningene viser modellhotellet Demo
+                    Hotel Aurora.
                   </p>
                 </div>
                 <div
@@ -594,7 +596,7 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    Flasker returnert måneden etter levering (leveranser januar–november)
+                    Andel flasker fra leveransene januar–november som ble returnert måneden etter
                   </p>
                 </div>
                 <div
@@ -632,11 +634,11 @@
                     </li>
                     <li>
                       <p class="ayvo-pd-num">36 960</p>
-                      <p class="ayvo-pd-k">Erstattede engangsemballasjer</p>
+                      <p class="ayvo-pd-k">Tilsvarende engangsemballasjer på 40 ml</p>
                     </li>
                     <li>
                       <p class="ayvo-pd-num">etter 2 omløp</p>
-                      <p class="ayvo-pd-k">Miljømessig break-even</p>
+                      <p class="ayvo-pd-k">CO₂-break-even</p>
                     </li>
                   </ul>
                   <figure class="ayvo-ch">
@@ -1019,6 +1021,8 @@
                       <li>
                         <span>Avfallshåndtering, per kassert flaske</span><span>0,050 kg CO₂e</span>
                       </li>
+                      <li><span>Plast i en AYVO-flaske</span><span>38 g</span></li>
+                      <li><span>Plast i en pumpe</span><span>12 g</span></li>
                       <li>
                         <span>Tidligere emballasje på 40 ml, per stk.</span
                         ><span>0,030 kg CO₂e · 6 g</span>
@@ -1035,9 +1039,9 @@
           <details class="ayvo-em">
             <summary>Slik beregner vi miljøpåvirkningen</summary>
             <p class="ayvo-p">
-              AYVOs beregningsmodell (metodikk versjon 0.1) sammenligner den dokumenterte
-              livssyklusen til AYVO-flasker med engangssystemet de erstatter, for de samme leverte
-              literne.
+              Vi forbereder utslippsberegningen i AYVO OS. Modellen (metodikk versjon 0.1)
+              sammenligner den dokumenterte livssyklusen til AYVO-flasker med det erstattede
+              engangssystemet for de samme leverte literne.
             </p>
             <ul class="ayvo-em-list">
               <li>
@@ -1053,7 +1057,9 @@
                 påfyllingsemballasje, hver del telt én gang.
               </li>
               <li>Vask, sanering og fylling – fordelt på hvert omløp.</li>
-              <li>Vann og energi – fra målt forbruk ved vask og fylling.</li>
+              <li>
+                Vann og energi – fra målt forbruk ved vask og fylling, når målinger foreligger.
+              </li>
               <li>
                 Transport – leveranser og henting av brukte flasker begge veier, etter forsendelsens
                 last.
@@ -1074,8 +1080,7 @@
             <p class="ayvo-em-k">Referansemetoder</p>
             <p class="ayvo-em-refs">
               GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
-              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors · relevante europeiske
-              studier av kosmetikkbruk · bransjemetoder for hotellforsyning
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
             </p>
             <p class="ayvo-em-note">
               Tallene i forhåndsvisningen er illustrative. Det er verken en sertifisering eller en
@@ -1091,33 +1096,29 @@
             Forsyning som lærer av driften deres.
           </h2>
           <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
-            AYVO planlegger leveranser fra første dag og finjusterer dem for hver byttesyklus, slik
-            at teamet har fulle flasker når de trengs.
+            AYVO planlegger den første leveransen til virksomheten deres og tilpasser de neste etter
+            leverte og returnerte flasker, slik at fulle flasker er klare når teamet trenger dem.
           </p>
           <ol class="ayvo-sp">
             <li>
               <span class="ayvo-sp-n">01</span>
               <h3 class="ayvo-sp-h">Første estimat</h3>
               <p class="ayvo-p ayvo-muted">
-                Den første planen bygger på referanseverdier for forbruk, stedets kapasitet, belegg
-                eller antall brukere, sesong og hvert produkts særtrekk.
+                Vi planlegger den første leveransen ut fra virksomhetens behov – kapasitet, belegg
+                eller antall brukere og produktsammensetning.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">02</span>
               <h3 class="ayvo-sp-h">Driftskalibrering</h3>
               <p class="ayvo-p ayvo-muted">
-                I de første byttesyklusene sammenligner AYVO leveranser, returnerte flasker og
-                lageret på stedet med planen.
+                Etter de første byttene sammenligner vi leveranser, returer og gjenværende lager.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">03</span>
               <h3 class="ayvo-sp-h">Løpende optimalisering</h3>
-              <p class="ayvo-p ayvo-muted">
-                Neste leveranser tilpasses steg for steg stedets faktiske behov – mengder, datoer og
-                produktsammensetning.
-              </p>
+              <p class="ayvo-p ayvo-muted">Ut fra resultatene tilpasser vi mengder og datoer.</p>
             </li>
           </ol>
           <p class="ayvo-sp-note">Vi optimaliserer forsyningen – aldri bruken av produktene.</p>
@@ -1150,7 +1151,7 @@
           </div>
           <div class="ayvo-pilot-actions">
             <div class="ayvo-cta">
-              <a class="ayvo-btn ayvo-btn-gold" href="/no/contact/?area=technology"
+              <a class="ayvo-btn ayvo-btn-gold" href="/no/contact/"
                 >Diskuter behovene deres<span class="ayvo-arrow" aria-hidden="true">→</span></a
               >
             </div>

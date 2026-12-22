@@ -30,23 +30,22 @@
       codeLabel: 'Bottle code',
       unavailable: 'Not available yet',
       co2Pending: 'less than single-use packs',
+      co2More: 'more than single-use packs',
+      co2Same: 'no change compared with single-use packs',
       plasticLabel: 'Plastic saved',
       packsLabel: 'Single-use packs replaced',
       co2Scope: 'Packaging · Washing · Transport',
       methodTitle: 'How we calculate impact',
       methodText:
         "We compare the emissions of the hotel's original amenity system with AYVO's for the same amount of delivered product. For AYVO we count the production of the bottle and pump once, washing, refill packaging, transport to the hotel and back, and end of life.",
-      methodBasis: 'Method basis:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Research context:',
-      methodStudy: 'Obersteiner et al. – a study from Lisbon and Ponta Delgada',
-      methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
+      methodBasis: 'Methodology:',
+      methodWri: 'How we calculate environmental impact',
       methodPilot:
         "Illustrative figures for a model bottle after eight cycles. In operation, a bottle's results are shown once enough cycles and complete calculation inputs are recorded.",
       // Demo only: the band and the example status / hotel.
       flag: 'Example – illustrative data',
       exampleStatus: 'In a hotel',
-      exampleHotel: 'Hotel Aurora (example)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     cs: {
       language: 'Jazyk',
@@ -63,23 +62,22 @@
       codeLabel: 'Kód lahve',
       unavailable: 'Zatím nedostupné',
       co2Pending: 'méně než jednorázová balení',
+      co2More: 'více než jednorázová balení',
+      co2Same: 'beze změny oproti jednorázovým balením',
       plasticLabel: 'Ušetřený plast',
       packsLabel: 'Nahrazená jednorázová balení',
       co2Scope: 'Obaly · Mytí · Doprava',
       methodTitle: 'Jak počítáme dopad',
       methodText:
         'Porovnáváme emise původního systému kosmetiky v hotelu s emisemi AYVO pro stejné množství dodaného produktu. U AYVO započítáváme výrobu lahve a pumpičky jednou, mytí, obaly náplní, dopravu do hotelu a zpět a konec životnosti.',
-      methodBasis: 'Základ metodiky:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Výzkumný kontext:',
-      methodStudy: 'Obersteiner a kol. – studie z Lisabonu a Ponta Delgady',
-      methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
+      methodBasis: 'Metodika:',
+      methodWri: 'Jak počítáme environmentální dopad',
       methodPilot:
-        'Ilustrativní čísla modelové lahve po osmi obězích. V provozu se výsledky lahve zobrazí, jakmile je zaznamenán dostatek oběhů a úplné vstupy výpočtu.',
+        'Ilustrativní čísla modelové lahve po osmi obězích z modelových vstupů. Výpočet emisí připravujeme; v provozu se výsledky lahve zobrazí, jakmile je zaznamenán dostatek oběhů a úplné vstupy.',
       // Demo only: the band and the example status / hotel.
       flag: 'Ukázková data',
       exampleStatus: 'V hotelu',
-      exampleHotel: 'Hotel Aurora (ukázka)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     de: {
       language: 'Sprache',
@@ -96,24 +94,22 @@
       codeLabel: 'Flaschencode',
       unavailable: 'Noch nicht verfügbar',
       co2Pending: 'weniger als Einwegverpackungen',
+      co2More: 'mehr als Einwegverpackungen',
+      co2Same: 'keine Veränderung gegenüber Einwegverpackungen',
       plasticLabel: 'Eingespartes Plastik',
       packsLabel: 'Ersetzte Einwegverpackungen',
       co2Scope: 'Verpackung · Waschen · Transport',
       methodTitle: 'So berechnen wir die Wirkung',
       methodText:
         'Wir vergleichen die Emissionen des bisherigen Systems des Hotels mit denen von AYVO für dieselbe Menge geliefertes Produkt. Bei AYVO zählen wir die Herstellung von Flasche und Pumpe einmal, das Waschen, die Verpackung der Nachfüllware, den Transport zum Hotel und zurück sowie das Lebensende.',
-      methodBasis: 'Methodische Grundlage:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Forschungskontext:',
-      methodStudy: 'Obersteiner et al. – eine Studie aus Lissabon und Ponta Delgada',
-      methodStudyNote:
-        '(ein anderes Kunststoffsystem; die Werte werden nicht auf AYVO übertragen).',
+      methodBasis: 'Methodik:',
+      methodWri: 'So berechnen wir die Umweltwirkung',
       methodPilot:
-        'Illustrative Zahlen einer Modellflasche nach acht Umläufen. Im Betrieb werden die Ergebnisse einer Flasche angezeigt, sobald genügend Umläufe und vollständige Berechnungsdaten erfasst sind.',
+        'Illustrative Zahlen einer Modellflasche nach acht Umläufen, aus Modelldaten. Die Emissionsberechnung bereiten wir vor; im Betrieb erscheinen die Ergebnisse einer Flasche, sobald genügend Umläufe und vollständige Daten erfasst sind.',
       // Demo only: the band and the example status / hotel.
       flag: 'Beispiel – illustrative Daten',
       exampleStatus: 'Im Hotel',
-      exampleHotel: 'Hotel Aurora (Beispiel)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     fr: {
       language: 'Langue',
@@ -130,24 +126,22 @@
       codeLabel: 'Code de la bouteille',
       unavailable: 'Pas encore disponible',
       co2Pending: 'de moins que les emballages à usage unique',
+      co2More: 'de plus que les emballages à usage unique',
+      co2Same: 'aucune différence avec les emballages à usage unique',
       plasticLabel: 'Plastique économisé',
       packsLabel: 'Emballages à usage unique remplacés',
       co2Scope: 'Emballage · Lavage · Transport',
       methodTitle: 'Comment nous calculons l’impact',
       methodText:
         'Nous comparons les émissions du système d’origine de l’hôtel à celles d’AYVO pour la même quantité de produit livré. Pour AYVO, nous comptons une seule fois la fabrication de la bouteille et de la pompe, ainsi que le lavage, l’emballage des recharges, le transport aller-retour vers l’hôtel et la fin de vie.',
-      methodBasis: 'Base méthodologique :',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Contexte de recherche :',
-      methodStudy: 'Obersteiner et al. – une étude menée à Lisbonne et Ponta Delgada',
-      methodStudyNote:
-        '(un autre système de plastiques ; ses valeurs ne sont pas transposées à AYVO).',
+      methodBasis: 'Méthodologie :',
+      methodWri: "Comment nous calculons l'impact environnemental",
       methodPilot:
         "Chiffres illustratifs d'une bouteille modèle après huit cycles. En exploitation, les résultats d'une bouteille s'affichent dès que suffisamment de cycles et des données de calcul complètes sont enregistrés.",
       // Demo only: the band and the example status / hotel.
       flag: 'Exemple – données illustratives',
       exampleStatus: 'À l’hôtel',
-      exampleHotel: 'Hôtel Aurora (exemple)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     es: {
       language: 'Idioma',
@@ -164,23 +158,22 @@
       codeLabel: 'Código de la botella',
       unavailable: 'Aún no disponible',
       co2Pending: 'menos que los envases de un solo uso',
+      co2More: 'más que los envases de un solo uso',
+      co2Same: 'sin cambios respecto a los envases de un solo uso',
       plasticLabel: 'Plástico ahorrado',
       packsLabel: 'Envases de un solo uso sustituidos',
       co2Scope: 'Envases · Lavado · Transporte',
       methodTitle: 'Cómo calculamos el impacto',
       methodText:
         'Comparamos las emisiones del sistema original del hotel con las de AYVO para la misma cantidad de producto entregado. En AYVO contamos una sola vez la fabricación de la botella y la bomba, además del lavado, el envase de las recargas, el transporte de ida y vuelta al hotel y el fin de vida.',
-      methodBasis: 'Base metodológica:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Contexto de investigación:',
-      methodStudy: 'Obersteiner et al. – un estudio de Lisboa y Ponta Delgada',
-      methodStudyNote: '(un sistema de plásticos distinto; sus valores no se trasladan a AYVO).',
+      methodBasis: 'Metodología:',
+      methodWri: 'Cómo calculamos el impacto ambiental',
       methodPilot:
-        'Cifras ilustrativas de una botella modelo tras ocho ciclos. En funcionamiento, los resultados de una botella se muestran cuando se han registrado suficientes ciclos y datos de cálculo completos.',
+        'Cifras ilustrativas de una botella modelo tras ocho ciclos, a partir de datos modelo. Estamos preparando el cálculo de emisiones; en funcionamiento, los resultados de una botella aparecen cuando se han registrado suficientes ciclos y datos completos.',
       // Demo only: the band and the example status / hotel.
       flag: 'Ejemplo – datos ilustrativos',
       exampleStatus: 'En un hotel',
-      exampleHotel: 'Hotel Aurora (ejemplo)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     it: {
       language: 'Lingua',
@@ -197,24 +190,22 @@
       codeLabel: 'Codice della bottiglia',
       unavailable: 'Non ancora disponibile',
       co2Pending: 'in meno rispetto alle confezioni monouso',
+      co2More: 'in più rispetto alle confezioni monouso',
+      co2Same: 'nessuna differenza rispetto alle confezioni monouso',
       plasticLabel: 'Plastica risparmiata',
       packsLabel: 'Confezioni monouso sostituite',
       co2Scope: 'Imballaggio · Lavaggio · Trasporto',
       methodTitle: 'Come calcoliamo l’impatto',
       methodText:
         'Confrontiamo le emissioni del sistema originale dell’hotel con quelle di AYVO per la stessa quantità di prodotto consegnato. Per AYVO contiamo una sola volta la produzione della bottiglia e della pompa, poi il lavaggio, l’imballaggio delle ricariche, il trasporto verso l’hotel e ritorno e il fine vita.',
-      methodBasis: 'Base metodologica:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Contesto di ricerca:',
-      methodStudy: 'Obersteiner et al. – uno studio di Lisbona e Ponta Delgada',
-      methodStudyNote:
-        '(un sistema di plastiche diverso; i suoi valori non vengono trasferiti ad AYVO).',
+      methodBasis: 'Metodologia:',
+      methodWri: "Come calcoliamo l'impatto ambientale",
       methodPilot:
-        'Dati illustrativi di una bottiglia modello dopo otto cicli. In esercizio, i risultati di una bottiglia vengono mostrati quando sono registrati cicli sufficienti e dati di calcolo completi.',
+        'Dati illustrativi di una bottiglia modello dopo otto cicli, da input modello. Stiamo preparando il calcolo delle emissioni; in esercizio i risultati di una bottiglia compaiono quando sono registrati cicli sufficienti e dati completi.',
       // Demo only: the band and the example status / hotel.
       flag: 'Esempio – dati illustrativi',
       exampleStatus: 'In hotel',
-      exampleHotel: 'Hotel Aurora (esempio)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     pl: {
       language: 'Język',
@@ -231,24 +222,22 @@
       codeLabel: 'Kod butelki',
       unavailable: 'Jeszcze niedostępne',
       co2Pending: 'mniej niż opakowania jednorazowe',
+      co2More: 'więcej niż opakowania jednorazowe',
+      co2Same: 'bez zmian w porównaniu z opakowaniami jednorazowymi',
       plasticLabel: 'Zaoszczędzony plastik',
       packsLabel: 'Zastąpione opakowania jednorazowe',
       co2Scope: 'Opakowania · Mycie · Transport',
       methodTitle: 'Jak obliczamy wpływ',
       methodText:
         'Porównujemy emisje dotychczasowego systemu hotelu z emisjami AYVO dla tej samej ilości dostarczonego produktu. W przypadku AYVO jednorazowo liczymy produkcję butelki i pompki, a także mycie, opakowania uzupełnień, transport do hotelu i z powrotem oraz koniec życia.',
-      methodBasis: 'Podstawa metodyczna:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Kontekst badawczy:',
-      methodStudy: 'Obersteiner i in. – badanie z Lizbony i Ponta Delgady',
-      methodStudyNote:
-        '(inny system tworzyw sztucznych; jego wartości nie są przenoszone na AYVO).',
+      methodBasis: 'Metodyka:',
+      methodWri: 'Jak liczymy wpływ na środowisko',
       methodPilot:
-        'Przykładowe dane modelowej butelki po ośmiu obiegach. W praktyce wyniki butelki pojawiają się, gdy zarejestrowano wystarczająco wiele obiegów i komplet danych do obliczeń.',
+        'Przykładowe dane modelowej butelki po ośmiu obiegach, z danych modelowych. Przygotowujemy obliczanie emisji; w praktyce wyniki butelki pojawiają się, gdy zarejestrowano wystarczająco wiele obiegów i komplet danych.',
       // Demo only: the band and the example status / hotel.
       flag: 'Przykład – dane poglądowe',
       exampleStatus: 'W hotelu',
-      exampleHotel: 'Hotel Aurora (przykład)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     nl: {
       language: 'Taal',
@@ -265,23 +254,22 @@
       codeLabel: 'Flescode',
       unavailable: 'Nog niet beschikbaar',
       co2Pending: 'minder dan wegwerpverpakkingen',
+      co2More: 'meer dan wegwerpverpakkingen',
+      co2Same: 'geen verschil met wegwerpverpakkingen',
       plasticLabel: 'Bespaard plastic',
       packsLabel: 'Vervangen wegwerpverpakkingen',
       co2Scope: 'Verpakking · Wassen · Transport',
       methodTitle: 'Hoe we de impact berekenen',
       methodText:
         'We vergelijken de uitstoot van het oorspronkelijke systeem van het hotel met die van AYVO voor dezelfde hoeveelheid geleverd product. Voor AYVO tellen we de productie van fles en pomp één keer, plus het wassen, de verpakking van navullingen, het transport naar het hotel en terug en het einde van de levensduur.',
-      methodBasis: 'Methodische basis:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Onderzoekscontext:',
-      methodStudy: 'Obersteiner et al. – een studie uit Lissabon en Ponta Delgada',
-      methodStudyNote: '(een ander kunststofsysteem; de waarden worden niet op AYVO toegepast).',
+      methodBasis: 'Methodologie:',
+      methodWri: 'Zo berekenen we de milieu-impact',
       methodPilot:
-        'Illustratieve cijfers van een modelfles na acht omlopen. In de praktijk verschijnen de resultaten van een fles zodra er genoeg omlopen en volledige rekengegevens zijn vastgelegd.',
+        'Illustratieve cijfers van een modelfles na acht omlopen, op basis van modelinvoer. We bereiden de emissieberekening voor; in de praktijk verschijnen de resultaten van een fles zodra er genoeg omlopen en volledige gegevens zijn vastgelegd.',
       // Demo only: the band and the example status / hotel.
       flag: 'Voorbeeld – illustratieve gegevens',
       exampleStatus: 'In een hotel',
-      exampleHotel: 'Hotel Aurora (voorbeeld)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     sv: {
       language: 'Språk',
@@ -298,23 +286,22 @@
       codeLabel: 'Flaskkod',
       unavailable: 'Inte tillgängligt ännu',
       co2Pending: 'mindre än engångsförpackningar',
+      co2More: 'mer än engångsförpackningar',
+      co2Same: 'ingen skillnad jämfört med engångsförpackningar',
       plasticLabel: 'Sparad plast',
       packsLabel: 'Ersatta engångsförpackningar',
       co2Scope: 'Förpackning · Rengöring · Transport',
       methodTitle: 'Så beräknar vi påverkan',
       methodText:
         'Vi jämför utsläppen från hotellets ursprungliga system med AYVO:s för samma mängd levererad produkt. För AYVO räknar vi tillverkningen av flaska och pump en gång, samt rengöring, förpackning av påfyllning, transport till hotellet och tillbaka och slutet av livscykeln.',
-      methodBasis: 'Metodunderlag:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Forskningskontext:',
-      methodStudy: 'Obersteiner m.fl. – en studie från Lissabon och Ponta Delgada',
-      methodStudyNote: '(ett annat plastsystem; dess värden överförs inte till AYVO).',
+      methodBasis: 'Metod:',
+      methodWri: 'Så beräknar vi miljöpåverkan',
       methodPilot:
-        'Illustrativa siffror för en modellflaska efter åtta cykler. I drift visas en flaskas resultat när tillräckligt många cykler och fullständiga beräkningsdata har registrerats.',
+        'Illustrativa siffror för en modellflaska efter åtta cykler, från modelldata. Vi förbereder utsläppsberäkningen; i drift visas en flaskas resultat när tillräckligt många cykler och fullständiga data har registrerats.',
       // Demo only: the band and the example status / hotel.
       flag: 'Exempel – illustrativa data',
       exampleStatus: 'På ett hotell',
-      exampleHotel: 'Hotel Aurora (exempel)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     da: {
       language: 'Sprog',
@@ -331,23 +318,22 @@
       codeLabel: 'Flaskekode',
       unavailable: 'Endnu ikke tilgængelig',
       co2Pending: 'mindre end engangsemballage',
+      co2More: 'mere end engangsemballage',
+      co2Same: 'ingen forskel i forhold til engangsemballage',
       plasticLabel: 'Sparet plast',
       packsLabel: 'Erstattede engangsemballager',
       co2Scope: 'Emballage · Vask · Transport',
       methodTitle: 'Sådan beregner vi påvirkningen',
       methodText:
         'Vi sammenligner udledningerne fra hotellets oprindelige system med AYVO’s for den samme mængde leveret produkt. For AYVO tæller vi produktionen af flaske og pumpe én gang samt vask, emballage til genopfyldning, transport til hotellet og tilbage og bortskaffelse.',
-      methodBasis: 'Metodisk grundlag:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Forskningskontekst:',
-      methodStudy: 'Obersteiner et al. – et studie fra Lissabon og Ponta Delgada',
-      methodStudyNote: '(et andet plastsystem; værdierne overføres ikke til AYVO).',
+      methodBasis: 'Metode:',
+      methodWri: 'Sådan beregner vi miljøpåvirkningen',
       methodPilot:
-        'Illustrative tal for en modelflaske efter otte cyklusser. I drift vises en flaskes resultater, når der er registreret tilstrækkeligt mange cyklusser og komplette beregningsdata.',
+        'Illustrative tal for en modelflaske efter otte cyklusser, ud fra modeldata. Vi forbereder emissionsberegningen; i drift vises en flaskes resultater, når der er registreret tilstrækkeligt mange cyklusser og komplette data.',
       // Demo only: the band and the example status / hotel.
       flag: 'Eksempel – illustrative data',
       exampleStatus: 'På et hotel',
-      exampleHotel: 'Hotel Aurora (eksempel)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     nb: {
       language: 'Språk',
@@ -364,23 +350,22 @@
       codeLabel: 'Flaskekode',
       unavailable: 'Ikke tilgjengelig ennå',
       co2Pending: 'mindre enn engangsemballasje',
+      co2More: 'mer enn engangsemballasje',
+      co2Same: 'ingen forskjell sammenlignet med engangsemballasje',
       plasticLabel: 'Spart plast',
       packsLabel: 'Erstattede engangsemballasjer',
       co2Scope: 'Emballasje · Vask · Transport',
       methodTitle: 'Slik beregner vi påvirkningen',
       methodText:
         'Vi sammenligner utslippene fra hotellets opprinnelige system med AYVOs for samme mengde levert produkt. For AYVO teller vi produksjonen av flaske og pumpe én gang, i tillegg til vask, emballasje for påfyll, transport til hotellet og tilbake og avhending.',
-      methodBasis: 'Metodisk grunnlag:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Forskningskontekst:',
-      methodStudy: 'Obersteiner mfl. – en studie fra Lisboa og Ponta Delgada',
-      methodStudyNote: '(et annet plastsystem; verdiene overføres ikke til AYVO).',
+      methodBasis: 'Metodikk:',
+      methodWri: 'Slik beregner vi miljøpåvirkningen',
       methodPilot:
-        'Illustrative tall for en modellflaske etter åtte omløp. I drift vises en flaskes resultater når nok omløp og fullstendige beregningsdata er registrert.',
+        'Illustrative tall for en modellflaske etter åtte omløp, fra modelldata. Vi forbereder utslippsberegningen; i drift vises en flaskes resultater når nok omløp og fullstendige data er registrert.',
       // Demo only: the band and the example status / hotel.
       flag: 'Eksempel – illustrerende data',
       exampleStatus: 'På et hotell',
-      exampleHotel: 'Hotel Aurora (eksempel)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     pt: {
       language: 'Idioma',
@@ -397,24 +382,22 @@
       codeLabel: 'Código da garrafa',
       unavailable: 'Ainda não disponível',
       co2Pending: 'menos do que as embalagens de uso único',
+      co2More: 'mais do que as embalagens de uso único',
+      co2Same: 'sem diferença face às embalagens de uso único',
       plasticLabel: 'Plástico poupado',
       packsLabel: 'Embalagens de uso único substituídas',
       co2Scope: 'Embalagem · Lavagem · Transporte',
       methodTitle: 'Como calculamos o impacto',
       methodText:
         'Comparamos as emissões do sistema original do hotel com as da AYVO para a mesma quantidade de produto entregue. Na AYVO contamos uma única vez a produção da garrafa e da bomba, bem como a lavagem, a embalagem das recargas, o transporte de ida e volta ao hotel e o fim de vida.',
-      methodBasis: 'Base metodológica:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Contexto de investigação:',
-      methodStudy: 'Obersteiner et al. – um estudo de Lisboa e Ponta Delgada',
-      methodStudyNote:
-        '(um sistema de plásticos diferente; os seus valores não são transpostos para a AYVO).',
+      methodBasis: 'Metodologia:',
+      methodWri: 'Como calculamos o impacto ambiental',
       methodPilot:
-        'Números ilustrativos de uma garrafa modelo após oito ciclos. Em operação, os resultados de uma garrafa são apresentados quando há ciclos suficientes e dados de cálculo completos registados.',
+        'Números ilustrativos de uma garrafa modelo após oito ciclos, a partir de dados modelo. Estamos a preparar o cálculo de emissões; em operação, os resultados de uma garrafa são apresentados quando há ciclos suficientes e dados completos registados.',
       // Demo only: the band and the example status / hotel.
       flag: 'Exemplo – dados ilustrativos',
       exampleStatus: 'Num hotel',
-      exampleHotel: 'Hotel Aurora (exemplo)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
     fi: {
       language: 'Kieli',
@@ -431,23 +414,22 @@
       codeLabel: 'Pullon koodi',
       unavailable: 'Ei vielä saatavilla',
       co2Pending: 'vähemmän kuin kertakäyttöpakkaukset',
+      co2More: 'enemmän kuin kertakäyttöpakkaukset',
+      co2Same: 'ei eroa kertakäyttöpakkauksiin verrattuna',
       plasticLabel: 'Säästetty muovi',
       packsLabel: 'Korvatut kertakäyttöpakkaukset',
       co2Scope: 'Pakkaukset · Pesu · Kuljetus',
       methodTitle: 'Näin laskemme vaikutuksen',
       methodText:
         'Vertaamme hotellin alkuperäisen järjestelmän päästöjä AYVOn päästöihin samalle määrälle toimitettua tuotetta. AYVOn osalta laskemme pullon ja pumpun valmistuksen kerran sekä pesun, täyttöpakkaukset, kuljetuksen hotelliin ja takaisin sekä käytöstä poiston.',
-      methodBasis: 'Menetelmän perusta:',
-      methodWri: 'WRI – Estimating and Reporting the Comparative Emissions Impacts of Products',
-      methodContext: 'Tutkimustausta:',
-      methodStudy: 'Obersteiner ym. – tutkimus Lissabonista ja Ponta Delgadasta',
-      methodStudyNote: '(eri muovijärjestelmä; sen arvoja ei siirretä AYVOon).',
+      methodBasis: 'Menetelmä:',
+      methodWri: 'Näin laskemme ympäristövaikutuksen',
       methodPilot:
-        'Havainnollistavat luvut mallipullosta kahdeksan kierron jälkeen. Käytössä pullon tulokset näytetään, kun kiertoja ja laskennan lähtötietoja on kirjattu riittävästi.',
+        'Havainnollistavat luvut mallipullosta kahdeksan kierron jälkeen mallitiedoista. Valmistelemme päästölaskentaa; käytössä pullon tulokset näytetään, kun kiertoja ja täydellisiä tietoja on kirjattu riittävästi.',
       // Demo only: the band and the example status / hotel.
       flag: 'Esimerkki – havainnollistavat tiedot',
       exampleStatus: 'Hotellissa',
-      exampleHotel: 'Hotel Aurora (esimerkki)',
+      exampleHotel: 'Demo Hotel Aurora',
     },
   };
 
@@ -490,6 +472,8 @@
     }
     if (select) select.value = document.documentElement.lang;
     if (brand) brand.setAttribute('href', home(code));
+    const method = document.querySelector('[data-i18n="methodWri"]');
+    if (method) method.setAttribute('href', `${home(code)}technology/`);
     const nf = (n, d = 0) =>
       new Intl.NumberFormat(code === 'nb' ? 'nb-NO' : code, {
         minimumFractionDigits: d,
@@ -497,10 +481,14 @@
       }).format(n);
     const env = {
       cycles: nf(MODEL.cycles),
-      co2: `${nf(MODEL.co2SavedKg, 2)} kg CO₂e · ${nf(MODEL.co2SavedPct, 1)} %`,
+      co2: `${nf(Math.abs(MODEL.co2SavedKg), 2)} kg CO₂e · ${nf(Math.abs(MODEL.co2SavedPct), 1)} %`,
       plastic: `${nf(MODEL.plasticSavedG)} g`,
       packs: nf(MODEL.packs),
     };
+    // A saving, an increase or no change (owner audit 2026-12-22): the sign decides the wording.
+    const sign = Math.sign(MODEL.co2SavedKg);
+    const vs = document.querySelector('[data-env-vs]');
+    if (vs) vs.textContent = sign > 0 ? t.co2Pending : sign < 0 ? t.co2More : t.co2Same;
     for (const el of document.querySelectorAll('[data-env]')) {
       const v = env[el.dataset.env];
       if (v !== undefined) el.textContent = v;
@@ -512,7 +500,8 @@
   const home = (code) => (code === 'en' ? '/' : `/${{ cs: 'cz', nb: 'no' }[code] ?? code}/`);
   const brand = document.querySelector('.pp-brand');
   // Shown inside the website's phone frame (Technology): the way back opens the whole website.
-  if (brand && window.self !== window.top) brand.setAttribute('target', '_top');
+  if (window.self !== window.top)
+    for (const a of document.querySelectorAll('a[href^="/"]')) a.setAttribute('target', '_top');
 
   /** ?lang= from the website keeps the visitor's language (validated); else the browser's. */
   const asked = String(new URLSearchParams(location.search).get('lang') ?? '').toLowerCase();

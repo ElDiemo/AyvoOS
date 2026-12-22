@@ -1,4 +1,4 @@
-# AYVO website – review package (DEV, 2026-12-22)
+# AYVO website – release candidate review package (DEV, 2026-12-22)
 
 Material for an independent review of the expanded ayvo.co website. It shows the current DEV preview;
 nothing here is in production.
@@ -12,13 +12,15 @@ nothing here is in production.
 | Test results          | `TEST-RESULTS.md`                                                                                                                                         |
 | Page sizes            | `SIZES.md` – before the final review round and now, EN/CZ/DE/FI                                                                                           |
 | Portal preview        | `screenshots/preview/` – every tab of the interactive preview and the passport demo, EN/CZ, desktop/mobile                                                |
-| Open issues           | `OPEN-ISSUES.md` – prioritised                                                                                                                            |
+| Release checklist     | `RELEASE-CHECKLIST.md` – checklist, blockers, rollback; `OPEN-ISSUES.md` – remaining content items                                                        |
 
 ## Source
 
-- Website code: branch `feat/marketing-circular-system`, commit `9c3c6a11` (local working branch, not
-  merged to `main`). DEV marketing release `9c3c6a11f0b4-20261222T144437Z`.
-- Visualisations: this branch, `docs/website-handoff/visuals/` at `1e534607`.
+- Website code: branch `feat/marketing-circular-system`, commit `a330f73d` (pushed; draft pull
+  request, not merged to `main`). DEV marketing release `a330f73d282a-20261222T163237Z`.
+- The final audit of 2026-12-22 (`../AYVO-audit-webu-2026-12-22.html`) is worked into all 13
+  languages: see `AUDIT-RESOLUTION.md`.
+- Production checklist, remaining blockers and the rollback plan: `RELEASE-CHECKLIST.md`.
 - The site is generated from shared templates (`apps/marketing/i18n/web/*`) and one text file per
   language; every page exists in all 13 languages.
 
@@ -46,5 +48,5 @@ Caddy server).
 Taken on DEV with a script that scrolls the whole page step by step, waits until every image (also
 lazy ones and `<picture>` sources) has loaded and decoded and the passport frame has loaded, returns
 to the top and only then captures; afterwards it checks that every image in the page is loaded and
-visible. Result: 56 / 56 captures, 0 images not visible. Full-page shots use a visitor who declined
+visible. Result: 60 / 60 captures, 0 images not visible. Full-page shots use a visitor who declined
 analytics; the first-visit shots show the header and the cookie banner.

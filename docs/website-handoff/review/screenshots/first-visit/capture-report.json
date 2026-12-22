@@ -1,0 +1,58 @@
+[
+ {
+  "lang": "en",
+  "page": "home",
+  "tag": "desktop",
+  "height": 7196,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "hospitality",
+  "tag": "desktop",
+  "height": 9663,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "home",
+  "tag": "desktop",
+  "height": 7185,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "hospitality",
+  "tag": "desktop",
+  "height": 9612,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "home",
+  "tag": "mobile",
+  "height": 10460,
+  "bad": []
+ },
+ {
+  "lang": "en",
+  "page": "hospitality",
+  "tag": "mobile",
+  "height": 13884,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "home",
+  "tag": "mobile",
+  "height": 10417,
+  "bad": []
+ },
+ {
+  "lang": "cz",
+  "page": "hospitality",
+  "tag": "mobile",
+  "height": 13757,
+  "bad": []
+ }
+]

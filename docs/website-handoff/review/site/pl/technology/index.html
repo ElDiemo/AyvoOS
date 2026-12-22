@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>AYVO OS – cyfrowa tożsamość i śledzenie cyklu życia każdej butelki</title>
     <meta
       name="description"
@@ -50,15 +49,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Statystyki strony</h2>
       <p class="ayvo-consent-text">
         Za Twoją zgodą mierzymy odwiedziny za pomocą Google Analytics 4 (dostawca: Google), aby
-        wiedzieć, jak korzystasz z tej strony – bez reklam. Bez Twojej zgody nic nie jest wysyłane
-        do Google.
+        wiedzieć, jak korzystasz z tej strony – bez reklam. Bez Twojej zgody strona nie uruchamia
+        Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Szczegóły</summary>
         <p class="ayvo-consent-text">
           Google otrzymuje wtedy adres i tytuł strony, poprzednią stronę, przeglądarkę, urządzenie i
           język, Twój adres IP oraz losowy identyfikator zapisany w plikach cookie _ga. Twój wybór
-          zapamiętujemy w tej przeglądarce przez 6 miesięcy; możesz go zmienić w stopce.
+          zapamiętujemy w tej przeglądarce przez 180 dni; możesz go zmienić w stopce.
         </p>
       </details>
       <p
@@ -198,7 +197,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Projekt do oceny – nieopublikowany</p>
+    <p class="ayvo-proto" data-dev-only hidden>Projekt do oceny – nieopublikowany</p>
     <main id="content">
       <section id="top" class="ayvo-tp-hero">
         <div class="ayvo-wrap ayvo-tp-hero-in">
@@ -251,11 +250,11 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Portal hotelowy</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">
-              Wszystko, co widzi Twój hotel, w jednym portalu.
-            </h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Usługa Twojego hotelu w jednym miejscu.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Dostawy, obieg butelek, wyniki środowiskowe i raporty – poznaj portal hotelowy AYVO.
+              Zobacz dostawy i obieg butelek w przykładowym hotelu. Przygotowujemy obliczanie
+              emisji; wartości w podglądzie pochodzą z danych modelowych i nie opisują wyników
+              rzeczywistego hotelu.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -380,7 +379,10 @@
                       </div>
                     </li>
                   </ul>
-                  <p class="ayvo-pd-note">Kolejne widoki pokazują modelowy Demo Hotel Aurora.</p>
+                  <p class="ayvo-pd-note">
+                    Przykład na dzień 22 grudnia 2026 r. Kolejne widoki pokazują modelowy Demo Hotel
+                    Aurora.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -599,7 +601,7 @@
                     </li>
                   </ul>
                   <p class="ayvo-pd-note">
-                    Butelki zwrócone w miesiącu po dostawie (dostawy styczeń–listopad)
+                    Udział butelek z dostaw styczeń–listopad, które wróciły w następnym miesiącu
                   </p>
                 </div>
                 <div
@@ -637,11 +639,11 @@
                     </li>
                     <li>
                       <p class="ayvo-pd-num">36 960</p>
-                      <p class="ayvo-pd-k">Zastąpione opakowania jednorazowe</p>
+                      <p class="ayvo-pd-k">Równoważnik opakowań jednorazowych 40 ml</p>
                     </li>
                     <li>
                       <p class="ayvo-pd-num">po 2 obiegach</p>
-                      <p class="ayvo-pd-k">Środowiskowy próg rentowności</p>
+                      <p class="ayvo-pd-k">Węglowy próg rentowności</p>
                     </li>
                   </ul>
                   <figure class="ayvo-ch">
@@ -1022,6 +1024,8 @@
                       <li>
                         <span>Koniec życia, na wycofaną butelkę</span><span>0,050 kg CO₂e</span>
                       </li>
+                      <li><span>Plastik butelki AYVO</span><span>38 g</span></li>
+                      <li><span>Plastik pompki</span><span>12 g</span></li>
                       <li>
                         <span>Dotychczasowe opakowanie 40 ml, na sztukę</span
                         ><span>0,030 kg CO₂e · 6 g</span>
@@ -1038,9 +1042,9 @@
           <details class="ayvo-em">
             <summary>Jak liczymy wpływ na środowisko</summary>
             <p class="ayvo-p">
-              Model obliczeniowy AYVO (metodyka w wersji 0.1) porównuje udokumentowany cykl życia
-              butelek AYVO z systemem jednorazowym, który zastępują, dla tych samych dostarczonych
-              litrów.
+              Przygotowujemy obliczanie emisji w AYVO OS. Jego model (metodyka w wersji 0.1)
+              porównuje udokumentowany cykl życia butelek AYVO z zastępowanym systemem jednorazowym
+              dla tych samych dostarczonych litrów.
             </p>
             <ul class="ayvo-em-list">
               <li>
@@ -1056,7 +1060,10 @@
                 element liczony raz.
               </li>
               <li>Mycie, sanityzacja i napełnianie – przypisane do każdego obiegu.</li>
-              <li>Woda i energia – z mierzonego zużycia przy myciu i napełnianiu.</li>
+              <li>
+                Woda i energia – z mierzonego zużycia przy myciu i napełnianiu, gdy pomiary będą
+                dostępne.
+              </li>
               <li>
                 Transport – dostawy i odbiór zużytych butelek w obie strony, według załadunku
                 przesyłki.
@@ -1077,8 +1084,7 @@
             <p class="ayvo-em-k">Metodyki referencyjne</p>
             <p class="ayvo-em-refs">
               GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
-              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors · odpowiednie
-              europejskie badania zużycia kosmetyków · branżowe metody zaopatrzenia hoteli
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
             </p>
             <p class="ayvo-em-note">
               Liczby w podglądzie są przykładowe. Nie oznaczają certyfikacji ani gwarantowanej
@@ -1094,34 +1100,29 @@
             Zaopatrzenie, które uczy się z Twojego obiektu.
           </h2>
           <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
-            AYVO planuje dostawy od pierwszego dnia i doprecyzowuje je z każdym cyklem wymiany, aby
-            Twój zespół miał pełne butelki wtedy, gdy ich potrzebuje.
+            AYVO planuje pierwszą dostawę dla Twojego obiektu i dostosowuje kolejne do dostarczonych
+            i zwróconych butelek, aby pełne butelki były gotowe, gdy Twój zespół ich potrzebuje.
           </p>
           <ol class="ayvo-sp">
             <li>
               <span class="ayvo-sp-n">01</span>
               <h3 class="ayvo-sp-h">Szacunek początkowy</h3>
               <p class="ayvo-p ayvo-muted">
-                Pierwszy plan opiera się na wartościach referencyjnych zużycia, pojemności obiektu,
-                obłożeniu lub liczbie użytkowników, sezonowości i specyfice poszczególnych
-                produktów.
+                Pierwszą dostawę planujemy zgodnie z potrzebami obiektu – pojemnością, obłożeniem
+                lub liczbą użytkowników oraz składem produktów.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">02</span>
               <h3 class="ayvo-sp-h">Kalibracja operacyjna</h3>
               <p class="ayvo-p ayvo-muted">
-                W pierwszych cyklach wymiany AYVO porównuje dostawy, zwrócone butelki i zapas na
-                miejscu z planem.
+                Po pierwszych wymianach porównujemy dostawy, zwroty i pozostały zapas.
               </p>
             </li>
             <li>
               <span class="ayvo-sp-n">03</span>
               <h3 class="ayvo-sp-h">Ciągła optymalizacja</h3>
-              <p class="ayvo-p ayvo-muted">
-                Kolejne dostawy dostosowujemy krok po kroku do rzeczywistych potrzeb obiektu –
-                ilości, terminy i skład produktów.
-              </p>
+              <p class="ayvo-p ayvo-muted">Na podstawie wyników dostosowujemy ilości i terminy.</p>
             </li>
           </ol>
           <p class="ayvo-sp-note">
@@ -1158,7 +1159,7 @@
           </div>
           <div class="ayvo-pilot-actions">
             <div class="ayvo-cta">
-              <a class="ayvo-btn ayvo-btn-gold" href="/pl/contact/?area=technology"
+              <a class="ayvo-btn ayvo-btn-gold" href="/pl/contact/"
                 >Omówmy Wasze potrzeby<span class="ayvo-arrow" aria-hidden="true">→</span></a
               >
             </div>

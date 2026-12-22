@@ -1,19 +1,9 @@
-# Open issues – prioritised (2026-12-22)
+# Open issues – prioritised (2026-12-22, r## P0 – before any production release
 
-## P0 – before any production release
+See `RELEASE-CHECKLIST.md` (blockers 1–7: approval and merge, legal review of privacy and of the
+illustrative figures, company identification, enquiry release step, native pass, one real enquiry).
 
-1. **Owner approval** of the design and content; the site carries the DEV notice "Design proposal for
-   review – not published".
-2. **Native-speaker and legal review** of the translations, above all the Hospitality FAQ, The AYVO
-   Standard and its documentation block, Health, the consent banner and the enquiry form.
-3. **Privacy notice**: a draft exists in 13 languages (`/privacy/`, labelled as a draft, not in the
-   sitemap); a lawyer must review and complete it (providers, retention of correspondence).
-4. **Enquiry intake in production**: approved for DEV only; production needs the owner's approval,
-   the production edge routes and monitoring. (The form posts to a real intake – no `mailto`.)
-5. **Exchange visualisation**: replaced by the revised visual (separate holders, side lock); it is a
-   concept, not a technical guide.
-6. The DEV edge currently runs the enquiry routes from the working branch; a deployment from `main`
-   would remove them until the branch is merged.
+until the branch is merged.
 
 ## P0 – environmental results
 
@@ -38,8 +28,7 @@ lawyer should confirm the wording before production.
    round lock; the crates in the scenes hold about 16 bottles, the real crate holds 40.
 10. **Portal views**: ESG is a working version (marked "In development"); invoicing is limited to test
     invoices (marked "In preparation"). Update the marks when this changes.
-11. **"Across Europe"** in the hero comes from the approved positioning; no coverage is claimed
-    elsewhere. Confirm the wording with the owner.
+11. **"Across Europe"** removed from the hero (audit); availability is checked per location.
 12. The approved brief names seven applications (incl. Public Institutions); the owner's later
     instruction keeps six.
 

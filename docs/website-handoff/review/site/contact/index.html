@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Contact AYVO – enquiries and pilots</title>
     <meta
       name="description"
@@ -47,14 +46,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Website analytics</h2>
       <p class="ayvo-consent-text">
         With your consent we measure visits with Google Analytics 4 (provider: Google) to see how
-        this website is used – no advertising. Without your consent nothing is sent to Google.
+        this website is used – no advertising. Without your consent the website does not start
+        Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Details</summary>
         <p class="ayvo-consent-text">
           Google then receives the page address and title, the previous page, browser, device and
           language, your IP address and a random ID stored in the _ga cookies. We keep your choice
-          in this browser for 6 months; you can change it in the footer.
+          in this browser for 180 days; you can change it in the footer.
         </p>
       </details>
       <p
@@ -191,17 +191,17 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Design proposal for review – not published</p>
+    <p class="ayvo-proto" data-dev-only hidden>Design proposal for review – not published</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
           <p class="ayvo-subhero-k">Contact</p>
           <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>Let's talk.</span> <span class="ayvo-display-gold">About your organisation.</span>
+            <span>How can we help</span> <span class="ayvo-display-gold">your operation?</span>
           </h1>
           <p class="ayvo-subhero-lead">
-            Tell us about your organisation and we will get back to you. For hotels the service
-            starts with a pilot in your property; other sectors start with an individual discussion.
+            Tell us where you want to use the service and how large your operation is. We will get
+            back to you with a proposal for the next steps.
           </p>
         </div>
       </section>
@@ -219,7 +219,7 @@
                 data-sending="Sending…"
                 data-err-required="Please fill in this field."
                 data-err-email="Please enter a valid e-mail address."
-                data-err-privacy="Please confirm how we may use your details."
+                data-err-privacy="Please give your consent."
                 data-err-invalid="Please check this field."
                 data-err-check="Please check the highlighted fields."
                 data-err-token="The form has expired. Please send it again."
@@ -322,7 +322,14 @@
                   </div>
                   <div class="ayvo-field ayvo-field-wide" data-field="f-message">
                     <label for="f-message">Message</label
-                    ><textarea id="f-message" name="message" rows="5"></textarea
+                    ><textarea
+                      id="f-message"
+                      name="message"
+                      rows="5"
+                      aria-describedby="f-message-hint"
+                    ></textarea
+                    ><span class="ayvo-hint" id="f-message-hint"
+                      >Please do not include data about patients, residents or children.</span
                     ><span class="ayvo-err" id="f-message-err" hidden></span>
                   </div>
                 </div>
@@ -351,8 +358,8 @@
                 Prefer e-mail? Write to <a href="mailto:hello@ayvo.co">hello@ayvo.co</a>
               </p>
               <p class="ayvo-p ayvo-muted">
-                Operated by <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Prague, Czech
-                Republic
+                REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1, Czech Republic · ID No. 23261781
+                · Municipal Court in Prague, C 423467
               </p>
               <div class="ayvo-scope" role="note">
                 <p class="ayvo-p">

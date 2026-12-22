@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="noindex" />
     <title>Tietosuojaseloste – AYVO</title>
     <meta
       name="description"
@@ -47,15 +47,15 @@
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Sivuston tilastot</h2>
       <p class="ayvo-consent-text">
         Suostumuksellasi mittaamme käyntejä Google Analytics 4 -palvelulla (palveluntarjoaja:
-        Google) nähdäksemme, miten sivustoa käytetään – ilman mainontaa. Ilman suostumustasi
-        Googlelle ei lähetetä mitään.
+        Google) nähdäksemme, miten sivustoa käytetään – ilman mainontaa. Ilman suostumustasi sivusto
+        ei käynnistä Google Analyticsia.
       </p>
       <details class="ayvo-consent-details">
         <summary>Lisätiedot</summary>
         <p class="ayvo-consent-text">
           Google saa tällöin sivun osoitteen ja otsikon, edellisen sivun, selaimen, laitteen ja
           kielen, IP-osoitteesi sekä satunnaisen tunnisteen, joka tallennetaan _ga-evästeisiin.
-          Säilytämme valintasi tässä selaimessa 6 kuukautta; voit muuttaa sen alatunnisteessa.
+          Säilytämme valintasi tässä selaimessa 180 päivää; voit muuttaa sen alatunnisteessa.
         </p>
       </details>
       <p
@@ -195,7 +195,7 @@
         </div>
       </div>
     </header>
-    <p class="ayvo-proto">Suunnitteluehdotus arvioitavaksi – ei julkaistu</p>
+    <p class="ayvo-proto" data-dev-only hidden>Suunnitteluehdotus arvioitavaksi – ei julkaistu</p>
     <main id="content">
       <section id="top" class="ayvo-subhero">
         <div class="ayvo-wrap ayvo-subhero-in">
@@ -215,42 +215,63 @@
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Rekisterinpitäjä</h2>
               <p class="ayvo-p">
-                REvolaris, s.r.o., tunnus 23261781, Praha, Tšekki, AYVO-brändin ylläpitäjä.
-                Yhteystieto: hello@ayvo.co.
+                REvolaris, s.r.o., kotipaikka Příčná 1892/4, 110 00 Praha 1, Tšekki, tunnus
+                23261781, merkitty Prahan kunnallisen tuomioistuimen kaupparekisteriin, osasto C,
+                numero 423467; AYVO-brändin ylläpitäjä. Yhteystieto: hello@ayvo.co. Kotipaikka ei
+                ole tietojen käsittelypaikka (katso Palveluntarjoajat).
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Yhteydenotot</h2>
               <p class="ayvo-p">
-                Kun lähetätte yhteydenottolomakkeen, käsittelemme antamanne tiedot – organisaation,
-                maan, alan, toiminnan koon, yhteyshenkilön, sähköpostin sekä mahdollisesti
-                puhelinnumeron ja viestin – vastataksemme yhteydenottoonne. Oikeusperuste:
-                lomakkeessa antamanne suostumus ja pyynnöstänne ennen sopimusta toteutettavat
-                toimet.
+                Kun lähetätte yhteydenottolomakkeen, käsittelemme antamanne tiedot – organisaatio,
+                maa, toimiala, toiminnan koko, yhteyshenkilö, sähköposti sekä mahdollinen
+                puhelinnumero ja viesti – vastataksemme yhteydenottoon ja pyynnöstä laatiaksemme
+                tarjouksen. Oikeudellinen tarkastus määrittää kunkin käyttötarkoituksen
+                käsittelyperusteen; ehdotus: pyynnöstänne ennen sopimuksen tekemistä toteutettavat
+                toimet (GDPR 6 artiklan 1 kohdan b alakohta) ja oikeutettu etumme vastata
+                liiketoiminnallisiin yhteydenottoihin (GDPR 6 artiklan 1 kohdan f alakohta). Älkää
+                ilmoittako potilaita, asukkaita tai lapsia koskevia tietoja.
+              </p>
+            </div>
+            <div class="ayvo-pp-part">
+              <h2 class="ayvo-pp-h">Tietoturva</h2>
+              <p class="ayvo-p">
+                Sivusto toimitetaan vain HTTPS-yhteydellä. Lomakkeen suojaamiseksi väärinkäytöltä
+                vastaanottopalvelu laskee lähetyksiä IP-osoitteittain vain muistissaan, päivittäin
+                vaihtuvan suolatun tiivisteen alla, enintään 24 tuntia; osoitetta ei tallenneta.
+                Sivusto ei pidä käyntien käyttölokeja.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Säilytys</h2>
               <p class="ayvo-p">
-                Yhteydenotto toimitetaan AYVOlle sähköpostitse, ja saatte lyhyen vahvistuksen.
-                Varman toimituksen tekninen kopio poistetaan 30 päivän kuluttua. Kirjeenvaihtoa
+                Yhteydenottonne toimitetaan sähköpostilla AYVOn postilaatikkoon, ja saatte lyhyen
+                vahvistuksen. Vastaanottopalvelu säilyttää teknisen kopion luotettavaa toimitusta
+                varten ja poistaa sen 30 päivää toimituksen päättymisen jälkeen. Kirjeenvaihtoa
                 säilytetään niin kauan kuin se on tarpeen yhteydenoton ja mahdollisen sopimuksen
-                hoitamiseksi.
+                hoitamiseksi; tarkat ajat varmuuskopiot mukaan lukien määritetään oikeudellisessa
+                tarkastuksessa.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Palveluntarjoajat</h2>
               <p class="ayvo-p">
-                Sähköpostiin käytämme Google Workspacea ja vain suostumuksellanne Google Analytics
-                4:ää. Muut palveluntarjoajat mainitaan tässä oikeudellisen tarkastuksen jälkeen.
+                Sähköposti toimii Google Workspacessa (Google). Google Analytics 4:ää (Google)
+                käytetään vain suostumuksellanne. Sivuston ja vastaanottopalvelun
+                hosting-palveluntarjoaja sekä mahdollinen tietojen siirto Euroopan talousalueen
+                ulkopuolelle täydennetään oikeudellisessa tarkastuksessa.
               </p>
             </div>
             <div class="ayvo-pp-part">
               <h2 class="ayvo-pp-h">Analytiikka ja evästeet</h2>
               <p class="ayvo-p">
-                Google Analytics 4 käynnistyy vasta, kun olette sallineet sen analytiikkapaneelissa;
-                ilman suostumusta Googlelle ei lähetetä mitään. Voitte muuttaa valintaa milloin
-                tahansa alatunnisteen kohdasta ”Analytiikka-asetukset”.
+                Google Analytics 4 käynnistyy vasta, kun olette sallineet sen
+                analytiikkailmoituksessa; ilman suostumustanne sivusto ei käynnistä Google
+                Analyticsia. Valintanne tallennetaan selaimeenne (local storage) 180 päiväksi.
+                Suostumuksellanne Google Analytics asettaa _ga-evästeet, jotka vanhenevat
+                viimeistään 180 päivän kuluttua. Voitte muuttaa valintaanne milloin tahansa
+                alatunnisteen kohdasta ”Tilastoasetukset”.
               </p>
             </div>
             <div class="ayvo-pp-part">
