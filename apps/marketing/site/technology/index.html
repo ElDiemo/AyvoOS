@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AYVO OS – digital identity and lifecycle tracking for every bottle</title>
+    <meta
+      name="description"
+      content="AYVO OS: a unique QR identity for every bottle, lifecycle tracking, deliveries and returns, the hotel portal and ESG reporting."
+    />
+    <link rel="canonical" href="https://ayvo.co/technology/" />
+    <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
+    <link rel="alternate" hreflang="cs" href="https://ayvo.co/cz/technology/" />
+    <link rel="alternate" hreflang="de" href="https://ayvo.co/de/technology/" />
+    <link rel="alternate" hreflang="fr" href="https://ayvo.co/fr/technology/" />
+    <link rel="alternate" hreflang="es" href="https://ayvo.co/es/technology/" />
+    <link rel="alternate" hreflang="it" href="https://ayvo.co/it/technology/" />
+    <link rel="alternate" hreflang="pl" href="https://ayvo.co/pl/technology/" />
+    <link rel="alternate" hreflang="nl" href="https://ayvo.co/nl/technology/" />
+    <link rel="alternate" hreflang="sv" href="https://ayvo.co/sv/technology/" />
+    <link rel="alternate" hreflang="da" href="https://ayvo.co/da/technology/" />
+    <link rel="alternate" hreflang="nb" href="https://ayvo.co/no/technology/" />
+    <link rel="alternate" hreflang="pt" href="https://ayvo.co/pt/technology/" />
+    <link rel="alternate" hreflang="fi" href="https://ayvo.co/fi/technology/" />
+    <link rel="alternate" hreflang="x-default" href="https://ayvo.co/technology/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AYVO" />
+    <meta property="og:locale" content="en_GB" />
+    <meta
+      property="og:title"
+      content="AYVO OS – digital identity and lifecycle tracking for every bottle"
+    />
+    <meta
+      property="og:description"
+      content="AYVO OS: a unique QR identity for every bottle, lifecycle tracking, deliveries and returns, the hotel portal and ESG reporting."
+    />
+    <meta property="og:url" content="https://ayvo.co/technology/" />
+    <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
+    <link rel="icon" href="/assets/icons/ayvo-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/icons/ayvo-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/icons/ayvo-180.png" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/consent.js" defer></script>
+  </head>
+  <body class="ayvo-x">
+    <a class="ayvo-skip" href="#content">Skip to content</a>
+    <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
+      <h2 id="ayvo-consent-title" class="ayvo-consent-title">Website analytics</h2>
+      <p class="ayvo-consent-text">
+        With your consent we measure visits with Google Analytics 4 (provider: Google) to see how
+        this website is used – no advertising. Without your consent the website does not start
+        Google Analytics.
+      </p>
+      <details class="ayvo-consent-details">
+        <summary>Details</summary>
+        <p class="ayvo-consent-text">
+          Google then receives the page address and title, the previous page, browser, device and
+          language, your IP address and a random ID stored in the _ga cookies. We keep your choice
+          in this browser for 180 days; you can change it in the footer.
+        </p>
+      </details>
+      <p
+        class="ayvo-consent-status"
+        data-consent-status
+        data-text-granted="Current choice: analytics allowed."
+        data-text-denied="Current choice: analytics declined."
+        hidden
+      ></p>
+      <div class="ayvo-consent-actions">
+        <button type="button" class="ayvo-consent-btn" data-consent="granted">
+          Allow analytics
+        </button>
+        <button type="button" class="ayvo-consent-btn" data-consent="denied">Decline</button>
+      </div>
+    </section>
+    <header class="ayvo-header">
+      <div class="ayvo-wrap ayvo-header-row">
+        <a class="ayvo-brand" href="/"
+          ><img
+            class="ayvo-wordmark"
+            src="/assets/img/ayvo-wordmark.svg"
+            alt="AYVO"
+            width="3386"
+            height="985"
+        /></a>
+        <nav class="ayvo-nav" aria-label="Main navigation">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Solutions<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/hospitality/"
+                ><strong>AYVO Hospitality</strong><small>Hotels, resorts &amp; hotel groups</small
+                ><span class="ayvo-tag ayvo-tag-gold">Core specialisation</span></a
+              ><a class="ayvo-sol-item" href="/care/"
+                ><strong>AYVO Care</strong><small>Senior living &amp; social care</small></a
+              ><a class="ayvo-sol-item" href="/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Offices, commercial &amp; public spaces</small></a
+              ><a class="ayvo-sol-item" href="/active/"
+                ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+              ><a class="ayvo-sol-item" href="/education/"
+                ><strong>AYVO Education</strong><small>Schools &amp; universities</small></a
+              ><a class="ayvo-sol-item" href="/health/"
+                ><strong>AYVO Health</strong><small>Non-clinical healthcare spaces</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/how-it-works/">How it works</a
+          ><a class="ayvo-nav-link" href="/technology/" aria-current="page">Technology</a
+          ><a class="ayvo-nav-link" href="/for-groups/">For Groups</a
+          ><a class="ayvo-nav-link" href="/innovation/">Innovation &amp; Partnerships</a>
+          <a class="ayvo-nav-cta" href="/contact/">Contact</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Language: English">
+              EN<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Language">
+              <a
+                href="/technology/"
+                hreflang="en"
+                lang="en"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >EN · English</a
+              ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang
+                >CZ · Čeština</a
+              ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang
+                >DE · Deutsch</a
+              ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang
+                >FR · Français</a
+              ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang
+                >ES · Español</a
+              ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang
+                >IT · Italiano</a
+              ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang
+                >PL · Polski</a
+              ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang
+                >NL · Nederlands</a
+              ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang
+                >SV · Svenska</a
+              ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang
+                >DA · Dansk</a
+              ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang
+                >NO · Norsk</a
+              ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang
+                >PT · Português</a
+              ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang
+                >FI · Suomi</a
+              >
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Menu">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Menu</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Main navigation">
+              <p class="ayvo-mnav-k">Solutions</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/hospitality/"
+                  ><strong>AYVO Hospitality</strong><small>Hotels, resorts &amp; hotel groups</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Core specialisation</span></a
+                ><a class="ayvo-sol-item" href="/care/"
+                  ><strong>AYVO Care</strong><small>Senior living &amp; social care</small></a
+                ><a class="ayvo-sol-item" href="/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Offices, commercial &amp; public spaces</small></a
+                ><a class="ayvo-sol-item" href="/active/"
+                  ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+                ><a class="ayvo-sol-item" href="/education/"
+                  ><strong>AYVO Education</strong><small>Schools &amp; universities</small></a
+                ><a class="ayvo-sol-item" href="/health/"
+                  ><strong>AYVO Health</strong><small>Non-clinical healthcare spaces</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/how-it-works/">How it works</a
+                ><a class="ayvo-nav-link" href="/technology/" aria-current="page">Technology</a
+                ><a class="ayvo-nav-link" href="/for-groups/">For Groups</a
+                ><a class="ayvo-nav-link" href="/innovation/">Innovation &amp; Partnerships</a
+                ><a class="ayvo-nav-link" href="/contact/">Contact</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="content">
+      <section id="top" class="ayvo-tp-hero">
+        <div class="ayvo-wrap ayvo-tp-hero-in">
+          <div class="ayvo-tp-copy">
+            <p class="ayvo-subhero-k">Technology</p>
+            <h1 class="ayvo-display ayvo-tp-h1 ayvo-wordwrap">
+              <span>AYVO OS.</span>
+              <span class="ayvo-display-gold">One platform for every bottle.</span>
+            </h1>
+            <p class="ayvo-tp-lead">
+              AYVO OS is the shared technology platform of the AYVO system. It identifies every
+              bottle and records what happens to it – across all applications.
+            </p>
+            <div id="passport" class="ayvo-tp-pass">
+              <p class="ayvo-eyebrow ayvo-eyebrow-light">Digital bottle passport</p>
+              <p class="ayvo-tp-pass-p">
+                This is the passport a guest opens from the QR code on a bottle.
+              </p>
+              <div class="ayvo-tp-pass-act">
+                <img
+                  class="ayvo-tp-qr"
+                  src="/assets/img/qr/ayvo-demo-en.svg"
+                  width="200"
+                  height="200"
+                  decoding="async"
+                  alt="QR code that opens the bottle passport demo"
+                />
+                <div>
+                  <p class="ayvo-tp-scan">Scan with your phone</p>
+                  <a class="ayvo-btn ayvo-tp-open" href="/demo/?lang=en"
+                    >Open the passport<span class="ayvo-arrow" aria-hidden="true">→</span></a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ayvo-phone">
+            <div class="ayvo-phone-screen">
+              <iframe
+                src="/demo/?lang=en"
+                title="Digital bottle passport – example"
+                loading="lazy"
+                referrerpolicy="same-origin"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="portal" class="ayvo-section ayvo-tp-portal">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head ayvo-tp-head-c">
+            <p class="ayvo-eyebrow">Hotel portal</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Your hotel's service at a glance.</h2>
+            <p class="ayvo-tp-p ayvo-muted">
+              Explore deliveries and bottle circulation in a sample hotel. We are preparing the
+              emissions calculation; the values in the preview come from model inputs and do not
+              describe a real hotel's results.
+            </p>
+          </div>
+          <div class="ayvo-pd" data-portal-demo>
+            <div class="ayvo-pd-tabs" role="tablist" aria-label="Portal views">
+              <button
+                type="button"
+                role="tab"
+                id="pd-tab-hotels"
+                aria-controls="pd-hotels"
+                aria-selected="true"
+                tabindex="0"
+              >
+                My hotels</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-deliveries"
+                aria-controls="pd-deliveries"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Deliveries</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Supply plan</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-circ"
+                aria-controls="pd-circ"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Circularity</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG &amp; CO₂e</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-report"
+                aria-controls="pd-report"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Report
+              </button>
+            </div>
+            <div class="ayvo-pd-window">
+              <div class="ayvo-pd-bar">
+                <span class="ayvo-pd-dots" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+                <img
+                  class="ayvo-pd-logo"
+                  src="/assets/img/ayvo-wordmark.svg"
+                  width="3386"
+                  height="985"
+                  alt="AYVO"
+                />
+                <span class="ayvo-pd-portal">Hotel portal</span>
+                <span class="ayvo-pd-demo">Interactive preview · Illustrative data</span>
+              </div>
+              <div class="ayvo-pd-body">
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-hotels"
+                  aria-labelledby="pd-tab-hotels"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <h3 class="ayvo-pd-h">My hotels</h3>
+                      <p class="ayvo-pd-intro">3 hotels</p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                        <p class="ayvo-pd-sub">Last delivery 5 December 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Next dispatch (planned)</p>
+                        <p class="ayvo-pd-v">5 January 2027</p>
+                        <p class="ayvo-pd-sub">4 crates · 160 bottles</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                        <p class="ayvo-pd-sub">Last delivery 16 December 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Next dispatch (planned)</p>
+                        <p class="ayvo-pd-v">29 December 2026</p>
+                        <p class="ayvo-pd-sub">2 crates · 80 bottles</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                        <p class="ayvo-pd-sub">Last delivery 10 December 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Next dispatch (planned)</p>
+                        <p class="ayvo-pd-v">7 January 2027</p>
+                        <p class="ayvo-pd-sub">3 crates · 120 bottles</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Example as of 22 December 2026. The following views show the model hotel Demo
+                    Hotel Aurora.
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-deliveries"
+                  aria-labelledby="pd-tab-deliveries"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
+                      <h3 class="ayvo-pd-h">Current orders</h3>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Order DEMO-0412</p>
+                        <p class="ayvo-pd-sub">handed to the carrier 19 December 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">On the way</span>
+                        <p class="ayvo-pd-sub">4 crates · 160 bottles</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Order DEMO-0419</p>
+                        <p class="ayvo-pd-sub">
+                          planned dispatch 5 January 2027 · Regular delivery
+                        </p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-planned">Planned</span>
+                        <p class="ayvo-pd-sub">4 crates · 160 bottles</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Supply plan · next 60 days
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicative</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 January 2027</li>
+                    <li>5 February 2027</li>
+                    <li>19 February 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Delivery history</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Order DEMO-0398</p>
+                      <p class="ayvo-pd-sub">delivered 5 December 2026 · 4 crates · 160 bottles</p>
+                    </li>
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Order DEMO-0391</p>
+                      <p class="ayvo-pd-sub">delivered 19 November 2026 · 4 crates · 160 bottles</p>
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rooms</p>
+                      <h3 class="ayvo-pd-h">Supply plan</h3>
+                      <p class="ayvo-pd-intro">January 2026 – December 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Plan rules</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 crates · Days of the month: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 crates · Days of the month: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 crates</p>
+                      <p class="ayvo-pd-k">Per month by the current plan</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Supply plan · next 60 days
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicative</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 January 2027</li>
+                    <li>5 February 2027</li>
+                    <li>19 February 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Crates delivered per month</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">Jan</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Feb</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Mar</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Apr</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">May</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Jun</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Jul</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Aug</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Sept</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Oct</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Nov</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 crates</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">Dec</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 crates</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Orders are created from the plan automatically 14 days ahead. The plan can
+                    follow the hotel's season – the summer months here had a larger plan.
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-circ"
+                  aria-labelledby="pd-tab-circ"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rooms</p>
+                      <h3 class="ayvo-pd-h">Circularity</h3>
+                      <p class="ayvo-pd-intro">January 2026 – December 2026</p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">4,480</p>
+                      <p class="ayvo-pd-k">Delivered bottles</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3,910</p>
+                      <p class="ayvo-pd-k">Returned bottles</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3,795</p>
+                      <p class="ayvo-pd-k">Deliveries in reused bottles</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3,910</p>
+                      <p class="ayvo-pd-k">Completed cycles</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">94.0%</p>
+                      <p class="ayvo-pd-k">Return rate</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Share of bottles from January–November deliveries returned in the following
+                    month
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-esg"
+                  aria-labelledby="pd-tab-esg"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rooms</p>
+                      <h3 class="ayvo-pd-h">ESG &amp; CO₂e</h3>
+                      <p class="ayvo-pd-intro">January 2026 – December 2026</p>
+                    </div>
+                  </div>
+                  <div class="ayvo-pd-vs">
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e of the original single-use system</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1,108.8 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e with AYVO</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489.4 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">Saving</p>
+                      <p class="ayvo-pd-big">619.4 kg <span class="ayvo-pd-pct">55.9%</span></p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">185.2 kg</p>
+                      <p class="ayvo-pd-k">Plastic saved</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">36,960</p>
+                      <p class="ayvo-pd-k">Equivalent single-use packs of 40 ml</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">after 2 cycles</p>
+                      <p class="ayvo-pd-k">Carbon break-even</p>
+                    </li>
+                  </ul>
+                  <figure class="ayvo-ch">
+                    <figcaption>
+                      <span class="ayvo-pd-k">CO₂e by month (kg CO₂e)</span>
+                      <span class="ayvo-ch-legend"
+                        ><span class="ayvo-ch-key ayvo-ch-key-ref"></span>Original system<span
+                          class="ayvo-ch-key ayvo-ch-key-ayvo"
+                        ></span
+                        >AYVO</span
+                      >
+                    </figcaption>
+                    <svg viewBox="0 0 600 240" role="img" aria-label="CO₂e by month">
+                      <line x1="40" x2="600" y1="212.0" y2="212.0" class="ayvo-ch-grid" />
+                      <text x="34" y="216.0" class="ayvo-ch-ax" text-anchor="end">0</text>
+                      <line x1="40" x2="600" y1="144.7" y2="144.7" class="ayvo-ch-grid" />
+                      <text x="34" y="148.7" class="ayvo-ch-ax" text-anchor="end">40</text>
+                      <line x1="40" x2="600" y1="77.3" y2="77.3" class="ayvo-ch-grid" />
+                      <text x="34" y="81.3" class="ayvo-ch-ax" text-anchor="end">80</text>
+                      <line x1="40" x2="600" y1="10.0" y2="10.0" class="ayvo-ch-grid" />
+                      <text x="34" y="14.0" class="ayvo-ch-ax" text-anchor="end">120</text>
+                      <rect
+                        x="46.5"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="64.4"
+                        y="13.0"
+                        width="15.9"
+                        height="199.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="40.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Jan · Original system: 79.2 kg · AYVO: 118.2 kg</title>
+                      </rect>
+                      <text x="63.3" y="232" class="ayvo-ch-ax" text-anchor="middle">Jan</text>
+                      <rect
+                        x="93.2"
+                        y="95.3"
+                        width="15.9"
+                        height="116.7"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="111.1"
+                        y="182.4"
+                        width="15.9"
+                        height="29.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="86.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Feb · Original system: 69.3 kg · AYVO: 17.6 kg</title>
+                      </rect>
+                      <text x="110.0" y="232" class="ayvo-ch-ax" text-anchor="middle">Feb</text>
+                      <rect
+                        x="139.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="157.7"
+                        y="154.6"
+                        width="15.9"
+                        height="57.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="133.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Mar · Original system: 79.2 kg · AYVO: 34.1 kg</title>
+                      </rect>
+                      <text x="156.7" y="232" class="ayvo-ch-ax" text-anchor="middle">Mar</text>
+                      <rect
+                        x="186.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="204.4"
+                        y="140.6"
+                        width="15.9"
+                        height="71.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="180.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Apr · Original system: 89.1 kg · AYVO: 42.4 kg</title>
+                      </rect>
+                      <text x="203.3" y="232" class="ayvo-ch-ax" text-anchor="middle">Apr</text>
+                      <rect
+                        x="233.2"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="251.1"
+                        y="134.4"
+                        width="15.9"
+                        height="77.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="226.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>May · Original system: 99.0 kg · AYVO: 46.1 kg</title>
+                      </rect>
+                      <text x="250.0" y="232" class="ayvo-ch-ax" text-anchor="middle">May</text>
+                      <rect
+                        x="279.9"
+                        y="28.7"
+                        width="15.9"
+                        height="183.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="297.7"
+                        y="128.8"
+                        width="15.9"
+                        height="83.2"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="273.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Jun · Original system: 108.9 kg · AYVO: 49.4 kg</title>
+                      </rect>
+                      <text x="296.7" y="232" class="ayvo-ch-ax" text-anchor="middle">Jun</text>
+                      <rect
+                        x="326.5"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="344.4"
+                        y="123.6"
+                        width="15.9"
+                        height="88.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="320.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Jul · Original system: 118.8 kg · AYVO: 52.5 kg</title>
+                      </rect>
+                      <text x="343.3" y="232" class="ayvo-ch-ax" text-anchor="middle">Jul</text>
+                      <rect
+                        x="373.2"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="391.1"
+                        y="142.1"
+                        width="15.9"
+                        height="69.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="366.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Aug · Original system: 118.8 kg · AYVO: 41.5 kg</title>
+                      </rect>
+                      <text x="390.0" y="232" class="ayvo-ch-ax" text-anchor="middle">Aug</text>
+                      <rect
+                        x="419.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="437.7"
+                        y="169.1"
+                        width="15.9"
+                        height="42.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="413.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Sept · Original system: 99.0 kg · AYVO: 25.5 kg</title>
+                      </rect>
+                      <text x="436.7" y="232" class="ayvo-ch-ax" text-anchor="middle">Sept</text>
+                      <rect
+                        x="466.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="484.4"
+                        y="174.1"
+                        width="15.9"
+                        height="37.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="460.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Oct · Original system: 89.1 kg · AYVO: 22.5 kg</title>
+                      </rect>
+                      <text x="483.3" y="232" class="ayvo-ch-ax" text-anchor="middle">Oct</text>
+                      <rect
+                        x="513.2"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="531.1"
+                        y="178.2"
+                        width="15.9"
+                        height="33.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="506.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Nov · Original system: 79.2 kg · AYVO: 20.1 kg</title>
+                      </rect>
+                      <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">Nov</text>
+                      <rect
+                        x="559.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="577.7"
+                        y="179.2"
+                        width="15.9"
+                        height="32.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>Dec · Original system: 79.2 kg · AYVO: 19.5 kg</title>
+                      </rect>
+                      <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">Dec</text>
+                    </svg>
+                    <details class="ayvo-ch-table">
+                      <summary>Monthly figures as a table</summary>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Month</th>
+                            <th scope="col">Original system</th>
+                            <th scope="col">AYVO</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">Jan</th>
+                            <td>79.2 kg</td>
+                            <td>118.2 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Feb</th>
+                            <td>69.3 kg</td>
+                            <td>17.6 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Mar</th>
+                            <td>79.2 kg</td>
+                            <td>34.1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Apr</th>
+                            <td>89.1 kg</td>
+                            <td>42.4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">May</th>
+                            <td>99.0 kg</td>
+                            <td>46.1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Jun</th>
+                            <td>108.9 kg</td>
+                            <td>49.4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Jul</th>
+                            <td>118.8 kg</td>
+                            <td>52.5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Aug</th>
+                            <td>118.8 kg</td>
+                            <td>41.5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Sept</th>
+                            <td>99.0 kg</td>
+                            <td>25.5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Oct</th>
+                            <td>89.1 kg</td>
+                            <td>22.5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Nov</th>
+                            <td>79.2 kg</td>
+                            <td>20.1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Dec</th>
+                            <td>79.2 kg</td>
+                            <td>19.5 kg</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-report"
+                  aria-labelledby="pd-tab-report"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rooms</p>
+                      <h3 class="ayvo-pd-h">Annual ESG report</h3>
+                      <p class="ayvo-pd-intro">January 2026 – December 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-p">
+                    The year's deliveries, circulation and environmental results of the hotel in one
+                    file.
+                  </p>
+                  <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-en.csv" download
+                    >Download sample report (CSV)</a
+                  >
+                  <details class="ayvo-pd-method">
+                    <summary>How the figures are calculated</summary>
+                    <p>
+                      AYVO: production of each bottle and pump once, washing, filling, refill
+                      packaging, transport both ways, crates and end of life. Original system: the
+                      single-use packs needed for the same litres. Illustrative inputs:
+                    </p>
+                    <ul class="ayvo-pd-assume">
+                      <li><span>Bottle with label, production</span><span>0.250 kg CO₂e</span></li>
+                      <li><span>Pump, production</span><span>0.090 kg CO₂e</span></li>
+                      <li><span>Washing, per bottle</span><span>0.012 kg CO₂e</span></li>
+                      <li><span>Filling, per bottle</span><span>0.004 kg CO₂e</span></li>
+                      <li><span>Refill packaging, per litre</span><span>0.010 kg CO₂e</span></li>
+                      <li>
+                        <span>Transport to the hotel, per bottle</span><span>0.020 kg CO₂e</span>
+                      </li>
+                      <li><span>Transport back, per bottle</span><span>0.015 kg CO₂e</span></li>
+                      <li>
+                        <span>Crate, per circulation and bottle</span><span>0.002 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>End of life, per retired bottle</span><span>0.050 kg CO₂e</span>
+                      </li>
+                      <li><span>Plastic of an AYVO bottle</span><span>38 g</span></li>
+                      <li><span>Plastic of a pump</span><span>12 g</span></li>
+                      <li>
+                        <span>Original pack of 40 ml, per pack</span
+                        ><span>0.030 kg CO₂e · 6 g</span>
+                      </li>
+                      <li><span>Returned in the following month</span><span>94.0%</span></li>
+                      <li><span>Retired at inspection</span><span>2.0%</span></li>
+                      <li><span>New pump, per wash</span><span>5.0%</span></li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="ayvo-em">
+            <summary>How we calculate environmental impact</summary>
+            <p class="ayvo-p">
+              We are preparing the emissions calculation in AYVO OS. Its model (methodology version
+              0.1) compares the documented life cycle of AYVO bottles with the single-use system
+              they replace, for the same delivered litres.
+            </p>
+            <ul class="ayvo-em-list">
+              <li>
+                Reference scenario – the site's original single-use packaging for the same product
+                and quantity, documented by the site.
+              </li>
+              <li>
+                Real cycles – each bottle's own deliveries, returns and completed cycles from AYVO
+                OS, never an assumed number of uses.
+              </li>
+              <li>
+                Packaging – production and material of bottles, pumps, labels and refill packaging,
+                counted once per component.
+              </li>
+              <li>Washing, sanitation and filling – attributed to each cycle.</li>
+              <li>
+                Water and energy – from metered washing and filling, once measurements are
+                available.
+              </li>
+              <li>
+                Transport – deliveries and the collection of used bottles, both ways, by shipment
+                load.
+              </li>
+              <li>
+                Service life and retirement – bottles and pumps retired at inspection, with their
+                end of life.
+              </li>
+              <li>
+                Emission factors – each with its source, version, unit and validity; every result
+                states the versions used.
+              </li>
+              <li>
+                Measured data and estimates are kept apart; a result is shown only when the required
+                inputs are complete.
+              </li>
+            </ul>
+            <p class="ayvo-em-k">Reference methodologies</p>
+            <p class="ayvo-em-refs">
+              GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
+            </p>
+            <p class="ayvo-em-note">
+              The figures in the preview are illustrative. No certification or guaranteed saving is
+              implied.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="planning" class="ayvo-section ayvo-editorial">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">Intelligent supply planning</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Supply that learns from your operation.
+          </h2>
+          <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
+            AYVO plans the first delivery for your operation and adjusts the following ones to the
+            bottles delivered and returned, so full bottles are ready when your team needs them.
+          </p>
+          <ol class="ayvo-sp">
+            <li>
+              <span class="ayvo-sp-n">01</span>
+              <h3 class="ayvo-sp-h">Initial estimation</h3>
+              <p class="ayvo-p ayvo-muted">
+                We plan the first delivery around your site's needs – capacity, occupancy or number
+                of users, and the product mix.
+              </p>
+            </li>
+            <li>
+              <span class="ayvo-sp-n">02</span>
+              <h3 class="ayvo-sp-h">Operational calibration</h3>
+              <p class="ayvo-p ayvo-muted">
+                After the first exchanges we compare deliveries, returns and the remaining stock.
+              </p>
+            </li>
+            <li>
+              <span class="ayvo-sp-n">03</span>
+              <h3 class="ayvo-sp-h">Continuous optimisation</h3>
+              <p class="ayvo-p ayvo-muted">Based on the results we adjust quantities and dates.</p>
+            </li>
+          </ol>
+          <p class="ayvo-sp-note">We optimise supply – never the use of the products.</p>
+        </div>
+      </section>
+      <section id="available" class="ayvo-section ayvo-bg-soft">
+        <div class="ayvo-wrap">
+          <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">
+            AYVO OS – the system behind every bottle.
+          </h2>
+          <ul class="ayvo-tstat ayvo-tstat-grid">
+            <li>Unique bottle identity</li>
+            <li>Lifecycle tracking</li>
+            <li>Deliveries and returns</li>
+            <li>Customer portal for hotels</li>
+            <li>Environmental reporting</li>
+            <li>Group overviews</li>
+          </ul>
+        </div>
+      </section>
+      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap ayvo-pilot-in">
+          <div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Pilot cooperation</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              Find the right AYVO solution for your organisation.
+            </h2>
+            <p class="ayvo-p">
+              Tell us about your organisation. For hotels the service starts with a pilot in your
+              property; other sectors start with an individual discussion.
+            </p>
+          </div>
+          <div class="ayvo-pilot-actions">
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/contact/"
+                >Discuss your requirements<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="ayvo-footer ayvo-footer-x">
+      <div class="ayvo-wrap">
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
+            <img
+              class="ayvo-wordmark ayvo-wordmark-footer"
+              src="/assets/img/ayvo-wordmark.svg"
+              alt="AYVO"
+              width="3386"
+              height="985"
+            />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">One system. Multiple industries. A circular future.</p>
+          </div>
+          <nav aria-label="Solutions">
+            <p class="ayvo-footer-k">Solutions</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/care/">AYVO Care</a></li>
+              <li><a href="/workplace/">AYVO Workplace</a></li>
+              <li><a href="/active/">AYVO Active</a></li>
+              <li><a href="/education/">AYVO Education</a></li>
+              <li><a href="/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/how-it-works/">How it works</a></li>
+              <li><a href="/technology/">Technology</a></li>
+              <li><a href="/for-groups/">For Groups</a></li>
+              <li><a href="/innovation/">Innovation &amp; Partnerships</a></li>
+              <li><a href="/contact/">Contact</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
+          <nav class="ayvo-langs ayvo-langs-all" aria-label="Language">
+            <a
+              href="/technology/"
+              hreflang="en"
+              lang="en"
+              class="ayvo-lang"
+              data-lang
+              aria-current="page"
+              >EN</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang>NL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/sv/technology/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI</a>
+          </nav>
+        </div>
+        <div class="ayvo-legal">
+          Operated by <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Prague, Czech Republic ·
+          <a href="/privacy/">Privacy notice</a>
+        </div>
+        <button type="button" class="ayvo-consent-open" data-consent-open hidden>
+          Analytics settings
+        </button>
+      </div>
+    </footer>
+  </body>
+</html>

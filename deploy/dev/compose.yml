@@ -248,6 +248,40 @@ services:
     networks:
       - marketing
 
+  # The website's enquiry intake (ADR 0054), deployed beside the marketing preview by
+  # scripts/deploy-enquiry-dev.sh (profile "marketing"). Caddy reaches it on the internal `marketing`
+  # network (only POST /enquiry and GET /enquiry/token); its own bridge `enquiry-egress` reaches the
+  # Google Workspace relay. No database, API, Redis or other service; no secret (the time-trap key
+  # lives in memory). DEV sends to hello@ayvo.co with "[DEV]" in every subject (owner 2026-12-21).
+  enquiry:
+    image: ayvo-dev-preview/enquiry:${ENQUIRY_IMAGE_TAG:-none}
+    profiles:
+      - marketing
+    restart: unless-stopped
+    logging: *logging
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 96m
+    cpus: 0.25
+    pids_limit: 64
+    environment:
+      ENQUIRY_ENV: development
+      ENQUIRY_MAIL: google-relay
+      ENQUIRY_MAIL_TO: hello@ayvo.co
+      ENQUIRY_MAIL_FROM: ${AUTH_MAIL_FROM:?set approved sender}
+      ENQUIRY_EHLO_NAME: ${DEV_DOMAIN:?set DEV_DOMAIN in the server env file}
+      ENQUIRY_ORIGIN: https://${DEV_DOMAIN}:8443
+    volumes:
+      - enquiry-spool:/spool
+    networks:
+      - marketing
+      - enquiry-egress
+
   # Hotel portal (ADR 0045). Started explicitly with the portal profile. It has no
   # published port or data volume and can reach only the API and Finance contracts.
   portal-web:
@@ -411,6 +445,8 @@ networks:
   # Caddy ↔ the marketing preview only. No route to the outside world.
   marketing:
     internal: true
+  # The enquiry intake's only way out: the mail relay (ADR 0054). No other service is on it.
+  enquiry-egress:
   # Finance (ADR 0039) ↔ postgres only. No route to the outside world, no Redis.
   finance-db:
     internal: true
@@ -441,3 +477,6 @@ volumes:
   # The Finance unit's own originals and exports (ADR 0039; never the core's files).
   finance-files:
     name: ayvo-dev-preview-finance-files
+  # Website enquiries waiting for delivery (ADR 0054); finished items are deleted after 30 days.
+  enquiry-spool:
+    name: ayvo-dev-preview-enquiry-spool

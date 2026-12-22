@@ -54,7 +54,16 @@ First recovery is the first timestamp a previously negative cumulative reference
 reaches zero or better, including all events at that timestamp. Use full history for bottle and hotel
 break-even. A period-only crossing is scoped to the cohort. Later impacts may reverse the sign.
 Three completed cycles is a configurable display threshold, never an assumption of positive savings.
-For this draft the threshold applies per selected bottle. Incomplete inputs suppress comparisons.
+DEV v0.1.1 uses the threshold per bottle for passports. Aggregates apply it to the sum of
+completed cycles of the selected bottles within the authorised scope through the cutoff, including
+earlier history in that scope. This is a draft display rule pending owner review. All selected
+deliveries remain in both totals regardless of maturity. Missing evidence suppresses comparisons
+(incomplete), no deliveries means insufficient data, below threshold means collecting, and eligible
+is an internal candidate only. No status authorises public release.
+Next-month return rate counts deliveries in the selected interval with a fully observed following UTC
+calendar month by the earlier of the period end and the ledger cutoff. Only a closure in that next
+month counts. No observed cohort means unavailable. Do not equate this with portal returns to date.
+Snapshots carry engine version v0.1.1. Replay older drafts with the original v0.1.0 code.
 Internal activity and cohort reports are available from the first use. Passport projection requires
 full bottle scope, enough completed cycles and explicit server approval. It is not routed publicly.
 

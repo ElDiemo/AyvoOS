@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { calculate, type Ledger, type Scope } from './impact.js';
 
-const engine = 'ayvo-esg-dev-v0.1.0';
+const engine = 'ayvo-esg-dev-v0.1.1';
 // Authorised server code supplies the complete ledger, including shared activity rows.
 // Keep the original decimal strings, source versions and allocation revisions in the audit manifest.
 export function snapshot(
@@ -28,11 +28,19 @@ export function snapshot(
     periodEnd: new Date(scope.until),
     asOf: new Date(data.asOf),
     inputs: { payload, hash },
-    result:
-      report.status === 'incomplete'
+    result: {
+      maturity: report.maturity,
+      nextMonthReturns: report.nextMonthReturns,
+      ...('missing' in report
         ? { status: report.status }
-        : { ...report.result, status: report.status, ml: report.ml, deliveries: report.deliveries },
-    missing: report.status === 'incomplete' ? report.missing : [],
+        : {
+            ...report.result,
+            status: report.status,
+            ml: report.ml,
+            deliveries: report.deliveries,
+          }),
+    },
+    missing: 'missing' in report ? report.missing : [],
   };
 }
 // Internal only. The checksum detects accidental changes, not malicious tampering.

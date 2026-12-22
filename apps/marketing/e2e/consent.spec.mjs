@@ -119,11 +119,11 @@ test.describe('the test host (like the DEV preview): the choice works, Google is
         expect(await choice(page)).toBeNull();
         expect(await gaCookies(context)).toEqual([]);
         // The hero CTA is not covered: it is what a click at its centre hits.
-        const cta = page.locator('#top a[href="#pilot"]');
+        const cta = page.locator('#top .ayvo-cta a.primary');
         const box = await cta.boundingBox();
         expect(
           await page.evaluate(
-            ([x, y]) => !!document.elementFromPoint(x, y)?.closest('a[href="#pilot"]'),
+            ([x, y]) => !!document.elementFromPoint(x, y)?.closest('#top .ayvo-cta a.primary'),
             [box.x + box.width / 2, box.y + box.height / 2],
           ),
           `${p.path} at ${width}px`,

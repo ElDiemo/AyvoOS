@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AYVO – Hotelamenities. Volledig beheerd.</title>
+    <title>AYVO – Circulaire hygiëne. Zonder compromissen.</title>
     <meta
       name="description"
-      content="Volledig beheerde hotelamenities in hoogwaardige herbruikbare glazen flessen. Eén voorspelbaar maandbedrag per kamer, zonder handmatig bestellen of bijvullen op de kamer. AYVO verzorgt aanvulling, ophaling, professionele reiniging en hergebruik."
+      content="Dienst voor circulaire hygiëne: producten in herbruikbare flessen, wisselen zonder bijvullen, ophaling, centrale verwerking en digitale registratie."
     />
     <link rel="canonical" href="https://ayvo.co/nl/" />
     <link rel="alternate" hreflang="en" href="https://ayvo.co/" />
@@ -26,10 +26,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AYVO" />
     <meta property="og:locale" content="nl_NL" />
-    <meta property="og:title" content="AYVO – Hotelamenities. Volledig beheerd." />
+    <meta property="og:title" content="AYVO – Circulaire hygiëne. Zonder compromissen." />
     <meta
       property="og:description"
-      content="Volledig beheerde hotelamenities in hoogwaardige herbruikbare glazen flessen. Eén voorspelbaar maandbedrag per kamer, zonder handmatig bestellen of bijvullen op de kamer. AYVO verzorgt aanvulling, ophaling, professionele reiniging en hergebruik."
+      content="Dienst voor circulaire hygiëne: producten in herbruikbare flessen, wisselen zonder bijvullen, ophaling, centrale verwerking en digitale registratie."
     />
     <meta property="og:url" content="https://ayvo.co/nl/" />
     <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
@@ -56,21 +56,21 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/consent.js" defer></script>
   </head>
-  <body>
+  <body class="ayvo-x">
     <a class="ayvo-skip" href="#content">Naar de inhoud</a>
     <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Website-statistieken</h2>
       <p class="ayvo-consent-text">
         Met je toestemming meten we bezoeken met Google Analytics 4 (aanbieder: Google) om te zien
-        hoe deze website wordt gebruikt – zonder advertenties. Zonder je toestemming wordt er niets
-        naar Google gestuurd.
+        hoe deze website wordt gebruikt – zonder advertenties. Zonder je toestemming start de
+        website Google Analytics niet.
       </p>
       <details class="ayvo-consent-details">
         <summary>Details</summary>
         <p class="ayvo-consent-text">
           Google ontvangt dan het adres en de titel van de pagina, de vorige pagina, browser,
           apparaat en taal, je IP-adres en een willekeurige ID die in de _ga-cookies wordt
-          opgeslagen. We bewaren je keuze 6 maanden in deze browser; je kunt die wijzigen in de
+          opgeslagen. We bewaren je keuze 180 dagen in deze browser; je kunt die wijzigen in de
           voettekst.
         </p>
       </details>
@@ -90,39 +90,109 @@
     </section>
     <header class="ayvo-header">
       <div class="ayvo-wrap ayvo-header-row">
-        <a class="ayvo-brand" href="/nl/">
-          <img
+        <a class="ayvo-brand" href="/nl/"
+          ><img
             class="ayvo-wordmark"
             src="/assets/img/ayvo-wordmark.svg"
             alt="AYVO"
             width="3386"
             height="985"
-          />
-        </a>
-        <details class="ayvo-langmenu" data-langmenu>
-          <summary class="ayvo-langmenu-btn" aria-label="Taal: Nederlands">
-            NL<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
-              <path d="M0 0h10L5 6z" />
-            </svg>
-          </summary>
-          <nav class="ayvo-langmenu-list" aria-label="Taal">
-            <a href="/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN · English</a>
-            <a href="/cz/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ · Čeština</a>
-            <a href="/de/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE · Deutsch</a>
-            <a href="/fr/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR · Français</a>
-            <a href="/es/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES · Español</a>
-            <a href="/it/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT · Italiano</a>
-            <a href="/pl/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL · Polski</a>
-            <a href="/nl/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang aria-current="page"
-              >NL · Nederlands</a
-            >
-            <a href="/sv/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV · Svenska</a>
-            <a href="/da/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA · Dansk</a>
-            <a href="/no/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO · Norsk</a>
-            <a href="/pt/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT · Português</a>
-            <a href="/fi/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI · Suomi</a>
-          </nav>
-        </details>
+        /></a>
+        <nav class="ayvo-nav" aria-label="Hoofdnavigatie">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Oplossingen<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/nl/hospitality/"
+                ><strong>AYVO Hospitality</strong><small>Hotels, resorts &amp; hotelgroepen</small
+                ><span class="ayvo-tag ayvo-tag-gold">Kernspecialisatie</span></a
+              ><a class="ayvo-sol-item" href="/nl/care/"
+                ><strong>AYVO Care</strong><small>Ouderenzorg &amp; sociale zorg</small></a
+              ><a class="ayvo-sol-item" href="/nl/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Kantoren, commerciële &amp; openbare ruimtes</small></a
+              ><a class="ayvo-sol-item" href="/nl/active/"
+                ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+              ><a class="ayvo-sol-item" href="/nl/education/"
+                ><strong>AYVO Education</strong><small>Scholen &amp; universiteiten</small></a
+              ><a class="ayvo-sol-item" href="/nl/health/"
+                ><strong>AYVO Health</strong><small>Niet-klinische zorgruimtes</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/nl/how-it-works/">Zo werkt het</a
+          ><a class="ayvo-nav-link" href="/nl/technology/">Technologie</a
+          ><a class="ayvo-nav-link" href="/nl/for-groups/">Voor groepen</a
+          ><a class="ayvo-nav-link" href="/nl/innovation/">Innovatie &amp; partnerschappen</a>
+          <a class="ayvo-nav-cta" href="/nl/contact/">Contact</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Taal: Nederlands">
+              NL<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Taal">
+              <a href="/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN · English</a
+              ><a href="/cz/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ · Čeština</a
+              ><a href="/de/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE · Deutsch</a
+              ><a href="/fr/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR · Français</a
+              ><a href="/es/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES · Español</a
+              ><a href="/it/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT · Italiano</a
+              ><a href="/pl/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL · Polski</a
+              ><a
+                href="/nl/"
+                hreflang="nl"
+                lang="nl"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >NL · Nederlands</a
+              ><a href="/sv/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV · Svenska</a
+              ><a href="/da/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA · Dansk</a
+              ><a href="/no/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO · Norsk</a
+              ><a href="/pt/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT · Português</a
+              ><a href="/fi/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI · Suomi</a>
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Menu">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Menu</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Hoofdnavigatie">
+              <p class="ayvo-mnav-k">Oplossingen</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/nl/hospitality/"
+                  ><strong>AYVO Hospitality</strong><small>Hotels, resorts &amp; hotelgroepen</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Kernspecialisatie</span></a
+                ><a class="ayvo-sol-item" href="/nl/care/"
+                  ><strong>AYVO Care</strong><small>Ouderenzorg &amp; sociale zorg</small></a
+                ><a class="ayvo-sol-item" href="/nl/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Kantoren, commerciële &amp; openbare ruimtes</small></a
+                ><a class="ayvo-sol-item" href="/nl/active/"
+                  ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+                ><a class="ayvo-sol-item" href="/nl/education/"
+                  ><strong>AYVO Education</strong><small>Scholen &amp; universiteiten</small></a
+                ><a class="ayvo-sol-item" href="/nl/health/"
+                  ><strong>AYVO Health</strong><small>Niet-klinische zorgruimtes</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/nl/how-it-works/">Zo werkt het</a
+                ><a class="ayvo-nav-link" href="/nl/technology/">Technologie</a
+                ><a class="ayvo-nav-link" href="/nl/for-groups/">Voor groepen</a
+                ><a class="ayvo-nav-link" href="/nl/innovation/">Innovatie &amp; partnerschappen</a
+                ><a class="ayvo-nav-link" href="/nl/contact/">Contact</a>
+              </div>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
     <main id="content">
@@ -143,227 +213,423 @@
         <div class="ayvo-hero-content">
           <div class="ayvo-hero-copy">
             <p class="ayvo-hero-slogan">Refill. Redefined.</p>
-
             <h1 class="ayvo-h1">
-              <span class="ayvo-h1-part">Hotelamenities.</span>
-              <span class="ayvo-h1-part ayvo-h1-gold">Volledig beheerd.</span>
+              <span class="ayvo-h1-part">Circulaire hygiëne.</span>
+              <span class="ayvo-h1-part ayvo-h1-gold">Zonder compromissen.</span>
             </h1>
-
             <p class="ayvo-hero-lead">
-              Wij leveren hotelamenities in herbruikbare flessen en zorgen voor aanvulling, ophaling
-              en reiniging.
+              Een volledig beheerde dienst voor circulaire hygiëne voor hotels, bedrijven en
+              instellingen.
             </p>
-
+            <p class="ayvo-hero-hotels">
+              Uw medewerkers vervangen lege flessen door volle. AYVO levert de verzorgingsproducten,
+              haalt de gebruikte flessen op en maakt ze klaar voor hergebruik. Voor hotels één
+              maandbedrag per kamer. Beschikbaarheid controleren we per locatie.
+            </p>
             <div class="ayvo-cta">
-              <a href="#pilot" class="ayvo-btn primary"
-                >Vraag een pilot aan<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              <a href="/nl/hospitality/" class="ayvo-btn primary"
+                >Oplossingen voor hotels<span class="ayvo-arrow" aria-hidden="true">→</span></a
               >
+              <a href="#system" class="ayvo-btn ayvo-btn-ghost">Ontdek het AYVO-systeem</a>
             </div>
           </div>
         </div>
       </section>
-      <section class="ayvo-bg-soft ayvo-section" id="value">
+      <section id="system" class="ayvo-section">
         <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">De service</div>
-          <h2 class="ayvo-h1">Alles wat je kamers nodig hebben, beheerd door AYVO</h2>
-
-          <div class="ayvo-grid3">
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Kant-en-klare amenities</div>
-              <p class="ayvo-p ayvo-muted">
-                Amenities van hotelkwaliteit, zoals handzeep en douchegel, vol geleverd in
-                hoogwaardige herbruikbare glazen flessen.
-              </p>
+          <div class="ayvo-split">
+            <div>
+              <p class="ayvo-eyebrow">Het AYVO-systeem</p>
+              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+                Uw team wisselt de fles. AYVO zorgt voor de rest.
+              </h2>
             </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Geplande aanvulling</div>
-              <p class="ayvo-p ayvo-muted">
-                Leveringen volgen een afgesproken serviceplan, dus er hoeft niets opnieuw besteld te
-                worden.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Digitaal overzicht</div>
-              <p class="ayvo-p ayvo-muted">
-                Elke fles heeft een eigen QR-identiteit, zodat de levenscyclus en omlopen zichtbaar
-                blijven.
+            <div>
+              <p class="ayvo-lead ayvo-p ayvo-muted">
+                AYVO combineert producten, herbruikbare verpakkingen, logistiek, hygiënische
+                verwerking en digitale registratie in één service.
               </p>
             </div>
           </div>
-        </div>
-      </section>
-      <section id="includes" class="ayvo-section">
-        <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Eén bedrag per kamer</div>
-          <h2 class="ayvo-h1">Eén voorspelbaar maandbedrag per kamer</h2>
-
-          <p class="ayvo-max760 ayvo-p ayvo-muted">
-            De beheerde service valt onder één afgesproken maandbedrag per kamer – geen aparte
-            kosten voor elke routinematige aanvulling. De precieze reikwijdte en het bedrag worden
-            met elk hotel afgesproken.
+          <p class="ayvo-eyebrow ayvo-mt48">Het circulaire proces</p>
+          <ol class="ayvo-loop ayvo-loop-5">
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">01</span>
+              <h3 class="ayvo-loop-h">Leveren</h3>
+              <p class="ayvo-p ayvo-muted">
+                We plannen de eerste levering op basis van de behoeften van uw locatie. Daarna
+                stemmen we de leveringen af op het aantal geleverde en geretourneerde flessen.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">02</span>
+              <h3 class="ayvo-loop-h">Omruilen</h3>
+              <p class="ayvo-p ayvo-muted">
+                Uw team vervangt een gebruikte fles door een volle. Geen overgieten, geen pompjes
+                losdraaien, geen bijvullen ter plaatse.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">03</span>
+              <h3 class="ayvo-loop-h">Retour</h3>
+              <p class="ayvo-p ayvo-muted">
+                Gebruikte flessen gaan via retourlogistiek terug in herbruikbare kratten.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">04</span>
+              <h3 class="ayvo-loop-h">Verwerken</h3>
+              <p class="ayvo-p ayvo-muted">
+                AYVO controleert elke teruggekomen fles centraal; alleen flessen die na verwerking
+                de controle doorstaan, worden opnieuw gevuld.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">05</span>
+              <h3 class="ayvo-loop-h">Traceren</h3>
+              <p class="ayvo-p ayvo-muted">
+                De QR-identiteit van elke fles verbindt al haar rondes in AYVO OS.
+              </p>
+            </li>
+          </ol>
+          <p>
+            <a class="ayvo-textlink ayvo-textlink-dark" href="/nl/how-it-works/"
+              >Zo werkt de kringloop in detail<span class="ayvo-arrow" aria-hidden="true"
+                >→</span
+              ></a
+            >
           </p>
-
-          <div class="ayvo-card">
-            <p class="ayvo-p ayvo-muted">
-              • kant-en-klare amenities in herbruikbare glazen flessen<br />
-              • leveringen volgens het afgesproken serviceplan<br />
-              • ophaling, professionele reiniging en hergebruik van de flessen<br />
-              • overzicht van de levenscyclus en ondersteunende gegevens voor je milieurapportage<br /><br />
-              <strong
-                >Geen overgieten en geen bijvullen op de kamer – housekeeping wisselt gewoon de
-                flessen.</strong
+        </div>
+      </section>
+      <section id="hospitality" class="ayvo-section ayvo-feature">
+        <div class="ayvo-wrap ayvo-feature-in">
+          <figure class="ayvo-visual ayvo-feature-photo ayvo-visual-art">
+            <picture
+              ><source
+                media="(max-width: 960px)"
+                srcset="/assets/img/v/ayvo-hospitality-home-m.webp"
+                width="960"
+                height="960" />
+              <img
+                src="/assets/img/v/ayvo-hospitality-home.webp"
+                width="1600"
+                height="2000"
+                loading="lazy"
+                decoding="async"
+                alt="Visualisatie: drie AYVO-flessen van 330 ml in een afsluitbare houder in een douchenis van een hotel"
+            /></picture>
+            <figcaption class="ayvo-visual-label">Visualisatie</figcaption>
+          </figure>
+          <div class="ayvo-feature-text">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">AYVO Hospitality · Kernspecialisatie</p>
+            <h2 class="ayvo-display ayvo-wordwrap">In de eerste plaats gemaakt voor hotels.</h2>
+            <p class="ayvo-p">
+              In de hospitality begon AYVO, en daar is de service het meest compleet: amenities voor
+              elke kamer, een voorspelbaar maandbedrag per kamer en een consistente premiumstandaard
+              in al uw accommodaties.
+            </p>
+            <ul class="ayvo-check">
+              <li>Geplande leveringen en ophaling van gebruikte flessen door AYVO</li>
+              <li>Elke fles traceerbaar via een eigen QR-identiteit</li>
+            </ul>
+            <div class="ayvo-fee">
+              <p class="ayvo-fee-h">Eén voorspelbaar maandbedrag per kamer</p>
+              <p class="ayvo-fee-p">
+                Per kamer betaalt u een afgesproken maandbedrag. Het omvat de producten, leveringen,
+                ophaling en verwerking van de flessen. Losse wissels rekenen we niet af.
+              </p>
+            </div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light ayvo-mt24">Collecties</p>
+            <ul class="ayvo-colls">
+              <li><strong>Essential</strong><span>Vloeibare zeep · Hair &amp; Body Wash</span></li>
+              <li>
+                <strong>Premium</strong
+                ><span>Vloeibare zeep · Douchegel · Shampoo · Conditioner</span>
+              </li>
+              <li><strong>Signature</strong><span>Premium + Bodylotion</span></li>
+            </ul>
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/nl/hospitality/"
+                >Oplossingen voor hotels<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              ><a class="ayvo-btn ayvo-btn-ghost" href="/nl/contact/?area=hospitality"
+                >Vraag een voorstel aan</a
               >
+            </div>
+            <p class="ayvo-pilot-line">
+              Begin met een pilot in één hotel en rol daarna stap voor stap uit.
             </p>
           </div>
         </div>
       </section>
-      <section class="ayvo-bg-soft ayvo-section" id="how">
+      <section id="solutions" class="ayvo-section ayvo-bg-soft ayvo-compact">
         <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Zo werkt het</div>
-          <h2 class="ayvo-h1">Drie eenvoudige stappen</h2>
-
-          <div class="ayvo-grid3">
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Stap 1</div>
-              <h3 class="ayvo-h2">Wij leveren</h3>
-              <p class="ayvo-p ayvo-muted">
-                AYVO levert kant-en-klare amenities in herbruikbare glazen flessen volgens een
-                afgesproken serviceplan.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Stap 2</div>
-              <h3 class="ayvo-h2">Jullie wisselen</h3>
-              <p class="ayvo-p ayvo-muted">
-                Housekeeping vervangt lege flessen gewoon door volle. Geen overgieten, bijvullen of
-                herhaaldelijk bestellen.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Stap 3</div>
-              <h3 class="ayvo-h2">Wij doen de rest</h3>
-              <p class="ayvo-p ayvo-muted">
-                AYVO verzorgt ophaling, professionele reiniging, hergebruik en doorlopende
-                aanvulling.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="why" class="ayvo-section">
-        <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Waarom AYVO</div>
-
-          <h2 class="ayvo-h1-sm ayvo-mb32 ayvo-h1">
-            Minder te beheren. Een betere indruk bij elke gast.
+          <p class="ayvo-eyebrow">Oplossingen</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Nog vijf omgevingen. Hetzelfde systeem.
           </h2>
 
-          <div class="ayvo-grid2">
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Minder administratie</h3>
-              <p class="ayvo-p ayvo-muted">
-                Geen herhaalde bestellingen of handmatige planning van het bijvullen. Je team richt
-                zich op gasten, niet op de logistiek van amenities.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Voorspelbare maandkosten</h3>
-              <p class="ayvo-p ayvo-muted">
-                Eén afgesproken maandbedrag per kamer voor de beheerde service.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Premium gastbeleving</h3>
-              <p class="ayvo-p ayvo-muted">
-                Consistente, elegante herbruikbare flessen die een uniforme hotelstandaard
-                ondersteunen.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Meetbare circulariteit</h3>
-              <p class="ayvo-p ayvo-muted">
-                Inzicht in de levenscyclus van flessen en verifieerbare gegevens voor je
-                duurzaamheidsmonitoring en ESG-documentatie.
-              </p>
-            </div>
-          </div>
-
-          <p class="ayvo-note ayvo-muted">
-            Milieucijfers zijn uitsluitend gebaseerd op gedocumenteerde gegevens en methodiek.
-          </p>
+          <ul class="ayvo-seglist">
+            <li>
+              <a class="ayvo-seg" href="/nl/care/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path
+                    d="M20 31s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 31 17c0 7.5-11 14-11 14z"
+                  /></svg
+                ><strong class="ayvo-seg-name">AYVO Care</strong
+                ><span class="ayvo-seg-sub">Ouderenzorg &amp; sociale zorg</span
+                ><span class="ayvo-seg-p"
+                  >Een beheerde service voor persoonlijke hygiëne, ontworpen rond bewoners en
+                  zorgteams.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/nl/workplace/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path
+                    d="M8 33V7h16v26M24 15h8v18M12 12h3M17 12h3M12 18h3M17 18h3M12 24h3M17 24h3M4 33h32"
+                  /></svg
+                ><strong class="ayvo-seg-name">AYVO Workplace</strong
+                ><span class="ayvo-seg-sub">Kantoren, commerciële &amp; openbare ruimtes</span
+                ><span class="ayvo-seg-p"
+                  >Circulaire sanitaire hygiëne voor kantoren, openbare gebouwen, winkelcentra,
+                  luchthavens en industriële locaties.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/nl/active/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path
+                    d="M6 24c4-4 8-4 12 0s8 4 12 0M6 30c4-4 8-4 12 0s8 4 12 0M20 6c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"
+                  /></svg
+                ><strong class="ayvo-seg-name">AYVO Active</strong
+                ><span class="ayvo-seg-sub">Fitness, wellness &amp; spa</span
+                ><span class="ayvo-seg-p"
+                  >Gebruiksklare hygiëneproducten voor kleedkamers, douches en
+                  wellnessruimtes.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/nl/education/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path d="M4 15l16-7 16 7-16 7-16-7z" />
+                  <path d="M10 18v8c3 3 17 3 20 0v-8M34 15v9" /></svg
+                ><strong class="ayvo-seg-name">AYVO Education</strong
+                ><span class="ayvo-seg-sub">Scholen &amp; universiteiten</span
+                ><span class="ayvo-seg-p"
+                  >Een circulaire handhygiëneservice voor scholen en campussen.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/nl/health/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <circle cx="20" cy="20" r="13" />
+                  <path d="M14 20h12M20 14v12" stroke-dasharray="2 3" /></svg
+                ><strong class="ayvo-seg-name">AYVO Health</strong
+                ><span class="ayvo-seg-sub">Niet-klinische zorgruimtes</span
+                ><span class="ayvo-seg-p"
+                  >Een service voor gewone sanitaire ruimtes en niet-klinische zones, onder
+                  voorbehoud van de lokale hygiëne-eisen.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+          </ul>
+          <p class="ayvo-note ayvo-muted">Individuele &amp; pilotsamenwerking</p>
         </div>
       </section>
-      <section id="collections" class="ayvo-section ayvo-editorial">
-        <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
-            <img
-              src="/assets/img/ayvo-hotel-detail.webp"
-              width="900"
-              height="948"
-              loading="lazy"
-              decoding="async"
-              alt="Illustratieve foto: opgevouwen handdoeken in een hotelbadkamer"
-            />
-          </figure>
-          <div class="ayvo-hotelcol-text">
-            <p class="ayvo-eyebrow">Hotelamenities</p>
-            <h2 class="ayvo-display ayvo-wordwrap">Collecties voor uw hotel</h2>
-            <p class="ayvo-p ayvo-muted ayvo-hotelcol-lead">
-              Drie aanbiedingen voor hotelamenities met dezelfde circulaire service.
+      <section id="product" class="ayvo-section ayvo-editorial ayvo-compact">
+        <div class="ayvo-wrap">
+          <div class="ayvo-prod">
+            <div class="ayvo-prod-media">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-exchange-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-exchange.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisatie: een zeepfles wordt gewisseld in een geopende wandhouder naast een vergrendelde fles bodylotion"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisatie</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-prod-text">
+              <p class="ayvo-eyebrow">Product &amp; design</p>
+              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+                Ontworpen om te ruilen, niet om bij te vullen.
+              </h2>
+
+              <ul class="ayvo-feats ayvo-feats-1">
+                <li>
+                  <h3>Herbruikbare flessen</h3>
+                  <p>
+                    Flessen voor vele omlopen, van materialen die per toepassing worden gekozen.
+                  </p>
+                </li>
+                <li>
+                  <h3>Veilige houders</h3>
+                  <p>
+                    Houders die flessen op hun plaats houden en een ordelijke ruil ondersteunen. De
+                    definitieve uitrusting wordt per project bevestigd.
+                  </p>
+                </li>
+                <li>
+                  <h3>Huisstijl</h3>
+                  <p>
+                    Etiketten en presentatie afgestemd op uw organisatie, binnen één consistente
+                    AYVO-standaard.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="standard" class="ayvo-section ayvo-standard">
+        <div class="ayvo-wrap">
+          <div class="ayvo-std-head">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">De AYVO-standaard</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              <span>Kwaliteit, naleving</span>
+              <span class="ayvo-display-gold">en duurzaamheid.</span>
+            </h2>
+            <p class="ayvo-p">
+              Eén standaard achter elke fles – hoe ze circuleert, hoe ermee wordt omgegaan en wat
+              erover wordt vastgelegd. Dit zijn de principes waarop AYVO bouwt, elk onderbouwd met
+              wat kan worden gedocumenteerd.
             </p>
-            <dl class="ayvo-rows">
-              <div class="ayvo-row" data-collection="essential">
-                <dt class="ayvo-row-name">Essential</dt>
-                <dd class="ayvo-row-items">
-                  <ul class="ayvo-dotlist">
-                    <li>Vloeibare zeep</li>
-                    <li>Hair &amp; Body Wash</li>
-                  </ul>
+          </div>
+          <ul class="ayvo-std-grid">
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M30.5 14.5A12 12 0 0 0 9.2 16.8" />
+                <path d="M9.5 25.5a12 12 0 0 0 21.3-2.3" />
+                <path d="M8.6 10.6v6.6h6.6" />
+                <path d="M31.4 29.4v-6.6h-6.6" />
+              </svg>
+              <h3 class="ayvo-std-h">Circulair door ontwerp</h3>
+              <p class="ayvo-std-p">
+                Flessen, pompjes en kratten zijn gemaakt voor vele rondes: in hun geheel omgeruild,
+                geretourneerd, geïnspecteerd, hygiënisch verwerkt en opnieuw gevuld.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <rect x="8" y="8" width="9" height="9" rx="1" />
+                <rect x="23" y="8" width="9" height="9" rx="1" />
+                <rect x="8" y="23" width="9" height="9" rx="1" />
+                <path d="M23 23h3v3M29.5 23H32M23 29.5V32h3M29 29h3v3" />
+              </svg>
+              <h3 class="ayvo-std-h">Digitale producttraceerbaarheid</h3>
+              <p class="ayvo-std-p">
+                Elke fles draagt een eigen QR-identiteit. AYVO OS registreert de levenscyclus, zodat
+                elke ronde traceerbaar is.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M7 33h26" />
+                <path d="M12 33v-7M18 33V22M24 33V19" />
+                <path d="M27 17c0-6 3.6-9.5 8-10 .4 6-3 9.6-8 10zM27 17l5.5-6" />
+              </svg>
+              <h3 class="ayvo-std-h">Rapportage van milieuprestaties</h3>
+              <p class="ayvo-std-p">
+                Milieu-indicatoren alleen uit gedocumenteerde gegevens en volgens een vermelde
+                methodologie – met een omvang die met elke klant wordt afgesproken.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M20 6.5l11 4v8.7c0 7-4.7 12-11 14.8-6.3-2.8-11-7.8-11-14.8v-8.7l11-4z" />
+                <path d="M15 20.2l3.8 3.8 6.8-7.6" />
+              </svg>
+              <h3 class="ayvo-std-h">Productveiligheid &amp; kwaliteit</h3>
+              <p class="ayvo-std-p">
+                Elke geretourneerde fles wordt geïnspecteerd en hygiënisch verwerkt voordat ze
+                opnieuw wordt gevuld; elke vulling is gekoppeld aan haar productbatch.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M20 6c5.3 7 9 12.1 9 17a9 9 0 0 1-18 0c0-4.9 3.7-10 9-17z" />
+                <circle cx="16.8" cy="23.6" r="1.8" />
+                <circle cx="23" cy="27.2" r="1.5" />
+                <path d="M18.4 24.5l3.2 1.8" />
+              </svg>
+              <h3 class="ayvo-std-h">Verantwoorde formuleringen</h3>
+              <p class="ayvo-std-p">
+                Formules worden per toepassing gekozen en per product gedocumenteerd.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <circle class="ayvo-std-dot" cx="31.0" cy="20.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="29.5" cy="25.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="25.5" cy="29.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="20.0" cy="31.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="14.5" cy="29.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="10.5" cy="25.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="9.0" cy="20.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="10.5" cy="14.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="14.5" cy="10.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="20.0" cy="9.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="25.5" cy="10.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="29.5" cy="14.5" r="1.4" />
+              </svg>
+              <h3 class="ayvo-std-h">Europees regelgevingskader</h3>
+              <p class="ayvo-std-p">
+                AYVO werkt vanuit de Europese Unie en bouwt producten, verpakkingen en registraties
+                rond het Europese kader voor cosmetische producten en verpakkingen.
+              </p>
+            </li>
+          </ul>
+          <p class="ayvo-std-tech">
+            <a class="ayvo-textlink" href="/nl/technology/"
+              >Ontdek de technologie<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            >
+          </p>
+          <details class="ayvo-std-docs">
+            <summary>
+              <span class="ayvo-eyebrow ayvo-eyebrow-light">Documentatie</span
+              ><span class="ayvo-std-docs-h">Documentatie op aanvraag</span>
+            </summary>
+            <dl class="ayvo-std-docs-list">
+              <div>
+                <dt>Producten van onze leveranciers</dt>
+                <dd>
+                  Op aanvraag leveren we de beschikbare documentatie voor de gekozen producten.
                 </dd>
               </div>
-              <div class="ayvo-row" data-collection="premium">
-                <dt class="ayvo-row-name">Premium</dt>
-                <dd class="ayvo-row-items">
-                  <ul class="ayvo-dotlist">
-                    <li>Vloeibare zeep</li>
-                    <li>Douchegel</li>
-                    <li>Shampoo</li>
-                    <li>Conditioner</li>
-                  </ul>
-                </dd>
-              </div>
-              <div class="ayvo-row" data-collection="signature">
-                <dt class="ayvo-row-name">Signature</dt>
-                <dd class="ayvo-row-items">
-                  <ul class="ayvo-dotlist">
-                    <li>Vloeibare zeep</li>
-                    <li>Douchegel</li>
-                    <li>Shampoo</li>
-                    <li>Conditioner</li>
-                    <li>
-                      Bodylotion <span class="ayvo-avail">(afhankelijk van beschikbaarheid)</span>
-                    </li>
-                  </ul>
+              <div>
+                <dt>Certificaten</dt>
+                <dd>
+                  Bij elk gedocumenteerd certificaat vermelden we houder, geldigheid en reikwijdte.
                 </dd>
               </div>
             </dl>
-          </div>
+            <p class="ayvo-std-docs-note">Een certificaat publiceren we pas na verificatie.</p>
+          </details>
         </div>
       </section>
-      <section id="deliveries" class="ayvo-section ayvo-darkband">
+      <section id="europe" class="ayvo-section ayvo-darkband ayvo-europe">
         <div class="ayvo-wrap ayvo-deliveries">
           <div class="ayvo-deliveries-text">
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>
               Leveringen in Europa
             </h2>
-            <p class="ayvo-p">Het hoofdkantoor van AYVO staat in Tsjechië.</p>
+            <p class="ayvo-p">
+              Het hoofdkantoor van AYVO staat in Tsjechië. Levering op elke locatie controleren we
+              individueel – route, frequentie en retouren.
+            </p>
             <a
               class="ayvo-textlink"
               href="mailto:hello@ayvo.co?subject=AYVO%20%E2%80%93%20Leveringen%20in%20Europa"
@@ -388,84 +654,28 @@
           </figure>
         </div>
       </section>
-      <section class="ayvo-band">
-        <div class="ayvo-center ayvo-wrap">
-          <img
-            class="ayvo-band-logo"
-            decoding="async"
-            loading="lazy"
-            src="/assets/img/ayvo-logo-light.png"
-            width="500"
-            height="150"
-            alt="AYVO"
-          />
-
-          <div class="ayvo-band-text">Ontworpen voor de hospitality.</div>
-        </div>
-      </section>
-      <section class="ayvo-bg-soft ayvo-section" id="pilot">
-        <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Pilot</div>
-
-          <h2 class="ayvo-h1-sm ayvo-mb12 ayvo-h1">
-            Klaar om hotelamenities eenvoudiger te maken?
+      <section id="contact" class="ayvo-section ayvo-closing-light">
+        <div class="ayvo-wrap ayvo-center ayvo-max760">
+          <p class="ayvo-closing-slogan">Refill. Redefined.</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Vind de juiste AYVO-oplossing voor uw organisatie.
           </h2>
-
-          <p class="ayvo-lead ayvo-p ayvo-muted">
-            AYVO staat klaar voor pilotsamenwerkingen met geselecteerde hotels. Laten we samen
-            bekijken hoe een volledig beheerde amenities-service in jouw hotel kan werken.
+          <p class="ayvo-p ayvo-muted">
+            Vertel ons over uw organisatie. Voor hotels begint de service met een pilot in uw
+            accommodatie; andere sectoren beginnen met een individueel gesprek.
           </p>
-
-          <div class="ayvo-items-start ayvo-grid2">
-            <div>
-              <div class="ayvo-mb16 ayvo-card">
-                <div class="ayvo-kicker">Zo werkt een pilot</div>
-                <p class="ayvo-mt10 ayvo-p ayvo-muted">
-                  • we spreken samen de reikwijdte af<br />
-                  • AYVO verzorgt de service in jouw hotel<br />
-                  • samen evalueren we de voordelen
-                </p>
-              </div>
-
-              <div class="ayvo-cta">
-                <a class="ayvo-btn primary" href="mailto:hello@ayvo.co?subject=AYVO%20pilot"
-                  >Bespreek een pilot</a
-                >
-              </div>
-
-              <p class="ayvo-note ayvo-muted">
-                Met een pilot probeer je de service uit in je eigen hotelbedrijf. Reikwijdte, duur
-                en voorwaarden worden individueel afgesproken.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Geschikt als je wilt</div>
-              <p class="ayvo-mt10 ayvo-p ayvo-muted">
-                • minder administratie rond amenities<br />
-                • voorspelbare kosten per kamer<br />
-                • een consistente premium standaard in elke kamer<br />
-                • verifieerbare gegevens over de omloop van flessen
-              </p>
-            </div>
+          <div class="ayvo-cta">
+            <a class="ayvo-btn primary" href="/nl/contact/?area=hospitality"
+              >Vraag een voorstel aan<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            ><a class="ayvo-btn secondary" href="/nl/contact/">Bespreek uw wensen</a>
           </div>
         </div>
       </section>
-      <section id="standard" class="ayvo-section">
-        <div class="ayvo-center ayvo-max760 ayvo-wrap">
-          <h2 class="ayvo-h1">Refill. Redefined.</h2>
-          <p class="ayvo-p ayvo-muted">
-            AYVO neemt de dagelijkse zorg voor je hotelamenities uit handen – van levering tot
-            hergebruik. Jij houdt een consistente standaard; wij doen de rest.
-          </p>
-        </div>
-      </section>
     </main>
-    <footer class="ayvo-footer">
+    <footer class="ayvo-footer ayvo-footer-x">
       <div class="ayvo-wrap">
-        <div class="ayvo-footer-row">
-          <div class="ayvo-muted">
-            © <span data-year>2026</span>
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
             <img
               class="ayvo-wordmark ayvo-wordmark-footer"
               src="/assets/img/ayvo-wordmark.svg"
@@ -473,7 +683,33 @@
               width="3386"
               height="985"
             />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">Eén systeem. Meerdere sectoren. Een circulaire toekomst.</p>
           </div>
+          <nav aria-label="Oplossingen">
+            <p class="ayvo-footer-k">Oplossingen</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/nl/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/nl/care/">AYVO Care</a></li>
+              <li><a href="/nl/workplace/">AYVO Workplace</a></li>
+              <li><a href="/nl/active/">AYVO Active</a></li>
+              <li><a href="/nl/education/">AYVO Education</a></li>
+              <li><a href="/nl/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/nl/how-it-works/">Zo werkt het</a></li>
+              <li><a href="/nl/technology/">Technologie</a></li>
+              <li><a href="/nl/for-groups/">Voor groepen</a></li>
+              <li><a href="/nl/innovation/">Innovatie &amp; partnerschappen</a></li>
+              <li><a href="/nl/contact/">Contact</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
           <nav class="ayvo-langs ayvo-langs-all" aria-label="Taal">
             <a href="/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN</a
             ><span class="ayvo-lang-sep" aria-hidden="true">|</span
@@ -504,7 +740,8 @@
           </nav>
         </div>
         <div class="ayvo-legal">
-          Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië
+          Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië ·
+          <a href="/nl/privacy/">Privacyverklaring</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Statistiekinstellingen

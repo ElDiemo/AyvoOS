@@ -1,0 +1,6607 @@
+{
+  "_source": "apps/portal/src/i18n/*.ts rendered by portal_texts.mjs – do not edit",
+  "en": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "January 2026 – December 2026",
+      "kpi": {
+        "delivered": "4,480",
+        "returned": "3,910",
+        "reused": "3,795",
+        "completed": "3,910",
+        "returnRate": "94.0%",
+        "reference": "1,108.8 kg",
+        "ayvo": "489.4 kg",
+        "saving": true,
+        "differenceKg": "619.4 kg",
+        "differencePct": "55.9%",
+        "plastic": "185.2 kg",
+        "packs": "36,960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "Jan",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79.2 kg",
+          "ayvoText": "118.2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "Feb",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69.3 kg",
+          "ayvoText": "17.6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "Mar",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79.2 kg",
+          "ayvoText": "34.1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "Apr",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89.1 kg",
+          "ayvoText": "42.4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "May",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99.0 kg",
+          "ayvoText": "46.1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "Jun",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108.9 kg",
+          "ayvoText": "49.4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "Jul",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118.8 kg",
+          "ayvoText": "52.5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "Aug",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118.8 kg",
+          "ayvoText": "41.5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "Sept",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99.0 kg",
+          "ayvoText": "25.5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "Oct",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89.1 kg",
+          "ayvoText": "22.5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "Nov",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79.2 kg",
+          "ayvoText": "20.1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "Dec",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79.2 kg",
+          "ayvoText": "19.5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0.250 kg CO₂e"],
+        ["pv_a_pump", "0.090 kg CO₂e"],
+        ["pv_a_wash", "0.012 kg CO₂e"],
+        ["pv_a_fill", "0.004 kg CO₂e"],
+        ["pv_a_refill", "0.010 kg CO₂e"],
+        ["pv_a_out", "0.020 kg CO₂e"],
+        ["pv_a_back", "0.015 kg CO₂e"],
+        ["pv_a_crate", "0.002 kg CO₂e"],
+        ["pv_a_eol", "0.050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0.030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94.0%"],
+        ["pv_a_retired", "2.0%"],
+        ["pv_a_pumps", "5.0%"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 crates"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 crates"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 crates",
+        "months": [
+          {
+            "label": "Jan",
+            "crates": 8,
+            "text": "8 crates"
+          },
+          {
+            "label": "Feb",
+            "crates": 7,
+            "text": "7 crates"
+          },
+          {
+            "label": "Mar",
+            "crates": 8,
+            "text": "8 crates"
+          },
+          {
+            "label": "Apr",
+            "crates": 9,
+            "text": "9 crates"
+          },
+          {
+            "label": "May",
+            "crates": 10,
+            "text": "10 crates"
+          },
+          {
+            "label": "Jun",
+            "crates": 11,
+            "text": "11 crates"
+          },
+          {
+            "label": "Jul",
+            "crates": 12,
+            "text": "12 crates"
+          },
+          {
+            "label": "Aug",
+            "crates": 12,
+            "text": "12 crates"
+          },
+          {
+            "label": "Sept",
+            "crates": 10,
+            "text": "10 crates"
+          },
+          {
+            "label": "Oct",
+            "crates": 9,
+            "text": "9 crates"
+          },
+          {
+            "label": "Nov",
+            "crates": 8,
+            "text": "8 crates"
+          },
+          {
+            "label": "Dec",
+            "crates": 8,
+            "text": "8 crates"
+          }
+        ],
+        "next": ["19 January 2027", "5 February 2027", "19 February 2027"],
+        "planTitle": "Supply plan · next 60 days",
+        "planBadge": "Indicative"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1.15 kg",
+        "differencePct": "58.3%",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotel portal",
+    "demo": "DEMO · Synthetic data",
+    "nav": {
+      "hotels": "My hotels",
+      "deliveries": "Deliveries",
+      "invoices": "Invoices",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "My hotels",
+      "intro": "The hotels AYVO has given you access to.",
+      "summary": "Hotels overview",
+      "count": "3 hotels",
+      "nextLabel": "Next dispatch (planned)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 January 2027",
+          "last": "Last delivery 5 December 2026",
+          "qty": "4 crates · 160 bottles"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 December 2026",
+          "last": "Last delivery 16 December 2026",
+          "qty": "2 crates · 80 bottles"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 January 2027",
+          "last": "Last delivery 10 December 2026",
+          "qty": "3 crates · 120 bottles"
+        }
+      ],
+      "open": "Show profile"
+    },
+    "deliveries": {
+      "title": "Hotel deliveries",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Current orders",
+      "currentHelp": "Real orders and their status. The date is the planned dispatch, not the delivery.",
+      "rows": [
+        {
+          "order": "Order DEMO-0412",
+          "state": "On the way",
+          "key": "IN_TRANSIT",
+          "when": "handed to the carrier 19 December 2026",
+          "qty": "4 crates · 160 bottles",
+          "plan": ""
+        },
+        {
+          "order": "Order DEMO-0419",
+          "state": "Planned",
+          "key": "PLANNED",
+          "when": "planned dispatch 5 January 2027",
+          "qty": "4 crates · 160 bottles",
+          "plan": "Regular delivery"
+        }
+      ],
+      "planTitle": "Supply plan · next 60 days",
+      "planBadge": "Indicative",
+      "plan": ["19 January 2027", "5 February 2027", "19 February 2027"],
+      "history": "Delivery history",
+      "past": [
+        {
+          "order": "Order DEMO-0398",
+          "when": "delivered 5 December 2026",
+          "qty": "4 crates · 160 bottles"
+        },
+        {
+          "order": "Order DEMO-0391",
+          "when": "delivered 19 November 2026",
+          "qty": "4 crates · 160 bottles"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Invoices",
+      "cols": {
+        "number": "Number",
+        "month": "Period",
+        "issued": "Issued",
+        "due": "Due",
+        "state": "Payment status"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "November 2026",
+          "issued": "1 December 2026",
+          "due": "15 December 2026",
+          "state": "Unpaid",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "October 2026",
+          "issued": "2 November 2026",
+          "due": "16 November 2026",
+          "state": "Paid",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Download PDF"
+    },
+    "esg": {
+      "title": "ESG overview",
+      "intro": "Documented figures on deliveries and bottle circulation.",
+      "period": "October 2026 – December 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Delivered bottles",
+          "value": "1,440",
+          "hint": "Delivered crates: 36",
+          "note": "Delivery confirmed by the carrier in this period."
+        },
+        {
+          "key": "reused",
+          "label": "Deliveries in reused bottles",
+          "value": "1,020",
+          "hint": "of 1,440 delivered bottles in total",
+          "note": "The same physical bottle, washed and filled again after its return (a fill linked to “After washing”), delivered in the period. A new bottle’s fill counts only towards delivered bottles; a return is not a further delivery."
+        },
+        {
+          "key": "litres",
+          "label": "Documented volume",
+          "value": "475.2 l",
+          "hint": "Fill documented for 1,440 of 1,440",
+          "note": "From the filling record; bottles without a record are not counted and never estimated."
+        },
+        {
+          "key": "returned",
+          "label": "Returned so far",
+          "value": "1,150 of 1,440",
+          "hint": "",
+          "note": "Of the bottles delivered in the period, those returned so far. This is not a return rate."
+        },
+        {
+          "key": "completed",
+          "label": "Completed cycles",
+          "value": "980",
+          "hint": "",
+          "note": "Bottles returned and individually identified in this period."
+        }
+      ],
+      "methodology": "Methodology and data availability",
+      "notShown": "What we do not show yet",
+      "reasons": [
+        "Consumption – we measure deliveries, not actual consumption.",
+        "Plastic saved – no approved methodology yet.",
+        "CO₂e – no approved methodology and emission factors yet.",
+        "Return rate – the cohort closing is not decided yet."
+      ]
+    }
+  },
+  "cs": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "leden 2026 – prosinec 2026",
+      "kpi": {
+        "delivered": "4 480",
+        "returned": "3 910",
+        "reused": "3 795",
+        "completed": "3 910",
+        "returnRate": "94,0 %",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "led",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "úno",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "bře",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "dub",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "kvě",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "čvn",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "čvc",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "srp",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "zář",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "říj",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "lis",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "pro",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 bedny"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 bedny"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 beden",
+        "months": [
+          {
+            "label": "led",
+            "crates": 8,
+            "text": "8 beden"
+          },
+          {
+            "label": "úno",
+            "crates": 7,
+            "text": "7 beden"
+          },
+          {
+            "label": "bře",
+            "crates": 8,
+            "text": "8 beden"
+          },
+          {
+            "label": "dub",
+            "crates": 9,
+            "text": "9 beden"
+          },
+          {
+            "label": "kvě",
+            "crates": 10,
+            "text": "10 beden"
+          },
+          {
+            "label": "čvn",
+            "crates": 11,
+            "text": "11 beden"
+          },
+          {
+            "label": "čvc",
+            "crates": 12,
+            "text": "12 beden"
+          },
+          {
+            "label": "srp",
+            "crates": 12,
+            "text": "12 beden"
+          },
+          {
+            "label": "zář",
+            "crates": 10,
+            "text": "10 beden"
+          },
+          {
+            "label": "říj",
+            "crates": 9,
+            "text": "9 beden"
+          },
+          {
+            "label": "lis",
+            "crates": 8,
+            "text": "8 beden"
+          },
+          {
+            "label": "pro",
+            "crates": 8,
+            "text": "8 beden"
+          }
+        ],
+        "next": ["19. ledna 2027", "5. února 2027", "19. února 2027"],
+        "planTitle": "Plán zásobování · příštích 60 dní",
+        "planBadge": "Orientačně"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotelový portál",
+    "demo": "DEMO · Syntetická data",
+    "nav": {
+      "hotels": "Moje hotely",
+      "deliveries": "Dodávky",
+      "invoices": "Faktury",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Moje hotely",
+      "intro": "Hotely, ke kterým vám AYVO dalo přístup.",
+      "summary": "Přehled hotelů",
+      "count": "3 hotely",
+      "nextLabel": "Nejbližší expedice (plánované odeslání)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5. ledna 2027",
+          "last": "Poslední doručení 5. prosince 2026",
+          "qty": "4 bedny · 160 lahví"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29. prosince 2026",
+          "last": "Poslední doručení 16. prosince 2026",
+          "qty": "2 bedny · 80 lahví"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7. ledna 2027",
+          "last": "Poslední doručení 10. prosince 2026",
+          "qty": "3 bedny · 120 lahví"
+        }
+      ],
+      "open": "Zobrazit profil"
+    },
+    "deliveries": {
+      "title": "Dodávky hotelu",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Aktuální objednávky",
+      "currentHelp": "Skutečné objednávky a jejich stav. Datum je plánované odeslání, ne doručení.",
+      "rows": [
+        {
+          "order": "Objednávka DEMO-0412",
+          "state": "Na cestě",
+          "key": "IN_TRANSIT",
+          "when": "předáno dopravci 19. prosince 2026",
+          "qty": "4 bedny · 160 lahví",
+          "plan": ""
+        },
+        {
+          "order": "Objednávka DEMO-0419",
+          "state": "Naplánováno",
+          "key": "PLANNED",
+          "when": "plánované odeslání 5. ledna 2027",
+          "qty": "4 bedny · 160 lahví",
+          "plan": "Pravidelná dodávka"
+        }
+      ],
+      "planTitle": "Plán zásobování · příštích 60 dní",
+      "planBadge": "Orientačně",
+      "plan": ["19. ledna 2027", "5. února 2027", "19. února 2027"],
+      "history": "Historie doručení",
+      "past": [
+        {
+          "order": "Objednávka DEMO-0398",
+          "when": "doručeno 5. prosince 2026",
+          "qty": "4 bedny · 160 lahví"
+        },
+        {
+          "order": "Objednávka DEMO-0391",
+          "when": "doručeno 19. listopadu 2026",
+          "qty": "4 bedny · 160 lahví"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Faktury",
+      "cols": {
+        "number": "Číslo",
+        "month": "Období",
+        "issued": "Vystaveno",
+        "due": "Splatnost",
+        "state": "Stav platby"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "listopad 2026",
+          "issued": "1. prosince 2026",
+          "due": "15. prosince 2026",
+          "state": "Neuhrazená",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "říjen 2026",
+          "issued": "2. listopadu 2026",
+          "due": "16. listopadu 2026",
+          "state": "Uhrazená",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Stáhnout PDF"
+    },
+    "esg": {
+      "title": "ESG přehled",
+      "intro": "Doložené údaje o dodávkách a obězích lahví.",
+      "period": "říjen 2026 – prosinec 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Dodané lahve",
+          "value": "1 440",
+          "hint": "Doručené bedny: 36",
+          "note": "Doručení potvrzené dopravcem v tomto období."
+        },
+        {
+          "key": "reused",
+          "label": "Dodání v opakovaně použitých lahvích",
+          "value": "1 020",
+          "hint": "z celkem 1 440 dodaných lahví",
+          "note": "Stejná fyzická lahev, po vrácení umytá a znovu naplněná (plnění navázané na „Po mytí“), doručená v období. Plnění nové lahve se počítá jen do dodaných lahví; vrácení není další dodání."
+        },
+        {
+          "key": "litres",
+          "label": "Doložený objem",
+          "value": "475,2 l",
+          "hint": "Plnění doloženo u 1 440 z 1 440",
+          "note": "Ze záznamu plnění; lahve bez dokladu se nepočítají, nikdy se neodhadují."
+        },
+        {
+          "key": "returned",
+          "label": "Vráceno dosud",
+          "value": "1 150 z 1 440",
+          "hint": "",
+          "note": "Z lahví doručených v období vrácené dosud. Nejde o míru návratnosti."
+        },
+        {
+          "key": "completed",
+          "label": "Dokončené oběhy",
+          "value": "980",
+          "hint": "",
+          "note": "Lahve vrácené a jednotlivě identifikované v tomto období."
+        }
+      ],
+      "methodology": "Metodika a dostupnost údajů",
+      "notShown": "Co zatím neuvádíme",
+      "reasons": [
+        "Spotřeba – měříme dodávky, ne skutečnou spotřebu.",
+        "Ušetřený plast – zatím bez schválené metodiky.",
+        "CO₂e – zatím bez schválené metodiky a emisních faktorů.",
+        "Míra návratnosti – uzávěrka kohorty zatím není rozhodnutá."
+      ]
+    }
+  },
+  "de": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "Januar 2026 – Dezember 2026",
+      "kpi": {
+        "delivered": "4.480",
+        "returned": "3.910",
+        "reused": "3.795",
+        "completed": "3.910",
+        "returnRate": "94,0 %",
+        "reference": "1.108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "Jan",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "Feb",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "Mär",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "Apr",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "Mai",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "Jun",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "Jul",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "Aug",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "Sep",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "Okt",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "Nov",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "Dez",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 Kisten"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 Kisten"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 Kisten",
+        "months": [
+          {
+            "label": "Jan",
+            "crates": 8,
+            "text": "8 Kisten"
+          },
+          {
+            "label": "Feb",
+            "crates": 7,
+            "text": "7 Kisten"
+          },
+          {
+            "label": "Mär",
+            "crates": 8,
+            "text": "8 Kisten"
+          },
+          {
+            "label": "Apr",
+            "crates": 9,
+            "text": "9 Kisten"
+          },
+          {
+            "label": "Mai",
+            "crates": 10,
+            "text": "10 Kisten"
+          },
+          {
+            "label": "Jun",
+            "crates": 11,
+            "text": "11 Kisten"
+          },
+          {
+            "label": "Jul",
+            "crates": 12,
+            "text": "12 Kisten"
+          },
+          {
+            "label": "Aug",
+            "crates": 12,
+            "text": "12 Kisten"
+          },
+          {
+            "label": "Sep",
+            "crates": 10,
+            "text": "10 Kisten"
+          },
+          {
+            "label": "Okt",
+            "crates": 9,
+            "text": "9 Kisten"
+          },
+          {
+            "label": "Nov",
+            "crates": 8,
+            "text": "8 Kisten"
+          },
+          {
+            "label": "Dez",
+            "crates": 8,
+            "text": "8 Kisten"
+          }
+        ],
+        "next": ["19. Januar 2027", "5. Februar 2027", "19. Februar 2027"],
+        "planTitle": "Lieferplan · nächste 60 Tage",
+        "planBadge": "Voraussichtlich"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotelportal",
+    "demo": "DEMO · Synthetische Daten",
+    "nav": {
+      "hotels": "Meine Hotels",
+      "deliveries": "Lieferungen",
+      "invoices": "Rechnungen",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Meine Hotels",
+      "intro": "Die Hotels, für die AYVO Ihnen Zugang gegeben hat.",
+      "summary": "Hotelübersicht",
+      "count": "3 Hotels",
+      "nextLabel": "Nächster Versand (geplant)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5. Januar 2027",
+          "last": "Letzte Lieferung 5. Dezember 2026",
+          "qty": "4 Kisten · 160 Flaschen"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29. Dezember 2026",
+          "last": "Letzte Lieferung 16. Dezember 2026",
+          "qty": "2 Kisten · 80 Flaschen"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7. Januar 2027",
+          "last": "Letzte Lieferung 10. Dezember 2026",
+          "qty": "3 Kisten · 120 Flaschen"
+        }
+      ],
+      "open": "Profil anzeigen"
+    },
+    "deliveries": {
+      "title": "Lieferungen des Hotels",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Aktuelle Bestellungen",
+      "currentHelp": "Echte Bestellungen und ihr Status. Das Datum ist der geplante Versand, nicht die Zustellung.",
+      "rows": [
+        {
+          "order": "Bestellung DEMO-0412",
+          "state": "Unterwegs",
+          "key": "IN_TRANSIT",
+          "when": "an den Spediteur übergeben 19. Dezember 2026",
+          "qty": "4 Kisten · 160 Flaschen",
+          "plan": ""
+        },
+        {
+          "order": "Bestellung DEMO-0419",
+          "state": "Geplant",
+          "key": "PLANNED",
+          "when": "geplanter Versand 5. Januar 2027",
+          "qty": "4 Kisten · 160 Flaschen",
+          "plan": "Regelmäßige Lieferung"
+        }
+      ],
+      "planTitle": "Lieferplan · nächste 60 Tage",
+      "planBadge": "Voraussichtlich",
+      "plan": ["19. Januar 2027", "5. Februar 2027", "19. Februar 2027"],
+      "history": "Lieferverlauf",
+      "past": [
+        {
+          "order": "Bestellung DEMO-0398",
+          "when": "zugestellt 5. Dezember 2026",
+          "qty": "4 Kisten · 160 Flaschen"
+        },
+        {
+          "order": "Bestellung DEMO-0391",
+          "when": "zugestellt 19. November 2026",
+          "qty": "4 Kisten · 160 Flaschen"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Rechnungen",
+      "cols": {
+        "number": "Nummer",
+        "month": "Zeitraum",
+        "issued": "Ausgestellt",
+        "due": "Fällig",
+        "state": "Zahlungsstatus"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "November 2026",
+          "issued": "1. Dezember 2026",
+          "due": "15. Dezember 2026",
+          "state": "Unbezahlt",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "Oktober 2026",
+          "issued": "2. November 2026",
+          "due": "16. November 2026",
+          "state": "Bezahlt",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "PDF herunterladen"
+    },
+    "esg": {
+      "title": "ESG-Übersicht",
+      "intro": "Belegte Angaben zu Lieferungen und Flaschenkreisläufen.",
+      "period": "Oktober 2026 – Dezember 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Gelieferte Flaschen",
+          "value": "1.440",
+          "hint": "Gelieferte Kisten: 36",
+          "note": "Vom Spediteur in diesem Zeitraum bestätigte Zustellung."
+        },
+        {
+          "key": "reused",
+          "label": "Lieferungen in wiederverwendeten Flaschen",
+          "value": "1.020",
+          "hint": "von insgesamt 1.440 gelieferten Flaschen",
+          "note": "Dieselbe physische Flasche, nach der Rückgabe gewaschen und erneut befüllt (Befüllung verknüpft mit „Nach dem Waschen“), im Zeitraum geliefert. Die Befüllung einer neuen Flasche zählt nur zu den gelieferten Flaschen; eine Rückgabe ist keine weitere Lieferung."
+        },
+        {
+          "key": "litres",
+          "label": "Belegtes Volumen",
+          "value": "475,2 l",
+          "hint": "Befüllung belegt für 1.440 von 1.440",
+          "note": "Aus dem Abfüllprotokoll; Flaschen ohne Beleg werden nicht gezählt und nie geschätzt."
+        },
+        {
+          "key": "returned",
+          "label": "Bisher zurück",
+          "value": "1.150 von 1.440",
+          "hint": "",
+          "note": "Von den im Zeitraum zugestellten Flaschen die bisher zurückgegebenen. Keine Rücklaufquote."
+        },
+        {
+          "key": "completed",
+          "label": "Abgeschlossene Kreisläufe",
+          "value": "980",
+          "hint": "",
+          "note": "In diesem Zeitraum zurückgegebene und einzeln identifizierte Flaschen."
+        }
+      ],
+      "methodology": "Methodik und Verfügbarkeit der Daten",
+      "notShown": "Was wir noch nicht angeben",
+      "reasons": [
+        "Verbrauch – wir messen Lieferungen, nicht den tatsächlichen Verbrauch.",
+        "Eingespartes Plastik – noch ohne genehmigte Methodik.",
+        "CO₂e – noch ohne genehmigte Methodik und Emissionsfaktoren.",
+        "Rücklaufquote – der Abschluss der Kohorte ist noch nicht entschieden."
+      ]
+    }
+  },
+  "fr": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "janvier 2026 – décembre 2026",
+      "kpi": {
+        "delivered": "4 480",
+        "returned": "3 910",
+        "reused": "3 795",
+        "completed": "3 910",
+        "returnRate": "94,0 %",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "janv.",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "févr.",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mars",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "avr.",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "mai",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "juin",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "juil.",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "août",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "sept.",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "oct.",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov.",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "déc.",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 caisses"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 caisses"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 caisses",
+        "months": [
+          {
+            "label": "janv.",
+            "crates": 8,
+            "text": "8 caisses"
+          },
+          {
+            "label": "févr.",
+            "crates": 7,
+            "text": "7 caisses"
+          },
+          {
+            "label": "mars",
+            "crates": 8,
+            "text": "8 caisses"
+          },
+          {
+            "label": "avr.",
+            "crates": 9,
+            "text": "9 caisses"
+          },
+          {
+            "label": "mai",
+            "crates": 10,
+            "text": "10 caisses"
+          },
+          {
+            "label": "juin",
+            "crates": 11,
+            "text": "11 caisses"
+          },
+          {
+            "label": "juil.",
+            "crates": 12,
+            "text": "12 caisses"
+          },
+          {
+            "label": "août",
+            "crates": 12,
+            "text": "12 caisses"
+          },
+          {
+            "label": "sept.",
+            "crates": 10,
+            "text": "10 caisses"
+          },
+          {
+            "label": "oct.",
+            "crates": 9,
+            "text": "9 caisses"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 caisses"
+          },
+          {
+            "label": "déc.",
+            "crates": 8,
+            "text": "8 caisses"
+          }
+        ],
+        "next": ["19 janvier 2027", "5 février 2027", "19 février 2027"],
+        "planTitle": "Plan d'approvisionnement · 60 prochains jours",
+        "planBadge": "Indicatif"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Portail hôtel",
+    "demo": "DÉMO · Données synthétiques",
+    "nav": {
+      "hotels": "Mes hôtels",
+      "deliveries": "Livraisons",
+      "invoices": "Factures",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Mes hôtels",
+      "intro": "Les hôtels auxquels AYVO vous a donné accès.",
+      "summary": "Aperçu des hôtels",
+      "count": "3 hôtels",
+      "nextLabel": "Prochaine expédition (prévue)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 janvier 2027",
+          "last": "Dernière livraison 5 décembre 2026",
+          "qty": "4 caisses · 160 flacons"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 décembre 2026",
+          "last": "Dernière livraison 16 décembre 2026",
+          "qty": "2 caisses · 80 flacons"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 janvier 2027",
+          "last": "Dernière livraison 10 décembre 2026",
+          "qty": "3 caisses · 120 flacons"
+        }
+      ],
+      "open": "Voir le profil"
+    },
+    "deliveries": {
+      "title": "Livraisons de l'hôtel",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Commandes en cours",
+      "currentHelp": "Les commandes réelles et leur état. La date est l'expédition prévue, pas la livraison.",
+      "rows": [
+        {
+          "order": "Commande DEMO-0412",
+          "state": "En route",
+          "key": "IN_TRANSIT",
+          "when": "remise au transporteur 19 décembre 2026",
+          "qty": "4 caisses · 160 flacons",
+          "plan": ""
+        },
+        {
+          "order": "Commande DEMO-0419",
+          "state": "Prévue",
+          "key": "PLANNED",
+          "when": "expédition prévue 5 janvier 2027",
+          "qty": "4 caisses · 160 flacons",
+          "plan": "Livraison régulière"
+        }
+      ],
+      "planTitle": "Plan d'approvisionnement · 60 prochains jours",
+      "planBadge": "Indicatif",
+      "plan": ["19 janvier 2027", "5 février 2027", "19 février 2027"],
+      "history": "Historique des livraisons",
+      "past": [
+        {
+          "order": "Commande DEMO-0398",
+          "when": "livrée 5 décembre 2026",
+          "qty": "4 caisses · 160 flacons"
+        },
+        {
+          "order": "Commande DEMO-0391",
+          "when": "livrée 19 novembre 2026",
+          "qty": "4 caisses · 160 flacons"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Factures",
+      "cols": {
+        "number": "Numéro",
+        "month": "Période",
+        "issued": "Émise le",
+        "due": "Échéance",
+        "state": "État du paiement"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "novembre 2026",
+          "issued": "1 décembre 2026",
+          "due": "15 décembre 2026",
+          "state": "Non payée",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "octobre 2026",
+          "issued": "2 novembre 2026",
+          "due": "16 novembre 2026",
+          "state": "Payée",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Télécharger le PDF"
+    },
+    "esg": {
+      "title": "Aperçu ESG",
+      "intro": "Données justifiées sur les livraisons et la circulation des flacons.",
+      "period": "octobre 2026 – décembre 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Flacons livrés",
+          "value": "1 440",
+          "hint": "Caisses livrées : 36",
+          "note": "Livraison confirmée par le transporteur sur cette période."
+        },
+        {
+          "key": "reused",
+          "label": "Livraisons en flacons réutilisés",
+          "value": "1 020",
+          "hint": "sur 1 440 flacons livrés au total",
+          "note": "Le même flacon physique, lavé et rempli à nouveau après son retour (remplissage lié à « Après lavage »), livré sur la période. Le remplissage d’un flacon neuf compte uniquement dans les flacons livrés ; un retour n’est pas une nouvelle livraison."
+        },
+        {
+          "key": "litres",
+          "label": "Volume justifié",
+          "value": "475,2 l",
+          "hint": "Remplissage justifié pour 1 440 sur 1 440",
+          "note": "Selon le registre de remplissage ; les flacons sans justificatif ne sont pas comptés, jamais estimés."
+        },
+        {
+          "key": "returned",
+          "label": "Retournés à ce jour",
+          "value": "1 150 sur 1 440",
+          "hint": "",
+          "note": "Parmi les flacons livrés sur la période, ceux retournés à ce jour. Ce n'est pas un taux de retour."
+        },
+        {
+          "key": "completed",
+          "label": "Cycles terminés",
+          "value": "980",
+          "hint": "",
+          "note": "Flacons retournés et identifiés individuellement sur cette période."
+        }
+      ],
+      "methodology": "Méthodologie et disponibilité des données",
+      "notShown": "Ce que nous n'indiquons pas encore",
+      "reasons": [
+        "Consommation – nous mesurons les livraisons, pas la consommation réelle.",
+        "Plastique économisé – pas encore de méthodologie approuvée.",
+        "CO₂e – pas encore de méthodologie ni de facteurs d'émission approuvés.",
+        "Taux de retour – la clôture de la cohorte n'est pas encore décidée."
+      ]
+    }
+  },
+  "es": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "enero de 2026 – diciembre de 2026",
+      "kpi": {
+        "delivered": "4480",
+        "returned": "3910",
+        "reused": "3795",
+        "completed": "3910",
+        "returnRate": "94,0 %",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "ene",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "feb",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mar",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "abr",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "may",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "jun",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "jul",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "ago",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "sept",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "oct",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "dic",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 cajas"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 cajas"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 cajas",
+        "months": [
+          {
+            "label": "ene",
+            "crates": 8,
+            "text": "8 cajas"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 cajas"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 cajas"
+          },
+          {
+            "label": "abr",
+            "crates": 9,
+            "text": "9 cajas"
+          },
+          {
+            "label": "may",
+            "crates": 10,
+            "text": "10 cajas"
+          },
+          {
+            "label": "jun",
+            "crates": 11,
+            "text": "11 cajas"
+          },
+          {
+            "label": "jul",
+            "crates": 12,
+            "text": "12 cajas"
+          },
+          {
+            "label": "ago",
+            "crates": 12,
+            "text": "12 cajas"
+          },
+          {
+            "label": "sept",
+            "crates": 10,
+            "text": "10 cajas"
+          },
+          {
+            "label": "oct",
+            "crates": 9,
+            "text": "9 cajas"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 cajas"
+          },
+          {
+            "label": "dic",
+            "crates": 8,
+            "text": "8 cajas"
+          }
+        ],
+        "next": ["19 de enero de 2027", "5 de febrero de 2027", "19 de febrero de 2027"],
+        "planTitle": "Plan de suministro · próximos 60 días",
+        "planBadge": "Orientativo"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Portal del hotel",
+    "demo": "DEMO · Datos sintéticos",
+    "nav": {
+      "hotels": "Mis hoteles",
+      "deliveries": "Entregas",
+      "invoices": "Facturas",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Mis hoteles",
+      "intro": "Los hoteles a los que AYVO le ha dado acceso.",
+      "summary": "Resumen de hoteles",
+      "count": "3 hoteles",
+      "nextLabel": "Próximo envío (previsto)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 de enero de 2027",
+          "last": "Última entrega 5 de diciembre de 2026",
+          "qty": "4 cajas · 160 botellas"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 de diciembre de 2026",
+          "last": "Última entrega 16 de diciembre de 2026",
+          "qty": "2 cajas · 80 botellas"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 de enero de 2027",
+          "last": "Última entrega 10 de diciembre de 2026",
+          "qty": "3 cajas · 120 botellas"
+        }
+      ],
+      "open": "Ver perfil"
+    },
+    "deliveries": {
+      "title": "Entregas del hotel",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Pedidos en curso",
+      "currentHelp": "Los pedidos reales y su estado. La fecha es el envío previsto, no la entrega.",
+      "rows": [
+        {
+          "order": "Pedido DEMO-0412",
+          "state": "En camino",
+          "key": "IN_TRANSIT",
+          "when": "entregada al transportista 19 de diciembre de 2026",
+          "qty": "4 cajas · 160 botellas",
+          "plan": ""
+        },
+        {
+          "order": "Pedido DEMO-0419",
+          "state": "Prevista",
+          "key": "PLANNED",
+          "when": "envío previsto 5 de enero de 2027",
+          "qty": "4 cajas · 160 botellas",
+          "plan": "Entrega periódica"
+        }
+      ],
+      "planTitle": "Plan de suministro · próximos 60 días",
+      "planBadge": "Orientativo",
+      "plan": ["19 de enero de 2027", "5 de febrero de 2027", "19 de febrero de 2027"],
+      "history": "Historial de entregas",
+      "past": [
+        {
+          "order": "Pedido DEMO-0398",
+          "when": "entregada 5 de diciembre de 2026",
+          "qty": "4 cajas · 160 botellas"
+        },
+        {
+          "order": "Pedido DEMO-0391",
+          "when": "entregada 19 de noviembre de 2026",
+          "qty": "4 cajas · 160 botellas"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Facturas",
+      "cols": {
+        "number": "Número",
+        "month": "Periodo",
+        "issued": "Emitida",
+        "due": "Vencimiento",
+        "state": "Estado del pago"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "noviembre de 2026",
+          "issued": "1 de diciembre de 2026",
+          "due": "15 de diciembre de 2026",
+          "state": "No pagada",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "octubre de 2026",
+          "issued": "2 de noviembre de 2026",
+          "due": "16 de noviembre de 2026",
+          "state": "Pagada",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Descargar PDF"
+    },
+    "esg": {
+      "title": "Resumen ESG",
+      "intro": "Datos documentados sobre entregas y circulación de botellas.",
+      "period": "octubre de 2026 – diciembre de 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Botellas entregadas",
+          "value": "1440",
+          "hint": "Cajas entregadas: 36",
+          "note": "Entrega confirmada por el transportista en este periodo."
+        },
+        {
+          "key": "reused",
+          "label": "Entregas en botellas reutilizadas",
+          "value": "1020",
+          "hint": "de 1440 botellas entregadas en total",
+          "note": "La misma botella física, lavada y llenada de nuevo tras su devolución (llenado vinculado a «Tras el lavado»), entregada en el periodo. El llenado de una botella nueva solo cuenta en las botellas entregadas; una devolución no es una nueva entrega."
+        },
+        {
+          "key": "litres",
+          "label": "Volumen documentado",
+          "value": "475,2 l",
+          "hint": "Llenado documentado en 1440 de 1440",
+          "note": "Del registro de llenado; las botellas sin justificante no se cuentan y nunca se estiman."
+        },
+        {
+          "key": "returned",
+          "label": "Devueltas hasta ahora",
+          "value": "1150 de 1440",
+          "hint": "",
+          "note": "De las botellas entregadas en el periodo, las devueltas hasta ahora. No es una tasa de retorno."
+        },
+        {
+          "key": "completed",
+          "label": "Ciclos completados",
+          "value": "980",
+          "hint": "",
+          "note": "Botellas devueltas e identificadas individualmente en este periodo."
+        }
+      ],
+      "methodology": "Metodología y disponibilidad de los datos",
+      "notShown": "Lo que aún no indicamos",
+      "reasons": [
+        "Consumo: medimos entregas, no el consumo real.",
+        "Plástico ahorrado: aún sin metodología aprobada.",
+        "CO₂e: aún sin metodología ni factores de emisión aprobados.",
+        "Tasa de retorno: el cierre de la cohorte aún no está decidido."
+      ]
+    }
+  },
+  "it": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "gennaio 2026 – dicembre 2026",
+      "kpi": {
+        "delivered": "4480",
+        "returned": "3910",
+        "reused": "3795",
+        "completed": "3910",
+        "returnRate": "94,0%",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "gen",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "feb",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mar",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "apr",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "mag",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "giu",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "lug",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "ago",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "set",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "ott",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "dic",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0%"],
+        ["pv_a_retired", "2,0%"],
+        ["pv_a_pumps", "5,0%"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 casse"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 casse"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 casse",
+        "months": [
+          {
+            "label": "gen",
+            "crates": 8,
+            "text": "8 casse"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 casse"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 casse"
+          },
+          {
+            "label": "apr",
+            "crates": 9,
+            "text": "9 casse"
+          },
+          {
+            "label": "mag",
+            "crates": 10,
+            "text": "10 casse"
+          },
+          {
+            "label": "giu",
+            "crates": 11,
+            "text": "11 casse"
+          },
+          {
+            "label": "lug",
+            "crates": 12,
+            "text": "12 casse"
+          },
+          {
+            "label": "ago",
+            "crates": 12,
+            "text": "12 casse"
+          },
+          {
+            "label": "set",
+            "crates": 10,
+            "text": "10 casse"
+          },
+          {
+            "label": "ott",
+            "crates": 9,
+            "text": "9 casse"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 casse"
+          },
+          {
+            "label": "dic",
+            "crates": 8,
+            "text": "8 casse"
+          }
+        ],
+        "next": ["19 gennaio 2027", "5 febbraio 2027", "19 febbraio 2027"],
+        "planTitle": "Piano di fornitura · prossimi 60 giorni",
+        "planBadge": "Indicativo"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3%",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Portale hotel",
+    "demo": "DEMO · Dati sintetici",
+    "nav": {
+      "hotels": "I miei hotel",
+      "deliveries": "Consegne",
+      "invoices": "Fatture",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "I miei hotel",
+      "intro": "Gli hotel a cui AYVO ti ha dato accesso.",
+      "summary": "Panoramica degli hotel",
+      "count": "3 hotel",
+      "nextLabel": "Prossima spedizione (prevista)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 gennaio 2027",
+          "last": "Ultima consegna 5 dicembre 2026",
+          "qty": "4 casse · 160 flaconi"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 dicembre 2026",
+          "last": "Ultima consegna 16 dicembre 2026",
+          "qty": "2 casse · 80 flaconi"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 gennaio 2027",
+          "last": "Ultima consegna 10 dicembre 2026",
+          "qty": "3 casse · 120 flaconi"
+        }
+      ],
+      "open": "Mostra profilo"
+    },
+    "deliveries": {
+      "title": "Consegne dell'hotel",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Ordini in corso",
+      "currentHelp": "Gli ordini reali e il loro stato. La data è la spedizione prevista, non la consegna.",
+      "rows": [
+        {
+          "order": "Ordine DEMO-0412",
+          "state": "In viaggio",
+          "key": "IN_TRANSIT",
+          "when": "affidata al corriere 19 dicembre 2026",
+          "qty": "4 casse · 160 flaconi",
+          "plan": ""
+        },
+        {
+          "order": "Ordine DEMO-0419",
+          "state": "Prevista",
+          "key": "PLANNED",
+          "when": "spedizione prevista 5 gennaio 2027",
+          "qty": "4 casse · 160 flaconi",
+          "plan": "Consegna periodica"
+        }
+      ],
+      "planTitle": "Piano di fornitura · prossimi 60 giorni",
+      "planBadge": "Indicativo",
+      "plan": ["19 gennaio 2027", "5 febbraio 2027", "19 febbraio 2027"],
+      "history": "Storico delle consegne",
+      "past": [
+        {
+          "order": "Ordine DEMO-0398",
+          "when": "consegnata 5 dicembre 2026",
+          "qty": "4 casse · 160 flaconi"
+        },
+        {
+          "order": "Ordine DEMO-0391",
+          "when": "consegnata 19 novembre 2026",
+          "qty": "4 casse · 160 flaconi"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Fatture",
+      "cols": {
+        "number": "Numero",
+        "month": "Periodo",
+        "issued": "Emessa",
+        "due": "Scadenza",
+        "state": "Stato del pagamento"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "novembre 2026",
+          "issued": "1 dicembre 2026",
+          "due": "15 dicembre 2026",
+          "state": "Non pagata",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "ottobre 2026",
+          "issued": "2 novembre 2026",
+          "due": "16 novembre 2026",
+          "state": "Pagata",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Scarica PDF"
+    },
+    "esg": {
+      "title": "Panoramica ESG",
+      "intro": "Dati documentati su consegne e circolazione dei flaconi.",
+      "period": "ottobre 2026 – dicembre 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Flaconi consegnati",
+          "value": "1440",
+          "hint": "Casse consegnate: 36",
+          "note": "Consegna confermata dal corriere in questo periodo."
+        },
+        {
+          "key": "reused",
+          "label": "Consegne in flaconi riutilizzati",
+          "value": "1020",
+          "hint": "su 1440 flaconi consegnati in totale",
+          "note": "Lo stesso flacone fisico, lavato e riempito di nuovo dopo il reso (riempimento collegato a «Dopo il lavaggio»), consegnato nel periodo. Il riempimento di un flacone nuovo conta solo tra i flaconi consegnati; un reso non è una nuova consegna."
+        },
+        {
+          "key": "litres",
+          "label": "Volume documentato",
+          "value": "475,2 l",
+          "hint": "Riempimento documentato per 1440 su 1440",
+          "note": "Dal registro di riempimento; i flaconi senza documentazione non vengono contati né stimati."
+        },
+        {
+          "key": "returned",
+          "label": "Restituiti finora",
+          "value": "1150 su 1440",
+          "hint": "",
+          "note": "Dei flaconi consegnati nel periodo, quelli restituiti finora. Non è un tasso di ritorno."
+        },
+        {
+          "key": "completed",
+          "label": "Cicli completati",
+          "value": "980",
+          "hint": "",
+          "note": "Flaconi restituiti e identificati singolarmente in questo periodo."
+        }
+      ],
+      "methodology": "Metodologia e disponibilità dei dati",
+      "notShown": "Cosa non indichiamo ancora",
+      "reasons": [
+        "Consumo – misuriamo le consegne, non il consumo effettivo.",
+        "Plastica risparmiata – ancora senza metodologia approvata.",
+        "CO₂e – ancora senza metodologia e fattori di emissione approvati.",
+        "Tasso di ritorno – la chiusura della coorte non è ancora decisa."
+      ]
+    }
+  },
+  "pl": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "styczeń 2026 – grudzień 2026",
+      "kpi": {
+        "delivered": "4480",
+        "returned": "3910",
+        "reused": "3795",
+        "completed": "3910",
+        "returnRate": "94,0%",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "sty",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "lut",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mar",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "kwi",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "maj",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "cze",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "lip",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "sie",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "wrz",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "paź",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "lis",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "gru",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0%"],
+        ["pv_a_retired", "2,0%"],
+        ["pv_a_pumps", "5,0%"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 skrzynki"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 skrzynki"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 skrzynek",
+        "months": [
+          {
+            "label": "sty",
+            "crates": 8,
+            "text": "8 skrzynek"
+          },
+          {
+            "label": "lut",
+            "crates": 7,
+            "text": "7 skrzynek"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 skrzynek"
+          },
+          {
+            "label": "kwi",
+            "crates": 9,
+            "text": "9 skrzynek"
+          },
+          {
+            "label": "maj",
+            "crates": 10,
+            "text": "10 skrzynek"
+          },
+          {
+            "label": "cze",
+            "crates": 11,
+            "text": "11 skrzynek"
+          },
+          {
+            "label": "lip",
+            "crates": 12,
+            "text": "12 skrzynek"
+          },
+          {
+            "label": "sie",
+            "crates": 12,
+            "text": "12 skrzynek"
+          },
+          {
+            "label": "wrz",
+            "crates": 10,
+            "text": "10 skrzynek"
+          },
+          {
+            "label": "paź",
+            "crates": 9,
+            "text": "9 skrzynek"
+          },
+          {
+            "label": "lis",
+            "crates": 8,
+            "text": "8 skrzynek"
+          },
+          {
+            "label": "gru",
+            "crates": 8,
+            "text": "8 skrzynek"
+          }
+        ],
+        "next": ["19 stycznia 2027", "5 lutego 2027", "19 lutego 2027"],
+        "planTitle": "Plan dostaw · najbliższe 60 dni",
+        "planBadge": "Orientacyjnie"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3%",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Portal hotelowy",
+    "demo": "DEMO · Dane syntetyczne",
+    "nav": {
+      "hotels": "Moje hotele",
+      "deliveries": "Dostawy",
+      "invoices": "Faktury",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Moje hotele",
+      "intro": "Hotele, do których AYVO dało Ci dostęp.",
+      "summary": "Przegląd hoteli",
+      "count": "3 hotele",
+      "nextLabel": "Następna wysyłka (planowana)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 stycznia 2027",
+          "last": "Ostatnia dostawa 5 grudnia 2026",
+          "qty": "4 skrzynki · 160 butelek"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 grudnia 2026",
+          "last": "Ostatnia dostawa 16 grudnia 2026",
+          "qty": "2 skrzynki · 80 butelek"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 stycznia 2027",
+          "last": "Ostatnia dostawa 10 grudnia 2026",
+          "qty": "3 skrzynki · 120 butelek"
+        }
+      ],
+      "open": "Pokaż profil"
+    },
+    "deliveries": {
+      "title": "Dostawy hotelu",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Bieżące zamówienia",
+      "currentHelp": "Rzeczywiste zamówienia i ich stan. Data to planowana wysyłka, nie doręczenie.",
+      "rows": [
+        {
+          "order": "Zamówienie DEMO-0412",
+          "state": "W drodze",
+          "key": "IN_TRANSIT",
+          "when": "przekazana przewoźnikowi 19 grudnia 2026",
+          "qty": "4 skrzynki · 160 butelek",
+          "plan": ""
+        },
+        {
+          "order": "Zamówienie DEMO-0419",
+          "state": "Planowana",
+          "key": "PLANNED",
+          "when": "planowana wysyłka 5 stycznia 2027",
+          "qty": "4 skrzynki · 160 butelek",
+          "plan": "Regularna dostawa"
+        }
+      ],
+      "planTitle": "Plan dostaw · najbliższe 60 dni",
+      "planBadge": "Orientacyjnie",
+      "plan": ["19 stycznia 2027", "5 lutego 2027", "19 lutego 2027"],
+      "history": "Historia dostaw",
+      "past": [
+        {
+          "order": "Zamówienie DEMO-0398",
+          "when": "doręczona 5 grudnia 2026",
+          "qty": "4 skrzynki · 160 butelek"
+        },
+        {
+          "order": "Zamówienie DEMO-0391",
+          "when": "doręczona 19 listopada 2026",
+          "qty": "4 skrzynki · 160 butelek"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Faktury",
+      "cols": {
+        "number": "Numer",
+        "month": "Okres",
+        "issued": "Wystawiona",
+        "due": "Termin płatności",
+        "state": "Stan płatności"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "listopad 2026",
+          "issued": "1 grudnia 2026",
+          "due": "15 grudnia 2026",
+          "state": "Nieopłacona",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "październik 2026",
+          "issued": "2 listopada 2026",
+          "due": "16 listopada 2026",
+          "state": "Opłacona",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Pobierz PDF"
+    },
+    "esg": {
+      "title": "Przegląd ESG",
+      "intro": "Udokumentowane dane o dostawach i obiegu butelek.",
+      "period": "październik 2026 – grudzień 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Dostarczone butelki",
+          "value": "1440",
+          "hint": "Dostarczone skrzynki: 36",
+          "note": "Doręczenie potwierdzone przez przewoźnika w tym okresie."
+        },
+        {
+          "key": "reused",
+          "label": "Dostawy w butelkach użytych ponownie",
+          "value": "1020",
+          "hint": "z łącznie 1440 dostarczonych butelek",
+          "note": "Ta sama fizyczna butelka, po zwrocie umyta i ponownie napełniona (napełnienie powiązane z „Po myciu”), dostarczona w okresie. Napełnienie nowej butelki liczy się tylko do dostarczonych butelek; zwrot nie jest kolejną dostawą."
+        },
+        {
+          "key": "litres",
+          "label": "Udokumentowana objętość",
+          "value": "475,2 l",
+          "hint": "Napełnienie udokumentowane dla 1440 z 1440",
+          "note": "Z rejestru napełniania; butelki bez dokumentu nie są liczone ani szacowane."
+        },
+        {
+          "key": "returned",
+          "label": "Zwrócono dotąd",
+          "value": "1150 z 1440",
+          "hint": "",
+          "note": "Spośród butelek doręczonych w okresie – zwrócone dotąd. To nie jest wskaźnik zwrotów."
+        },
+        {
+          "key": "completed",
+          "label": "Zakończone obiegi",
+          "value": "980",
+          "hint": "",
+          "note": "Butelki zwrócone i indywidualnie zidentyfikowane w tym okresie."
+        }
+      ],
+      "methodology": "Metodyka i dostępność danych",
+      "notShown": "Czego jeszcze nie podajemy",
+      "reasons": [
+        "Zużycie – mierzymy dostawy, nie rzeczywiste zużycie.",
+        "Zaoszczędzony plastik – jeszcze bez zatwierdzonej metodyki.",
+        "CO₂e – jeszcze bez zatwierdzonej metodyki i współczynników emisji.",
+        "Wskaźnik zwrotów – zamknięcie kohorty nie zostało jeszcze ustalone."
+      ]
+    }
+  },
+  "nl": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "januari 2026 – december 2026",
+      "kpi": {
+        "delivered": "4.480",
+        "returned": "3.910",
+        "reused": "3.795",
+        "completed": "3.910",
+        "returnRate": "94,0%",
+        "reference": "1.108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "jan",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "feb",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mrt",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "apr",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "mei",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "jun",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "jul",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "aug",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "sep",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "okt",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "dec",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0%"],
+        ["pv_a_retired", "2,0%"],
+        ["pv_a_pumps", "5,0%"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 kratten"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 kratten"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 kratten",
+        "months": [
+          {
+            "label": "jan",
+            "crates": 8,
+            "text": "8 kratten"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 kratten"
+          },
+          {
+            "label": "mrt",
+            "crates": 8,
+            "text": "8 kratten"
+          },
+          {
+            "label": "apr",
+            "crates": 9,
+            "text": "9 kratten"
+          },
+          {
+            "label": "mei",
+            "crates": 10,
+            "text": "10 kratten"
+          },
+          {
+            "label": "jun",
+            "crates": 11,
+            "text": "11 kratten"
+          },
+          {
+            "label": "jul",
+            "crates": 12,
+            "text": "12 kratten"
+          },
+          {
+            "label": "aug",
+            "crates": 12,
+            "text": "12 kratten"
+          },
+          {
+            "label": "sep",
+            "crates": 10,
+            "text": "10 kratten"
+          },
+          {
+            "label": "okt",
+            "crates": 9,
+            "text": "9 kratten"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 kratten"
+          },
+          {
+            "label": "dec",
+            "crates": 8,
+            "text": "8 kratten"
+          }
+        ],
+        "next": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
+        "planTitle": "Leveringsplan · komende 60 dagen",
+        "planBadge": "Indicatief"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3%",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotelportaal",
+    "demo": "DEMO · Synthetische gegevens",
+    "nav": {
+      "hotels": "Mijn hotels",
+      "deliveries": "Leveringen",
+      "invoices": "Facturen",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Mijn hotels",
+      "intro": "De hotels waartoe AYVO u toegang heeft gegeven.",
+      "summary": "Overzicht hotels",
+      "count": "3 hotels",
+      "nextLabel": "Volgende verzending (gepland)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 januari 2027",
+          "last": "Laatste levering 5 december 2026",
+          "qty": "4 kratten · 160 flessen"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 december 2026",
+          "last": "Laatste levering 16 december 2026",
+          "qty": "2 kratten · 80 flessen"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 januari 2027",
+          "last": "Laatste levering 10 december 2026",
+          "qty": "3 kratten · 120 flessen"
+        }
+      ],
+      "open": "Profiel tonen"
+    },
+    "deliveries": {
+      "title": "Leveringen van het hotel",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Lopende bestellingen",
+      "currentHelp": "Echte bestellingen en hun status. De datum is de geplande verzending, niet de levering.",
+      "rows": [
+        {
+          "order": "Bestelling DEMO-0412",
+          "state": "Onderweg",
+          "key": "IN_TRANSIT",
+          "when": "overgedragen aan de vervoerder 19 december 2026",
+          "qty": "4 kratten · 160 flessen",
+          "plan": ""
+        },
+        {
+          "order": "Bestelling DEMO-0419",
+          "state": "Gepland",
+          "key": "PLANNED",
+          "when": "geplande verzending 5 januari 2027",
+          "qty": "4 kratten · 160 flessen",
+          "plan": "Regelmatige levering"
+        }
+      ],
+      "planTitle": "Leveringsplan · komende 60 dagen",
+      "planBadge": "Indicatief",
+      "plan": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
+      "history": "Leveringsgeschiedenis",
+      "past": [
+        {
+          "order": "Bestelling DEMO-0398",
+          "when": "geleverd 5 december 2026",
+          "qty": "4 kratten · 160 flessen"
+        },
+        {
+          "order": "Bestelling DEMO-0391",
+          "when": "geleverd 19 november 2026",
+          "qty": "4 kratten · 160 flessen"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Facturen",
+      "cols": {
+        "number": "Nummer",
+        "month": "Periode",
+        "issued": "Uitgereikt",
+        "due": "Vervaldatum",
+        "state": "Betaalstatus"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "november 2026",
+          "issued": "1 december 2026",
+          "due": "15 december 2026",
+          "state": "Onbetaald",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "oktober 2026",
+          "issued": "2 november 2026",
+          "due": "16 november 2026",
+          "state": "Betaald",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "PDF downloaden"
+    },
+    "esg": {
+      "title": "ESG-overzicht",
+      "intro": "Onderbouwde gegevens over leveringen en de omloop van flessen.",
+      "period": "oktober 2026 – december 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Geleverde flessen",
+          "value": "1.440",
+          "hint": "Geleverde kratten: 36",
+          "note": "Levering in deze periode bevestigd door de vervoerder."
+        },
+        {
+          "key": "reused",
+          "label": "Leveringen in hergebruikte flessen",
+          "value": "1.020",
+          "hint": "van in totaal 1.440 geleverde flessen",
+          "note": "Dezelfde fysieke fles, na terugkomst gewassen en opnieuw gevuld (vulling gekoppeld aan „Na het wassen”), geleverd in de periode. De vulling van een nieuwe fles telt alleen mee bij de geleverde flessen; een retour is geen nieuwe levering."
+        },
+        {
+          "key": "litres",
+          "label": "Onderbouwd volume",
+          "value": "475,2 l",
+          "hint": "Vulling vastgelegd voor 1.440 van 1.440",
+          "note": "Uit het vulregister; flessen zonder bewijs worden niet geteld en nooit geschat."
+        },
+        {
+          "key": "returned",
+          "label": "Tot nu toe retour",
+          "value": "1.150 van 1.440",
+          "hint": "",
+          "note": "Van de in de periode geleverde flessen, de tot nu toe teruggekomen. Dit is geen retourpercentage."
+        },
+        {
+          "key": "completed",
+          "label": "Voltooide omlopen",
+          "value": "980",
+          "hint": "",
+          "note": "Flessen die in deze periode zijn teruggekomen en afzonderlijk geïdentificeerd."
+        }
+      ],
+      "methodology": "Methodiek en beschikbaarheid van gegevens",
+      "notShown": "Wat we nog niet tonen",
+      "reasons": [
+        "Verbruik – we meten leveringen, niet het werkelijke verbruik.",
+        "Bespaard plastic – nog geen goedgekeurde methodiek.",
+        "CO₂e – nog geen goedgekeurde methodiek en emissiefactoren.",
+        "Retourpercentage – de afsluiting van het cohort is nog niet besloten."
+      ]
+    }
+  },
+  "sv": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "januari 2026 – december 2026",
+      "kpi": {
+        "delivered": "4 480",
+        "returned": "3 910",
+        "reused": "3 795",
+        "completed": "3 910",
+        "returnRate": "94,0 %",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "jan.",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "feb.",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mars",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "apr.",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "maj",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "juni",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "juli",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "aug.",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "sep.",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "okt.",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov.",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "dec.",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 backar"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 backar"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 backar",
+        "months": [
+          {
+            "label": "jan.",
+            "crates": 8,
+            "text": "8 backar"
+          },
+          {
+            "label": "feb.",
+            "crates": 7,
+            "text": "7 backar"
+          },
+          {
+            "label": "mars",
+            "crates": 8,
+            "text": "8 backar"
+          },
+          {
+            "label": "apr.",
+            "crates": 9,
+            "text": "9 backar"
+          },
+          {
+            "label": "maj",
+            "crates": 10,
+            "text": "10 backar"
+          },
+          {
+            "label": "juni",
+            "crates": 11,
+            "text": "11 backar"
+          },
+          {
+            "label": "juli",
+            "crates": 12,
+            "text": "12 backar"
+          },
+          {
+            "label": "aug.",
+            "crates": 12,
+            "text": "12 backar"
+          },
+          {
+            "label": "sep.",
+            "crates": 10,
+            "text": "10 backar"
+          },
+          {
+            "label": "okt.",
+            "crates": 9,
+            "text": "9 backar"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 backar"
+          },
+          {
+            "label": "dec.",
+            "crates": 8,
+            "text": "8 backar"
+          }
+        ],
+        "next": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
+        "planTitle": "Leveransplan · kommande 60 dagar",
+        "planBadge": "Preliminärt"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotellportal",
+    "demo": "DEMO · Syntetiska data",
+    "nav": {
+      "hotels": "Mina hotell",
+      "deliveries": "Leveranser",
+      "invoices": "Fakturor",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Mina hotell",
+      "intro": "Hotellen som AYVO har gett dig åtkomst till.",
+      "summary": "Översikt över hotell",
+      "count": "3 hotell",
+      "nextLabel": "Nästa avsändning (planerad)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 januari 2027",
+          "last": "Senaste leverans 5 december 2026",
+          "qty": "4 backar · 160 flaskor"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 december 2026",
+          "last": "Senaste leverans 16 december 2026",
+          "qty": "2 backar · 80 flaskor"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 januari 2027",
+          "last": "Senaste leverans 10 december 2026",
+          "qty": "3 backar · 120 flaskor"
+        }
+      ],
+      "open": "Visa profil"
+    },
+    "deliveries": {
+      "title": "Hotellets leveranser",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Aktuella beställningar",
+      "currentHelp": "Verkliga beställningar och deras status. Datumet är den planerade avsändningen, inte leveransen.",
+      "rows": [
+        {
+          "order": "Beställning DEMO-0412",
+          "state": "På väg",
+          "key": "IN_TRANSIT",
+          "when": "överlämnad till transportören 19 december 2026",
+          "qty": "4 backar · 160 flaskor",
+          "plan": ""
+        },
+        {
+          "order": "Beställning DEMO-0419",
+          "state": "Planerad",
+          "key": "PLANNED",
+          "when": "planerad avsändning 5 januari 2027",
+          "qty": "4 backar · 160 flaskor",
+          "plan": "Regelbunden leverans"
+        }
+      ],
+      "planTitle": "Leveransplan · kommande 60 dagar",
+      "planBadge": "Preliminärt",
+      "plan": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
+      "history": "Leveranshistorik",
+      "past": [
+        {
+          "order": "Beställning DEMO-0398",
+          "when": "levererad 5 december 2026",
+          "qty": "4 backar · 160 flaskor"
+        },
+        {
+          "order": "Beställning DEMO-0391",
+          "when": "levererad 19 november 2026",
+          "qty": "4 backar · 160 flaskor"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Fakturor",
+      "cols": {
+        "number": "Nummer",
+        "month": "Period",
+        "issued": "Utfärdad",
+        "due": "Förfallodag",
+        "state": "Betalningsstatus"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "november 2026",
+          "issued": "1 december 2026",
+          "due": "15 december 2026",
+          "state": "Obetald",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "oktober 2026",
+          "issued": "2 november 2026",
+          "due": "16 november 2026",
+          "state": "Betald",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Ladda ned PDF"
+    },
+    "esg": {
+      "title": "ESG-översikt",
+      "intro": "Styrkta uppgifter om leveranser och flaskornas kretslopp.",
+      "period": "oktober 2026 – december 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Levererade flaskor",
+          "value": "1 440",
+          "hint": "Levererade backar: 36",
+          "note": "Leverans bekräftad av transportören under perioden."
+        },
+        {
+          "key": "reused",
+          "label": "Leveranser i återanvända flaskor",
+          "value": "1 020",
+          "hint": "av totalt 1 440 levererade flaskor",
+          "note": "Samma fysiska flaska, diskad och påfylld igen efter returen (påfyllning kopplad till ”Efter disk”), levererad under perioden. En ny flaskas påfyllning räknas bara bland levererade flaskor; en retur är ingen ny leverans."
+        },
+        {
+          "key": "litres",
+          "label": "Styrkt volym",
+          "value": "475,2 l",
+          "hint": "Påfyllning styrkt för 1 440 av 1 440",
+          "note": "Från påfyllningsregistret; flaskor utan underlag räknas inte och uppskattas aldrig."
+        },
+        {
+          "key": "returned",
+          "label": "Hittills returnerade",
+          "value": "1 150 av 1 440",
+          "hint": "",
+          "note": "Av flaskorna som levererats under perioden, de som returnerats hittills. Detta är ingen returgrad."
+        },
+        {
+          "key": "completed",
+          "label": "Avslutade kretslopp",
+          "value": "980",
+          "hint": "",
+          "note": "Flaskor som returnerats och identifierats var för sig under perioden."
+        }
+      ],
+      "methodology": "Metod och datatillgång",
+      "notShown": "Det vi ännu inte anger",
+      "reasons": [
+        "Förbrukning – vi mäter leveranser, inte faktisk förbrukning.",
+        "Sparad plast – ännu ingen godkänd metodik.",
+        "CO₂e – ännu ingen godkänd metodik och inga emissionsfaktorer.",
+        "Returgrad – stängningen av kohorten är ännu inte beslutad."
+      ]
+    }
+  },
+  "da": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "januar 2026 – december 2026",
+      "kpi": {
+        "delivered": "4.480",
+        "returned": "3.910",
+        "reused": "3.795",
+        "completed": "3.910",
+        "returnRate": "94,0 %",
+        "reference": "1.108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "jan.",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "feb.",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mar.",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "apr.",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "maj",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "jun.",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "jul.",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "aug.",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "sep.",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "okt.",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov.",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "dec.",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 kasser"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 kasser"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 kasser",
+        "months": [
+          {
+            "label": "jan.",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "feb.",
+            "crates": 7,
+            "text": "7 kasser"
+          },
+          {
+            "label": "mar.",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "apr.",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "maj",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "jun.",
+            "crates": 11,
+            "text": "11 kasser"
+          },
+          {
+            "label": "jul.",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "aug.",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "sep.",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "okt.",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "dec.",
+            "crates": 8,
+            "text": "8 kasser"
+          }
+        ],
+        "next": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
+        "planTitle": "Leveringsplan · de næste 60 dage",
+        "planBadge": "Vejledende"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotelportal",
+    "demo": "DEMO · Syntetiske data",
+    "nav": {
+      "hotels": "Mine hoteller",
+      "deliveries": "Leveringer",
+      "invoices": "Fakturaer",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Mine hoteller",
+      "intro": "De hoteller, som AYVO har givet dig adgang til.",
+      "summary": "Oversigt over hoteller",
+      "count": "3 hoteller",
+      "nextLabel": "Næste afsendelse (planlagt)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5. januar 2027",
+          "last": "Seneste levering 5. december 2026",
+          "qty": "4 kasser · 160 flasker"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29. december 2026",
+          "last": "Seneste levering 16. december 2026",
+          "qty": "2 kasser · 80 flasker"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7. januar 2027",
+          "last": "Seneste levering 10. december 2026",
+          "qty": "3 kasser · 120 flasker"
+        }
+      ],
+      "open": "Vis profil"
+    },
+    "deliveries": {
+      "title": "Hotellets leveringer",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Aktuelle ordrer",
+      "currentHelp": "Rigtige ordrer og deres status. Datoen er den planlagte afsendelse, ikke leveringen.",
+      "rows": [
+        {
+          "order": "Ordre DEMO-0412",
+          "state": "På vej",
+          "key": "IN_TRANSIT",
+          "when": "overdraget til transportøren 19. december 2026",
+          "qty": "4 kasser · 160 flasker",
+          "plan": ""
+        },
+        {
+          "order": "Ordre DEMO-0419",
+          "state": "Planlagt",
+          "key": "PLANNED",
+          "when": "planlagt afsendelse 5. januar 2027",
+          "qty": "4 kasser · 160 flasker",
+          "plan": "Fast levering"
+        }
+      ],
+      "planTitle": "Leveringsplan · de næste 60 dage",
+      "planBadge": "Vejledende",
+      "plan": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
+      "history": "Leveringshistorik",
+      "past": [
+        {
+          "order": "Ordre DEMO-0398",
+          "when": "leveret 5. december 2026",
+          "qty": "4 kasser · 160 flasker"
+        },
+        {
+          "order": "Ordre DEMO-0391",
+          "when": "leveret 19. november 2026",
+          "qty": "4 kasser · 160 flasker"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Fakturaer",
+      "cols": {
+        "number": "Nummer",
+        "month": "Periode",
+        "issued": "Udstedt",
+        "due": "Forfald",
+        "state": "Betalingsstatus"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "november 2026",
+          "issued": "1. december 2026",
+          "due": "15. december 2026",
+          "state": "Ubetalt",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "oktober 2026",
+          "issued": "2. november 2026",
+          "due": "16. november 2026",
+          "state": "Betalt",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Download PDF"
+    },
+    "esg": {
+      "title": "ESG-oversigt",
+      "intro": "Dokumenterede tal for leveringer og flaskernes kredsløb.",
+      "period": "oktober 2026 – december 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Leverede flasker",
+          "value": "1.440",
+          "hint": "Leverede kasser: 36",
+          "note": "Levering bekræftet af transportøren i perioden."
+        },
+        {
+          "key": "reused",
+          "label": "Leveringer i genbrugte flasker",
+          "value": "1.020",
+          "hint": "af i alt 1.440 leverede flasker",
+          "note": "Den samme fysiske flaske, vasket og fyldt igen efter returneringen (påfyldning knyttet til „Efter vask”), leveret i perioden. En ny flaskes påfyldning tæller kun blandt leverede flasker; en returnering er ikke en ny levering."
+        },
+        {
+          "key": "litres",
+          "label": "Dokumenteret volumen",
+          "value": "475,2 l",
+          "hint": "Påfyldning dokumenteret for 1.440 af 1.440",
+          "note": "Fra påfyldningsregistret; flasker uden bilag tælles ikke med og anslås aldrig."
+        },
+        {
+          "key": "returned",
+          "label": "Returneret indtil nu",
+          "value": "1.150 af 1.440",
+          "hint": "",
+          "note": "Af de flasker, der er leveret i perioden, dem der er returneret indtil nu. Det er ikke en returrate."
+        },
+        {
+          "key": "completed",
+          "label": "Afsluttede kredsløb",
+          "value": "980",
+          "hint": "",
+          "note": "Flasker returneret og identificeret enkeltvis i perioden."
+        }
+      ],
+      "methodology": "Metode og datatilgængelighed",
+      "notShown": "Hvad vi endnu ikke angiver",
+      "reasons": [
+        "Forbrug – vi måler leveringer, ikke det faktiske forbrug.",
+        "Sparet plast – endnu ingen godkendt metode.",
+        "CO₂e – endnu ingen godkendt metode og emissionsfaktorer.",
+        "Returrate – lukningen af kohorten er endnu ikke besluttet."
+      ]
+    }
+  },
+  "nb": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "januar 2026 – desember 2026",
+      "kpi": {
+        "delivered": "4 480",
+        "returned": "3 910",
+        "reused": "3 795",
+        "completed": "3 910",
+        "returnRate": "94,0 %",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "jan",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "feb",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mar",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "apr",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "mai",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "jun",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "jul",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "aug",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "sep",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "okt",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "des",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 kasser"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 kasser"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 kasser",
+        "months": [
+          {
+            "label": "jan",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 kasser"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "apr",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "mai",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "jun",
+            "crates": 11,
+            "text": "11 kasser"
+          },
+          {
+            "label": "jul",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "aug",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "sep",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "okt",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "des",
+            "crates": 8,
+            "text": "8 kasser"
+          }
+        ],
+        "next": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
+        "planTitle": "Leveringsplan · neste 60 dager",
+        "planBadge": "Veiledende"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotellportal",
+    "demo": "DEMO · Syntetiske data",
+    "nav": {
+      "hotels": "Mine hoteller",
+      "deliveries": "Leveranser",
+      "invoices": "Fakturaer",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Mine hoteller",
+      "intro": "Hotellene AYVO har gitt deg tilgang til.",
+      "summary": "Oversikt over hoteller",
+      "count": "3 hoteller",
+      "nextLabel": "Neste forsendelse (planlagt)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5. januar 2027",
+          "last": "Siste levering 5. desember 2026",
+          "qty": "4 kasser · 160 flasker"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29. desember 2026",
+          "last": "Siste levering 16. desember 2026",
+          "qty": "2 kasser · 80 flasker"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7. januar 2027",
+          "last": "Siste levering 10. desember 2026",
+          "qty": "3 kasser · 120 flasker"
+        }
+      ],
+      "open": "Vis profil"
+    },
+    "deliveries": {
+      "title": "Hotellets leveranser",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Aktuelle bestillinger",
+      "currentHelp": "Faktiske bestillinger og status. Datoen er planlagt forsendelse, ikke levering.",
+      "rows": [
+        {
+          "order": "Bestilling DEMO-0412",
+          "state": "På vei",
+          "key": "IN_TRANSIT",
+          "when": "overlevert til transportøren 19. desember 2026",
+          "qty": "4 kasser · 160 flasker",
+          "plan": ""
+        },
+        {
+          "order": "Bestilling DEMO-0419",
+          "state": "Planlagt",
+          "key": "PLANNED",
+          "when": "planlagt forsendelse 5. januar 2027",
+          "qty": "4 kasser · 160 flasker",
+          "plan": "Fast leveranse"
+        }
+      ],
+      "planTitle": "Leveringsplan · neste 60 dager",
+      "planBadge": "Veiledende",
+      "plan": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
+      "history": "Leveransehistorikk",
+      "past": [
+        {
+          "order": "Bestilling DEMO-0398",
+          "when": "levert 5. desember 2026",
+          "qty": "4 kasser · 160 flasker"
+        },
+        {
+          "order": "Bestilling DEMO-0391",
+          "when": "levert 19. november 2026",
+          "qty": "4 kasser · 160 flasker"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Fakturaer",
+      "cols": {
+        "number": "Nummer",
+        "month": "Periode",
+        "issued": "Utstedt",
+        "due": "Forfall",
+        "state": "Betalingsstatus"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "november 2026",
+          "issued": "1. desember 2026",
+          "due": "15. desember 2026",
+          "state": "Ubetalt",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "oktober 2026",
+          "issued": "2. november 2026",
+          "due": "16. november 2026",
+          "state": "Betalt",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Last ned PDF"
+    },
+    "esg": {
+      "title": "ESG-oversikt",
+      "intro": "Dokumenterte tall for leveranser og flaskenes kretsløp.",
+      "period": "oktober 2026 – desember 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Leverte flasker",
+          "value": "1 440",
+          "hint": "Leverte kasser: 36",
+          "note": "Levering bekreftet av transportøren i perioden."
+        },
+        {
+          "key": "reused",
+          "label": "Leveranser i gjenbrukte flasker",
+          "value": "1 020",
+          "hint": "av totalt 1 440 leverte flasker",
+          "note": "Den samme fysiske flasken, vasket og fylt på nytt etter returen (påfylling knyttet til «Etter vask»), levert i perioden. En ny flaskes påfylling teller bare blant leverte flasker; en retur er ingen ny leveranse."
+        },
+        {
+          "key": "litres",
+          "label": "Dokumentert volum",
+          "value": "475,2 l",
+          "hint": "Påfylling dokumentert for 1 440 av 1 440",
+          "note": "Fra påfyllingsregisteret; flasker uten bilag telles ikke og anslås aldri."
+        },
+        {
+          "key": "returned",
+          "label": "Returnert hittil",
+          "value": "1 150 av 1 440",
+          "hint": "",
+          "note": "Av flaskene levert i perioden, de som er returnert hittil. Dette er ikke en returrate."
+        },
+        {
+          "key": "completed",
+          "label": "Fullførte kretsløp",
+          "value": "980",
+          "hint": "",
+          "note": "Flasker returnert og identifisert enkeltvis i perioden."
+        }
+      ],
+      "methodology": "Metode og datatilgjengelighet",
+      "notShown": "Hva vi ennå ikke oppgir",
+      "reasons": [
+        "Forbruk – vi måler leveranser, ikke faktisk forbruk.",
+        "Spart plast – ennå ingen godkjent metodikk.",
+        "CO₂e – ennå ingen godkjent metodikk og utslippsfaktorer.",
+        "Returrate – avslutningen av kohorten er ennå ikke besluttet."
+      ]
+    }
+  },
+  "pt": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "janeiro de 2026 – dezembro de 2026",
+      "kpi": {
+        "delivered": "4480",
+        "returned": "3910",
+        "reused": "3795",
+        "completed": "3910",
+        "returnRate": "94,0%",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "jan.",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "fev.",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "mar.",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "abr.",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "mai.",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "jun.",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "jul.",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "ago.",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "set.",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "out.",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "nov.",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "dez.",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0%"],
+        ["pv_a_retired", "2,0%"],
+        ["pv_a_pumps", "5,0%"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 caixas"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 caixas"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 caixas",
+        "months": [
+          {
+            "label": "jan.",
+            "crates": 8,
+            "text": "8 caixas"
+          },
+          {
+            "label": "fev.",
+            "crates": 7,
+            "text": "7 caixas"
+          },
+          {
+            "label": "mar.",
+            "crates": 8,
+            "text": "8 caixas"
+          },
+          {
+            "label": "abr.",
+            "crates": 9,
+            "text": "9 caixas"
+          },
+          {
+            "label": "mai.",
+            "crates": 10,
+            "text": "10 caixas"
+          },
+          {
+            "label": "jun.",
+            "crates": 11,
+            "text": "11 caixas"
+          },
+          {
+            "label": "jul.",
+            "crates": 12,
+            "text": "12 caixas"
+          },
+          {
+            "label": "ago.",
+            "crates": 12,
+            "text": "12 caixas"
+          },
+          {
+            "label": "set.",
+            "crates": 10,
+            "text": "10 caixas"
+          },
+          {
+            "label": "out.",
+            "crates": 9,
+            "text": "9 caixas"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 caixas"
+          },
+          {
+            "label": "dez.",
+            "crates": 8,
+            "text": "8 caixas"
+          }
+        ],
+        "next": ["19 de janeiro de 2027", "5 de fevereiro de 2027", "19 de fevereiro de 2027"],
+        "planTitle": "Plano de fornecimento · próximos 60 dias",
+        "planBadge": "Indicativo"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3%",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Portal do hotel",
+    "demo": "DEMO · Dados sintéticos",
+    "nav": {
+      "hotels": "Os meus hotéis",
+      "deliveries": "Entregas",
+      "invoices": "Faturas",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Os meus hotéis",
+      "intro": "Os hotéis a que a AYVO lhe deu acesso.",
+      "summary": "Resumo dos hotéis",
+      "count": "3 hotéis",
+      "nextLabel": "Próxima expedição (prevista)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5 de janeiro de 2027",
+          "last": "Última entrega 5 de dezembro de 2026",
+          "qty": "4 caixas · 160 frascos"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29 de dezembro de 2026",
+          "last": "Última entrega 16 de dezembro de 2026",
+          "qty": "2 caixas · 80 frascos"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7 de janeiro de 2027",
+          "last": "Última entrega 10 de dezembro de 2026",
+          "qty": "3 caixas · 120 frascos"
+        }
+      ],
+      "open": "Ver perfil"
+    },
+    "deliveries": {
+      "title": "Entregas do hotel",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Encomendas em curso",
+      "currentHelp": "As encomendas reais e o seu estado. A data é a expedição prevista, não a entrega.",
+      "rows": [
+        {
+          "order": "Encomenda DEMO-0412",
+          "state": "A caminho",
+          "key": "IN_TRANSIT",
+          "when": "entregue à transportadora 19 de dezembro de 2026",
+          "qty": "4 caixas · 160 frascos",
+          "plan": ""
+        },
+        {
+          "order": "Encomenda DEMO-0419",
+          "state": "Prevista",
+          "key": "PLANNED",
+          "when": "expedição prevista 5 de janeiro de 2027",
+          "qty": "4 caixas · 160 frascos",
+          "plan": "Entrega regular"
+        }
+      ],
+      "planTitle": "Plano de fornecimento · próximos 60 dias",
+      "planBadge": "Indicativo",
+      "plan": ["19 de janeiro de 2027", "5 de fevereiro de 2027", "19 de fevereiro de 2027"],
+      "history": "Histórico de entregas",
+      "past": [
+        {
+          "order": "Encomenda DEMO-0398",
+          "when": "entregue 5 de dezembro de 2026",
+          "qty": "4 caixas · 160 frascos"
+        },
+        {
+          "order": "Encomenda DEMO-0391",
+          "when": "entregue 19 de novembro de 2026",
+          "qty": "4 caixas · 160 frascos"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Faturas",
+      "cols": {
+        "number": "Número",
+        "month": "Período",
+        "issued": "Emitida",
+        "due": "Vencimento",
+        "state": "Estado do pagamento"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "novembro de 2026",
+          "issued": "1 de dezembro de 2026",
+          "due": "15 de dezembro de 2026",
+          "state": "Por pagar",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "outubro de 2026",
+          "issued": "2 de novembro de 2026",
+          "due": "16 de novembro de 2026",
+          "state": "Paga",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Transferir PDF"
+    },
+    "esg": {
+      "title": "Resumo ESG",
+      "intro": "Dados comprovados sobre entregas e a circulação dos frascos.",
+      "period": "outubro de 2026 – dezembro de 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Frascos entregues",
+          "value": "1440",
+          "hint": "Caixas entregues: 36",
+          "note": "Entrega confirmada pela transportadora neste período."
+        },
+        {
+          "key": "reused",
+          "label": "Entregas em frascos reutilizados",
+          "value": "1020",
+          "hint": "de 1440 frascos entregues no total",
+          "note": "O mesmo frasco físico, lavado e enchido de novo após a devolução (enchimento ligado a «Após lavagem»), entregue no período. O enchimento de um frasco novo conta apenas nos frascos entregues; uma devolução não é uma nova entrega."
+        },
+        {
+          "key": "litres",
+          "label": "Volume comprovado",
+          "value": "475,2 l",
+          "hint": "Enchimento comprovado em 1440 de 1440",
+          "note": "Do registo de enchimento; frascos sem documento não são contados nem estimados."
+        },
+        {
+          "key": "returned",
+          "label": "Devolvidos até agora",
+          "value": "1150 de 1440",
+          "hint": "",
+          "note": "Dos frascos entregues no período, os devolvidos até agora. Não é uma taxa de devolução."
+        },
+        {
+          "key": "completed",
+          "label": "Ciclos concluídos",
+          "value": "980",
+          "hint": "",
+          "note": "Frascos devolvidos e identificados individualmente neste período."
+        }
+      ],
+      "methodology": "Metodologia e disponibilidade dos dados",
+      "notShown": "O que ainda não indicamos",
+      "reasons": [
+        "Consumo – medimos entregas, não o consumo real.",
+        "Plástico poupado – ainda sem metodologia aprovada.",
+        "CO₂e – ainda sem metodologia e fatores de emissão aprovados.",
+        "Taxa de devolução – o fecho da coorte ainda não está decidido."
+      ]
+    }
+  },
+  "fi": {
+    "preview": {
+      "hotel": "Demo Hotel Aurora",
+      "rooms": "120",
+      "period": "tammikuu 2026 – joulukuu 2026",
+      "kpi": {
+        "delivered": "4 480",
+        "returned": "3 910",
+        "reused": "3 795",
+        "completed": "3 910",
+        "returnRate": "94,0 %",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "saving": true,
+        "differenceKg": "619,4 kg",
+        "differencePct": "55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
+        "breakEven": 2
+      },
+      "months": [
+        {
+          "label": "tammi",
+          "reference": 79.2,
+          "ayvo": 118.2,
+          "referenceText": "79,2 kg",
+          "ayvoText": "118,2 kg",
+          "delivered": 320,
+          "returned": 0,
+          "reused": 0,
+          "completed": 0,
+          "plasticKg": -0.2,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "118.176",
+            "saving": "-38.976",
+            "plastic": "-0.160"
+          }
+        },
+        {
+          "label": "helmi",
+          "reference": 69.3,
+          "ayvo": 17.6,
+          "referenceText": "69,3 kg",
+          "ayvoText": "17,6 kg",
+          "delivered": 280,
+          "returned": 301,
+          "reused": 280,
+          "completed": 301,
+          "plasticKg": 13.7,
+          "csv": {
+            "reference": "69.300",
+            "ayvo": "17.639",
+            "saving": "51.661",
+            "plastic": "13.692"
+          }
+        },
+        {
+          "label": "maalis",
+          "reference": 79.2,
+          "ayvo": 34.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "34,1 kg",
+          "delivered": 320,
+          "returned": 263,
+          "reused": 273,
+          "completed": 263,
+          "plasticKg": 13.3,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "34.087",
+            "saving": "45.113",
+            "plastic": "13.322"
+          }
+        },
+        {
+          "label": "huhti",
+          "reference": 89.1,
+          "ayvo": 42.4,
+          "referenceText": "89,1 kg",
+          "ayvoText": "42,4 kg",
+          "delivered": 360,
+          "returned": 301,
+          "reused": 295,
+          "completed": 301,
+          "plasticKg": 14.4,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "42.353",
+            "saving": "46.747",
+            "plastic": "14.390"
+          }
+        },
+        {
+          "label": "touko",
+          "reference": 99,
+          "ayvo": 46.1,
+          "referenceText": "99,0 kg",
+          "ayvoText": "46,1 kg",
+          "delivered": 400,
+          "returned": 338,
+          "reused": 331,
+          "completed": 338,
+          "plasticKg": 16.1,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "46.102",
+            "saving": "52.898",
+            "plastic": "16.146"
+          }
+        },
+        {
+          "label": "kesä",
+          "reference": 108.9,
+          "ayvo": 49.4,
+          "referenceText": "108,9 kg",
+          "ayvoText": "49,4 kg",
+          "delivered": 440,
+          "returned": 376,
+          "reused": 368,
+          "completed": 376,
+          "plasticKg": 18,
+          "csv": {
+            "reference": "108.900",
+            "ayvo": "49.448",
+            "saving": "59.452",
+            "plastic": "17.964"
+          }
+        },
+        {
+          "label": "heinä",
+          "reference": 118.8,
+          "ayvo": 52.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "52,5 kg",
+          "delivered": 480,
+          "returned": 414,
+          "reused": 406,
+          "completed": 414,
+          "plasticKg": 19.8,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "52.506",
+            "saving": "66.294",
+            "plastic": "19.820"
+          }
+        },
+        {
+          "label": "elo",
+          "reference": 118.8,
+          "ayvo": 41.5,
+          "referenceText": "118,8 kg",
+          "ayvoText": "41,5 kg",
+          "delivered": 480,
+          "returned": 451,
+          "reused": 442,
+          "completed": 451,
+          "plasticKg": 21.6,
+          "csv": {
+            "reference": "118.800",
+            "ayvo": "41.483",
+            "saving": "77.317",
+            "plastic": "21.596"
+          }
+        },
+        {
+          "label": "syys",
+          "reference": 99,
+          "ayvo": 25.5,
+          "referenceText": "99,0 kg",
+          "ayvoText": "25,5 kg",
+          "delivered": 400,
+          "returned": 451,
+          "reused": 400,
+          "completed": 451,
+          "plasticKg": 19.6,
+          "csv": {
+            "reference": "99.000",
+            "ayvo": "25.535",
+            "saving": "73.465",
+            "plastic": "19.560"
+          }
+        },
+        {
+          "label": "loka",
+          "reference": 89.1,
+          "ayvo": 22.5,
+          "referenceText": "89,1 kg",
+          "ayvoText": "22,5 kg",
+          "delivered": 360,
+          "returned": 376,
+          "reused": 360,
+          "completed": 376,
+          "plasticKg": 17.6,
+          "csv": {
+            "reference": "89.100",
+            "ayvo": "22.528",
+            "saving": "66.572",
+            "plastic": "17.604"
+          }
+        },
+        {
+          "label": "marras",
+          "reference": 79.2,
+          "ayvo": 20.1,
+          "referenceText": "79,2 kg",
+          "ayvoText": "20,1 kg",
+          "delivered": 320,
+          "returned": 338,
+          "reused": 320,
+          "completed": 338,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "20.076",
+            "saving": "59.124",
+            "plastic": "15.648"
+          }
+        },
+        {
+          "label": "joulu",
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
+          "returned": 301,
+          "reused": 320,
+          "completed": 301,
+          "plasticKg": 15.6,
+          "csv": {
+            "reference": "79.200",
+            "ayvo": "19.471",
+            "saving": "59.729",
+            "plastic": "15.648"
+          }
+        }
+      ],
+      "csvTotal": {
+        "delivered": 4480,
+        "returned": 3910,
+        "reused": 3795,
+        "completed": 3910,
+        "reference": "1108.800",
+        "ayvo": "489.404",
+        "saving": "619.396",
+        "plastic": "185.230"
+      },
+      "assumptions": [
+        ["pv_a_bottle", "0,250 kg CO₂e"],
+        ["pv_a_pump", "0,090 kg CO₂e"],
+        ["pv_a_wash", "0,012 kg CO₂e"],
+        ["pv_a_fill", "0,004 kg CO₂e"],
+        ["pv_a_refill", "0,010 kg CO₂e"],
+        ["pv_a_out", "0,020 kg CO₂e"],
+        ["pv_a_back", "0,015 kg CO₂e"],
+        ["pv_a_crate", "0,002 kg CO₂e"],
+        ["pv_a_eol", "0,050 kg CO₂e"],
+        ["pv_a_bottle_g", "38 g"],
+        ["pv_a_pump_g", "12 g"],
+        ["pv_a_pack", "0,030 kg CO₂e · 6 g"],
+        ["pv_a_return", "94,0 %"],
+        ["pv_a_retired", "2,0 %"],
+        ["pv_a_pumps", "5,0 %"]
+      ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 laatikkoa"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 laatikkoa"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 laatikkoa",
+        "months": [
+          {
+            "label": "tammi",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          },
+          {
+            "label": "helmi",
+            "crates": 7,
+            "text": "7 laatikkoa"
+          },
+          {
+            "label": "maalis",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          },
+          {
+            "label": "huhti",
+            "crates": 9,
+            "text": "9 laatikkoa"
+          },
+          {
+            "label": "touko",
+            "crates": 10,
+            "text": "10 laatikkoa"
+          },
+          {
+            "label": "kesä",
+            "crates": 11,
+            "text": "11 laatikkoa"
+          },
+          {
+            "label": "heinä",
+            "crates": 12,
+            "text": "12 laatikkoa"
+          },
+          {
+            "label": "elo",
+            "crates": 12,
+            "text": "12 laatikkoa"
+          },
+          {
+            "label": "syys",
+            "crates": 10,
+            "text": "10 laatikkoa"
+          },
+          {
+            "label": "loka",
+            "crates": 9,
+            "text": "9 laatikkoa"
+          },
+          {
+            "label": "marras",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          },
+          {
+            "label": "joulu",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          }
+        ],
+        "next": ["19. tammikuuta 2027", "5. helmikuuta 2027", "19. helmikuuta 2027"],
+        "planTitle": "Toimitussuunnitelma · seuraavat 60 päivää",
+        "planBadge": "Suuntaa-antava"
+      },
+      "bottle": {
+        "cycles": 8,
+        "difference": "1,15 kg",
+        "differencePct": "58,3 %",
+        "plastic": "346 g",
+        "packs": "66"
+      }
+    },
+    "portalName": "Hotelliportaali",
+    "demo": "DEMO · Synteettiset tiedot",
+    "nav": {
+      "hotels": "Omat hotellit",
+      "deliveries": "Toimitukset",
+      "invoices": "Laskut",
+      "esg": "ESG"
+    },
+    "overview": {
+      "title": "Omat hotellit",
+      "intro": "Hotellit, joihin AYVO on antanut sinulle pääsyn.",
+      "summary": "Hotellien yleiskatsaus",
+      "count": "3 hotellia",
+      "nextLabel": "Seuraava lähetys (suunniteltu)",
+      "hotels": [
+        {
+          "name": "Demo Hotel Aurora",
+          "next": "5. tammikuuta 2027",
+          "last": "Viimeisin toimitus 5. joulukuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa"
+        },
+        {
+          "name": "Demo Hotel Linden",
+          "next": "29. joulukuuta 2026",
+          "last": "Viimeisin toimitus 16. joulukuuta 2026",
+          "qty": "2 laatikkoa · 80 pulloa"
+        },
+        {
+          "name": "Demo Hotel Riva",
+          "next": "7. tammikuuta 2027",
+          "last": "Viimeisin toimitus 10. joulukuuta 2026",
+          "qty": "3 laatikkoa · 120 pulloa"
+        }
+      ],
+      "open": "Näytä profiili"
+    },
+    "deliveries": {
+      "title": "Hotellin toimitukset",
+      "hotel": "Demo Hotel Aurora",
+      "current": "Avoimet tilaukset",
+      "currentHelp": "Todelliset tilaukset ja niiden tila. Päivämäärä on suunniteltu lähetys, ei toimitus.",
+      "rows": [
+        {
+          "order": "Tilaus DEMO-0412",
+          "state": "Matkalla",
+          "key": "IN_TRANSIT",
+          "when": "luovutettu kuljetusliikkeelle 19. joulukuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa",
+          "plan": ""
+        },
+        {
+          "order": "Tilaus DEMO-0419",
+          "state": "Suunniteltu",
+          "key": "PLANNED",
+          "when": "suunniteltu lähetys 5. tammikuuta 2027",
+          "qty": "4 laatikkoa · 160 pulloa",
+          "plan": "Säännöllinen toimitus"
+        }
+      ],
+      "planTitle": "Toimitussuunnitelma · seuraavat 60 päivää",
+      "planBadge": "Suuntaa-antava",
+      "plan": ["19. tammikuuta 2027", "5. helmikuuta 2027", "19. helmikuuta 2027"],
+      "history": "Toimitushistoria",
+      "past": [
+        {
+          "order": "Tilaus DEMO-0398",
+          "when": "toimitettu 5. joulukuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa"
+        },
+        {
+          "order": "Tilaus DEMO-0391",
+          "when": "toimitettu 19. marraskuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa"
+        }
+      ]
+    },
+    "invoices": {
+      "title": "Laskut",
+      "cols": {
+        "number": "Numero",
+        "month": "Kausi",
+        "issued": "Laadittu",
+        "due": "Eräpäivä",
+        "state": "Maksun tila"
+      },
+      "rows": [
+        {
+          "number": "DEMO-2026-0011",
+          "month": "marraskuu 2026",
+          "issued": "1. joulukuuta 2026",
+          "due": "15. joulukuuta 2026",
+          "state": "Maksamatta",
+          "key": "UNPAID"
+        },
+        {
+          "number": "DEMO-2026-0010",
+          "month": "lokakuu 2026",
+          "issued": "2. marraskuuta 2026",
+          "due": "16. marraskuuta 2026",
+          "state": "Maksettu",
+          "key": "PAID"
+        }
+      ],
+      "pdf": "Lataa PDF"
+    },
+    "esg": {
+      "title": "ESG-yleiskatsaus",
+      "intro": "Todennetut tiedot toimituksista ja pullojen kierrosta.",
+      "period": "lokakuu 2026 – joulukuu 2026",
+      "metrics": [
+        {
+          "key": "delivered",
+          "label": "Toimitetut pullot",
+          "value": "1 440",
+          "hint": "Toimitetut laatikot: 36",
+          "note": "Kuljetusliikkeen tällä kaudella vahvistama toimitus."
+        },
+        {
+          "key": "reused",
+          "label": "Toimitukset uudelleenkäytetyissä pulloissa",
+          "value": "1 020",
+          "hint": "yhteensä 1 440 toimitetusta pullosta",
+          "note": "Sama fyysinen pullo, joka on palautuksen jälkeen pesty ja täytetty uudelleen (täyttö liitetty vaiheeseen ”Pesun jälkeen”) ja toimitettu jaksolla. Uuden pullon täyttö lasketaan vain toimitettuihin pulloihin; palautus ei ole uusi toimitus."
+        },
+        {
+          "key": "litres",
+          "label": "Todennettu tilavuus",
+          "value": "475,2 l",
+          "hint": "Täyttö todennettu: 1 440/1 440",
+          "note": "Täyttörekisteristä; pulloja ilman tositetta ei lasketa eikä koskaan arvioida."
+        },
+        {
+          "key": "returned",
+          "label": "Palautettu tähän mennessä",
+          "value": "1 150/1 440",
+          "hint": "",
+          "note": "Kaudella toimitetuista pulloista tähän mennessä palautetut. Tämä ei ole palautusaste."
+        },
+        {
+          "key": "completed",
+          "label": "Päättyneet kierrot",
+          "value": "980",
+          "hint": "",
+          "note": "Tällä kaudella palautetut ja yksitellen tunnistetut pullot."
+        }
+      ],
+      "methodology": "Menetelmä ja tietojen saatavuus",
+      "notShown": "Mitä emme vielä ilmoita",
+      "reasons": [
+        "Kulutus – mittaamme toimituksia, emme todellista kulutusta.",
+        "Säästetty muovi – ei vielä hyväksyttyä menetelmää.",
+        "CO₂e – ei vielä hyväksyttyä menetelmää eikä päästökertoimia.",
+        "Palautusaste – kohortin sulkemisesta ei ole vielä päätetty."
+      ]
+    }
+  }
+}

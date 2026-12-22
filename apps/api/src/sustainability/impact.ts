@@ -164,7 +164,7 @@ export function calculate(data: Ledger, scope: Scope) {
     );
     book(c.delivered, b.kgPerLitre * (c.ml / 1000));
   }
-  if (!selected.size) issues.add('no deliveries');
+
   const once = new Set<string>(),
     covered = new Set<string>();
   for (const a of data.activities) {
@@ -260,7 +260,41 @@ export function calculate(data: Ledger, scope: Scope) {
       issues.add(id + ':production allocation');
     if (!once.has('bottle:' + c.bottle)) issues.add(id + ':bottle');
   }
-  const info = { method: data.method, asOf: data.asOf, scope, ml, deliveries: selected.size };
+  // Use only deliveries whose entire following UTC month has elapsed at the report cutoff.
+  const cutoff = Math.min(data.asOf + 1, scope.until);
+  let due = 0,
+    returned = 0;
+  for (const id of selected) {
+    const c = cycles.get(id)!;
+    const d = new Date(c.delivered);
+    d.setUTCDate(1);
+    d.setUTCHours(0, 0, 0, 0);
+    const start = d.setUTCMonth(d.getUTCMonth() + 1);
+    const end = d.setUTCMonth(d.getUTCMonth() + 1);
+    if (!Number.isFinite(end) || end > cutoff) continue;
+    due++;
+    if (c.closed !== undefined && c.closed >= start && c.closed < end) returned++;
+  }
+  const nextMonthReturns = { due, returned, percent: due ? (100 * returned) / due : null };
+  let matureBottles = 0,
+    completed = 0;
+  for (const b of bottles) {
+    const n = closed.get(b) ?? 0;
+    completed += n;
+    if (n >= threshold) matureBottles++;
+  }
+  const maturity = { bottles: bottles.size, matureBottles, completed, threshold };
+  const info = {
+    method: data.method,
+    asOf: data.asOf,
+    scope,
+    ml,
+    deliveries: selected.size,
+    maturity,
+    nextMonthReturns,
+  };
+  if (!selected.size && !issues.size)
+    return { ...info, status: 'insufficient' as const, missing: ['no deliveries'] };
   if (issues.size) return { ...info, status: 'incomplete' as const, missing: [...issues].sort() };
   // First observed crossing, not a guarantee of lasting savings. Group simultaneous events.
   let running = 0,
@@ -287,7 +321,9 @@ export function calculate(data: Ledger, scope: Scope) {
     Object.values(result).every((v) => typeof v !== 'number' || Number.isFinite(v)),
     'result overflow',
   );
-  const sufficient = [...bottles].every((b) => (closed.get(b) ?? 0) >= threshold);
+  // The passport is bottle-specific. A property report counts evidenced closures
+  // across selected bottles, without dropping the cost of newcomers.
+  const sufficient = completed >= threshold;
   return { ...info, status: sufficient ? ('eligible' as const) : ('collecting' as const), result };
 }
 export type Report = ReturnType<typeof calculate>;

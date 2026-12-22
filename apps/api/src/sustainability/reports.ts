@@ -26,8 +26,13 @@ function rows(r: Report): [string, string | number][] {
     ['Until UTC (exclusive)', new Date(r.scope.until).toISOString()],
     ['Delivered ml', r.ml],
     ['Bottle deliveries', r.deliveries],
+    ['Bottles meeting the cycle threshold', r.maturity.matureBottles],
+    ['Distinct bottles', r.maturity.bottles],
+    ['Deliveries with full following UTC month', r.nextMonthReturns.due],
+    ['Returned in that month', r.nextMonthReturns.returned],
+    ['Next month return percent', r.nextMonthReturns.percent ?? 'N/A'],
   ];
-  if (r.status === 'incomplete') {
+  if ('missing' in r) {
     pairs.push(['Missing inputs', r.missing.length]);
     return pairs;
   }

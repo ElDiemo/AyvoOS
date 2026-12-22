@@ -71,7 +71,7 @@ function fixture(): Ledger {
 }
 function complete(d: Ledger, s = scope) {
   const r = calculate(d, s);
-  if (r.status === 'incomplete') throw Error(r.missing.join(','));
+  if ('missing' in r) throw Error(r.missing.join(','));
   return r;
 }
 describe('ADR 0055', () => {
@@ -155,7 +155,7 @@ describe('ADR 0055', () => {
     d.activities.push(a);
     const kg = (hotel?: string) => {
       const r = calculate(d, { ...scope, hotel });
-      if (r.status === 'incomplete') throw Error();
+      if ('missing' in r) throw Error();
       return r.result.allocated.kg;
     };
     expect(kg('h')).toBe(7);
@@ -201,4 +201,57 @@ it('does not expose the hotel scope or results of a short period on a public pas
   const r = calculate(d, { ...scope, hotel: 'h' });
   expect(passport(r, true)).toBeNull();
   expect(passport(complete(d, { ...scope, from: 1 }), true)).toBeNull();
+});
+
+it('includes a newcomer and its full manufacturing cost without hiding the hotel', () => {
+  const d = fixture();
+  d.cycles.push({ ...d.cycles[0]!, id: '4', bottle: 'new', delivered: 40, closed: 41 });
+  delete d.cycles[3]!.closed;
+  d.activities.push(
+    {
+      ...d.activities[0]!,
+      id: 'newBody',
+      bottle: 'new',
+      at: 40,
+      shares: [{ cycle: '4', fraction: 1 }],
+    },
+    { ...d.activities[1]!, id: 'fill4', at: 40, shares: [{ cycle: '4', fraction: 1 }] },
+  );
+  const hotel = { from: 0, until: 100, hotel: 'h' };
+  const r = calculate(d, hotel);
+  expect(r).toMatchObject({
+    status: 'eligible',
+    ml: 1320,
+    maturity: { matureBottles: 1, bottles: 2 },
+    result: { allocated: { kg: 16 } },
+  });
+  expect(calculate(d, { ...scope, bottle: 'new' }).status).toBe('collecting');
+  d.cycles[3]!.missing.push('proof');
+  expect(calculate(d, hotel).status).toBe('incomplete');
+});
+it('does not present an empty period or unobserved returns as zero', () => {
+  const r = calculate(fixture(), { ...scope, from: 40 });
+  expect(r.status).toBe('insufficient');
+  expect(r.nextMonthReturns.percent).toBeNull();
+  expect(csv(r)).not.toContain('Allocated kg');
+});
+it('uses a fully observed following UTC month, including year rollover', () => {
+  const d = fixture();
+  const dec = Date.UTC(2025, 11, 1),
+    jan = Date.UTC(2026, 0, 1),
+    feb = Date.UTC(2026, 1, 1);
+  d.asOf = feb;
+  for (const c of d.cycles) c.delivered += dec;
+  for (const a of d.activities) a.at += dec;
+  d.cycles[0]!.closed = jan - 1;
+  d.cycles[1]!.closed = jan;
+  d.cycles[2]!.closed = feb;
+  expect(calculate(d, { from: dec, until: feb }).nextMonthReturns).toMatchObject({
+    due: 3,
+    returned: 1,
+  });
+  expect(calculate(d, { from: dec, until: jan }).nextMonthReturns.percent).toBeNull();
+  d.asOf = jan;
+  delete d.cycles[2]!.closed;
+  expect(calculate(d, { from: dec, until: feb }).nextMonthReturns.due).toBe(0);
 });

@@ -1,0 +1,11 @@
+# AYVO OS — PROD enquiry intake check every 10 minutes (docs/036 §11). Enabled by
+# deploy/prod/host/enquiry-check/install.sh (owner, once).
+[Unit]
+Description=AYVO PROD: enquiry intake check
+
+[Timer]
+OnCalendar=*-*-* *:05,15,25,35,45,55:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

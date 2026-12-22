@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AYVO OS – digital identitet och livscykelspårning för varje flaska</title>
+    <meta
+      name="description"
+      content="AYVO OS: en unik QR-identitet för varje flaska, livscykelspårning, leveranser och returer, hotellportalen och ESG-rapportering."
+    />
+    <link rel="canonical" href="https://ayvo.co/sv/technology/" />
+    <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
+    <link rel="alternate" hreflang="cs" href="https://ayvo.co/cz/technology/" />
+    <link rel="alternate" hreflang="de" href="https://ayvo.co/de/technology/" />
+    <link rel="alternate" hreflang="fr" href="https://ayvo.co/fr/technology/" />
+    <link rel="alternate" hreflang="es" href="https://ayvo.co/es/technology/" />
+    <link rel="alternate" hreflang="it" href="https://ayvo.co/it/technology/" />
+    <link rel="alternate" hreflang="pl" href="https://ayvo.co/pl/technology/" />
+    <link rel="alternate" hreflang="nl" href="https://ayvo.co/nl/technology/" />
+    <link rel="alternate" hreflang="sv" href="https://ayvo.co/sv/technology/" />
+    <link rel="alternate" hreflang="da" href="https://ayvo.co/da/technology/" />
+    <link rel="alternate" hreflang="nb" href="https://ayvo.co/no/technology/" />
+    <link rel="alternate" hreflang="pt" href="https://ayvo.co/pt/technology/" />
+    <link rel="alternate" hreflang="fi" href="https://ayvo.co/fi/technology/" />
+    <link rel="alternate" hreflang="x-default" href="https://ayvo.co/technology/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AYVO" />
+    <meta property="og:locale" content="sv_SE" />
+    <meta
+      property="og:title"
+      content="AYVO OS – digital identitet och livscykelspårning för varje flaska"
+    />
+    <meta
+      property="og:description"
+      content="AYVO OS: en unik QR-identitet för varje flaska, livscykelspårning, leveranser och returer, hotellportalen och ESG-rapportering."
+    />
+    <meta property="og:url" content="https://ayvo.co/sv/technology/" />
+    <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
+    <link rel="icon" href="/assets/icons/ayvo-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/icons/ayvo-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/icons/ayvo-180.png" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/consent.js" defer></script>
+  </head>
+  <body class="ayvo-x">
+    <a class="ayvo-skip" href="#content">Hoppa till innehållet</a>
+    <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
+      <h2 id="ayvo-consent-title" class="ayvo-consent-title">Webbplatsstatistik</h2>
+      <p class="ayvo-consent-text">
+        Med ditt samtycke mäter vi besök med Google Analytics 4 (leverantör: Google) för att se hur
+        webbplatsen används – utan reklam. Utan ditt samtycke startar webbplatsen inte Google
+        Analytics.
+      </p>
+      <details class="ayvo-consent-details">
+        <summary>Detaljer</summary>
+        <p class="ayvo-consent-text">
+          Google får då sidans adress och titel, föregående sida, webbläsare, enhet och språk, din
+          IP-adress och ett slumpmässigt ID som sparas i _ga-kakorna. Vi sparar ditt val i den här
+          webbläsaren i 180 dagar; du kan ändra det i sidfoten.
+        </p>
+      </details>
+      <p
+        class="ayvo-consent-status"
+        data-consent-status
+        data-text-granted="Current choice: analytics allowed."
+        data-text-denied="Current choice: analytics declined."
+        hidden
+      ></p>
+      <div class="ayvo-consent-actions">
+        <button type="button" class="ayvo-consent-btn" data-consent="granted">
+          Tillåt statistik
+        </button>
+        <button type="button" class="ayvo-consent-btn" data-consent="denied">Avböj</button>
+      </div>
+    </section>
+    <header class="ayvo-header">
+      <div class="ayvo-wrap ayvo-header-row">
+        <a class="ayvo-brand" href="/sv/"
+          ><img
+            class="ayvo-wordmark"
+            src="/assets/img/ayvo-wordmark.svg"
+            alt="AYVO"
+            width="3386"
+            height="985"
+        /></a>
+        <nav class="ayvo-nav" aria-label="Huvudnavigering">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Lösningar<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/sv/hospitality/"
+                ><strong>AYVO Hospitality</strong><small>Hotell, resorter &amp; hotellkedjor</small
+                ><span class="ayvo-tag ayvo-tag-gold">Kärnområde</span></a
+              ><a class="ayvo-sol-item" href="/sv/care/"
+                ><strong>AYVO Care</strong><small>Äldreboenden &amp; social omsorg</small></a
+              ><a class="ayvo-sol-item" href="/sv/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Kontor, kommersiella &amp; offentliga miljöer</small></a
+              ><a class="ayvo-sol-item" href="/sv/active/"
+                ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+              ><a class="ayvo-sol-item" href="/sv/education/"
+                ><strong>AYVO Education</strong><small>Skolor &amp; universitet</small></a
+              ><a class="ayvo-sol-item" href="/sv/health/"
+                ><strong>AYVO Health</strong><small>Icke-kliniska vårdmiljöer</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/sv/how-it-works/">Så fungerar det</a
+          ><a class="ayvo-nav-link" href="/sv/technology/" aria-current="page">Teknik</a
+          ><a class="ayvo-nav-link" href="/sv/for-groups/">För koncerner</a
+          ><a class="ayvo-nav-link" href="/sv/innovation/">Innovation &amp; partnerskap</a>
+          <a class="ayvo-nav-cta" href="/sv/contact/">Kontakt</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Språk: Svenska">
+              SV<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Språk">
+              <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang
+                >EN · English</a
+              ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang
+                >CZ · Čeština</a
+              ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang
+                >DE · Deutsch</a
+              ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang
+                >FR · Français</a
+              ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang
+                >ES · Español</a
+              ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang
+                >IT · Italiano</a
+              ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang
+                >PL · Polski</a
+              ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang
+                >NL · Nederlands</a
+              ><a
+                href="/sv/technology/"
+                hreflang="sv"
+                lang="sv"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >SV · Svenska</a
+              ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang
+                >DA · Dansk</a
+              ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang
+                >NO · Norsk</a
+              ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang
+                >PT · Português</a
+              ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang
+                >FI · Suomi</a
+              >
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Meny">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Meny</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Huvudnavigering">
+              <p class="ayvo-mnav-k">Lösningar</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/sv/hospitality/"
+                  ><strong>AYVO Hospitality</strong
+                  ><small>Hotell, resorter &amp; hotellkedjor</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Kärnområde</span></a
+                ><a class="ayvo-sol-item" href="/sv/care/"
+                  ><strong>AYVO Care</strong><small>Äldreboenden &amp; social omsorg</small></a
+                ><a class="ayvo-sol-item" href="/sv/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Kontor, kommersiella &amp; offentliga miljöer</small></a
+                ><a class="ayvo-sol-item" href="/sv/active/"
+                  ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+                ><a class="ayvo-sol-item" href="/sv/education/"
+                  ><strong>AYVO Education</strong><small>Skolor &amp; universitet</small></a
+                ><a class="ayvo-sol-item" href="/sv/health/"
+                  ><strong>AYVO Health</strong><small>Icke-kliniska vårdmiljöer</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/sv/how-it-works/">Så fungerar det</a
+                ><a class="ayvo-nav-link" href="/sv/technology/" aria-current="page">Teknik</a
+                ><a class="ayvo-nav-link" href="/sv/for-groups/">För koncerner</a
+                ><a class="ayvo-nav-link" href="/sv/innovation/">Innovation &amp; partnerskap</a
+                ><a class="ayvo-nav-link" href="/sv/contact/">Kontakt</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="content">
+      <section id="top" class="ayvo-tp-hero">
+        <div class="ayvo-wrap ayvo-tp-hero-in">
+          <div class="ayvo-tp-copy">
+            <p class="ayvo-subhero-k">Teknik</p>
+            <h1 class="ayvo-display ayvo-tp-h1 ayvo-wordwrap">
+              <span>AYVO OS.</span>
+              <span class="ayvo-display-gold">En plattform för varje flaska.</span>
+            </h1>
+            <p class="ayvo-tp-lead">
+              AYVO OS är AYVO-systemets gemensamma teknikplattform. Den identifierar varje flaska
+              och registrerar vad som händer med den – i alla användningar.
+            </p>
+            <div id="passport" class="ayvo-tp-pass">
+              <p class="ayvo-eyebrow ayvo-eyebrow-light">Digitalt flaskpass</p>
+              <p class="ayvo-tp-pass-p">
+                Så ser passet ut som en gäst öppnar via QR-koden på en flaska.
+              </p>
+              <div class="ayvo-tp-pass-act">
+                <img
+                  class="ayvo-tp-qr"
+                  src="/assets/img/qr/ayvo-demo-sv.svg"
+                  width="200"
+                  height="200"
+                  decoding="async"
+                  alt="QR-kod som öppnar demon av flaskpasset"
+                />
+                <div>
+                  <p class="ayvo-tp-scan">Skanna med mobilen</p>
+                  <a class="ayvo-btn ayvo-tp-open" href="/demo/?lang=sv"
+                    >Öppna passet<span class="ayvo-arrow" aria-hidden="true">→</span></a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ayvo-phone">
+            <div class="ayvo-phone-screen">
+              <iframe
+                src="/demo/?lang=sv"
+                title="Digitalt flaskpass – exempel"
+                loading="lazy"
+                referrerpolicy="same-origin"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="portal" class="ayvo-section ayvo-tp-portal">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head ayvo-tp-head-c">
+            <p class="ayvo-eyebrow">Hotellportal</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Ert hotells tjänst i en överblick.</h2>
+            <p class="ayvo-tp-p ayvo-muted">
+              Utforska leveranser och flaskcirkulation på ett exempelhotell. Vi förbereder
+              utsläppsberäkningen; värdena i förhandsvisningen kommer från modelldata och beskriver
+              inte ett verkligt hotells resultat.
+            </p>
+          </div>
+          <div class="ayvo-pd" data-portal-demo>
+            <div class="ayvo-pd-tabs" role="tablist" aria-label="Portalens vyer">
+              <button
+                type="button"
+                role="tab"
+                id="pd-tab-hotels"
+                aria-controls="pd-hotels"
+                aria-selected="true"
+                tabindex="0"
+              >
+                Mina hotell</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-deliveries"
+                aria-controls="pd-deliveries"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leveranser</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leveransplan</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-circ"
+                aria-controls="pd-circ"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Cirkularitet</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG och CO₂e</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-report"
+                aria-controls="pd-report"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Rapport
+              </button>
+            </div>
+            <div class="ayvo-pd-window">
+              <div class="ayvo-pd-bar">
+                <span class="ayvo-pd-dots" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+                <img
+                  class="ayvo-pd-logo"
+                  src="/assets/img/ayvo-wordmark.svg"
+                  width="3386"
+                  height="985"
+                  alt="AYVO"
+                />
+                <span class="ayvo-pd-portal">Hotellportal</span>
+                <span class="ayvo-pd-demo">Interaktiv förhandsvisning · Illustrativa data</span>
+              </div>
+              <div class="ayvo-pd-body">
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-hotels"
+                  aria-labelledby="pd-tab-hotels"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <h3 class="ayvo-pd-h">Mina hotell</h3>
+                      <p class="ayvo-pd-intro">3 hotell</p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                        <p class="ayvo-pd-sub">Senaste leverans 5 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
+                        <p class="ayvo-pd-v">5 januari 2027</p>
+                        <p class="ayvo-pd-sub">4 backar · 160 flaskor</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                        <p class="ayvo-pd-sub">Senaste leverans 16 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
+                        <p class="ayvo-pd-v">29 december 2026</p>
+                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                        <p class="ayvo-pd-sub">Senaste leverans 10 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
+                        <p class="ayvo-pd-v">7 januari 2027</p>
+                        <p class="ayvo-pd-sub">3 backar · 120 flaskor</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Exempel per den 22 december 2026. Följande vyer visar modellhotellet Demo Hotel
+                    Aurora.
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-deliveries"
+                  aria-labelledby="pd-tab-deliveries"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
+                      <h3 class="ayvo-pd-h">Aktuella beställningar</h3>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Beställning DEMO-0412</p>
+                        <p class="ayvo-pd-sub">överlämnad till transportören 19 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">På väg</span>
+                        <p class="ayvo-pd-sub">4 backar · 160 flaskor</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Beställning DEMO-0419</p>
+                        <p class="ayvo-pd-sub">
+                          planerad avsändning 5 januari 2027 · Regelbunden leverans
+                        </p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-planned">Planerad</span>
+                        <p class="ayvo-pd-sub">4 backar · 160 flaskor</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Leveransplan · kommande 60 dagar
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Preliminärt</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Leveranshistorik</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Beställning DEMO-0398</p>
+                      <p class="ayvo-pd-sub">levererad 5 december 2026 · 4 backar · 160 flaskor</p>
+                    </li>
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Beställning DEMO-0391</p>
+                      <p class="ayvo-pd-sub">levererad 19 november 2026 · 4 backar · 160 flaskor</p>
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rum</p>
+                      <h3 class="ayvo-pd-h">Leveransplan</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Planens regler</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 backar · Dagar i månaden: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 backar · Dagar i månaden: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 backar</p>
+                      <p class="ayvo-pd-k">Per månad enligt aktuell plan</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Leveransplan · kommande 60 dagar
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Preliminärt</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Levererade backar per månad</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">jan.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">feb.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">mars</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">apr.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">maj</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">juni</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">juli</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">aug.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">sep.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">okt.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">nov.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">dec.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Beställningar skapas automatiskt från planen 14 dagar i förväg. Planen kan följa
+                    hotellets säsong – under sommarmånaderna gällde här en större plan.
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-circ"
+                  aria-labelledby="pd-tab-circ"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rum</p>
+                      <h3 class="ayvo-pd-h">Cirkularitet</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">4 480</p>
+                      <p class="ayvo-pd-k">Levererade flaskor</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3 910</p>
+                      <p class="ayvo-pd-k">Returnerade flaskor</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3 795</p>
+                      <p class="ayvo-pd-k">Leveranser i återanvända flaskor</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3 910</p>
+                      <p class="ayvo-pd-k">Avslutade cykler</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">94,0 %</p>
+                      <p class="ayvo-pd-k">Returgrad</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Andel flaskor från leveranserna januari–november som returnerades månaden efter
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-esg"
+                  aria-labelledby="pd-tab-esg"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rum</p>
+                      <h3 class="ayvo-pd-h">ESG och CO₂e</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <div class="ayvo-pd-vs">
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e för det tidigare engångssystemet</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1 108,8 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e med AYVO</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489,4 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">Besparing</p>
+                      <p class="ayvo-pd-big">619,4 kg <span class="ayvo-pd-pct">55,9 %</span></p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">185,2 kg</p>
+                      <p class="ayvo-pd-k">Sparad plast</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">36 960</p>
+                      <p class="ayvo-pd-k">Motsvarande engångsförpackningar à 40 ml</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">efter 2 cykler</p>
+                      <p class="ayvo-pd-k">Koldioxidmässig break-even</p>
+                    </li>
+                  </ul>
+                  <figure class="ayvo-ch">
+                    <figcaption>
+                      <span class="ayvo-pd-k">CO₂e per månad (kg CO₂e)</span>
+                      <span class="ayvo-ch-legend"
+                        ><span class="ayvo-ch-key ayvo-ch-key-ref"></span>Tidigare system<span
+                          class="ayvo-ch-key ayvo-ch-key-ayvo"
+                        ></span
+                        >AYVO</span
+                      >
+                    </figcaption>
+                    <svg viewBox="0 0 600 240" role="img" aria-label="CO₂e per månad">
+                      <line x1="40" x2="600" y1="212.0" y2="212.0" class="ayvo-ch-grid" />
+                      <text x="34" y="216.0" class="ayvo-ch-ax" text-anchor="end">0</text>
+                      <line x1="40" x2="600" y1="144.7" y2="144.7" class="ayvo-ch-grid" />
+                      <text x="34" y="148.7" class="ayvo-ch-ax" text-anchor="end">40</text>
+                      <line x1="40" x2="600" y1="77.3" y2="77.3" class="ayvo-ch-grid" />
+                      <text x="34" y="81.3" class="ayvo-ch-ax" text-anchor="end">80</text>
+                      <line x1="40" x2="600" y1="10.0" y2="10.0" class="ayvo-ch-grid" />
+                      <text x="34" y="14.0" class="ayvo-ch-ax" text-anchor="end">120</text>
+                      <rect
+                        x="46.5"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="64.4"
+                        y="13.0"
+                        width="15.9"
+                        height="199.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="40.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jan. · Tidigare system: 79,2 kg · AYVO: 118,2 kg</title>
+                      </rect>
+                      <text x="63.3" y="232" class="ayvo-ch-ax" text-anchor="middle">jan.</text>
+                      <rect
+                        x="93.2"
+                        y="95.3"
+                        width="15.9"
+                        height="116.7"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="111.1"
+                        y="182.4"
+                        width="15.9"
+                        height="29.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="86.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>feb. · Tidigare system: 69,3 kg · AYVO: 17,6 kg</title>
+                      </rect>
+                      <text x="110.0" y="232" class="ayvo-ch-ax" text-anchor="middle">feb.</text>
+                      <rect
+                        x="139.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="157.7"
+                        y="154.6"
+                        width="15.9"
+                        height="57.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="133.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>mars · Tidigare system: 79,2 kg · AYVO: 34,1 kg</title>
+                      </rect>
+                      <text x="156.7" y="232" class="ayvo-ch-ax" text-anchor="middle">mars</text>
+                      <rect
+                        x="186.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="204.4"
+                        y="140.6"
+                        width="15.9"
+                        height="71.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="180.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>apr. · Tidigare system: 89,1 kg · AYVO: 42,4 kg</title>
+                      </rect>
+                      <text x="203.3" y="232" class="ayvo-ch-ax" text-anchor="middle">apr.</text>
+                      <rect
+                        x="233.2"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="251.1"
+                        y="134.4"
+                        width="15.9"
+                        height="77.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="226.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>maj · Tidigare system: 99,0 kg · AYVO: 46,1 kg</title>
+                      </rect>
+                      <text x="250.0" y="232" class="ayvo-ch-ax" text-anchor="middle">maj</text>
+                      <rect
+                        x="279.9"
+                        y="28.7"
+                        width="15.9"
+                        height="183.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="297.7"
+                        y="128.8"
+                        width="15.9"
+                        height="83.2"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="273.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>juni · Tidigare system: 108,9 kg · AYVO: 49,4 kg</title>
+                      </rect>
+                      <text x="296.7" y="232" class="ayvo-ch-ax" text-anchor="middle">juni</text>
+                      <rect
+                        x="326.5"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="344.4"
+                        y="123.6"
+                        width="15.9"
+                        height="88.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="320.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>juli · Tidigare system: 118,8 kg · AYVO: 52,5 kg</title>
+                      </rect>
+                      <text x="343.3" y="232" class="ayvo-ch-ax" text-anchor="middle">juli</text>
+                      <rect
+                        x="373.2"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="391.1"
+                        y="142.1"
+                        width="15.9"
+                        height="69.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="366.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>aug. · Tidigare system: 118,8 kg · AYVO: 41,5 kg</title>
+                      </rect>
+                      <text x="390.0" y="232" class="ayvo-ch-ax" text-anchor="middle">aug.</text>
+                      <rect
+                        x="419.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="437.7"
+                        y="169.1"
+                        width="15.9"
+                        height="42.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="413.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>sep. · Tidigare system: 99,0 kg · AYVO: 25,5 kg</title>
+                      </rect>
+                      <text x="436.7" y="232" class="ayvo-ch-ax" text-anchor="middle">sep.</text>
+                      <rect
+                        x="466.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="484.4"
+                        y="174.1"
+                        width="15.9"
+                        height="37.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="460.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>okt. · Tidigare system: 89,1 kg · AYVO: 22,5 kg</title>
+                      </rect>
+                      <text x="483.3" y="232" class="ayvo-ch-ax" text-anchor="middle">okt.</text>
+                      <rect
+                        x="513.2"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="531.1"
+                        y="178.2"
+                        width="15.9"
+                        height="33.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="506.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>nov. · Tidigare system: 79,2 kg · AYVO: 20,1 kg</title>
+                      </rect>
+                      <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">nov.</text>
+                      <rect
+                        x="559.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="577.7"
+                        y="179.2"
+                        width="15.9"
+                        height="32.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>dec. · Tidigare system: 79,2 kg · AYVO: 19,5 kg</title>
+                      </rect>
+                      <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">dec.</text>
+                    </svg>
+                    <details class="ayvo-ch-table">
+                      <summary>Månadsvärden som tabell</summary>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Månad</th>
+                            <th scope="col">Tidigare system</th>
+                            <th scope="col">AYVO</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">jan.</th>
+                            <td>79,2 kg</td>
+                            <td>118,2 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">feb.</th>
+                            <td>69,3 kg</td>
+                            <td>17,6 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">mars</th>
+                            <td>79,2 kg</td>
+                            <td>34,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">apr.</th>
+                            <td>89,1 kg</td>
+                            <td>42,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">maj</th>
+                            <td>99,0 kg</td>
+                            <td>46,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">juni</th>
+                            <td>108,9 kg</td>
+                            <td>49,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">juli</th>
+                            <td>118,8 kg</td>
+                            <td>52,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">aug.</th>
+                            <td>118,8 kg</td>
+                            <td>41,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">sep.</th>
+                            <td>99,0 kg</td>
+                            <td>25,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">okt.</th>
+                            <td>89,1 kg</td>
+                            <td>22,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">nov.</th>
+                            <td>79,2 kg</td>
+                            <td>20,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">dec.</th>
+                            <td>79,2 kg</td>
+                            <td>19,5 kg</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-report"
+                  aria-labelledby="pd-tab-report"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rum</p>
+                      <h3 class="ayvo-pd-h">Årlig ESG-rapport</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-p">
+                    Hotellets leveranser, flaskcirkulation och miljöresultat för året i en fil.
+                  </p>
+                  <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-sv.csv" download
+                    >Ladda ner exempelrapport (CSV)</a
+                  >
+                  <details class="ayvo-pd-method">
+                    <summary>Så beräknas siffrorna</summary>
+                    <p>
+                      AYVO: tillverkning av varje flaska och pump en gång, tvätt, fyllning,
+                      påfyllnadsförpackning, transport åt båda hållen, backar och livets slut.
+                      Tidigare system: engångsförpackningarna som behövs för samma liter.
+                      Illustrativa indata:
+                    </p>
+                    <ul class="ayvo-pd-assume">
+                      <li>
+                        <span>Flaska med etikett, tillverkning</span><span>0,250 kg CO₂e</span>
+                      </li>
+                      <li><span>Pump, tillverkning</span><span>0,090 kg CO₂e</span></li>
+                      <li><span>Tvätt, per flaska</span><span>0,012 kg CO₂e</span></li>
+                      <li><span>Fyllning, per flaska</span><span>0,004 kg CO₂e</span></li>
+                      <li>
+                        <span>Påfyllnadsförpackning, per liter</span><span>0,010 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>Transport till hotellet, per flaska</span><span>0,020 kg CO₂e</span>
+                      </li>
+                      <li><span>Returtransport, per flaska</span><span>0,015 kg CO₂e</span></li>
+                      <li><span>Back, per cykel och flaska</span><span>0,002 kg CO₂e</span></li>
+                      <li>
+                        <span>Livets slut, per kasserad flaska</span><span>0,050 kg CO₂e</span>
+                      </li>
+                      <li><span>Plast i en AYVO-flaska</span><span>38 g</span></li>
+                      <li><span>Plast i en pump</span><span>12 g</span></li>
+                      <li>
+                        <span>Tidigare förpackning 40 ml, per styck</span
+                        ><span>0,030 kg CO₂e · 6 g</span>
+                      </li>
+                      <li><span>Returnerad följande månad</span><span>94,0 %</span></li>
+                      <li><span>Kasserad vid kontroll</span><span>2,0 %</span></li>
+                      <li><span>Ny pump, per tvätt</span><span>5,0 %</span></li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="ayvo-em">
+            <summary>Så beräknar vi miljöpåverkan</summary>
+            <p class="ayvo-p">
+              Vi förbereder utsläppsberäkningen i AYVO OS. Dess modell (metodik version 0.1) jämför
+              den dokumenterade livscykeln för AYVO-flaskor med det ersatta engångssystemet för
+              samma levererade liter.
+            </p>
+            <ul class="ayvo-em-list">
+              <li>
+                Referensscenario – anläggningens tidigare engångsförpackning för samma produkt och
+                mängd, dokumenterad av anläggningen.
+              </li>
+              <li>
+                Verkliga cykler – varje flaskas egna leveranser, returer och avslutade cykler från
+                AYVO OS, aldrig ett antaget antal användningar.
+              </li>
+              <li>
+                Förpackningar – tillverkning och material för flaskor, pumpar, etiketter och
+                påfyllnadsförpackningar, varje del räknad en gång.
+              </li>
+              <li>Tvätt, sanering och fyllning – fördelat på varje cykel.</li>
+              <li>
+                Vatten och energi – från uppmätt förbrukning vid tvätt och påfyllning, när mätningar
+                finns.
+              </li>
+              <li>
+                Transport – leveranser och hämtning av använda flaskor, båda riktningarna, efter
+                sändningens last.
+              </li>
+              <li>
+                Livslängd och kassering – flaskor och pumpar som kasseras vid kontroll, med sitt
+                livsslut.
+              </li>
+              <li>
+                Emissionsfaktorer – var och en med källa, version, enhet och giltighet; varje
+                resultat anger de versioner som använts.
+              </li>
+              <li>
+                Mätdata och uppskattningar hålls åtskilda; ett resultat visas först när nödvändiga
+                indata är kompletta.
+              </li>
+            </ul>
+            <p class="ayvo-em-k">Referensmetoder</p>
+            <p class="ayvo-em-refs">
+              GHG Protocol Product Life Cycle Accounting and Reporting Standard · IGD Best Practice
+              Guide for Packaging LCAs · DESNZ / DEFRA GHG Conversion Factors
+            </p>
+            <p class="ayvo-em-note">
+              Siffrorna i förhandsvisningen är illustrativa. Det innebär varken certifiering eller
+              garanterad besparing.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="planning" class="ayvo-section ayvo-editorial">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">Intelligent leveransplanering</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Leveranser som lär sig av er verksamhet.
+          </h2>
+          <p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">
+            AYVO planerar den första leveransen för er verksamhet och anpassar de följande efter
+            levererade och returnerade flaskor, så att fulla flaskor finns när ert team behöver dem.
+          </p>
+          <ol class="ayvo-sp">
+            <li>
+              <span class="ayvo-sp-n">01</span>
+              <h3 class="ayvo-sp-h">Första uppskattning</h3>
+              <p class="ayvo-p ayvo-muted">
+                Vi planerar den första leveransen efter verksamhetens behov – kapacitet, beläggning
+                eller antal användare och produktmix.
+              </p>
+            </li>
+            <li>
+              <span class="ayvo-sp-n">02</span>
+              <h3 class="ayvo-sp-h">Operativ kalibrering</h3>
+              <p class="ayvo-p ayvo-muted">
+                Efter de första bytena jämför vi leveranser, returer och kvarvarande lager.
+              </p>
+            </li>
+            <li>
+              <span class="ayvo-sp-n">03</span>
+              <h3 class="ayvo-sp-h">Löpande optimering</h3>
+              <p class="ayvo-p ayvo-muted">Utifrån resultaten anpassar vi mängder och datum.</p>
+            </li>
+          </ol>
+          <p class="ayvo-sp-note">
+            Vi optimerar leveranserna – aldrig användningen av produkterna.
+          </p>
+        </div>
+      </section>
+      <section id="available" class="ayvo-section ayvo-bg-soft">
+        <div class="ayvo-wrap">
+          <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">
+            AYVO OS – systemet bakom varje flaska.
+          </h2>
+          <ul class="ayvo-tstat ayvo-tstat-grid">
+            <li>Unik flaskidentitet</li>
+            <li>Livscykelspårning</li>
+            <li>Leveranser och returer</li>
+            <li>Kundportal för hotell</li>
+            <li>Miljörapportering</li>
+            <li>Koncernöversikter</li>
+          </ul>
+        </div>
+      </section>
+      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap ayvo-pilot-in">
+          <div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Pilotsamarbete</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              Hitta rätt AYVO-lösning för er organisation.
+            </h2>
+            <p class="ayvo-p">
+              Berätta om er organisation. För hotell börjar tjänsten med en pilot på er anläggning;
+              andra områden börjar med ett individuellt samtal.
+            </p>
+          </div>
+          <div class="ayvo-pilot-actions">
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/sv/contact/"
+                >Diskutera era behov<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="ayvo-footer ayvo-footer-x">
+      <div class="ayvo-wrap">
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
+            <img
+              class="ayvo-wordmark ayvo-wordmark-footer"
+              src="/assets/img/ayvo-wordmark.svg"
+              alt="AYVO"
+              width="3386"
+              height="985"
+            />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">Ett system. Flera branscher. En cirkulär framtid.</p>
+          </div>
+          <nav aria-label="Lösningar">
+            <p class="ayvo-footer-k">Lösningar</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/sv/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/sv/care/">AYVO Care</a></li>
+              <li><a href="/sv/workplace/">AYVO Workplace</a></li>
+              <li><a href="/sv/active/">AYVO Active</a></li>
+              <li><a href="/sv/education/">AYVO Education</a></li>
+              <li><a href="/sv/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/sv/how-it-works/">Så fungerar det</a></li>
+              <li><a href="/sv/technology/">Teknik</a></li>
+              <li><a href="/sv/for-groups/">För koncerner</a></li>
+              <li><a href="/sv/innovation/">Innovation &amp; partnerskap</a></li>
+              <li><a href="/sv/contact/">Kontakt</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
+          <nav class="ayvo-langs ayvo-langs-all" aria-label="Språk">
+            <a href="/technology/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/cz/technology/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/de/technology/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fr/technology/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/es/technology/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/it/technology/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pl/technology/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/nl/technology/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang>NL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a
+              href="/sv/technology/"
+              hreflang="sv"
+              lang="sv"
+              class="ayvo-lang"
+              data-lang
+              aria-current="page"
+              >SV</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/da/technology/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/no/technology/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pt/technology/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fi/technology/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI</a>
+          </nav>
+        </div>
+        <div class="ayvo-legal">
+          Drivs av <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Prag, Tjeckien ·
+          <a href="/sv/privacy/">Integritetspolicy</a>
+        </div>
+        <button type="button" class="ayvo-consent-open" data-consent-open hidden>
+          Statistikinställningar
+        </button>
+      </div>
+    </footer>
+  </body>
+</html>
