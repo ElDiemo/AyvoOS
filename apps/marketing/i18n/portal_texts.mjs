@@ -6,6 +6,7 @@
 //   node apps/marketing/i18n/portal_texts.mjs            write portal_texts.json
 //   node apps/marketing/i18n/portal_texts.mjs --print    print the JSON (the tests compare it)
 import { writeFileSync } from 'node:fs';
+import { INPUTS, bottleModel, hotelModel } from './esg_demo_model.mjs';
 
 const LANGS = ['en', 'cs', 'de', 'fr', 'es', 'it', 'pl', 'nl', 'sv', 'da', 'nb', 'pt', 'fi'];
 const LOCALE = { nb: 'nb-NO', cs: 'cs-CZ', en: 'en-GB', pt: 'pt-PT' };
@@ -99,6 +100,7 @@ export async function render(lang) {
   const mine = DEMO.orders.filter((o) => o.hotel === 0);
   const litres = (n) => `${fmtNum(lang, (n * e.ml) / 1000, 1)} l`;
   return {
+    preview: esgPreview(lang, L),
     portalName: L.portalName,
     demo: L.esg.ui.demo,
     nav: {
@@ -217,6 +219,84 @@ export async function render(lang) {
       reasons: ['consumption', 'plasticSaved', 'co2e', 'returnRate'].map(
         (k) => L.esg.notShownReasons[k],
       ),
+    },
+  };
+}
+
+/** The illustrative ESG preview of the model hotel (esg_demo_model.mjs), formatted per language. */
+function esgPreview(lang, L) {
+  const loc = LOCALE[lang] ?? lang;
+  const num = (n, d = 0) => fmtNum(lang, n, d);
+  const pct = (n) =>
+    new Intl.NumberFormat(loc, {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(n / 100);
+  const kg = (n, d = 1) => `${num(n, d)} kg`;
+  const H = hotelModel();
+  const t = H.totals;
+  const B = bottleModel();
+  const month = (m) =>
+    new Intl.DateTimeFormat(loc, { month: 'short', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(INPUTS.year, m - 1, 15)),
+    );
+  const k = INPUTS.kg;
+  const co2 = (v, unit) => `${num(v, 3)} kg CO₂e${unit}`;
+  return {
+    hotel: INPUTS.hotel,
+    rooms: num(INPUTS.rooms),
+    period: L.esg.period(fmtMonth(lang, `${INPUTS.year}-01`), fmtMonth(lang, `${INPUTS.year}-12`)),
+    kpi: {
+      delivered: num(t.delivered),
+      returned: num(t.returned),
+      reused: num(t.reused),
+      completed: num(t.completed),
+      returnRate: pct(t.returnRatePct),
+      reference: kg(t.referenceKg),
+      ayvo: kg(t.ayvoKg),
+      differenceKg: kg(-t.differenceKg),
+      differencePct: pct(-t.differencePct),
+      plastic: kg(t.plasticSavedKg),
+      packs: num(t.packs),
+      breakEven: t.breakEvenCycles,
+    },
+    months: H.months.map((m) => ({
+      label: month(m.month),
+      reference: Math.round(m.reference * 10) / 10,
+      ayvo: Math.round(m.ayvo * 10) / 10,
+      referenceText: kg(m.reference),
+      ayvoText: kg(m.ayvo),
+      delivered: m.delivered,
+      returned: m.returned,
+      reused: m.reused,
+      completed: m.completed,
+      plasticKg: Math.round(m.plasticSavedG / 100) / 10,
+    })),
+    assumptions: [
+      ['pv_a_bottle', co2(k.bottle, '')],
+      ['pv_a_pump', co2(k.pump, '')],
+      ['pv_a_wash', co2(k.wash, '')],
+      ['pv_a_fill', co2(k.filling, '')],
+      ['pv_a_refill', co2(k.refillPackPerLitre, '')],
+      ['pv_a_out', co2(k.transportOut, '')],
+      ['pv_a_back', co2(k.transportBack, '')],
+      ['pv_a_crate', co2(k.crate, '')],
+      ['pv_a_eol', co2(k.endOfLife, '')],
+      [
+        'pv_a_pack',
+        `${co2(INPUTS.reference.packKg, '')} · ${num(INPUTS.reference.packPlasticG)} g`,
+      ],
+      ['pv_a_return', pct(INPUTS.returnShareNextMonth * 100)],
+      ['pv_a_retired', pct(INPUTS.retiredAtInspection * 100)],
+      ['pv_a_pumps', pct(INPUTS.pumpReplacementPerWash * 100)],
+    ],
+    bottle: {
+      cycles: B.cycles,
+      difference: kg(B.differenceKg, 2),
+      differencePct: pct(B.differencePct),
+      plastic: `${num(B.plasticSavedG)} g`,
+      packs: num(B.packs),
     },
   };
 }

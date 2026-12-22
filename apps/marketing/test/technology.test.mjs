@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
+import { INPUTS, bottleModel, hotelModel } from '../i18n/esg_demo_model.mjs';
 import { DEMO, all, overview } from '../i18n/portal_texts.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -36,7 +37,7 @@ describe('Technology: passport, portal demo, reporting', () => {
   });
 
   for (const [prefix, lang] of LANGS) {
-    it(`/${prefix}technology/: the live demo in the phone, its QR, the portal views with status`, () => {
+    it(`/${prefix}technology/: the live demo in the phone, its QR, the full portal preview`, () => {
       const html = page(prefix, 'technology');
       assert.match(
         html,
@@ -46,15 +47,25 @@ describe('Technology: passport, portal demo, reporting', () => {
       assert.match(html, new RegExp(`src="/assets/img/qr/ayvo-demo-${lang}\\.svg"`));
       const svg = readFileSync(join(site, 'assets', 'img', 'qr', `ayvo-demo-${lang}.svg`), 'utf8');
       assert.match(svg, /^<svg width="200" height="200" /);
-      for (const v of ['hotels', 'deliveries', 'invoices']) {
+      for (const v of ['hotels', 'deliveries', 'circ', 'esg', 'report'])
         assert.ok(html.includes(`id="pd-${v}"`), v);
+      for (const v of ['hotels', 'deliveries'])
         assert.ok(html.includes(portal[lang].nav[v]), `${v} label from the portal`);
-      }
-      assert.match(html, /ayvo-pd-status-live[\s\S]*ayvo-pd-status-prep[\s\S]*ayvo-pd-status-dev/);
-      assert.doesNotMatch(html, /id="pd-esg"/, 'ESG is shown once, in the reporting section');
-      assert.match(html, /<details class="ayvo-tr-more">/, 'methodology behind a disclosure');
-      for (const r of portal[lang].esg.reasons)
-        assert.ok(html.includes(r.replace(/'/g, '&#x27;')) || html.includes(r), r);
+      // One discreet label for the whole preview; no development states anywhere in it.
+      const preview = html.match(/<section id="portal"[\s\S]*?<\/section>/)[0];
+      assert.equal(preview.match(/class="ayvo-pd-demo"/g).length, 1);
+      assert.doesNotMatch(html, /ayvo-pd-status|In development|Coming soon|Working version/);
+      // The chart: 12 months, a tooltip per month, the same numbers as a table; the export exists.
+      assert.equal((preview.match(/class="ayvo-ch-hit">\s*<title>/g) ?? []).length, 12);
+      assert.equal((preview.match(/<tr>\s*<th scope="row">/g) ?? []).length, 12);
+      assert.match(
+        preview,
+        new RegExp(`href="/assets/demo/ayvo-esg-report-${lang}\\.csv" download`),
+      );
+      const csv = readFileSync(join(site, 'assets', 'demo', `ayvo-esg-report-${lang}.csv`), 'utf8');
+      assert.equal(csv.trim().split('\r\n').length, 3 + 12);
+      for (const k of Object.values(portal[lang].preview.kpi))
+        assert.ok(preview.includes(String(k).replace(/\s+/g, ' ')), `figure ${k} shown`);
       assert.doesNotMatch(html, /ayvo-portal-deliveries/);
     });
 
@@ -85,6 +96,70 @@ describe('Technology: passport, portal demo, reporting', () => {
       );
     }
     assert.equal(DEMO.orders.filter((o) => o.hotel === 0 && o.state !== 'DELIVERED').length, 3);
+  });
+
+  it('the illustrative model is mathematically consistent (months → year, CSV, passport)', () => {
+    const H = hotelModel();
+    const sum = (k) => H.months.reduce((s, m) => s + m[k], 0);
+    assert.equal(
+      H.totals.delivered,
+      INPUTS.delivered.reduce((s, x) => s + x, 0),
+    );
+    assert.ok(Math.abs(H.totals.ayvoKg - sum('ayvo')) < 1e-9);
+    assert.ok(Math.abs(H.totals.differenceKg - (H.totals.referenceKg - H.totals.ayvoKg)) < 1e-9);
+    assert.ok(
+      Math.abs(H.totals.differencePct - (H.totals.differenceKg / H.totals.referenceKg) * 100) <
+        1e-9,
+    );
+    for (const m of H.months) {
+      assert.equal(m.reused + m.fresh, m.delivered, 'every delivered bottle is new or reused');
+      assert.ok(m.reused <= m.delivered);
+    }
+    // Reuse never exceeds what came back (minus retired), cumulatively.
+    let back = 0;
+    let used = 0;
+    for (const m of H.months) {
+      back += m.returned - m.retired;
+      used += m.reused;
+      assert.ok(used <= back);
+    }
+    assert.equal(H.months[0].reused, 0, 'the first month has no returned bottles to reuse');
+    assert.ok(H.months[0].ayvo > H.months[0].reference, 'a negative first month is shown as it is');
+    // The CSV carries the same monthly numbers as the chart.
+    const csv = readFileSync(join(site, 'assets', 'demo', 'ayvo-esg-report-en.csv'), 'utf8');
+    const rows = csv
+      .trim()
+      .split('\r\n')
+      .slice(3)
+      .map((r) => r.split(',').map((c) => c.replace(/"/g, '')));
+    rows.forEach((r, i) => {
+      assert.equal(Number(r[1]), H.months[i].delivered);
+      assert.equal(Number(r[5]), Math.round(H.months[i].reference * 10) / 10);
+      assert.equal(Number(r[6]), Math.round(H.months[i].ayvo * 10) / 10);
+    });
+    // The passport's model bottle: production once, then per cycle; break-even after 2 cycles.
+    const B = bottleModel();
+    assert.ok(Math.abs(B.ayvoKg - (H.production + B.cycles * H.perCycle)) < 1e-9);
+    assert.equal(B.breakEvenCycles, 2);
+    assert.ok(H.production + 1 * H.perCycle > 1 * H.perCycleRef, 'not yet after 1 cycle');
+    assert.ok(H.production + 2 * H.perCycle < 2 * H.perCycleRef, 'reached after 2 cycles');
+  });
+
+  it('the /demo/ passport shows the same model bottle as the model (cycles, CO₂e, plastic, packs)', () => {
+    const js = readFileSync(join(site, 'demo', 'demo.js'), 'utf8');
+    const m = js
+      .match(/const MODEL = (\{[^}]+\});/)[1]
+      .replace(/(\w+):/g, '"$1":')
+      .replace(/,\s*}/, '}');
+    const model = JSON.parse(m);
+    const B = bottleModel();
+    assert.deepEqual(model, {
+      cycles: B.cycles,
+      co2SavedKg: B.differenceKg,
+      co2SavedPct: B.differencePct,
+      plasticSavedG: B.plasticSavedG,
+      packs: B.packs,
+    });
   });
 
   it('homepage collections: room for product photos, never an empty placeholder', () => {

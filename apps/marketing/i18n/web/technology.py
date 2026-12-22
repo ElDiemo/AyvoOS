@@ -5,7 +5,7 @@ phone, a demo of today's hotel portal and the ESG overview – all from shared s
   the visitor's language; the QR codes (i18n/demo_qr.mjs) open the same demo on a phone;
 - the portal demo speaks with the portal's own texts (apps/portal/src/i18n via i18n/portal_texts.mjs →
   portal_texts.json, checked by the tests) over one synthetic dataset; no portal code, API or data;
-- what is available today and what is still in development is always named.
+- only functions available today are presented (owner 2026-12-22).
 """
 
 from .context import *  # noqa: F401,F403 (shared helpers of the templates)
@@ -15,10 +15,8 @@ from .context import _load
 
 PORTAL = _load("portal_texts.json")
 
-# What each portal view is today (owner rules: available vs planned is always named).
-VIEW_STATUS = {"hotels": "tops_live", "deliveries": "tops_live", "invoices": "tops_prep"}
-AVAILABLE = ("tech_a1h", "tech_a2h", "tech_a3h", "tech_a4h")
-IN_DEVELOPMENT = ("tech_p1h", "tech_p4h", "tech_p2h", "tech_p3h")
+# What hotels and groups use today (owner 2026-12-22: only available functions are presented).
+AVAILABLE = ("tech_a1h", "tech_a2h", "tech_a3h", "tech_a4h", "tech_p1h", "tech_p2h")
 
 
 def opening() -> str:
@@ -49,18 +47,13 @@ def opening() -> str:
       </section>"""
 
 
-def _status(view: str) -> str:
-    key = VIEW_STATUS[view]
-    return f'<span class="ayvo-pd-status ayvo-pd-status-{key[5:]}">{t(key)}</span>'
-
-
 def _badge(text: str, key: str) -> str:
     return f'<span class="ayvo-pd-badge ayvo-pd-badge-{key.lower()}">{e(text)}</span>'
 
 
 def portal_demo() -> str:
     P = PORTAL[cur.lang]
-    o, d, inv = P["overview"], P["deliveries"], P["invoices"]
+    o, d = P["overview"], P["deliveries"]
     hotels = "".join(
         f"""<li class="ayvo-pd-row"><div><p class="ayvo-pd-name">{e(h['name'])}</p><p class="ayvo-pd-sub">{e(h['last'])}</p></div>
               <div class="ayvo-pd-right"><p class="ayvo-pd-k">{e(o['nextLabel'])}</p><p class="ayvo-pd-v">{e(h['next'])}</p><p class="ayvo-pd-sub">{e(h['qty'])}</p></div></li>"""
@@ -76,21 +69,38 @@ def portal_demo() -> str:
         f"""<li class="ayvo-pd-row ayvo-pd-row-quiet"><p class="ayvo-pd-name">{e(r['order'])}</p><p class="ayvo-pd-sub">{e(r['when'])} · {e(r['qty'])}</p></li>"""
         for r in d["past"]
     )
-    c = inv["cols"]
-    invoices = "".join(
-        f"""<li class="ayvo-pd-inv"><div class="ayvo-pd-inv-head"><p class="ayvo-pd-name">{e(i['number'])}</p>{_badge(i['state'], i['key'])}</div>
-              <dl><div><dt>{e(c['month'])}</dt><dd>{e(i['month'])}</dd></div><div><dt>{e(c['issued'])}</dt><dd>{e(i['issued'])}</dd></div><div><dt>{e(c['due'])}</dt><dd>{e(i['due'])}</dd></div></dl></li>"""
-        for i in inv["rows"]
-    )
+    V = P["preview"]
+    kp = V["kpi"]
+    kpi = lambda items: '<ul class="ayvo-pd-kpis">' + "".join(  # noqa: E731
+        f'<li><p class="ayvo-pd-num">{e(val)}</p><p class="ayvo-pd-k">{t(label)}</p></li>' for label, val in items
+    ) + "</ul>"
+    head = lambda title: f"""<div class="ayvo-pd-head"><div><p class="ayvo-pd-eyebrow">{e(V['hotel'])} · {e(V['rooms'])} {t('pv_rooms')}</p><h3 class="ayvo-pd-h">{title}</h3><p class="ayvo-pd-intro">{e(V['period'])}</p></div></div>"""  # noqa: E731
+    circ = head(t("pv_tab_circ")) + kpi([("pv_delivered", kp["delivered"]), ("pv_returned", kp["returned"]),
+        ("pv_reused", kp["reused"]), ("pv_completed", kp["completed"]), ("pv_return_rate", kp["returnRate"])]) + \
+        f'<p class="ayvo-pd-note">{t("pv_return_rate_note")}</p>'
+    esg = head(t("pv_tab_esg")) + f"""<div class="ayvo-pd-vs">
+              <div><p class="ayvo-pd-k">{t('pv_ref')}</p><p class="ayvo-pd-big ayvo-pd-ref">{e(kp['reference'])}</p></div>
+              <div><p class="ayvo-pd-k">{t('pv_ayvo')}</p><p class="ayvo-pd-big ayvo-pd-ayvo">{e(kp['ayvo'])}</p></div>
+              <div><p class="ayvo-pd-k">{t('pv_diff')}</p><p class="ayvo-pd-big">{e(kp['differenceKg'])} <span class="ayvo-pd-pct">{e(kp['differencePct'])}</span></p></div>
+            </div>""" + kpi([("pv_plastic", kp["plastic"]), ("pv_packs", kp["packs"]),
+        ("pv_breakeven", T["pv_breakeven_v"].replace("{n}", str(kp["breakEven"])))]) + chart(V)
+    assumptions = "".join(f"<li><span>{t(k)}</span><span>{e(v)}</span></li>" for k, v in V["assumptions"])
+    report = head(t("pv_report_h")) + f"""<p class="ayvo-pd-p">{t('pv_report_p')}</p>
+            <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-{cur.lang}.csv" download>{t('pv_export')}</a>
+            <details class="ayvo-pd-method"><summary>{t('pv_method')}</summary><p>{t('pv_method_p')}</p><ul class="ayvo-pd-assume">{assumptions}</ul></details>"""
+    write_report_csv(V)
     panels = {
-        "hotels": f"""<div class="ayvo-pd-head"><div><h3 class="ayvo-pd-h">{e(o['title'])}</h3><p class="ayvo-pd-intro">{e(o['count'])}</p></div>{_status('hotels')}</div><ul class="ayvo-pd-list">{hotels}</ul>""",
-        "deliveries": f"""<div class="ayvo-pd-head"><div><p class="ayvo-pd-eyebrow">{e(d['hotel'])}</p><h3 class="ayvo-pd-h">{e(d['current'])}</h3></div>{_status('deliveries')}</div><ul class="ayvo-pd-list">{current}</ul>
+        "hotels": f"""<div class="ayvo-pd-head"><div><h3 class="ayvo-pd-h">{e(o['title'])}</h3><p class="ayvo-pd-intro">{e(o['count'])}</p></div></div><ul class="ayvo-pd-list">{hotels}</ul>""",
+        "deliveries": f"""<div class="ayvo-pd-head"><div><p class="ayvo-pd-eyebrow">{e(d['hotel'])}</p><h3 class="ayvo-pd-h">{e(d['current'])}</h3></div></div><ul class="ayvo-pd-list">{current}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['planTitle'])} <span class="ayvo-pd-badge ayvo-pd-badge-plan">{e(d['planBadge'])}</span></p><ul class="ayvo-pd-chips">{plan}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['history'])}</p><ul class="ayvo-pd-list">{past}</ul>""",
-        "invoices": f"""<div class="ayvo-pd-head"><h3 class="ayvo-pd-h">{e(inv['title'])}</h3>{_status('invoices')}</div><ul class="ayvo-pd-invs">{invoices}</ul>""",
+        "circ": circ,
+        "esg": esg,
+        "report": report,
     }
+    names = {**P["nav"], "circ": T["pv_tab_circ"], "esg": T["pv_tab_esg"], "report": T["pv_tab_report"]}
     tabs = "".join(
-        f'<button type="button" role="tab" id="pd-tab-{v}" aria-controls="pd-{v}" aria-selected="{str(i == 0).lower()}" tabindex="{0 if i == 0 else -1}">{e(P["nav"][v])}</button>'
+        f'<button type="button" role="tab" id="pd-tab-{v}" aria-controls="pd-{v}" aria-selected="{str(i == 0).lower()}" tabindex="{0 if i == 0 else -1}">{e(names[v])}</button>'
         for i, v in enumerate(panels)
     )
     body = "".join(
@@ -111,7 +121,7 @@ def portal_demo() -> str:
                 <span class="ayvo-pd-dots" aria-hidden="true"><span></span><span></span><span></span></span>
                 <img class="ayvo-pd-logo" src="/assets/img/ayvo-wordmark.svg" width="3386" height="985" alt="AYVO" />
                 <span class="ayvo-pd-portal">{e(P['portalName'])}</span>
-                <span class="ayvo-pd-demo">{t('tops_demo')}</span>
+                <span class="ayvo-pd-demo">{t('pv_label')}</span>
               </div>
               <div class="ayvo-pd-body">{body}</div>
             </div>
@@ -120,43 +130,64 @@ def portal_demo() -> str:
       </section>"""
 
 
-def reporting_section() -> str:
-    g = PORTAL[cur.lang]["esg"]
-    figures = "".join(
-        f'<li><p class="ayvo-tr-num">{e(m["value"])}</p><p class="ayvo-tr-label">{e(m["label"])}</p></li>'
-        for m in g["metrics"]
+def chart(V: dict) -> str:
+    """Monthly CO₂e, original system vs. AYVO: grouped bars on one axis, legend, a tooltip per month
+    (hit area over the whole month), and the same numbers as a table (dataviz rules; palette validated:
+    #b7793a / #0d8a72 on white)."""
+    months = V["months"]
+    top = max(max(m["reference"], m["ayvo"]) for m in months)
+    ymax = (int(top // 40) + 1) * 40
+    W, H, L, B = 600, 240, 40, 28
+    plot_h = H - B - 10
+    gw = (W - L) / len(months)
+    y = lambda v: 10 + plot_h * (1 - v / ymax)  # noqa: E731
+    grid = "".join(
+        f'<line x1="{L}" x2="{W}" y1="{y(v):.1f}" y2="{y(v):.1f}" class="ayvo-ch-grid"/><text x="{L - 6}" y="{y(v) + 4:.1f}" class="ayvo-ch-ax" text-anchor="end">{v}</text>'
+        for v in range(0, ymax + 1, 40)
     )
-    notes = "".join(f"<li><strong>{e(m['label'])}</strong> {e(m['note'])}</li>" for m in g["metrics"])
-    reasons = "".join(f"<li>{e(r)}</li>" for r in g["reasons"])
-    return f"""      <section id="reporting" class="ayvo-section ayvo-tp-report">
-        <div class="ayvo-wrap">
-          <div class="ayvo-tp-head">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('tesg_k')} <span class="ayvo-pd-status ayvo-pd-status-dev">{t('tops_dev')}</span></p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">{t('tesg_h')}</h2>
-            <p class="ayvo-tp-p">{t('tesg_p')}</p>
-          </div>
-          <p class="ayvo-tr-period">{t('tops_demo')} · {e(g['period'])}</p>
-          <ul class="ayvo-tr-figs">{figures}</ul>
-          <details class="ayvo-tr-more">
-            <summary>{e(g['methodology'])}</summary>
-            <ul class="ayvo-tr-notes">{notes}</ul>
-            <p class="ayvo-tr-label">{e(g['notShown'])}</p>
-            <ul class="ayvo-tr-notes">{reasons}</ul>
-          </details>
-        </div>
-      </section>"""
+    bars = []
+    for i, m in enumerate(months):
+        x0 = L + i * gw + gw * 0.14
+        bw = gw * 0.34
+        for j, (key, cls) in enumerate((("reference", "ayvo-ch-ref"), ("ayvo", "ayvo-ch-ayvo"))):
+            v = m[key]
+            bars.append(f'<rect x="{x0 + j * (bw + 2):.1f}" y="{y(v):.1f}" width="{bw:.1f}" height="{y(0) - y(v):.1f}" rx="3" class="{cls}"/>')
+        tip = f"{m['label']} · {T['pv_legend_ref']}: {m['referenceText']} · {T['pv_legend_ayvo']}: {m['ayvoText']}"
+        bars.append(f'<rect x="{L + i * gw:.1f}" y="10" width="{gw:.1f}" height="{plot_h}" class="ayvo-ch-hit"><title>{e(tip)}</title></rect>')
+        bars.append(f'<text x="{L + i * gw + gw / 2:.1f}" y="{H - 8}" class="ayvo-ch-ax" text-anchor="middle">{e(m["label"])}</text>')
+    rows = "".join(f"<tr><th scope=\"row\">{e(m['label'])}</th><td>{e(m['referenceText'])}</td><td>{e(m['ayvoText'])}</td></tr>" for m in months)
+    return f"""<figure class="ayvo-ch">
+              <figcaption><span class="ayvo-pd-k">{t('pv_trend')} (kg CO₂e)</span>
+                <span class="ayvo-ch-legend"><span class="ayvo-ch-key ayvo-ch-key-ref"></span>{t('pv_legend_ref')}<span class="ayvo-ch-key ayvo-ch-key-ayvo"></span>{t('pv_legend_ayvo')}</span></figcaption>
+              <svg viewBox="0 0 {W} {H}" role="img" aria-label="{a(T['pv_trend'])}">{grid}{''.join(bars)}</svg>
+              <details class="ayvo-ch-table"><summary>{t('pv_table')}</summary>
+                <table><thead><tr><th scope="col">{t('pv_month')}</th><th scope="col">{t('pv_legend_ref')}</th><th scope="col">{t('pv_legend_ayvo')}</th></tr></thead><tbody>{rows}</tbody></table>
+              </details>
+            </figure>"""
+
+
+def write_report_csv(V: dict) -> None:
+    """The downloadable sample report of the preview: one row per month and the year, same numbers."""
+    head = [T["pv_month"], T["pv_delivered"], T["pv_returned"], T["pv_reused"], T["pv_completed"],
+            f"{T['pv_ref']} (kg CO₂e)", f"{T['pv_ayvo']} (kg CO₂e)", f"{T['pv_diff']} (kg CO₂e)", f"{T['pv_plastic']} (kg)"]
+    q = lambda x: '"' + str(x).replace('"', '""') + '"'  # noqa: E731
+    lines = [T["pv_label"], f"{V['hotel']} · {V['period']}", ",".join(map(q, head))]
+    for m in V["months"]:
+        lines.append(",".join(map(q, [m["label"], m["delivered"], m["returned"], m["reused"], m["completed"],
+                                      m["reference"], m["ayvo"], round(m["reference"] - m["ayvo"], 1), m["plasticKg"]])))
+    path = os.path.join(SITE_DIR, "assets", "demo", f"ayvo-esg-report-{cur.lang}.csv")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        f.write("\r\n".join(lines) + "\r\n")
+
 
 
 def status_section() -> str:
-    col = lambda title, keys: (  # noqa: E731
-        f'<div><p class="ayvo-eyebrow">{title}</p><ul class="ayvo-tstat">'
-        + "".join(f"<li>{t(k)}</li>" for k in keys)
-        + "</ul></div>"
-    )
+    items = "".join(f"<li>{t(k)}</li>" for k in AVAILABLE)
     return f"""      <section id="available" class="ayvo-section ayvo-bg-soft">
         <div class="ayvo-wrap">
           <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">{t('tech_h')}</h2>
-          <div id="planned" class="ayvo-tstat-cols">{col(t('tech_avail'), AVAILABLE)}{col(t('tech_planned'), IN_DEVELOPMENT)}</div>
+          <ul class="ayvo-tstat ayvo-tstat-grid">{items}</ul>
         </div>
       </section>"""
 
@@ -165,7 +196,6 @@ def tech_page() -> str:
     body = "\n".join([
         opening(),
         portal_demo(),
-        reporting_section(),
         status_section(),
         pilot_block(t("contact_h"), t("contact_lead"), "technology"),
     ])

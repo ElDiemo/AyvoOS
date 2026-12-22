@@ -98,7 +98,8 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     );
     assert.equal(t.en.flag, 'Example – illustrative data');
     assert.equal(t.cs.flag, 'Ukázková data');
-    assert.match(html, /<p class="pp-count" data-testid="reuse-cycles">3<\/p>/);
+    // The model bottle of the illustrative model (esg_demo_model.mjs): eight cycles (owner 2026-12-22).
+    assert.match(html, /<p class="pp-count" data-testid="reuse-cycles" data-env="cycles">8<\/p>/);
     // An example status and a clearly fictitious hotel, in the same rows as on a real passport.
     assert.match(html, /data-testid="fact-status">[^]*?data-i18n="exampleStatus">In a hotel</);
     assert.match(
@@ -140,11 +141,11 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.doesNotMatch(words, /\d|save|saving|úspor|every stay|each stay|každém pobytu/i);
   });
 
-  it('the approved short story for 3 cycles and the product name from the label', () => {
+  it('the short story of the model bottle (8 cycles) and the product name from the label', () => {
     const t = dictionary();
-    assert.equal(t.en.title, 'Three journeys. One bottle.');
-    assert.equal(t.cs.title, 'Tři oběhy. Pořád stejná lahev.');
-    assert.match(html, /<h1 class="pp-h1" data-i18n="title">Three journeys\. One bottle\.<\/h1>/);
+    assert.equal(t.en.title, 'Eight journeys. One bottle.');
+    assert.equal(t.cs.title, 'Osm oběhů. Pořád stejná lahev.');
+    assert.match(html, /<h1 class="pp-h1" data-i18n="title">Eight journeys\. One bottle\.<\/h1>/);
     assert.match(
       html,
       /<p class="pp-product" data-testid="product-name">AYVO® Hair &amp; Body Wash<\/p>/,
@@ -157,15 +158,13 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     );
   });
 
-  it('CO2e: "to be quantified with pilot data" — never a number; the method opens on request', () => {
+  it('CO2e, plastic and packs of the model bottle (owner 2026-12-22): figures only from the illustrative model, under the example band; the method opens on request', () => {
     const t = dictionary();
-    assert.equal(t.en.co2Pending, 'To be measured in the pilot');
-    assert.equal(t.cs.co2Pending, 'Změříme v pilotu');
-    const value = html.slice(
-      html.indexOf('data-i18n="co2Pending"'),
-      html.indexOf('<dd class="pp-method">'),
-    );
-    assert.doesNotMatch(value.replace(/<[^>]*>/g, '').replace(/^[^>]*>/, ''), /\d/);
+    assert.equal(t.en.co2Pending, 'compared with single-use packs');
+    assert.equal(t.cs.co2Pending, 'oproti jednorázovým balením');
+    for (const k of ['co2', 'plastic', 'packs'])
+      assert.match(html, new RegExp(`data-env="${k}"`), k);
+    assert.match(t.en.methodPilot, /^Illustrative figures for a model bottle/);
     // A closed <details> (no JavaScript needed) with the method and its sources.
     assert.match(html, /<details class="pp-details" data-testid="impact-method">/);
     assert.doesNotMatch(html, /<details[^>]*\sopen/);
@@ -226,8 +225,10 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       text,
       /AYV-[BC]-\d|HT-\d|\/q\/|qr\.ayvo\.co|(?<![\w-])[A-Za-z0-9_-]{22}(?![\w-])/,
     );
-    assert.doesNotMatch(text, /carbon|uhlík|waste saved|ušetř|\d+\s?ml\b|partner|radisson/i);
-    assert.doesNotMatch(text, /\d+(?:[.,]\d+)?\s?(?:k?g|t)\s?CO/i);
+    assert.doesNotMatch(text, /carbon|uhlík|waste saved|\d+\s?ml\b|partner|radisson/i);
+    // CO₂e figures only in the model bottle's value fields (data-env), never in a sentence.
+    const outsideValues = html.replace(/data-env="[a-z0-9]+">[^<]*/g, '');
+    assert.doesNotMatch(outsideValues, /\d+(?:[.,]\d+)?\s?(?:k?g|t)\s?CO/i);
   });
 
   it('13 European languages: every one has every text; the select offers all 13', () => {
@@ -250,7 +251,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
         t[l].methodPilot,
       ];
       assert.doesNotMatch(words.join(' '), /\d/, l);
-      assert.match(t[l].title, /^3 |^Three |^Tři /, l);
+      assert.match(t[l].title, /^8 |^Eight |^Osm /, l);
     }
     const options = [...html.matchAll(/<option value="([a-z]{2})" lang="\1"/g)].map((m) => m[1]);
     assert.deepEqual(options, langs);

@@ -141,10 +141,10 @@ describe('pages', () => {
             `${href}`,
           );
       // No CO2 figures, savings percentages or regulatory compliance promises on the site.
-      // The ESG overview names CO₂e only in its list of what it does NOT show (no methodology yet).
+      // CO₂e figures and percentages only inside the labelled interactive preview (illustrative data).
       const text = html
         .replace(/\shref="[^"]*"/g, '')
-        .replace(/<details class="ayvo-tr-more">[\s\S]*?<\/details>/, '');
+        .replace(/<section id="portal"[\s\S]*?<\/section>/, '');
       assert.doesNotMatch(text, /CO2|CO₂|\d+\s?%/i);
       // The European framework is named only as a pillar of The AYVO Standard (owner 2026-12-21),
       // never as a compliance promise elsewhere; no certification name unless verified.

@@ -80,7 +80,6 @@ def home() -> str:
         f'<li><h3>{t(h)}</h3><p>{t(p)}</p></li>'
         for h, p in [("prod_1k", "prod_1p"), ("prod_3k", "prod_3p"), ("prod_4k", "prod_4p")]
     )
-    nxt = visual("translucent", "", "ayvo-visual-small")
     product = section(
         "product",
         f"""<div class="ayvo-prod">
@@ -88,7 +87,6 @@ def home() -> str:
             <div class="ayvo-prod-text">
               {head2(t('prod_k'), t('prod_h'))}
               <ul class="ayvo-feats ayvo-feats-1">{feats}</ul>
-              <div class="ayvo-next ayvo-next-in">{nxt}<div><p class="ayvo-eyebrow">{t('prod_next_k')}</p><p class="ayvo-next-p">{t('prod_next_p')}</p></div></div>
             </div>
           </div>""",
         "ayvo-editorial ayvo-compact",
