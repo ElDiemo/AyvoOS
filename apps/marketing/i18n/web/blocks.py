@@ -255,3 +255,35 @@ def collection_media() -> str:
         for n in ("essential", "premium", "signature")
     )
     return f'<div class="ayvo-collmedia" data-coll-media>{figs}</div>'
+
+
+def planning_block(key: str = "") -> str:
+    """Intelligent supply planning (owner 2026-12-22): AYVO's planning approach in three phases, with
+    the segment's own operating units in phase 1. AYVO OS keeps the plans, deliveries and returns this
+    rests on; no automatic consumption forecast is claimed (doc 032)."""
+    first = T[f"sp_1p_{key}"] if key and f"sp_1p_{key}" in T else T["sp_1p"]
+    steps = "".join(
+        f'<li><span class="ayvo-sp-n">0{i}</span><h3 class="ayvo-sp-h">{t(f"sp_{i}h")}</h3><p class="ayvo-p ayvo-muted">{e(first) if i == 1 else t(f"sp_{i}p")}</p></li>'
+        for i in (1, 2, 3)
+    )
+    return section(
+        "planning",
+        f"""{head2(t('sp_k'), t('sp_h'))}<p class="ayvo-lead ayvo-p ayvo-muted ayvo-sp-lead">{t('sp_lead')}</p>
+          <ol class="ayvo-sp">{steps}</ol>
+          <p class="ayvo-sp-note">{t('sp_note')}</p>""",
+        "ayvo-editorial",
+    )
+
+
+def methodology_details() -> str:
+    """How the environmental impact is calculated (CO₂e model v0.1): the elements and the reference
+    methodologies as plain text – no coefficients, certification or guaranteed saving."""
+    items = "".join(f"<li>{t('em_' + k)}</li>" for k in ("ref", "cycles", "pack", "wash", "energy", "transport", "life", "factors", "measured"))
+    return f"""<details class="ayvo-em">
+            <summary>{t('em_h')}</summary>
+            <p class="ayvo-p">{t('em_intro')}</p>
+            <ul class="ayvo-em-list">{items}</ul>
+            <p class="ayvo-em-k">{t('em_refs_h')}</p>
+            <p class="ayvo-em-refs">{t('em_refs')}</p>
+            <p class="ayvo-em-note">{t('em_note')}</p>
+          </details>"""

@@ -212,6 +212,32 @@ describe('Technology: passport, portal demo, reporting', () => {
     }
   });
 
+  it('supply planning (3 phases, segment units) and the impact methodology – no coefficients, no links', () => {
+    const SEG = ['hospitality', 'care', 'workplace', 'active', 'education', 'health'];
+    for (const [prefix] of LANGS) {
+      const firsts = new Set();
+      for (const seg of SEG) {
+        const html = page(prefix, seg);
+        const plan = html.match(/<section id="planning"[\s\S]*?<\/section>/)[0];
+        assert.equal((plan.match(/<span class="ayvo-sp-n">0[123]<\/span>/g) ?? []).length, 3, seg);
+        firsts.add(
+          plan.match(/<span class="ayvo-sp-n">01<\/span>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/)[1],
+        );
+      }
+      assert.equal(
+        firsts.size,
+        SEG.length,
+        `${prefix}: each segment names its own operating units`,
+      );
+      const tech = page(prefix, 'technology');
+      assert.match(tech, /<section id="planning"/);
+      const em = tech.match(/<details class="ayvo-em">[\s\S]*?<\/details>/)[0];
+      assert.match(em, /GHG Protocol Product Life Cycle/);
+      assert.match(em, /DESNZ \/ DEFRA/);
+      assert.doesNotMatch(em, /<a\s|\d+(?:[.,]\d+)?\s?kg/);
+    }
+  });
+
   it('visualisations: processing is a concept, translucent planned, the revised exchange and the collections are 3:2', () => {
     const v = JSON.parse(readFileSync(join(root, 'i18n', 'visuals.json'), 'utf8')).images;
     const by = Object.fromEntries(v.map((x) => [x.id, x]));

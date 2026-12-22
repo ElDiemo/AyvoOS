@@ -143,6 +143,7 @@ def portal_demo() -> str:
               <div class="ayvo-pd-body">{body}</div>
             </div>
           </div>
+          {methodology_details()}
         </div>
       </section>"""
 
@@ -219,6 +220,7 @@ def tech_page() -> str:
     body = "\n".join([
         opening(),
         portal_demo(),
+        planning_block(),
         status_section(),
         pilot_block(t("contact_h"), t("contact_lead"), "technology"),
     ])
