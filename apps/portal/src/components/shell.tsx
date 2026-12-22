@@ -26,18 +26,18 @@ export async function Shell({
     <Link
       href={href}
       aria-current={active === key ? 'page' : undefined}
-      className={`-mb-px border-b-2 px-1 pt-2 pb-3 text-sm font-medium whitespace-nowrap ${
+      className={`rounded-full px-4 py-2 text-sm font-medium break-words max-w-full ${
         active === key
-          ? 'border-emerald-800 text-emerald-950'
-          : 'border-transparent text-stone-600 hover:border-stone-300 hover:text-stone-900'
+          ? 'bg-white text-stone-900 shadow-[0_2px_10px_rgba(41,37,36,0.12)]'
+          : 'text-stone-600 hover:bg-white/70 hover:text-stone-900'
       }`}
     >
       {L.nav[key]}
     </Link>
   );
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-stone-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-[#f7f5ef]">
+      <header className="border-b border-stone-200 bg-[#f7f5ef]">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-4">
           <Link href="/" className="flex items-center gap-3" aria-label={L.brand}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG wordmark */}
@@ -56,10 +56,10 @@ export async function Shell({
           </div>
         </div>
         {/* Phones: the sections wrap onto a second line, so every one — the current one too — is
-            whole on the screen (no clipped "E" for ESG); wider screens keep one line. */}
+            whole on the screen even with long translations. */}
         <nav
           aria-label={L.nav.label}
-          className="mx-auto mt-2 flex max-w-5xl flex-wrap gap-x-5 px-4 sm:flex-nowrap sm:gap-x-6"
+          className="mx-auto my-4 flex w-fit max-w-full flex-wrap justify-center gap-1.5 rounded-2xl bg-stone-800/[0.06] p-1.5 sm:rounded-full"
         >
           {link('/', 'hotels')}
           {link('/deliveries', 'deliveries')}
@@ -73,7 +73,7 @@ export async function Shell({
           {L.testBanner}
         </p>
       )}
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:py-8">
+      <main className="mx-auto my-4 flex w-full max-w-5xl flex-1 flex-col gap-6 border border-stone-200 bg-white px-4 py-6 sm:my-8 sm:rounded-[22px] sm:p-8 sm:shadow-sm">
         {children}
       </main>
     </div>

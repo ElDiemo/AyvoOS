@@ -204,7 +204,7 @@ export default async function EsgPage({
               </p>
             </div>
             {report.total.figures ? (
-              <Summary f={report.total.figures} t={t} F={F} />
+              <Summary locale={locale} f={report.total.figures} t={t} F={F} />
             ) : (
               <p className="text-sm text-stone-600">{t.na}</p>
             )}
@@ -229,12 +229,29 @@ const litresValue = (litres: string | null, t: T, F: Formatters) =>
   litres === null ? t.na : `${F.decimal(litres)} l`;
 
 /** The one summary: the key result (reused bottles) first, then the four supporting figures. */
-function Summary({ f, t, F }: { f: PortalEsgFigures; t: T; F: Formatters }) {
+function Summary({
+  f,
+  t,
+  F,
+  locale,
+}: {
+  f: PortalEsgFigures;
+  t: T;
+  F: Formatters;
+  locale: string;
+}) {
+  // This is the existing grant's observed cohort to date, not the next-month KPI.
+  const { returned, delivered } = f.cohortReturnedSoFar;
+  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+  const ratio = (count: number | null, total: number) =>
+    count !== null && total > 0 && count >= 0 && count <= total ? count / total : null;
+  const returns = ratio(returned, delivered);
+  const reuse = ratio(f.reuse.occurrences, f.delivered.occurrences);
   const reuseNA = f.reuse.occurrences === null;
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 [overflow-wrap:anywhere] lg:grid-cols-4">
       <div
-        className="col-span-2 flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 sm:flex-row sm:items-end sm:justify-between lg:col-span-4"
+        className="col-span-2 flex flex-col gap-3 rounded-2xl border border-stone-200 bg-[#faf8f3] p-5 sm:flex-row sm:items-end sm:justify-between lg:col-span-4"
         data-testid="esg-reused"
       >
         <div className="flex flex-col gap-1">
@@ -244,7 +261,7 @@ function Summary({ f, t, F }: { f: PortalEsgFigures; t: T; F: Formatters }) {
               className={
                 reuseNA
                   ? 'text-base text-stone-600'
-                  : 'text-4xl font-semibold text-emerald-900 tabular-nums'
+                  : 'font-serif text-4xl font-medium text-emerald-900 tabular-nums'
               }
             >
               {reusedValue(f, t)}
@@ -259,7 +276,7 @@ function Summary({ f, t, F }: { f: PortalEsgFigures; t: T; F: Formatters }) {
         </div>
         <div className="flex flex-col gap-1 sm:text-right" data-testid="esg-reused-litres">
           <p className="text-xs font-medium text-stone-600">{t.ui.reusedLitres}</p>
-          <p className="text-2xl font-semibold text-stone-900 tabular-nums">
+          <p className="font-serif text-3xl font-medium text-stone-900 tabular-nums">
             {reuseNA ? t.na : litresValue(f.reuse.litres, t, F)}
           </p>
         </div>
@@ -292,6 +309,38 @@ function Summary({ f, t, F }: { f: PortalEsgFigures; t: T; F: Formatters }) {
         hint={t.ui.returnedHint}
         testId="esg-returned"
       />
+      <div
+        className="col-span-2 grid gap-5 border-t border-stone-200 py-4 sm:grid-cols-2 lg:col-span-4"
+        data-testid="esg-cohort-ratios"
+      >
+        {(
+          [
+            [t.ui.reused, reuse, '#065f46'],
+            [t.ui.returned, returns, '#946a30'],
+          ] as const
+        ).map(([name, value, color]) => (
+          <div key={color} className="flex min-w-0 flex-col justify-end gap-2">
+            <div className="flex items-end justify-between gap-2 text-sm text-stone-700">
+              <span>{name}</span>
+              <strong className="shrink-0 tabular-nums">
+                {value === null ? t.na : percent.format(value)}
+              </strong>
+            </div>
+            {value !== null ? (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 100 1"
+                preserveAspectRatio="none"
+                className="h-2 w-full rounded-full bg-stone-100"
+              >
+                <rect width={value * 100} height="1" fill={color} />
+              </svg>
+            ) : (
+              <div className="h-2" aria-hidden="true" />
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -314,10 +363,12 @@ function Tile({
       className="flex min-w-0 flex-col gap-1 rounded-xl border border-stone-200 bg-white p-3 sm:p-4"
       data-testid={testId}
     >
-      <p className="text-xs font-medium text-stone-600">{label}</p>
+      <p className="text-xs font-medium tracking-wide text-stone-600 uppercase">{label}</p>
       <p
         className={
-          muted ? 'text-base text-stone-600' : 'text-2xl font-semibold text-stone-900 tabular-nums'
+          muted
+            ? 'text-base text-stone-600'
+            : 'font-serif text-3xl font-medium text-stone-900 tabular-nums'
         }
       >
         {value}

@@ -41,9 +41,9 @@ export function AppShell({
   }, [pathname]);
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      {/* The column is black for the page's full height; the panel itself stays in view. */}
-      <div className="hidden bg-stone-950 lg:block">
+    <div className="min-h-screen bg-[#f7f5ef] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      {/* The column is dark for the page's full height; the panel itself stays in view. */}
+      <div className="hidden bg-[#211c17] lg:block">
         <aside className="sticky top-0 flex h-screen flex-col">
           <SidebarContent
             pathname={pathname}
@@ -57,7 +57,7 @@ export function AppShell({
       <dialog
         ref={drawer}
         aria-label={shellCs.mainNav}
-        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-stone-950 p-0 backdrop:bg-stone-950/50 lg:hidden"
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-[#211c17] p-0 backdrop:bg-stone-950/50 lg:hidden"
         onClick={(e) => {
           // A click on the backdrop (outside the panel) closes the drawer.
           if (e.target === e.currentTarget) drawer.current?.close();
@@ -240,7 +240,9 @@ function NavGroup({ label, children }: { label?: string; children: React.ReactNo
   return (
     <div className="flex flex-col gap-0.5">
       {label && (
-        <p className="px-3 pb-1 text-xs font-medium tracking-wide text-stone-400">{label}</p>
+        <p className="px-3 pb-1 text-xs font-medium tracking-wider text-[#e2c58f] uppercase">
+          {label}
+        </p>
       )}
       {children}
     </div>
@@ -249,7 +251,7 @@ function NavGroup({ label, children }: { label?: string; children: React.ReactNo
 
 /**
  * One row of the main navigation: 40 px, the same inset on both sides. The active page is a
- * lighter grey surface with a thin light bar (never white, never the DEV yellow); hover is only a
+ * muted gold surface with dark text; hover is only a
  * faint surface; keyboard focus a clear ring.
  */
 function NavLink({
@@ -270,7 +272,7 @@ function NavLink({
       className={cn(
         'flex h-10 shrink-0 items-center gap-3 rounded-md px-3 text-sm font-medium whitespace-nowrap transition outline-none focus-visible:ring-2 focus-visible:ring-white/80',
         active
-          ? 'bg-white/[0.12] text-white shadow-[inset_3px_0_0_0_var(--color-stone-200)]'
+          ? 'bg-[#ebd6a5] text-stone-950 shadow-sm'
           : 'text-stone-300 hover:bg-white/[0.06] hover:text-white',
       )}
     >

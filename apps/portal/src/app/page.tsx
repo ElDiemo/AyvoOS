@@ -43,7 +43,7 @@ export default async function HotelsPage() {
         <>
           <HotelsSummary hotels={hotels} deliveries={deliveries} today={today} />
           <ul
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            className="flex flex-col divide-y divide-stone-200 border-y border-stone-200"
             data-testid="portal-hotels"
           >
             {hotels.map((h) => (
