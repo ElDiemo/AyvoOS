@@ -937,7 +937,7 @@ html.ayvo-consent-shown body {
   }
   .ayvo-consent-btn {
     flex: 1 1 0;
-    min-height: 40px;
+    min-height: 44px; /* the touch-target minimum, also in the compact phone bar */
     padding: 6px 10px;
     font-size: 14px;
   }
