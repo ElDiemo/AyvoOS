@@ -27,8 +27,8 @@ Městský soud v Praze, C 423467`) – taken from the auditor's public-register 
      Until then the edge answers `/enquiry` with 503 JSON and the form offers e-mail; the website can be
      released without the intake.
 6. **Native-speaker pass** of the 12 non-Czech languages (the audit texts were translated by Claude).
-7. **One real end-to-end enquiry on DEV** with the owner's consent (it reaches the live mailbox and
-   sends a confirmation) – not run.
+7. **End-to-end enquiry** was verified on DEV on 2026-12-21 (notification and confirmation accepted by
+   the relay) with the same, unchanged intake image; repeat once on PROD after the release step.
 
 ## Checklist (in order)
 
