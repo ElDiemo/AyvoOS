@@ -613,3 +613,25 @@ it('every description and og:description in the generated HTML is at most 160 ch
   assert.ok(seen > 300, `descriptions checked: ${seen}`);
   assert.deepEqual(long, []);
 });
+
+it('the form asks to acknowledge the privacy notice, not for consent (owner 2026-12-22), in 13 languages', () => {
+  for (const l of ['en', 'cz', 'de', 'fr', 'es', 'it', 'pl', 'nl', 'sv', 'da', 'no', 'pt', 'fi']) {
+    const prefix = l === 'en' ? '' : `${l}/`;
+    const html = readFileSync(join(site, `${prefix}contact/index.html`), 'utf8').replace(
+      /\s+/g,
+      ' ',
+    );
+    const label = html.match(/<label for="f-privacy"\s*>(.*?)<\/label\s*>/)?.[1] ?? '';
+    assert.match(
+      label,
+      new RegExp(`<a class="ayvo-textlink-dark" href="/${prefix}privacy/"\\s*>[^<]+</a\\s*>`),
+      l,
+    );
+    assert.doesNotMatch(
+      label,
+      /agree|souhlas|einverstanden|accepte|acepto|acconsent|zgadzam|ga akkoord|samtyck|samtykke|concordo|hyväksyn/i,
+      l,
+    );
+    assert.doesNotMatch(label, /\{link\}/, l);
+  }
+});

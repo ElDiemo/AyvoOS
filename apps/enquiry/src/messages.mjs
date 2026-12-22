@@ -36,7 +36,7 @@ export function notification(item, { devPrefix }) {
     'Zpráva:',
     e.message || '—',
     '',
-    `Souhlas se zpracováním pro odpověď: ano (${item.consentAt}, text verze ${item.consentVersion}).`,
+    `Informace o zpracování osobních údajů: potvrzeno ve formuláři (${item.consentAt}, verze textu ${item.consentVersion}); právní základ dle zásad, nikoli souhlas.`,
     'Odpovědí na tento e-mail píšete přímo tazateli.',
   ].join('\n');
   return {

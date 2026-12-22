@@ -40,7 +40,8 @@ export function loadConfig(env = process.env) {
     // Every message from a non-production environment says so in its subject.
     devPrefix: appEnv === 'production' ? '' : '[DEV] ',
     confirmations: env.ENQUIRY_CONFIRMATIONS !== 'off',
-    consentVersion: env.ENQUIRY_CONSENT_VERSION ?? 'web-2026-12-21',
+    // The version of the form's privacy acknowledgement text (owner 2026-12-22: acknowledgement, not consent).
+    consentVersion: env.ENQUIRY_CONSENT_VERSION ?? 'web-2026-12-22-notice',
     workerIntervalMs: Number(env.ENQUIRY_WORKER_INTERVAL_MS ?? 15_000),
     langs: LANGS,
   };
