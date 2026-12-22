@@ -13,7 +13,9 @@
       "mobile": "assets/img/v/ayvo-hospitality-hero-m.webp",
       "scene": "Premium hotel bathroom vanity in honed travertine with a light-oak frame, soft morning daylight from the left, a slim matte-black wall holder with two AYVO bottles beside the basin, folded white towel, small plant; elegant, quiet, five-star European feel.",
       "alt": "Visualisation: a premium hotel bathroom with AYVO bottles in a wall holder",
-      "label": "Visualisation"
+      "label": "Visualisation",
+      "mobile_crop": [640, 480, 960, 960],
+      "mobile_size": [960, 960]
     },
     {
       "id": "hospitality-home",
@@ -24,7 +26,9 @@
       "mobile": "assets/img/v/ayvo-hospitality-home-m.webp",
       "scene": "Close view of a luxury hotel shower niche in warm grey stone with a recessed shelf; a matte-black holder carries three AYVO bottles; rain shower out of focus; warm light, water droplets on stone.",
       "alt": "Visualisation: AYVO bottles in a hotel shower niche",
-      "label": "Visualisation"
+      "label": "Visualisation",
+      "mobile_crop": [476, 520, 1066, 1066],
+      "mobile_size": [960, 960]
     },
     {
       "id": "care-hero",
@@ -145,7 +149,9 @@
       "mobile": "assets/img/v/ayvo-exchange-m.webp",
       "scene": "Close-up of two hands exchanging bottles in a hotel bathroom: one hand places a full AYVO bottle into a matte-black wall holder, the other holds a used AYVO bottle; the pump stays on the bottle; a reusable crate softly out of focus; natural light.",
       "alt": "Visualisation: exchanging a used AYVO bottle for a full one",
-      "label": "Visualisation"
+      "label": "Visualisation",
+      "mobile_crop": [267, 0, 2133, 1600],
+      "mobile_size": [960, 720]
     },
     {
       "id": "processing",
@@ -202,5 +208,6 @@
       "alt": "Visualisation of planned translucent packaging – not an available product",
       "label": "Visualisation"
     }
-  ]
+  ],
+  "mobile_rule": "mobile_crop = [left, top, width, height] in source pixels, chosen by hand so that whole bottles, the AYVO logo, the pumps and the holder lock stay in the phone crop; mobile_size is the written mobile WebP (served below 960 px)."
 }

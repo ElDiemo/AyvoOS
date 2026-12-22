@@ -3091,3 +3091,28 @@ html.ayvo-consent-shown body {
     border-bottom: 1px solid #d9d2c6;
   }
 }
+
+/* Visualisations with their own phone crop (owner 2026-12-22): below 960 px the <picture> serves the
+   hand-chosen crop, shown whole — no further cropping by the layout. */
+.ayvo-visual-art picture {
+  display: contents;
+}
+@media (max-width: 960px) {
+  .ayvo-visual.ayvo-visual-art {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .ayvo-visual.ayvo-visual-art img,
+  .ayvo-prod-media .ayvo-visual-art img {
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: initial;
+  }
+}
+/* The full-width exchange band keeps the holder lock (top of the image) in view on desktop. */
+.ayvo-xgrid-1 .ayvo-visual-art {
+  max-height: 680px;
+}
+.ayvo-xgrid-1 .ayvo-visual-art img {
+  object-position: 50% 0;
+}

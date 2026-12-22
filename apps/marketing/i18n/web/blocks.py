@@ -112,9 +112,17 @@ def visual(vid: str, fallback: str = "", cls: str = "") -> str:
     if not os.path.exists(os.path.join(SITE_DIR, v["file"])):
         return fallback
     mobile = os.path.exists(os.path.join(SITE_DIR, v["mobile"]))
-    srcset = f' srcset="/{v["mobile"]} {v["width"] // 2}w, /{v["file"]} {v["width"]}w" sizes="(max-width: 860px) 100vw, 50vw"' if mobile else ""
+    img = f"""<img src="/{v['file']}"{{srcset}} width="{v['width']}" height="{v['height']}" loading="lazy" decoding="async" alt="{a(T['vis_alt_' + vid.replace('-', '_')])}" />"""
+    if mobile and v.get("mobile_crop"):
+        # Its own phone crop (whole bottles, logo, pumps, lock): art direction, shown uncropped below 960 px.
+        mw, mh = v["mobile_size"]
+        media = f'<picture><source media="(max-width: 960px)" srcset="/{v["mobile"]}" width="{mw}" height="{mh}" />{img.format(srcset="")}</picture>'
+        cls = f"{cls} ayvo-visual-art".strip()
+    else:
+        srcset = f' srcset="/{v["mobile"]} {v["width"] // 2}w, /{v["file"]} {v["width"]}w" sizes="(max-width: 860px) 100vw, 50vw"' if mobile else ""
+        media = img.format(srcset=srcset)
     return f"""<figure class="ayvo-visual {cls}">
-            <img src="/{v['file']}"{srcset} width="{v['width']}" height="{v['height']}" loading="lazy" decoding="async" alt="{a(T['vis_alt_' + vid.replace('-', '_')])}" />
+            {media}
             <figcaption class="ayvo-visual-label">{t('vis_label')}</figcaption>
           </figure>"""
 

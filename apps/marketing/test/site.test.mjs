@@ -392,6 +392,25 @@ describe('links and assets', () => {
     }
   });
 
+  it('art-directed phone crops (<source>) have their real dimensions and a visualisation label', () => {
+    let seen = 0;
+    for (const f of htmlFiles) {
+      for (const m of readFileSync(f, 'utf8').matchAll(/<source\s[^>]*>/g)) {
+        seen++;
+        const [, src] = m[0].match(/\ssrcset="([^" ]+)"/);
+        const [, w] = m[0].match(/\swidth="(\d+)"/);
+        const [, h] = m[0].match(/\sheight="(\d+)"/);
+        assert.match(m[0], /\smedia="\(max-width: 960px\)"/, f);
+        assert.deepEqual(webpSize(readFileSync(fileOf(src))), [Number(w), Number(h)], src);
+      }
+      for (const fig of readFileSync(f, 'utf8').matchAll(
+        /<figure class="ayvo-visual[^"]*ayvo-visual-art[\s\S]*?<\/figure>/g,
+      ))
+        assert.match(fig[0], /ayvo-visual-label/, f);
+    }
+    assert.ok(seen > 0, 'the delivered visualisations with a phone crop are served');
+  });
+
   it('images have alt text and their real dimensions', () => {
     for (const f of htmlFiles) {
       for (const m of readFileSync(f, 'utf8').matchAll(/<img\s[^>]*>/g)) {
