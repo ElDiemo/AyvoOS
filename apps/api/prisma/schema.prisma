@@ -224,6 +224,8 @@ model BottleCreationBatch {
 /// created_at) immutable (trigger); code derived from serial (CHECK); public_token unique and
 /// 22 URL-safe characters (CHECK).
 model Bottle {
+  esgCycleBottle EsgCycle[] @relation("EsgCycleBottle")
+  esgActivityBottle EsgActivity[] @relation("EsgActivityBottle")
   orderAllocations OrderAllocationBottle[]
   assignments      CrateAssignment[]
   binding          BottleProductBinding?
@@ -254,6 +256,9 @@ model Bottle {
 /// Append-only lifecycle history (ADR 0006).
 /// DB: UPDATE/DELETE rejected by trigger; at most one CREATED event per bottle (partial unique).
 model BottleEvent {
+  esgClosureEvent EsgClosure[] @relation("EsgClosureEvent")
+  esgCycleDelivery EsgCycle[] @relation("EsgCycleDelivery")
+  esgActivityEvent EsgActivity[] @relation("EsgActivityEvent")
   crateCycleId         String?               @map("crate_cycle_id") @db.Uuid
   /// FILLED: the one liquid lot consumed for this bottle (owner B5).
   liquidLotId          String?               @map("liquid_lot_id") @db.Uuid
@@ -407,6 +412,7 @@ model LabelPrintJobItem {
 /// same bottle with the same URL and an installing LABEL_APPLIED event of the same bottle;
 /// removal fields all-or-none; DELETE rejected.
 model BottleComponentAttachment {
+  esgActivityPump EsgActivity[] @relation("EsgActivityPump")
   id               String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
   bottleId         String                @map("bottle_id") @db.Uuid
   componentType    ComponentType         @map("component_type")
@@ -1117,6 +1123,14 @@ enum UserStatus {
 /// An AYVO user. Never deleted; deactivation revokes access immediately.
 /// DB: email lower-case and unique; deactivation fields all-or-none; DELETE rejected.
 model User {
+  esgSnapshotAuthor EsgSnapshot[] @relation("EsgSnapshotAuthor")
+  esgAllocationAuthor EsgAllocation[] @relation("EsgAllocationAuthor")
+  esgAssessmentAuthor EsgAssessment[] @relation("EsgAssessmentAuthor")
+  esgClosureAuthor EsgClosure[] @relation("EsgClosureAuthor")
+  esgActivityAuthor EsgActivity[] @relation("EsgActivityAuthor")
+  esgBaselineAuthor EsgBaseline[] @relation("EsgBaselineAuthor")
+  esgFactorAuthor EsgFactor[] @relation("EsgFactorAuthor")
+  esgMethodAuthor EsgMethod[] @relation("EsgMethodAuthor")
   returnReceiptsOpened ReturnReceipt[]          @relation("ReturnReceiptOpenedBy")
   returnReceiptsClosed ReturnReceipt[]          @relation("ReturnReceiptClosedBy")
   returnLinesScanned   ReturnReceiptLine[]      @relation("ReturnLineScannedBy")
@@ -1812,6 +1826,8 @@ enum ProductStatus {
 /// and creation immutable; the name may be corrected while ACTIVE (audited); status forward-only;
 /// DELETE rejected.
 model Product {
+  esgCycleProduct EsgCycle[] @relation("EsgCycleProduct")
+  esgBaselineProduct EsgBaseline[] @relation("EsgBaselineProduct")
   referenceWeights   ProductReferenceWeight[]
   orderLines         OrderLine[]
   labelApprovals     ProductLabelApproval[]
@@ -2475,6 +2491,8 @@ model BottleProductBinding {
 /// explicitly, never derived from the country (doc 022 §7). DB: code and site immutable; never
 /// deleted.
 model Hotel {
+  esgCycleHotel EsgCycle[] @relation("EsgCycleHotel")
+  esgBaselineHotel EsgBaseline[] @relation("EsgBaselineHotel")
   returnReceipts        ReturnReceipt[]
   id                    String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   serial                BigInt          @unique
@@ -2927,6 +2945,7 @@ enum ShipmentStatus {
 /// confirmation; REQUESTING ⇔ one unresolved carrier request; LABELED ⇔ labels stored and every
 /// parcel numbered. The delivery data are the order's immutable snapshot.
 model Shipment {
+  esgActivityShipment EsgActivity[] @relation("EsgActivityShipment")
   id                  String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
   serial              BigInt         @unique
   code                String         @unique
@@ -4350,4 +4369,186 @@ model SalesHotelCommissionTerms {
   @@unique([hotelId, attributionRevision, bindingNo], map: "sales_hotel_commission_terms_binding_key")
   @@index([termsId])
   @@map("sales_hotel_commission_terms")
+}
+
+model EsgMethod {
+  esgSnapshotMethod EsgSnapshot[] @relation("EsgSnapshotMethod")
+  esgAllocationMethod EsgAllocation[] @relation("EsgAllocationMethod")
+  esgAssessmentMethod EsgAssessment[] @relation("EsgAssessmentMethod")
+  esgBaselineMethod EsgBaseline[] @relation("EsgBaselineMethod")
+  esgFactorMethod EsgFactor[] @relation("EsgFactorMethod")
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  version String
+  definition Json
+  minCycles Int @map("min_cycles")
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgMethodAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([version], map: "esg_methods_version_key")
+  @@map("esg_methods")
+}
+
+model EsgFactor {
+  esgAllocationFactor EsgAllocation[] @relation("EsgAllocationFactor")
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  methodId String @db.Uuid @map("method_id")
+  method EsgMethod @relation("EsgFactorMethod", fields: [methodId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  code String
+  version String
+  unit String
+  kgPerUnit Decimal @db.Decimal(32, 12) @map("kg_per_unit")
+  source String
+  validFrom DateTime @db.Timestamptz(3) @map("valid_from")
+  validUntil DateTime? @db.Timestamptz(3) @map("valid_until")
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgFactorAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([methodId, code, version], map: "esg_factors_method_id_code_version_key")
+  @@map("esg_factors")
+}
+
+model EsgBaseline {
+  esgAssessmentBaseline EsgAssessment[] @relation("EsgAssessmentBaseline")
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  methodId String @db.Uuid @map("method_id")
+  method EsgMethod @relation("EsgBaselineMethod", fields: [methodId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  hotelId String @db.Uuid @map("hotel_id")
+  hotel Hotel @relation("EsgBaselineHotel", fields: [hotelId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  productId String @db.Uuid @map("product_id")
+  product Product @relation("EsgBaselineProduct", fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  version String
+  equivalence String
+  evidence String
+  validFrom DateTime @db.Timestamptz(3) @map("valid_from")
+  validUntil DateTime? @db.Timestamptz(3) @map("valid_until")
+  kgPerLitre Decimal @db.Decimal(32, 12) @map("kg_per_litre")
+  plasticGPerLitre Decimal @db.Decimal(32, 12) @map("plastic_g_per_litre")
+  packsPerLitre Decimal @db.Decimal(32, 12) @map("packs_per_litre")
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgBaselineAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([methodId, hotelId, productId, version], map: "esg_baselines_method_id_hotel_id_product_id_version_key")
+  @@map("esg_baselines")
+}
+
+model EsgActivity {
+  esgAllocationActivity EsgAllocation[] @relation("EsgAllocationActivity")
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  sourceKey String @map("source_key")
+  occurredAt DateTime @db.Timestamptz(3) @map("occurred_at")
+  kind String
+  bottleId String? @db.Uuid @map("bottle_id")
+  bottle Bottle? @relation("EsgActivityBottle", fields: [bottleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  eventId String? @db.Uuid @map("event_id")
+  event BottleEvent? @relation("EsgActivityEvent", fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  pumpId String? @db.Uuid @map("pump_id")
+  pump BottleComponentAttachment? @relation("EsgActivityPump", fields: [pumpId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  shipmentId String? @db.Uuid @map("shipment_id")
+  shipment Shipment? @relation("EsgActivityShipment", fields: [shipmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  quantity Decimal @db.Decimal(32, 12)
+  unit String
+  distanceKm Decimal? @db.Decimal(32, 12) @map("distance_km")
+  payloadKg Decimal? @db.Decimal(32, 12) @map("payload_kg")
+  capacityKg Decimal? @db.Decimal(32, 12) @map("capacity_kg")
+  plasticG Decimal @db.Decimal(32, 12) @map("plastic_g")
+  disposablePacks Decimal @db.Decimal(32, 12) @map("disposable_packs")
+  evidence Json
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgActivityAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([sourceKey], map: "esg_activities_source_key_key")
+  @@map("esg_activities")
+}
+
+model EsgCycle {
+  esgAllocationCycle EsgAllocation[] @relation("EsgAllocationCycle")
+  esgAssessmentCycle EsgAssessment[] @relation("EsgAssessmentCycle")
+  esgClosureCycle EsgClosure[] @relation("EsgClosureCycle")
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  deliveryId String @db.Uuid @map("delivery_id")
+  delivery BottleEvent @relation("EsgCycleDelivery", fields: [deliveryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  bottleId String @db.Uuid @map("bottle_id")
+  bottle Bottle @relation("EsgCycleBottle", fields: [bottleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  hotelId String @db.Uuid @map("hotel_id")
+  hotel Hotel @relation("EsgCycleHotel", fields: [hotelId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  productId String @db.Uuid @map("product_id")
+  product Product @relation("EsgCycleProduct", fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  groupKey String? @map("group_key")
+  country String
+  deliveredAt DateTime @db.Timestamptz(3) @map("delivered_at")
+  volumeMl Int @map("volume_ml")
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([deliveryId], map: "esg_cycles_delivery_id_key")
+  @@map("esg_cycles")
+}
+
+model EsgClosure {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  cycleId String @db.Uuid @map("cycle_id")
+  cycle EsgCycle @relation("EsgClosureCycle", fields: [cycleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  eventId String @db.Uuid @map("event_id")
+  event BottleEvent @relation("EsgClosureEvent", fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  closedAt DateTime @db.Timestamptz(3) @map("closed_at")
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgClosureAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([cycleId], map: "esg_closures_cycle_id_key")
+  @@unique([eventId], map: "esg_closures_event_id_key")
+  @@map("esg_closures")
+}
+
+model EsgAssessment {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  methodId String @db.Uuid @map("method_id")
+  method EsgMethod @relation("EsgAssessmentMethod", fields: [methodId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cycleId String @db.Uuid @map("cycle_id")
+  cycle EsgCycle @relation("EsgAssessmentCycle", fields: [cycleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  baselineId String? @db.Uuid @map("baseline_id")
+  baseline EsgBaseline? @relation("EsgAssessmentBaseline", fields: [baselineId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revision Int
+  missing Json
+  exclusions Json
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgAssessmentAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([methodId, cycleId, revision], map: "esg_assessments_method_id_cycle_id_revision_key")
+  @@map("esg_assessments")
+}
+
+model EsgAllocation {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision Int
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgAllocationAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  methodId String @db.Uuid @map("method_id")
+  method EsgMethod @relation("EsgAllocationMethod", fields: [methodId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  activityId String @db.Uuid @map("activity_id")
+  activity EsgActivity @relation("EsgAllocationActivity", fields: [activityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cycleId String @db.Uuid @map("cycle_id")
+  cycle EsgCycle @relation("EsgAllocationCycle", fields: [cycleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  factorId String? @db.Uuid @map("factor_id")
+  factor EsgFactor? @relation("EsgAllocationFactor", fields: [factorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  share Decimal @db.Decimal(32, 12)
+  basis String
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@unique([methodId, activityId, cycleId, revision], map: "esg_alloc_version_key")
+  @@map("esg_allocations")
+}
+
+model EsgSnapshot {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  methodId String @db.Uuid @map("method_id")
+  method EsgMethod @relation("EsgSnapshotMethod", fields: [methodId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  periodStart DateTime @db.Timestamptz(3) @map("period_start")
+  periodEnd DateTime @db.Timestamptz(3) @map("period_end")
+  asOf DateTime @db.Timestamptz(3) @map("as_of")
+  scope Json
+  inputs Json
+  result Json
+  missing Json
+  engine String
+  authorId String @db.Uuid @map("author_id")
+  author User @relation("EsgSnapshotAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt DateTime @db.Timestamptz(3) @map("recorded_at") @default(now())
+  @@map("esg_snapshots")
 }
