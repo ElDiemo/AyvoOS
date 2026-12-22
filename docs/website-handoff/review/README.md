@@ -16,11 +16,13 @@ nothing here is in production.
 
 ## Source
 
-- Website code: branch `feat/marketing-circular-system`, commit `a330f73d` (pushed; draft pull
-  request, not merged to `main`). DEV marketing release `a330f73d282a-20261222T163237Z`.
+- Website code: branch `feat/marketing-circular-system`, commit `40def1d7` (draft PR #266, not merged).
+  DEV marketing release `40def1d78fe3-20261222T171058Z`. Enquiry production release step: draft PR #267
+  (`ce6d3b38`), DEV intake `ce6d3b38efa5-20261222T171051Z`.
 - The final audit of 2026-12-22 (`../AYVO-audit-webu-2026-12-22.html`) is worked into all 13
   languages: see `AUDIT-RESOLUTION.md`.
-- Production checklist, remaining blockers and the rollback plan: `RELEASE-CHECKLIST.md`.
+- GO LIVE checklist, blockers and rollback: `RELEASE-CHECKLIST.md`; facts for the lawyer:
+  `LEGAL-REVIEW-PACKAGE.md`.
 - The site is generated from shared templates (`apps/marketing/i18n/web/*`) and one text file per
   language; every page exists in all 13 languages.
 

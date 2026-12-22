@@ -87,7 +87,7 @@
   "lang": "en",
   "page": "privacy",
   "tag": "desktop",
-  "height": 2682,
+  "height": 2707,
   "bad": []
  },
  {
@@ -185,7 +185,7 @@
   "lang": "en",
   "page": "home",
   "tag": "mobile",
-  "height": 10247,
+  "height": 10271,
   "bad": []
  },
  {
@@ -199,14 +199,14 @@
   "lang": "en",
   "page": "care",
   "tag": "mobile",
-  "height": 9509,
+  "height": 9484,
   "bad": []
  },
  {
   "lang": "en",
   "page": "workplace",
   "tag": "mobile",
-  "height": 10011,
+  "height": 9986,
   "bad": []
  },
  {
@@ -220,7 +220,7 @@
   "lang": "en",
   "page": "education",
   "tag": "mobile",
-  "height": 9565,
+  "height": 9540,
   "bad": []
  },
  {
@@ -262,14 +262,14 @@
   "lang": "en",
   "page": "contact",
   "tag": "mobile",
-  "height": 3168,
+  "height": 3149,
   "bad": []
  },
  {
   "lang": "en",
   "page": "privacy",
   "tag": "mobile",
-  "height": 3548,
+  "height": 3573,
   "bad": []
  },
  {
@@ -290,14 +290,14 @@
   "lang": "cz",
   "page": "care",
   "tag": "mobile",
-  "height": 9507,
+  "height": 9483,
   "bad": []
  },
  {
   "lang": "cz",
   "page": "workplace",
   "tag": "mobile",
-  "height": 9913,
+  "height": 9888,
   "bad": []
  },
  {
@@ -360,7 +360,7 @@
   "lang": "cz",
   "page": "privacy",
   "tag": "mobile",
-  "height": 3541,
+  "height": 3590,
   "bad": []
  }
 ]

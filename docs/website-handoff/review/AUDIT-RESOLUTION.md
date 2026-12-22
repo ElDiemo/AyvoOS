@@ -1,4 +1,4 @@
-# Final audit 2026-12-22 – how it was worked in (commit `a330f73d`)
+# Final audit 2026-12-22 – how it was worked in (commits `a330f73d`, `db956630`, `40def1d7`)
 
 All changes are in the shared templates and in the text file of each of the 13 languages.
 
@@ -22,3 +22,14 @@ All changes are in the shared templates and in the text file of each of the 13 l
 | ESG preview                                                                                               | "Example as of 22 December 2026", sign explained in the CSV headers, plastic of bottle (38 g) and pump (12 g) listed among assumptions.                                                                                                                              |
 | Privacy                                                                                                   | Full identification (registered office ≠ place of processing), proposed legal basis per purpose, security, retention, providers, analytics; hosting and transfers outside the EEA left to the legal review. Contact page shows the full identification.              |
 | Enquiry in production                                                                                     | Prepared in `deploy/prod` (profile, edge routes), not started – see `RELEASE-CHECKLIST.md`.                                                                                                                                                                          |
+
+## Second review round (2026-12-22)
+
+| Finding                                                                                                            | Change                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12 meta descriptions over 160 characters in the generated HTML (the earlier check missed attributes on a new line) | shortened; a test reads all 391 description tags of the real HTML                                                                                                             |
+| FR "pas de recommande" (Education) and "recommande / recommandé" elsewhere                                         | "sans commande à passer", "ni commandé"                                                                                                                                       |
+| System description reversed in 12 languages ("you exchange full bottles")                                          | "your team replaces empty bottles with full ones"                                                                                                                             |
+| Mixed terms / address                                                                                              | ES one term "botella"; PL "Ty"; DE "Pauschale", "nicht-klinisch"; IT "locatari"; NL "uw"; PT without "os senhores"; Nordic contact flow and privacy with "du"                 |
+| Claims not backed by the operation                                                                                 | exchanges are not recorded (staff scan nothing); no per-floor / per-unit views; planning to needs, not measured consumption; the record illustration's last event "Delivered" |
+| Required consent vs. proposed legal basis                                                                          | owner: the box is an acknowledgement of the privacy notice (linked), not consent; the notice and the internal notification say so                                             |

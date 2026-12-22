@@ -1,7 +1,6 @@
 # Open issues – prioritised (2026-12-22, r## P0 – before any production release
 
-See `RELEASE-CHECKLIST.md` (blockers 1–7: approval and merge, legal review of privacy and of the
-illustrative figures, company identification, enquiry release step, native pass, one real enquiry).
+See `RELEASE-CHECKLIST.md` (blockers 1–6) and `LEGAL-REVIEW-PACKAGE.md`.
 
 until the branch is merged.
 
