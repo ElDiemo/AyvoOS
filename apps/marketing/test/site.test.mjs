@@ -585,3 +585,31 @@ it('privacy draft (audit 2026-12-22): full identification, per-purpose bases as 
     assert.match(html, /name="robots" content="noindex"/, l);
   }
 });
+
+it('every description and og:description in the generated HTML is at most 160 characters (attribute order and line breaks tolerated)', () => {
+  const decode = (s) =>
+    s
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#([0-9]+);/g, (_, d) => String.fromCodePoint(Number(d)))
+      .replace(/&apos;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+  const long = [];
+  let seen = 0;
+  for (const f of files(site).filter((x) => x.endsWith('.html'))) {
+    const html = readFileSync(f, 'utf8');
+    for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
+      const t = tag.replace(/\s+/g, ' ');
+      const name = t.match(/(?:name|property)="([^"]+)"/)?.[1] ?? '';
+      const content = t.match(/content="([^"]*)"/)?.[1];
+      if (!name.endsWith('description') || content === undefined) continue;
+      seen++;
+      const n = [...decode(content)].length;
+      if (n > 160) long.push(`${f.slice(site.length + 1)} ${name} ${n}`);
+    }
+  }
+  assert.ok(seen > 300, `descriptions checked: ${seen}`);
+  assert.deepEqual(long, []);
+});

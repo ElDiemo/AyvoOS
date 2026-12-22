@@ -33,45 +33,6 @@ services:
     networks:
       - marketing
 
-  # The website's enquiry intake (ADR 0054). Profile "enquiry": never started by the OS or the
-  # marketing deployment implicitly – only explicitly, from the image accepted on DEV
-  # (scripts/deploy-enquiry-dev.sh archive; the PROD loading step is a release prerequisite). qr-edge
-  # reaches it on the internal `marketing` network (POST /enquiry, GET /enquiry/token only); its own
-  # bridge `enquiry-egress` reaches the Google Workspace relay. Its spool volume is never removed.
-  enquiry:
-    image: ayvo-prod/enquiry:${ENQUIRY_RELEASE:-none}
-    profiles:
-      - enquiry
-    restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: '3'
-    read_only: true
-    tmpfs:
-      - /tmp:size=8m,mode=1777
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    mem_limit: 96m
-    cpus: 0.25
-    pids_limit: 64
-    environment:
-      ENQUIRY_ENV: production
-      ENQUIRY_MAIL: google-relay
-      ENQUIRY_MAIL_TO: hello@ayvo.co
-      # The approved sender of the Workspace relay; checked by the intake at start (empty = refuses).
-      ENQUIRY_MAIL_FROM: ${ENQUIRY_MAIL_FROM:-}
-      ENQUIRY_EHLO_NAME: ${MARKETING_DOMAIN:-}
-      ENQUIRY_ORIGIN: https://${MARKETING_DOMAIN:-}
-    volumes:
-      - enquiry-spool:/spool
-    networks:
-      - marketing
-      - enquiry-egress
-
   qr-edge:
     environment:
       MARKETING_DOMAIN: ${MARKETING_DOMAIN:?set by scripts/deploy-prod.sh from prod.env}
@@ -90,13 +51,7 @@ services:
       - acme
 
 networks:
-  # qr-edge ↔ marketing (and the enquiry intake) only; no egress.
+  # qr-edge ↔ marketing only; no egress.
   marketing:
     internal: true
   acme:
-  # The enquiry intake's only way out: the mail relay. No other service is on it.
-  enquiry-egress:
-
-volumes:
-  # Enquiries waiting for delivery (at most 30 days). Never removed by a deployment.
-  enquiry-spool:

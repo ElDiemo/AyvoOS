@@ -24,47 +24,6 @@
 	}
 	redir @www_read https://{$MARKETING_DOMAIN}{uri} 301
 
-	# The website's enquiry intake (ADR 0054), apex only: exactly two routes, a 16 KB body cap, never a
-	# cookie or credential. Until the `enquiry` container runs (compose profile "enquiry"), both answer
-	# 503 JSON and the form offers e-mail instead.
-	@enquiry_post {
-		host {$MARKETING_DOMAIN}
-		method POST
-		path /enquiry
-	}
-	handle @enquiry_post {
-		request_body {
-			max_size 16KB
-		}
-		reverse_proxy enquiry:8081 {
-			header_up -Cookie
-			header_up -Authorization
-			@enquiry_down status 502 504
-			handle_response @enquiry_down {
-				header Content-Type "application/json; charset=utf-8"
-				header Cache-Control no-store
-				respond `{"status":"unavailable"}` 503
-			}
-		}
-	}
-	@enquiry_token {
-		host {$MARKETING_DOMAIN}
-		method GET
-		path /enquiry/token
-	}
-	handle @enquiry_token {
-		reverse_proxy enquiry:8081 {
-			header_up -Cookie
-			header_up -Authorization
-			@enquiry_down status 502 504
-			handle_response @enquiry_down {
-				header Content-Type "application/json; charset=utf-8"
-				header Cache-Control no-store
-				respond `{"status":"unavailable"}` 503
-			}
-		}
-	}
-
 	@read {
 		host {$MARKETING_DOMAIN}
 		method GET HEAD
