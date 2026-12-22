@@ -186,3 +186,31 @@
     io.observe(b);
   }
 })();
+
+// Technology: the hotel-portal demo's views as accessible tabs (owner 2026-12-22). Without this
+// script every view stays visible one below the other.
+(() => {
+  for (const demo of document.querySelectorAll('[data-portal-demo]')) {
+    const tabs = Array.from(demo.querySelectorAll('[role="tab"]'));
+    const show = (tab, focus) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(tab, false));
+      tab.addEventListener('keydown', (ev) => {
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key];
+        if (next === undefined) return;
+        ev.preventDefault();
+        show(tabs[(next + tabs.length) % tabs.length], true);
+      });
+    });
+    demo.classList.add('is-tabs');
+    show(tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0], false);
+  }
+})();

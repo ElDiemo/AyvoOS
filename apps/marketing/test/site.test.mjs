@@ -130,7 +130,10 @@ describe('pages', () => {
     it(`${pg.path}: links stay in this language; no unbacked claims; no portal sign-in yet`, () => {
       const main = html.match(/<main[\s\S]*<\/main>/)[0];
       for (const href of attrs(main, 'href'))
-        if (href.startsWith('/') && !href.startsWith('/assets/'))
+        if (href.startsWith('/demo/'))
+          // The passport demo is one page for all languages: it gets the page's language.
+          assert.match(href, new RegExp(`^/demo/\\?lang=${pg.lang}$`), href);
+        else if (href.startsWith('/') && !href.startsWith('/assets/'))
           assert.ok(
             pg.prefix === ''
               ? !/^\/(cz|de|fr|es|it|pl|nl|sv|da|no|pt|fi)\//.test(href)
@@ -138,7 +141,10 @@ describe('pages', () => {
             `${href}`,
           );
       // No CO2 figures, savings percentages or regulatory compliance promises on the site.
-      const text = html.replace(/\shref="[^"]*"/g, '');
+      // The ESG overview names CO₂e only in its list of what it does NOT show (no methodology yet).
+      const text = html
+        .replace(/\shref="[^"]*"/g, '')
+        .replace(/<div class="ayvo-tr-not">[\s\S]*?<\/div>/, '');
       assert.doesNotMatch(text, /CO2|CO₂|\d+\s?%/i);
       // The European framework is named only as a pillar of The AYVO Standard (owner 2026-12-21),
       // never as a compliance promise elsewhere; no certification name unless verified.

@@ -114,6 +114,8 @@ figure {
 .pp-langs {
   position: relative;
   display: inline-flex;
+  min-width: 0;
+  max-width: 62%;
 }
 
 .pp-sr {
@@ -126,6 +128,9 @@ figure {
 }
 
 .pp-lang-select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
   min-height: 36px;
   padding: 6px 32px 6px 14px;
   border: 1px solid var(--pp-line);

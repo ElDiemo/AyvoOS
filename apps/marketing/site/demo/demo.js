@@ -451,9 +451,20 @@
       if (v !== undefined) el.setAttribute('aria-label', v);
     }
     if (select) select.value = document.documentElement.lang;
+    if (brand) brand.setAttribute('href', home(code));
     document.title = `AYVO Hair & Body Wash – ${t.flag}`;
   };
 
+  /** The website's home in a language (the brand link leads back to the visitor's language). */
+  const home = (code) => (code === 'en' ? '/' : `/${{ cs: 'cz', nb: 'no' }[code] ?? code}/`);
+  const brand = document.querySelector('.pp-brand');
+  // Shown inside the website's phone frame (Technology): the way back opens the whole website.
+  if (brand && window.self !== window.top) brand.setAttribute('target', '_top');
+
+  /** ?lang= from the website keeps the visitor's language (validated); else the browser's. */
+  const asked = String(new URLSearchParams(location.search).get('lang') ?? '').toLowerCase();
+  const initial = supported(asked) ? asked : (ALIASES.get(asked) ?? detect());
+
   select?.addEventListener('change', () => apply(select.value));
-  apply(detect());
+  apply(initial);
 })();

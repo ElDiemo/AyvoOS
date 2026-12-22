@@ -5,7 +5,8 @@ import os
 from .contact import contact_page, result_page
 from .context import ORDER, PATHS, SECTORS, T_EN, TEXTS, _load, re, set_lang
 from .context import *  # noqa: F401,F403 (url, ORIGIN, PAGES for the sitemap)
-from .cross import groups_page, how_page, innovation_page, tech_page
+from .cross import groups_page, how_page, innovation_page
+from .technology import tech_page
 from .home import home
 from .segments import sector_page
 

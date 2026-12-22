@@ -35,30 +35,6 @@ def how_page() -> str:
     return page("how-it-works", T["how_title"], T["how_desc"], "\n".join([hero, flow, visuals, cta]))
 
 
-def tech_page() -> str:
-    hero = subhero(t("technology"), t("tech_h1a"), t("tech_h1b"), t("tech_page_lead"), "")
-    caps = "".join(
-        f'<li class="ayvo-cap"><span class="ayvo-cap-n">{i:02d}</span><div><h3 class="ayvo-cap-h">{t(f"tech_a{i}h")}</h3>'
-        f'<p class="ayvo-p ayvo-muted">{t(f"tech_a{i}p")}</p></div></li>'
-        for i in range(1, 5)
-    )
-    planned = cards([(t(f"tech_p{i}h"), t(f"tech_p{i}p")) for i in range(1, 4)], cols=3)
-    body = "\n".join([
-        hero,
-        section("available", f"""<div class="ayvo-techgrid">
-            <div>{head2(t('tech_avail'), t('tech_h'))}<ol class="ayvo-caps">{caps}</ol></div>
-            <div class="ayvo-techaside">{qr_visual()}</div>
-          </div>"""),
-        section("system", f"""{head2(t('tech_shot_k'), t('tech_a3h'))}
-          {system_shot()}""", "ayvo-bg-soft"),
-        section("planned", f"""{head2('AYVO OS', t('tech_planned'))}
-          <div class="ayvo-planned">{planned}</div>
-          <div class="ayvo-scope" role="note"><p class="ayvo-p">{t('tech_privacy')}</p></div>"""),
-        pilot_block(t("contact_h"), t("contact_lead"), "technology"),
-    ])
-    return page("technology", T["tech_title"], T["tech_desc"], body)
-
-
 def groups_page() -> str:
     hero = subhero(t("groups"), t("groups_h1a"), t("groups_h1b"), t("groups_lead"),
                    cta_btns((t("cta_groups"), "/contact/?area=groups"), (t("hero_cta1"), "/hospitality/"), dark=True))

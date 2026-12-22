@@ -123,7 +123,7 @@ def visual(vid: str, fallback: str = "", cls: str = "") -> str:
         media = img.format(srcset=srcset)
     return f"""<figure class="ayvo-visual {cls}">
             {media}
-            <figcaption class="ayvo-visual-label">{t('vis_label')}</figcaption>
+            <figcaption class="ayvo-visual-label">{t(v.get('label_key', 'vis_label'))}</figcaption>
           </figure>"""
 
 
@@ -227,10 +227,21 @@ def audiences(cls: str = "") -> str:
           <ul class="ayvo-aud">{items}</ul>""", cls)
 
 
-def system_shot() -> str:
-    """An authentic screen of the AYVO hotel portal (test environment, synthetic hotels) in a frame."""
-    return f"""<figure class="ayvo-shot">
-            <div class="ayvo-shot-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-            <img src="/assets/img/ayvo-portal-deliveries.webp" srcset="/assets/img/ayvo-portal-deliveries-m.webp 520w, /assets/img/ayvo-portal-deliveries.webp 1040w" sizes="(max-width: 900px) 100vw, 1040px" width="1040" height="560" loading="lazy" decoding="async" alt="{a(T['tech_shot_alt'])}" />
-            <figcaption>{t('tech_shot_cap')}</figcaption>
-          </figure>"""
+FAQ_GROUPS = (("proc", ("fee", "brand", "cert", "pilot")), ("hk", ("exch", "lock", "store", "collect")), ("mgmt", ("mat", "deliv", "trace")))
+
+
+def faq_block() -> str:
+    """Hospitality questions by team (owner 2026-12-22): only statements the site already documents;
+    native <details>, no script."""
+    groups = "".join(
+        f"""<div class="ayvo-faq-group"><h3 class="ayvo-faq-gh">{t('faq_g_' + g)}</h3>"""
+        + "".join(f'<details class="ayvo-faq"><summary>{t(f"faq_{q}_q")}</summary><p>{t(f"faq_{q}_a")}</p></details>' for q in qs)
+        + "</div>"
+        for g, qs in FAQ_GROUPS
+    )
+    return section("faq", f"""{head2(t('faq_k'), t('faq_h'))}<div class="ayvo-faq-groups">{groups}</div>""")
+
+
+def demo_url() -> str:
+    """The bottle passport demo in the visitor's language (demo.js validates ?lang=)."""
+    return f"/demo/?lang={cur.lang}"

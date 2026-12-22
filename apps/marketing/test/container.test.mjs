@@ -217,16 +217,21 @@ describe(
       assert.equal(ask(names.site, '/healthz').headers['cache-control'], 'no-store');
     });
 
-    it('security headers on pages and errors; no Server header', () => {
-      for (const path of ['/', '/cz/', '/no-such-page']) {
+    it('security headers on pages and errors; no Server header; only /demo/ framed, same-origin', () => {
+      const csp = (ancestors) =>
+        `default-src 'none'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'none'; form-action 'self'; frame-src 'self'; frame-ancestors ${ancestors}`;
+      for (const [path, ancestors, xfo] of [
+        ['/', "'none'", 'DENY'],
+        ['/cz/', "'none'", 'DENY'],
+        ['/technology/', "'none'", 'DENY'],
+        ['/no-such-page', "'none'", 'DENY'],
+        ['/demo/no-such-file', "'none'", 'DENY'],
+        ['/demo/', "'self'", 'SAMEORIGIN'],
+      ]) {
         const h = ask(names.site, path).headers;
-        assert.equal(
-          h['content-security-policy'],
-          "default-src 'none'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-          path,
-        );
+        assert.equal(h['content-security-policy'], csp(ancestors), path);
         assert.equal(h['x-content-type-options'], 'nosniff');
-        assert.equal(h['x-frame-options'], 'DENY');
+        assert.equal(h['x-frame-options'], xfo, path);
         assert.equal(h['referrer-policy'], 'strict-origin-when-cross-origin');
         assert.equal(h.server, undefined);
         assert.equal(h['x-robots-tag'], 'all');

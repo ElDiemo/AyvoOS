@@ -72,6 +72,7 @@ def sector_page(slug: str) -> str:
             <p class="ayvo-p">{e(T[f'{p}_tech'])}</p>
             {f'<p class="ayvo-p">{t("hosp_groups")}</p>' if is_h else ''}
             <p><a class="ayvo-textlink" href="/technology/">{t('tech_cta')}{arrow()}</a></p>
+            {f'<p><a class="ayvo-textlink" href="{demo_url()}">{t("passport_link")}{arrow()}</a></p>' if is_h else ''}
           </div>
           {qr_visual()}
         </div>
@@ -100,5 +101,5 @@ def sector_page(slug: str) -> str:
           {segment_list(exclude=slug)}""",
         "ayvo-bg-soft",
     )
-    blocks = [hero, intro, scenario, benefits, ops, config, techb, pilot, others] if not is_h else [hero, intro, ops, config, benefits, audiences(), techb, pilot, others]
+    blocks = [hero, intro, scenario, benefits, ops, config, techb, pilot, others] if not is_h else [hero, intro, ops, config, benefits, audiences(), techb, faq_block(), pilot, others]
     return page(slug, T[f"{p}_title"], T[f"{p}_desc"], "\n".join(b for b in blocks if b))

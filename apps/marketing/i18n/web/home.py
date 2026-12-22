@@ -19,6 +19,7 @@ def home() -> str:
             <p class="ayvo-hero-slogan">{t('slogan')}</p>
             <h1 class="ayvo-h1"><span class="ayvo-h1-part">{t('hero_h1a')}</span> <span class="ayvo-h1-part ayvo-h1-gold">{t('hero_h1b')}</span></h1>
             <p class="ayvo-hero-lead">{t('hero_lead')}</p>
+            <p class="ayvo-hero-hotels">{t('hero_hotels')}</p>
             <div class="ayvo-cta">
               <a href="/hospitality/" class="ayvo-btn primary">{t('hero_cta1')}{arrow()}</a>
               <a href="#system" class="ayvo-btn ayvo-btn-ghost">{t('hero_cta2')}</a>
@@ -57,11 +58,12 @@ def home() -> str:
             <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_k')}</p>
             <h2 class="ayvo-display ayvo-wordwrap">{t('hosp_h')}</h2>
             <p class="ayvo-p">{t('hosp_lead')}</p>
-            {checklist([t('hosp_b2'), t('hosp_b3'), t('hosp_b4')])}
+            {checklist([t('hosp_b2'), t('hosp_b3'), t('hosp_b5'), t('hosp_b6')])}
             <div class="ayvo-fee"><p class="ayvo-fee-h">{t('hosp_fee_h')}</p><p class="ayvo-fee-p">{t('hosp_fee_p')}</p></div>
             <p class="ayvo-eyebrow ayvo-eyebrow-light ayvo-mt24">{t('hosp_coll_k')}</p>
             <ul class="ayvo-colls">{coll}</ul>
             {cta_btns((t('hero_cta1'), '/hospitality/'), (t('cta_hosp'), '/contact/?area=hospitality'), dark=True)}
+            <p class="ayvo-pilot-line">{t('hosp_pilot_short')}</p>
           </div>
         </div>
       </section>"""

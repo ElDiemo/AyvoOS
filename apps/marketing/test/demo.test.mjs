@@ -265,13 +265,22 @@ describe('/demo/ — illustrative digital bottle passport', () => {
   });
 });
 
+describe('/demo/ — the website passes the visitor language (?lang=)', () => {
+  it('a supported ?lang= wins over the browser; an unknown one falls back to the browser', () => {
+    assert.equal(runDemo(['de-DE'], undefined, '?lang=cs').lang, 'cs');
+    assert.equal(runDemo(['de-DE'], undefined, '?lang=no').lang, 'nb');
+    assert.equal(runDemo(['de-DE'], undefined, '?lang=constructor').lang, 'de');
+    assert.equal(runDemo(['xx'], undefined, '?lang=<script>').lang, 'en');
+  });
+});
+
 /**
  * demo.js in a minimal DOM: the browser language → the page language, the selected option, the
  * title and the texts. Review of the language selection (2026-12-09): only an own key of TEXT (one
  * of the 13) or a known alias is a language — never an inherited name such as "constructor" — and
  * anything else falls back to English.
  */
-function runDemo(languages, choose) {
+function runDemo(languages, choose, search = '') {
   const root = { lang: 'en' };
   const headline = { dataset: { i18n: 'title' }, textContent: '' };
   const flag = { dataset: { i18n: 'flag' }, textContent: '' };
@@ -288,7 +297,13 @@ function runDemo(languages, choose) {
     querySelector: (s) => (s === '[data-lang-select]' ? select : null),
     querySelectorAll: (s) => (s === '[data-i18n]' ? [headline, flag] : []),
   };
-  vm.runInNewContext(js, { document, navigator: { languages, language: languages[0] ?? '' } });
+  vm.runInNewContext(js, {
+    document,
+    navigator: { languages, language: languages[0] ?? '' },
+    location: { search },
+    URLSearchParams,
+    window: { self: 1, top: 1 },
+  });
   if (choose !== undefined) {
     select.value = choose;
     listeners.change();

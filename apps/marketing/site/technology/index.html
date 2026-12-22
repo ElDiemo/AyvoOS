@@ -209,103 +209,434 @@
           </p>
         </div>
       </section>
-      <section id="available" class="ayvo-section">
-        <div class="ayvo-wrap">
-          <div class="ayvo-techgrid">
-            <div>
-              <p class="ayvo-eyebrow">Available today</p>
-              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
-                AYVO OS – the system behind every bottle.
-              </h2>
-              <ol class="ayvo-caps">
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">01</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Unique bottle identity</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Every bottle carries its own QR code with a stable identity for its whole
-                      physical life.
-                    </p>
-                  </div>
-                </li>
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">02</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Lifecycle tracking</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Labelling, filling, delivery, return, processing and retirement recorded per
-                      bottle.
-                    </p>
-                  </div>
-                </li>
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">03</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Deliveries and returns</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Shipments, collections and crates managed in one system.
-                    </p>
-                  </div>
-                </li>
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">04</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Customer portal for hotels</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Hotels see their deliveries and service information online.
-                    </p>
-                  </div>
-                </li>
-              </ol>
+      <section id="passport" class="ayvo-section ayvo-tp ayvo-tp-pass">
+        <div class="ayvo-wrap ayvo-tp-pass-in">
+          <div class="ayvo-tp-copy">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Digital bottle passport</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Scan a bottle. See its story.</h2>
+            <p class="ayvo-tp-p">
+              The real passport demo a guest opens from the QR code on a bottle – with illustrative
+              data.
+            </p>
+            <div class="ayvo-tp-qr">
+              <img
+                src="/assets/img/qr/ayvo-demo-en.svg"
+                width="200"
+                height="200"
+                loading="lazy"
+                decoding="async"
+                alt="QR code that opens the bottle passport demo"
+              />
+              <p>Scan with your phone</p>
             </div>
-            <div class="ayvo-techaside">
-              <figure class="ayvo-record" aria-label="Illustration of a bottle record in AYVO OS">
-                <div class="ayvo-record-qr" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-                <ul class="ayvo-record-rows">
-                  <li><span>Bottle</span><span>AYV-B-······</span></li>
-                  <li><span>Status</span><span>In circulation</span></li>
-                  <li><span>Circulations</span><span>recorded per bottle</span></li>
-                  <li><span>Last event</span><span>Returned · processed</span></li>
-                  <li><span>Site</span><span>Your property</span></li>
-                </ul>
-                <figcaption class="ayvo-record-cap">Illustration – not real data</figcaption>
-              </figure>
+            <a class="ayvo-btn primary ayvo-tp-open" href="/demo/?lang=en"
+              >Open the passport<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            >
+          </div>
+          <div class="ayvo-phone">
+            <div class="ayvo-phone-screen">
+              <iframe
+                src="/demo/?lang=en"
+                title="Digital bottle passport – illustrative demo"
+                loading="lazy"
+                referrerpolicy="same-origin"
+              ></iframe>
             </div>
           </div>
         </div>
       </section>
-      <section id="system" class="ayvo-section ayvo-bg-soft">
+      <section id="portal" class="ayvo-section ayvo-tp ayvo-tp-portal">
         <div class="ayvo-wrap">
-          <p class="ayvo-eyebrow">From the system</p>
-          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">Deliveries and returns</h2>
-
-          <figure class="ayvo-shot">
-            <div class="ayvo-shot-bar" aria-hidden="true">
-              <span></span><span></span><span></span>
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow">Hotel portal</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Hotel operations at a glance.</h2>
+            <p class="ayvo-tp-p ayvo-muted">
+              An interactive demo of today's AYVO hotel portal, with synthetic hotels and figures.
+            </p>
+          </div>
+          <div class="ayvo-pd" data-portal-demo>
+            <div class="ayvo-pd-bar">
+              <span class="ayvo-pd-dots" aria-hidden="true"
+                ><span></span><span></span><span></span
+              ></span>
+              <img
+                class="ayvo-pd-logo"
+                src="/assets/img/ayvo-wordmark.svg"
+                width="3386"
+                height="985"
+                alt="AYVO"
+              />
+              <span class="ayvo-pd-portal">Hotel portal</span>
+              <span class="ayvo-pd-demo">DEMO · Synthetic data</span>
             </div>
-            <img
-              src="/assets/img/ayvo-portal-deliveries.webp"
-              srcset="
-                /assets/img/ayvo-portal-deliveries-m.webp  520w,
-                /assets/img/ayvo-portal-deliveries.webp   1040w
-              "
-              sizes="(max-width: 900px) 100vw, 1040px"
-              width="1040"
-              height="560"
-              loading="lazy"
-              decoding="async"
-              alt="The deliveries overview of the AYVO hotel portal with three synthetic test hotels"
-            />
-            <figcaption>
-              An authentic screen of the AYVO hotel portal in the test environment; the hotels shown
-              are synthetic. The portal is currently in Czech.
-            </figcaption>
-          </figure>
+            <div class="ayvo-pd-tabs" role="tablist" aria-label="Portal views">
+              <button
+                type="button"
+                role="tab"
+                id="pd-tab-hotels"
+                aria-controls="pd-hotels"
+                aria-selected="true"
+                tabindex="0"
+              >
+                My hotels</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-deliveries"
+                aria-controls="pd-deliveries"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Deliveries</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-invoices"
+                aria-controls="pd-invoices"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Invoices</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG
+              </button>
+            </div>
+            <div class="ayvo-pd-body">
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-hotels"
+                aria-labelledby="pd-tab-hotels"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">Available</span>
+                <h3 class="ayvo-pd-h">My hotels</h3>
+                <p class="ayvo-pd-intro">Hotels overview · 3 hotels</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                      <p class="ayvo-pd-sub">Last delivery 14 December 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Next dispatch (planned)</p>
+                      <p class="ayvo-pd-v">23 December 2026</p>
+                      <p class="ayvo-pd-sub">3 crates · 120 bottles</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                      <p class="ayvo-pd-sub">Last delivery 16 December 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Next dispatch (planned)</p>
+                      <p class="ayvo-pd-v">29 December 2026</p>
+                      <p class="ayvo-pd-sub">2 crates · 80 bottles</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                      <p class="ayvo-pd-sub">Last delivery 10 December 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Next dispatch (planned)</p>
+                      <p class="ayvo-pd-v">5 January 2027</p>
+                      <p class="ayvo-pd-sub">2 crates · 80 bottles</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-deliveries"
+                aria-labelledby="pd-tab-deliveries"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">Available</span>
+                <p class="ayvo-pd-eyebrow">Hotel deliveries · Demo Hotel Aurora</p>
+                <h3 class="ayvo-pd-h">Current orders</h3>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Order DEMO-0412</p>
+                      <p class="ayvo-pd-sub">handed to the carrier 21 December 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">On the way</span>
+                      <p class="ayvo-pd-sub">3 crates · 120 bottles</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Order DEMO-0415</p>
+                      <p class="ayvo-pd-sub">planned dispatch 23 December 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
+                        >Being prepared for dispatch</span
+                      >
+                      <p class="ayvo-pd-sub">2 crates · 80 bottles</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Order DEMO-0419</p>
+                      <p class="ayvo-pd-sub">
+                        planned dispatch 29 December 2026 · Regular delivery
+                      </p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-planned">Planned</span>
+                      <p class="ayvo-pd-sub">2 crates · 80 bottles</p>
+                    </div>
+                  </li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">
+                  Supply plan · next 60 days
+                  <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicative</span>
+                </p>
+                <ul class="ayvo-pd-chips">
+                  <li>5 January 2027</li>
+                  <li>12 January 2027</li>
+                  <li>19 January 2027</li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">Delivery history</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Order DEMO-0398</p>
+                    <p class="ayvo-pd-sub">delivered 14 December 2026 · 3 crates · 120 bottles</p>
+                  </li>
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Order DEMO-0391</p>
+                    <p class="ayvo-pd-sub">delivered 7 December 2026 · 2 crates · 80 bottles</p>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-invoices"
+                aria-labelledby="pd-tab-invoices"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-prep">In preparation</span>
+                <h3 class="ayvo-pd-h">Invoices</h3>
+                <ul class="ayvo-pd-invs">
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0011</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Unpaid</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Period</dt>
+                        <dd>November 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Issued</dt>
+                        <dd>1 December 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Due</dt>
+                        <dd>15 December 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Download PDF</span>
+                  </li>
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0010</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-paid">Paid</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Period</dt>
+                        <dd>October 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Issued</dt>
+                        <dd>2 November 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Due</dt>
+                        <dd>16 November 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Download PDF</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-esg"
+                aria-labelledby="pd-tab-esg"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-dev">In development</span>
+                <h3 class="ayvo-pd-h">ESG overview</h3>
+                <p class="ayvo-pd-intro">October 2026 – December 2026</p>
+                <ul class="ayvo-pd-metrics">
+                  <li>
+                    <p class="ayvo-pd-k">Delivered bottles</p>
+                    <p class="ayvo-pd-num">1,440</p>
+                    <p class="ayvo-pd-sub">Delivered crates: 36</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Deliveries in reused bottles</p>
+                    <p class="ayvo-pd-num">1,020</p>
+                    <p class="ayvo-pd-sub">of 1,440 delivered bottles in total</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Documented volume</p>
+                    <p class="ayvo-pd-num">475.2 l</p>
+                    <p class="ayvo-pd-sub">Fill documented for 1,440 of 1,440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Returned so far</p>
+                    <p class="ayvo-pd-num">1,150 of 1,440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Completed cycles</p>
+                    <p class="ayvo-pd-num">980</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="ayvo-tp-note">
+            Demo data only – no customer data and no connection to AYVO OS. The labels come from the
+            portal itself.
+          </p>
         </div>
       </section>
-      <section id="planned" class="ayvo-section">
+      <section id="reporting" class="ayvo-section ayvo-tp ayvo-tp-report">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Environmental reporting</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Documented. Never estimated.</h2>
+            <p class="ayvo-tp-p">
+              The ESG overview of AYVO OS keeps deliveries, returns and reuse apart – and shows only
+              what is documented.
+            </p>
+            <p class="ayvo-tr-period">DEMO · Synthetic data · October 2026 – December 2026</p>
+          </div>
+          <ol class="ayvo-tr-list">
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Delivered bottles</p>
+              <p class="ayvo-tr-num">1,440</p>
+              <p class="ayvo-tr-hint">Delivered crates: 36</p>
+              <p class="ayvo-tr-note">Delivery confirmed by the carrier in this period.</p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Deliveries in reused bottles</p>
+              <p class="ayvo-tr-num">1,020</p>
+              <p class="ayvo-tr-hint">of 1,440 delivered bottles in total</p>
+              <p class="ayvo-tr-note">
+                The same physical bottle, washed and filled again after its return (a fill linked to
+                “After washing”), delivered in the period. A new bottle’s fill counts only towards
+                delivered bottles; a return is not a further delivery.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Documented volume</p>
+              <p class="ayvo-tr-num">475.2 l</p>
+              <p class="ayvo-tr-hint">Fill documented for 1,440 of 1,440</p>
+              <p class="ayvo-tr-note">
+                From the filling record; bottles without a record are not counted and never
+                estimated.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Returned so far</p>
+              <p class="ayvo-tr-num">1,150 of 1,440</p>
+              <p class="ayvo-tr-note">
+                Of the bottles delivered in the period, those returned so far. This is not a return
+                rate.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Completed cycles</p>
+              <p class="ayvo-tr-num">980</p>
+              <p class="ayvo-tr-note">
+                Bottles returned and individually identified in this period.
+              </p>
+            </li>
+          </ol>
+          <div class="ayvo-tr-not">
+            <p class="ayvo-tr-label">What we do not show yet</p>
+            <ul>
+              <li>Consumption – we measure deliveries, not actual consumption.</li>
+              <li>Plastic saved – no approved methodology yet.</li>
+              <li>CO₂e – no approved methodology and emission factors yet.</li>
+              <li>Return rate – the cohort closing is not decided yet.</li>
+            </ul>
+          </div>
+          <p class="ayvo-tp-note ayvo-tp-note-dark">
+            Synthetic demo figures. The ESG overview is a working version in AYVO OS; its scope is
+            agreed with each customer.
+          </p>
+        </div>
+      </section>
+      <section id="available" class="ayvo-section">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">Available today</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            AYVO OS – the system behind every bottle.
+          </h2>
+          <ol class="ayvo-caps ayvo-caps-wide">
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">01</span>
+              <div>
+                <h3 class="ayvo-cap-h">Unique bottle identity</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Every bottle carries its own QR code with a stable identity for its whole physical
+                  life.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">02</span>
+              <div>
+                <h3 class="ayvo-cap-h">Lifecycle tracking</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Labelling, filling, delivery, return, processing and retirement recorded per
+                  bottle.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">03</span>
+              <div>
+                <h3 class="ayvo-cap-h">Deliveries and returns</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Shipments, collections and crates managed in one system.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">04</span>
+              <div>
+                <h3 class="ayvo-cap-h">Customer portal for hotels</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Hotels see their deliveries and service information online.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section id="planned" class="ayvo-section ayvo-bg-soft">
         <div class="ayvo-wrap">
           <p class="ayvo-eyebrow">AYVO OS</p>
           <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">

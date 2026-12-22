@@ -209,103 +209,426 @@
           </p>
         </div>
       </section>
-      <section id="available" class="ayvo-section">
-        <div class="ayvo-wrap">
-          <div class="ayvo-techgrid">
-            <div>
-              <p class="ayvo-eyebrow">Dostupné již dnes</p>
-              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
-                AYVO OS – systém za každou lahví.
-              </h2>
-              <ol class="ayvo-caps">
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">01</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Jedinečná identita lahve</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Každá lahev nese vlastní QR kód se stabilní identitou po celý svůj fyzický
-                      život.
-                    </p>
-                  </div>
-                </li>
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">02</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Evidence životního cyklu</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Etiketování, plnění, dodání, vrácení, zpracování a vyřazení zaznamenané u
-                      každé lahve.
-                    </p>
-                  </div>
-                </li>
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">03</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Dodávky a vratky</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Zásilky, svozy a přepravky řízené v jednom systému.
-                    </p>
-                  </div>
-                </li>
-                <li class="ayvo-cap">
-                  <span class="ayvo-cap-n">04</span>
-                  <div>
-                    <h3 class="ayvo-cap-h">Zákaznický portál pro hotely</h3>
-                    <p class="ayvo-p ayvo-muted">
-                      Hotely vidí své dodávky a informace o službě online.
-                    </p>
-                  </div>
-                </li>
-              </ol>
+      <section id="passport" class="ayvo-section ayvo-tp ayvo-tp-pass">
+        <div class="ayvo-wrap ayvo-tp-pass-in">
+          <div class="ayvo-tp-copy">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Digitální pas lahve</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Naskenujte lahev. Poznejte její příběh.</h2>
+            <p class="ayvo-tp-p">
+              Skutečné demo pasu, které host otevře z QR kódu na lahvi – s ilustrativními daty.
+            </p>
+            <div class="ayvo-tp-qr">
+              <img
+                src="/assets/img/qr/ayvo-demo-cs.svg"
+                width="200"
+                height="200"
+                loading="lazy"
+                decoding="async"
+                alt="QR kód, který otevře ukázku pasu lahve"
+              />
+              <p>Naskenujte telefonem</p>
             </div>
-            <div class="ayvo-techaside">
-              <figure class="ayvo-record" aria-label="Ilustrace záznamu lahve v AYVO OS">
-                <div class="ayvo-record-qr" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-                <ul class="ayvo-record-rows">
-                  <li><span>Lahev</span><span>AYV-B-······</span></li>
-                  <li><span>Stav</span><span>V oběhu</span></li>
-                  <li><span>Oběhy</span><span>evidováno u každé lahve</span></li>
-                  <li><span>Poslední událost</span><span>Vrácena · zpracována</span></li>
-                  <li><span>Místo</span><span>Váš objekt</span></li>
-                </ul>
-                <figcaption class="ayvo-record-cap">Ilustrace – nejde o skutečná data</figcaption>
-              </figure>
+            <a class="ayvo-btn primary ayvo-tp-open" href="/demo/?lang=cs"
+              >Otevřít pas<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            >
+          </div>
+          <div class="ayvo-phone">
+            <div class="ayvo-phone-screen">
+              <iframe
+                src="/demo/?lang=cs"
+                title="Digitální pas lahve – ilustrativní ukázka"
+                loading="lazy"
+                referrerpolicy="same-origin"
+              ></iframe>
             </div>
           </div>
         </div>
       </section>
-      <section id="system" class="ayvo-section ayvo-bg-soft">
+      <section id="portal" class="ayvo-section ayvo-tp ayvo-tp-portal">
         <div class="ayvo-wrap">
-          <p class="ayvo-eyebrow">Ze systému</p>
-          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">Dodávky a vratky</h2>
-
-          <figure class="ayvo-shot">
-            <div class="ayvo-shot-bar" aria-hidden="true">
-              <span></span><span></span><span></span>
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow">Hotelový portál</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Provoz hotelu na první pohled.</h2>
+            <p class="ayvo-tp-p ayvo-muted">
+              Interaktivní ukázka dnešního hotelového portálu AYVO se syntetickými hotely a údaji.
+            </p>
+          </div>
+          <div class="ayvo-pd" data-portal-demo>
+            <div class="ayvo-pd-bar">
+              <span class="ayvo-pd-dots" aria-hidden="true"
+                ><span></span><span></span><span></span
+              ></span>
+              <img
+                class="ayvo-pd-logo"
+                src="/assets/img/ayvo-wordmark.svg"
+                width="3386"
+                height="985"
+                alt="AYVO"
+              />
+              <span class="ayvo-pd-portal">Hotelový portál</span>
+              <span class="ayvo-pd-demo">DEMO · Syntetická data</span>
             </div>
-            <img
-              src="/assets/img/ayvo-portal-deliveries.webp"
-              srcset="
-                /assets/img/ayvo-portal-deliveries-m.webp  520w,
-                /assets/img/ayvo-portal-deliveries.webp   1040w
-              "
-              sizes="(max-width: 900px) 100vw, 1040px"
-              width="1040"
-              height="560"
-              loading="lazy"
-              decoding="async"
-              alt="Přehled dodávek v hotelovém portálu AYVO se třemi syntetickými testovacími hotely"
-            />
-            <figcaption>
-              Skutečná obrazovka hotelového portálu AYVO v testovacím prostředí; zobrazené hotely
-              jsou syntetické. Portál je zatím v češtině.
-            </figcaption>
-          </figure>
+            <div class="ayvo-pd-tabs" role="tablist" aria-label="Pohledy portálu">
+              <button
+                type="button"
+                role="tab"
+                id="pd-tab-hotels"
+                aria-controls="pd-hotels"
+                aria-selected="true"
+                tabindex="0"
+              >
+                Moje hotely</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-deliveries"
+                aria-controls="pd-deliveries"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Dodávky</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-invoices"
+                aria-controls="pd-invoices"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Faktury</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG
+              </button>
+            </div>
+            <div class="ayvo-pd-body">
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-hotels"
+                aria-labelledby="pd-tab-hotels"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">K dispozici</span>
+                <h3 class="ayvo-pd-h">Moje hotely</h3>
+                <p class="ayvo-pd-intro">Přehled hotelů · 3 hotely</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                      <p class="ayvo-pd-sub">Poslední doručení 14. prosince 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Nejbližší expedice (plánované odeslání)</p>
+                      <p class="ayvo-pd-v">23. prosince 2026</p>
+                      <p class="ayvo-pd-sub">3 bedny · 120 lahví</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                      <p class="ayvo-pd-sub">Poslední doručení 16. prosince 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Nejbližší expedice (plánované odeslání)</p>
+                      <p class="ayvo-pd-v">29. prosince 2026</p>
+                      <p class="ayvo-pd-sub">2 bedny · 80 lahví</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                      <p class="ayvo-pd-sub">Poslední doručení 10. prosince 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <p class="ayvo-pd-k">Nejbližší expedice (plánované odeslání)</p>
+                      <p class="ayvo-pd-v">5. ledna 2027</p>
+                      <p class="ayvo-pd-sub">2 bedny · 80 lahví</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-deliveries"
+                aria-labelledby="pd-tab-deliveries"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-live">K dispozici</span>
+                <p class="ayvo-pd-eyebrow">Dodávky hotelu · Demo Hotel Aurora</p>
+                <h3 class="ayvo-pd-h">Aktuální objednávky</h3>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Objednávka DEMO-0412</p>
+                      <p class="ayvo-pd-sub">předáno dopravci 21. prosince 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">Na cestě</span>
+                      <p class="ayvo-pd-sub">3 bedny · 120 lahví</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Objednávka DEMO-0415</p>
+                      <p class="ayvo-pd-sub">plánované odeslání 23. prosince 2026</p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
+                        >Připravujeme k odeslání</span
+                      >
+                      <p class="ayvo-pd-sub">2 bedny · 80 lahví</p>
+                    </div>
+                  </li>
+                  <li class="ayvo-pd-row">
+                    <div>
+                      <p class="ayvo-pd-name">Objednávka DEMO-0419</p>
+                      <p class="ayvo-pd-sub">
+                        plánované odeslání 29. prosince 2026 · Pravidelná dodávka
+                      </p>
+                    </div>
+                    <div class="ayvo-pd-right">
+                      <span class="ayvo-pd-badge ayvo-pd-badge-planned">Naplánováno</span>
+                      <p class="ayvo-pd-sub">2 bedny · 80 lahví</p>
+                    </div>
+                  </li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">
+                  Plán zásobování · příštích 60 dní
+                  <span class="ayvo-pd-badge ayvo-pd-badge-plan">Orientačně</span>
+                </p>
+                <ul class="ayvo-pd-chips">
+                  <li>5. ledna 2027</li>
+                  <li>12. ledna 2027</li>
+                  <li>19. ledna 2027</li>
+                </ul>
+                <p class="ayvo-pd-k ayvo-pd-gap">Historie doručení</p>
+                <ul class="ayvo-pd-list">
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Objednávka DEMO-0398</p>
+                    <p class="ayvo-pd-sub">doručeno 14. prosince 2026 · 3 bedny · 120 lahví</p>
+                  </li>
+                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                    <p class="ayvo-pd-name">Objednávka DEMO-0391</p>
+                    <p class="ayvo-pd-sub">doručeno 7. prosince 2026 · 2 bedny · 80 lahví</p>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-invoices"
+                aria-labelledby="pd-tab-invoices"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-prep">Připravujeme</span>
+                <h3 class="ayvo-pd-h">Faktury</h3>
+                <ul class="ayvo-pd-invs">
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0011</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Neuhrazená</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Období</dt>
+                        <dd>listopad 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Vystaveno</dt>
+                        <dd>1. prosince 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Splatnost</dt>
+                        <dd>15. prosince 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Stáhnout PDF</span>
+                  </li>
+                  <li class="ayvo-pd-inv">
+                    <div class="ayvo-pd-inv-head">
+                      <p class="ayvo-pd-name">DEMO-2026-0010</p>
+                      <span class="ayvo-pd-badge ayvo-pd-badge-paid">Uhrazená</span>
+                    </div>
+                    <dl>
+                      <div>
+                        <dt>Období</dt>
+                        <dd>říjen 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Vystaveno</dt>
+                        <dd>2. listopadu 2026</dd>
+                      </div>
+                      <div>
+                        <dt>Splatnost</dt>
+                        <dd>16. listopadu 2026</dd>
+                      </div>
+                    </dl>
+                    <span class="ayvo-pd-pdf" aria-disabled="true">Stáhnout PDF</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="ayvo-pd-panel"
+                role="tabpanel"
+                id="pd-esg"
+                aria-labelledby="pd-tab-esg"
+                tabindex="0"
+              >
+                <span class="ayvo-pd-status ayvo-pd-status-dev">Ve vývoji</span>
+                <h3 class="ayvo-pd-h">ESG přehled</h3>
+                <p class="ayvo-pd-intro">říjen 2026 – prosinec 2026</p>
+                <ul class="ayvo-pd-metrics">
+                  <li>
+                    <p class="ayvo-pd-k">Dodané lahve</p>
+                    <p class="ayvo-pd-num">1 440</p>
+                    <p class="ayvo-pd-sub">Doručené bedny: 36</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Dodání v opakovaně použitých lahvích</p>
+                    <p class="ayvo-pd-num">1 020</p>
+                    <p class="ayvo-pd-sub">z celkem 1 440 dodaných lahví</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Doložený objem</p>
+                    <p class="ayvo-pd-num">475,2 l</p>
+                    <p class="ayvo-pd-sub">Plnění doloženo u 1 440 z 1 440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Vráceno dosud</p>
+                    <p class="ayvo-pd-num">1 150 z 1 440</p>
+                  </li>
+                  <li>
+                    <p class="ayvo-pd-k">Dokončené oběhy</p>
+                    <p class="ayvo-pd-num">980</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="ayvo-tp-note">
+            Pouze ukázková data – žádná data zákazníků a žádné připojení k AYVO OS. Popisky
+            pocházejí přímo z portálu.
+          </p>
         </div>
       </section>
-      <section id="planned" class="ayvo-section">
+      <section id="reporting" class="ayvo-section ayvo-tp ayvo-tp-report">
+        <div class="ayvo-wrap">
+          <div class="ayvo-tp-head">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Environmentální reporting</p>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Doloženo. Nikdy odhadováno.</h2>
+            <p class="ayvo-tp-p">
+              ESG přehled AYVO OS drží dodávky, vratky a opakované použití odděleně – a ukazuje jen
+              to, co je doložené.
+            </p>
+            <p class="ayvo-tr-period">DEMO · Syntetická data · říjen 2026 – prosinec 2026</p>
+          </div>
+          <ol class="ayvo-tr-list">
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Dodané lahve</p>
+              <p class="ayvo-tr-num">1 440</p>
+              <p class="ayvo-tr-hint">Doručené bedny: 36</p>
+              <p class="ayvo-tr-note">Doručení potvrzené dopravcem v tomto období.</p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Dodání v opakovaně použitých lahvích</p>
+              <p class="ayvo-tr-num">1 020</p>
+              <p class="ayvo-tr-hint">z celkem 1 440 dodaných lahví</p>
+              <p class="ayvo-tr-note">
+                Stejná fyzická lahev, po vrácení umytá a znovu naplněná (plnění navázané na „Po
+                mytí“), doručená v období. Plnění nové lahve se počítá jen do dodaných lahví;
+                vrácení není další dodání.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Doložený objem</p>
+              <p class="ayvo-tr-num">475,2 l</p>
+              <p class="ayvo-tr-hint">Plnění doloženo u 1 440 z 1 440</p>
+              <p class="ayvo-tr-note">
+                Ze záznamu plnění; lahve bez dokladu se nepočítají, nikdy se neodhadují.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Vráceno dosud</p>
+              <p class="ayvo-tr-num">1 150 z 1 440</p>
+              <p class="ayvo-tr-note">
+                Z lahví doručených v období vrácené dosud. Nejde o míru návratnosti.
+              </p>
+            </li>
+            <li class="ayvo-tr-m">
+              <p class="ayvo-tr-label">Dokončené oběhy</p>
+              <p class="ayvo-tr-num">980</p>
+              <p class="ayvo-tr-note">Lahve vrácené a jednotlivě identifikované v tomto období.</p>
+            </li>
+          </ol>
+          <div class="ayvo-tr-not">
+            <p class="ayvo-tr-label">Co zatím neuvádíme</p>
+            <ul>
+              <li>Spotřeba – měříme dodávky, ne skutečnou spotřebu.</li>
+              <li>Ušetřený plast – zatím bez schválené metodiky.</li>
+              <li>CO₂e – zatím bez schválené metodiky a emisních faktorů.</li>
+              <li>Míra návratnosti – uzávěrka kohorty zatím není rozhodnutá.</li>
+            </ul>
+          </div>
+          <p class="ayvo-tp-note ayvo-tp-note-dark">
+            Syntetická ukázková čísla. ESG přehled je pracovní verze v AYVO OS; jeho rozsah se
+            sjednává s každým zákazníkem.
+          </p>
+        </div>
+      </section>
+      <section id="available" class="ayvo-section">
+        <div class="ayvo-wrap">
+          <p class="ayvo-eyebrow">Dostupné již dnes</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            AYVO OS – systém za každou lahví.
+          </h2>
+          <ol class="ayvo-caps ayvo-caps-wide">
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">01</span>
+              <div>
+                <h3 class="ayvo-cap-h">Jedinečná identita lahve</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Každá lahev nese vlastní QR kód se stabilní identitou po celý svůj fyzický život.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">02</span>
+              <div>
+                <h3 class="ayvo-cap-h">Evidence životního cyklu</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Etiketování, plnění, dodání, vrácení, zpracování a vyřazení zaznamenané u každé
+                  lahve.
+                </p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">03</span>
+              <div>
+                <h3 class="ayvo-cap-h">Dodávky a vratky</h3>
+                <p class="ayvo-p ayvo-muted">Zásilky, svozy a přepravky řízené v jednom systému.</p>
+              </div>
+            </li>
+            <li class="ayvo-cap">
+              <span class="ayvo-cap-n">04</span>
+              <div>
+                <h3 class="ayvo-cap-h">Zákaznický portál pro hotely</h3>
+                <p class="ayvo-p ayvo-muted">
+                  Hotely vidí své dodávky a informace o službě online.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section id="planned" class="ayvo-section ayvo-bg-soft">
         <div class="ayvo-wrap">
           <p class="ayvo-eyebrow">AYVO OS</p>
           <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
