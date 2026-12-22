@@ -659,7 +659,7 @@ T = {
     "pp_data_h": "Gegevens uit het aanvraagformulier",
     "pp_data_p": "Sector, land, organisatie, aantal locaties, aantal kamers of omvang van de organisatie, contactpersoon, e-mail en – als u die invult – telefoon en bericht. Het vinkje bevestigt dat u deze verklaring hebt gelezen; het is geen toestemming. Vermeld geen gegevens over patiënten, bewoners of kinderen.",
     "pp_recipients_h": "Ontvangers",
-    "pp_recipients_p": "De website en de ontvangstdienst draaien op servers van Hetzner Online GmbH (Duitsland). E-mails worden verzonden en opgeslagen in Google Workspace (Google). Google Analytics 4 (Google) gebruiken we alleen met uw toestemming. Deze aanbieders verwerken de gegevens namens ons. We verkopen geen persoonsgegevens.",
+    "pp_recipients_p": "De website en de ontvangstdienst draaien op servers van Hetzner Online GmbH (Duitsland). De servers staan in een datacenter in Helsinki, Finland (Europese Unie). E-mails worden verzonden en opgeslagen in Google Workspace (Google). Google Analytics 4 (Google) gebruiken we alleen met uw toestemming. Deze aanbieders verwerken de gegevens namens ons. We verkopen geen persoonsgegevens.",
     "pp_transfers_h": "Doorgifte buiten de EER",
     "pp_transfers_p": "Google kan persoonsgegevens buiten de Europese Economische Ruimte verwerken, ook in de VS. Google LLC neemt deel aan het EU-VS-kader voor gegevensbescherming (Data Privacy Framework).",
     "pp_cookies_h": "Cookies en intrekken van toestemming",

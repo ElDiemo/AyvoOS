@@ -659,7 +659,7 @@ T = {
     "pp_data_h": "Dati del modulo di richiesta",
     "pp_data_p": "Ambito, paese, organizzazione, numero di sedi, numero di camere o dimensioni della struttura, persona di contatto, e-mail e, se indicati, telefono e messaggio. La casella conferma che avete letto questa informativa; non è un consenso. Non inserite dati su pazienti, ospiti delle strutture o bambini.",
     "pp_recipients_h": "Destinatari",
-    "pp_recipients_p": "Il sito e il servizio di ricezione funzionano su server di Hetzner Online GmbH (Germania). Le e-mail sono inviate e conservate in Google Workspace (Google). Google Analytics 4 (Google) è utilizzato solo con il vostro consenso. Questi fornitori trattano i dati per nostro conto. Non vendiamo dati personali.",
+    "pp_recipients_p": "Il sito e il servizio di ricezione funzionano su server di Hetzner Online GmbH (Germania). I server si trovano in un data center a Helsinki, in Finlandia (Unione europea). Le e-mail sono inviate e conservate in Google Workspace (Google). Google Analytics 4 (Google) è utilizzato solo con il vostro consenso. Questi fornitori trattano i dati per nostro conto. Non vendiamo dati personali.",
     "pp_transfers_h": "Trasferimenti al di fuori del SEE",
     "pp_transfers_p": "Google può trattare dati personali al di fuori dello Spazio economico europeo, anche negli Stati Uniti. Google LLC aderisce al quadro UE-USA per la protezione dei dati (Data Privacy Framework).",
     "pp_cookies_h": "Cookie e revoca del consenso",

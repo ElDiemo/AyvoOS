@@ -659,7 +659,7 @@ T = {
     "pp_data_h": "Yhteydenottolomakkeen tiedot",
     "pp_data_p": "Toimiala, maa, organisaatio, kohteiden määrä, huoneiden määrä tai toiminnan koko, yhteyshenkilö, sähköposti sekä – jos ne annatte – puhelinnumero ja viesti. Valintaruutu vahvistaa, että olette lukeneet tämän selosteen; se ei ole suostumus. Älkää ilmoittako potilaita, asukkaita tai lapsia koskevia tietoja.",
     "pp_recipients_h": "Vastaanottajat",
-    "pp_recipients_p": "Sivusto ja vastaanottopalvelu toimivat Hetzner Online GmbH:n (Saksa) palvelimilla. Sähköpostit lähetetään ja tallennetaan Google Workspaceen (Google). Google Analytics 4:ää (Google) käytetään vain suostumuksellanne. Nämä palveluntarjoajat käsittelevät tietoja puolestamme. Emme myy henkilötietoja.",
+    "pp_recipients_p": "Sivusto ja vastaanottopalvelu toimivat Hetzner Online GmbH:n (Saksa) palvelimilla. Palvelimet sijaitsevat konesalissa Helsingissä, Suomessa (Euroopan unioni). Sähköpostit lähetetään ja tallennetaan Google Workspaceen (Google). Google Analytics 4:ää (Google) käytetään vain suostumuksellanne. Nämä palveluntarjoajat käsittelevät tietoja puolestamme. Emme myy henkilötietoja.",
     "pp_transfers_h": "Siirrot ETA-alueen ulkopuolelle",
     "pp_transfers_p": "Google voi käsitellä henkilötietoja Euroopan talousalueen ulkopuolella, myös Yhdysvalloissa. Google LLC osallistuu EU:n ja Yhdysvaltojen väliseen tietosuojakehykseen (Data Privacy Framework).",
     "pp_cookies_h": "Evästeet ja suostumuksen peruuttaminen",

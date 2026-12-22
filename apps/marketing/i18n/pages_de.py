@@ -659,7 +659,7 @@ T = {
     "pp_data_h": "Daten aus dem Anfrageformular",
     "pp_data_p": "Bereich, Land, Organisation, Anzahl der Standorte, Anzahl der Zimmer oder Größe des Betriebs, Ansprechperson, E-Mail und – falls angegeben – Telefon und Nachricht. Das Kontrollkästchen bestätigt, dass Sie diese Hinweise gelesen haben; es ist keine Einwilligung. Bitte geben Sie keine Daten über Patienten, Bewohner oder Kinder ein.",
     "pp_recipients_h": "Empfänger",
-    "pp_recipients_p": "Die Website und der Annahmedienst laufen auf Servern der Hetzner Online GmbH (Deutschland). E-Mails werden über Google Workspace (Google) versendet und gespeichert. Google Analytics 4 (Google) nutzen wir nur mit Ihrer Einwilligung. Diese Anbieter verarbeiten die Daten in unserem Auftrag. Wir verkaufen keine personenbezogenen Daten.",
+    "pp_recipients_p": "Die Website und der Annahmedienst laufen auf Servern der Hetzner Online GmbH (Deutschland). Die Server stehen in einem Rechenzentrum in Helsinki, Finnland (Europäische Union). E-Mails werden über Google Workspace (Google) versendet und gespeichert. Google Analytics 4 (Google) nutzen wir nur mit Ihrer Einwilligung. Diese Anbieter verarbeiten die Daten in unserem Auftrag. Wir verkaufen keine personenbezogenen Daten.",
     "pp_transfers_h": "Übermittlung außerhalb des EWR",
     "pp_transfers_p": "Google kann personenbezogene Daten auch außerhalb des Europäischen Wirtschaftsraums verarbeiten, einschließlich der USA. Die Google LLC nimmt am EU-U.S. Data Privacy Framework teil.",
     "pp_cookies_h": "Cookies und Widerruf der Einwilligung",

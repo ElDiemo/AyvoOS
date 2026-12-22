@@ -659,7 +659,7 @@ T = {
     "pp_data_h": "Uppgifter från förfrågningsformuläret",
     "pp_data_p": "Område, land, organisation, antal platser, antal rum eller verksamhetens storlek, kontaktperson, e-post och – om du anger dem – telefon och meddelande. Kryssrutan bekräftar att du har läst policyn; det är inte ett samtycke. Ange inga uppgifter om patienter, boende eller barn.",
     "pp_recipients_h": "Mottagare",
-    "pp_recipients_p": "Webbplatsen och mottagningstjänsten körs på servrar hos Hetzner Online GmbH (Tyskland). E-post skickas och lagras i Google Workspace (Google). Google Analytics 4 (Google) används endast med ditt samtycke. Dessa leverantörer behandlar uppgifterna för vår räkning. Vi säljer inga personuppgifter.",
+    "pp_recipients_p": "Webbplatsen och mottagningstjänsten körs på servrar hos Hetzner Online GmbH (Tyskland). Servrarna finns i ett datacenter i Helsingfors, Finland (Europeiska unionen). E-post skickas och lagras i Google Workspace (Google). Google Analytics 4 (Google) används endast med ditt samtycke. Dessa leverantörer behandlar uppgifterna för vår räkning. Vi säljer inga personuppgifter.",
     "pp_transfers_h": "Överföring utanför EES",
     "pp_transfers_p": "Google kan behandla personuppgifter utanför Europeiska ekonomiska samarbetsområdet, även i USA. Google LLC deltar i ramverket för dataskydd mellan EU och USA (Data Privacy Framework).",
     "pp_cookies_h": "Cookies och återkallat samtycke",

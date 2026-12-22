@@ -659,7 +659,7 @@ T = {
     "pp_data_h": "Údaje z poptávkového formuláře",
     "pp_data_p": "Oblast, země, organizace, počet lokalit, počet pokojů nebo velikost provozu, kontaktní osoba, e-mail a – pokud je vyplníte – telefon a zpráva. Zaškrtávací pole potvrzuje, že jste se s těmito zásadami seznámili; nejde o souhlas. Neuvádějte prosím údaje o pacientech, klientech ani dětech.",
     "pp_recipients_h": "Příjemci",
-    "pp_recipients_p": "Web a služba pro příjem poptávek běží na serverech společnosti Hetzner Online GmbH (Německo). E-maily se odesílají a ukládají v Google Workspace (Google). Google Analytics 4 (Google) používáme jen s vaším souhlasem. Tito poskytovatelé zpracovávají údaje naším jménem. Osobní údaje neprodáváme.",
+    "pp_recipients_p": "Web a služba pro příjem poptávek běží na serverech společnosti Hetzner Online GmbH (Německo). Servery jsou umístěny v datovém centru v Helsinkách ve Finsku (Evropská unie). E-maily se odesílají a ukládají v Google Workspace (Google). Google Analytics 4 (Google) používáme jen s vaším souhlasem. Tito poskytovatelé zpracovávají údaje naším jménem. Osobní údaje neprodáváme.",
     "pp_transfers_h": "Předání mimo EHP",
     "pp_transfers_p": "Google může osobní údaje zpracovávat i mimo Evropský hospodářský prostor, včetně USA. Společnost Google LLC je zapojena do rámce EU–USA pro ochranu osobních údajů (Data Privacy Framework).",
     "pp_cookies_h": "Cookies a odvolání souhlasu",
