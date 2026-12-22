@@ -18,17 +18,18 @@ const LOCALE = { nb: 'nb-NO', cs: 'cs-CZ', en: 'en-GB', pt: 'pt-PT' };
 export const DEMO = {
   hotels: ['Demo Hotel Aurora', 'Demo Hotel Linden', 'Demo Hotel Riva'],
   orders: [
-    { hotel: 0, order: 'DEMO-0391', state: 'DELIVERED', at: '2026-12-07', crates: 2 },
-    { hotel: 0, order: 'DEMO-0398', state: 'DELIVERED', at: '2026-12-14', crates: 3 },
-    { hotel: 0, order: 'DEMO-0412', state: 'IN_TRANSIT', at: '2026-12-21', crates: 3 },
-    { hotel: 0, order: 'DEMO-0415', state: 'PREPARED', at: '2026-12-23', crates: 2 },
-    { hotel: 0, order: 'DEMO-0419', state: 'PLANNED', at: '2026-12-29', crates: 2, plan: true },
+    // Demo Hotel Aurora follows its plan: 4 crates on the 5th and the 19th (esg_demo_model.mjs plan).
+    { hotel: 0, order: 'DEMO-0391', state: 'DELIVERED', at: '2026-11-19', crates: 4 },
+    { hotel: 0, order: 'DEMO-0398', state: 'DELIVERED', at: '2026-12-05', crates: 4 },
+    { hotel: 0, order: 'DEMO-0412', state: 'IN_TRANSIT', at: '2026-12-19', crates: 4 },
+    { hotel: 0, order: 'DEMO-0419', state: 'PLANNED', at: '2027-01-05', crates: 4, plan: true },
     { hotel: 1, order: 'DEMO-0402', state: 'DELIVERED', at: '2026-12-16', crates: 2 },
     { hotel: 1, order: 'DEMO-0421', state: 'PLANNED', at: '2026-12-29', crates: 2, plan: true },
     { hotel: 2, order: 'DEMO-0395', state: 'DELIVERED', at: '2026-12-10', crates: 2 },
-    { hotel: 2, order: 'DEMO-0426', state: 'PLANNED', at: '2027-01-05', crates: 3, plan: true },
+    { hotel: 2, order: 'DEMO-0426', state: 'PLANNED', at: '2027-01-07', crates: 3, plan: true },
   ],
-  plan: ['2027-01-05', '2027-01-12', '2027-01-19'],
+
+  plan: ['2027-01-19', '2027-02-05', '2027-02-19'],
   invoices: [
     {
       number: 'DEMO-2026-0011',
@@ -225,6 +226,7 @@ export async function render(lang) {
 
 /** The illustrative ESG preview of the model hotel (esg_demo_model.mjs), formatted per language. */
 function esgPreview(lang, L) {
+  const d = (iso) => fmtDate(lang, iso);
   const loc = LOCALE[lang] ?? lang;
   const num = (n, d = 0) => fmtNum(lang, n, d);
   const pct = (n) =>
@@ -291,6 +293,24 @@ function esgPreview(lang, L) {
       ['pv_a_retired', pct(INPUTS.retiredAtInspection * 100)],
       ['pv_a_pumps', pct(INPUTS.pumpReplacementPerWash * 100)],
     ],
+    supply: {
+      rules: INPUTS.plan.rules.map(([product, crates]) => ({
+        product,
+        crates: L.deliveries.crates(crates),
+      })),
+      days: INPUTS.plan.days.map((d) => `${d}.`).join(' · '),
+      perMonth: L.deliveries.crates(
+        INPUTS.plan.rules.reduce((s, [, c]) => s + c, 0) * INPUTS.plan.days.length,
+      ),
+      months: H.months.map((m) => ({
+        label: month(m.month),
+        crates: m.delivered / 40,
+        text: L.deliveries.crates(m.delivered / 40),
+      })),
+      next: DEMO.plan.map(d),
+      planTitle: L.deliveries.planTitle,
+      planBadge: L.deliveries.planBadge,
+    },
     bottle: {
       cycles: B.cycles,
       difference: kg(B.differenceKg, 2),

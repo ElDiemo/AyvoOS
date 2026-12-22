@@ -277,6 +277,15 @@
               ><button
                 type="button"
                 role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leveransplan</button
+              ><button
+                type="button"
+                role="tab"
                 id="pd-tab-circ"
                 aria-controls="pd-circ"
                 aria-selected="false"
@@ -336,12 +345,12 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Demo Hotel Aurora</p>
-                        <p class="ayvo-pd-sub">Senaste leverans 14 december 2026</p>
+                        <p class="ayvo-pd-sub">Senaste leverans 5 december 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
-                        <p class="ayvo-pd-v">23 december 2026</p>
-                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
+                        <p class="ayvo-pd-v">5 januari 2027</p>
+                        <p class="ayvo-pd-sub">4 backar · 160 flaskor</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
@@ -362,7 +371,7 @@
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
-                        <p class="ayvo-pd-v">5 januari 2027</p>
+                        <p class="ayvo-pd-v">7 januari 2027</p>
                         <p class="ayvo-pd-sub">3 backar · 120 flaskor</p>
                       </div>
                     </li>
@@ -385,35 +394,23 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Beställning DEMO-0412</p>
-                        <p class="ayvo-pd-sub">överlämnad till transportören 21 december 2026</p>
+                        <p class="ayvo-pd-sub">överlämnad till transportören 19 december 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">På väg</span>
-                        <p class="ayvo-pd-sub">3 backar · 120 flaskor</p>
-                      </div>
-                    </li>
-                    <li class="ayvo-pd-row">
-                      <div>
-                        <p class="ayvo-pd-name">Beställning DEMO-0415</p>
-                        <p class="ayvo-pd-sub">planerad avsändning 23 december 2026</p>
-                      </div>
-                      <div class="ayvo-pd-right">
-                        <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
-                          >Förbereds för avsändning</span
-                        >
-                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
+                        <p class="ayvo-pd-sub">4 backar · 160 flaskor</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Beställning DEMO-0419</p>
                         <p class="ayvo-pd-sub">
-                          planerad avsändning 29 december 2026 · Regelbunden leverans
+                          planerad avsändning 5 januari 2027 · Regelbunden leverans
                         </p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-planned">Planerad</span>
-                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
+                        <p class="ayvo-pd-sub">4 backar · 160 flaskor</p>
                       </div>
                     </li>
                   </ul>
@@ -422,21 +419,141 @@
                     <span class="ayvo-pd-badge ayvo-pd-badge-plan">Preliminärt</span>
                   </p>
                   <ul class="ayvo-pd-chips">
-                    <li>5 januari 2027</li>
-                    <li>12 januari 2027</li>
                     <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
                   </ul>
                   <p class="ayvo-pd-k ayvo-pd-gap">Leveranshistorik</p>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Beställning DEMO-0398</p>
-                      <p class="ayvo-pd-sub">levererad 14 december 2026 · 3 backar · 120 flaskor</p>
+                      <p class="ayvo-pd-sub">levererad 5 december 2026 · 4 backar · 160 flaskor</p>
                     </li>
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Beställning DEMO-0391</p>
-                      <p class="ayvo-pd-sub">levererad 7 december 2026 · 2 backar · 80 flaskor</p>
+                      <p class="ayvo-pd-sub">levererad 19 november 2026 · 4 backar · 160 flaskor</p>
                     </li>
                   </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rum</p>
+                      <h3 class="ayvo-pd-h">Leveransplan</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Planens regler</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 backar · Dagar i månaden: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 backar · Dagar i månaden: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 backar</p>
+                      <p class="ayvo-pd-k">Per månad enligt aktuell plan</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Leveransplan · kommande 60 dagar
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Preliminärt</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Levererade backar per månad</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">jan.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">feb.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">mars</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">apr.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">maj</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">juni</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">juli</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">aug.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">sep.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">okt.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">nov.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">dec.</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 backar</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Beställningar skapas automatiskt från planen 14 dagar i förväg. Planen kan följa
+                    hotellets säsong – under sommarmånaderna gällde här en större plan.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -454,7 +571,7 @@
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">4 560</p>
+                      <p class="ayvo-pd-num">4 480</p>
                       <p class="ayvo-pd-k">Levererade flaskor</p>
                     </li>
                     <li>
@@ -462,7 +579,7 @@
                       <p class="ayvo-pd-k">Returnerade flaskor</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">3 831</p>
+                      <p class="ayvo-pd-num">3 795</p>
                       <p class="ayvo-pd-k">Leveranser i återanvända flaskor</p>
                     </li>
                     <li>
@@ -495,24 +612,24 @@
                   <div class="ayvo-pd-vs">
                     <div>
                       <p class="ayvo-pd-k">CO₂e för det tidigare engångssystemet</p>
-                      <p class="ayvo-pd-big ayvo-pd-ref">1 128,6 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1 108,8 kg</p>
                     </div>
                     <div>
                       <p class="ayvo-pd-k">CO₂e med AYVO</p>
-                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489,4 kg</p>
                     </div>
                     <div>
                       <p class="ayvo-pd-k">Skillnad</p>
-                      <p class="ayvo-pd-big">−621,3 kg <span class="ayvo-pd-pct">−55,0 %</span></p>
+                      <p class="ayvo-pd-big">−619,4 kg <span class="ayvo-pd-pct">−55,9 %</span></p>
                     </div>
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-num">185,2 kg</p>
                       <p class="ayvo-pd-k">Sparad plast</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">37 620</p>
+                      <p class="ayvo-pd-num">36 960</p>
                       <p class="ayvo-pd-k">Ersatta engångsförpackningar</p>
                     </li>
                     <li>
@@ -761,22 +878,22 @@
                       <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">nov.</text>
                       <rect
                         x="559.9"
-                        y="45.4"
+                        y="78.7"
                         width="15.9"
-                        height="166.6"
+                        height="133.3"
                         rx="3"
                         class="ayvo-ch-ref"
                       />
                       <rect
                         x="577.7"
-                        y="149.0"
+                        y="179.2"
                         width="15.9"
-                        height="63.0"
+                        height="32.8"
                         rx="3"
                         class="ayvo-ch-ayvo"
                       />
                       <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
-                        <title>dec. · Tidigare system: 99,0 kg · AYVO: 37,4 kg</title>
+                        <title>dec. · Tidigare system: 79,2 kg · AYVO: 19,5 kg</title>
                       </rect>
                       <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">dec.</text>
                     </svg>
@@ -848,8 +965,8 @@
                           </tr>
                           <tr>
                             <th scope="row">dec.</th>
-                            <td>99,0 kg</td>
-                            <td>37,4 kg</td>
+                            <td>79,2 kg</td>
+                            <td>19,5 kg</td>
                           </tr>
                         </tbody>
                       </table>

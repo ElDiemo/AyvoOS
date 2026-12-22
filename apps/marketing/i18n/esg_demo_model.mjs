@@ -17,7 +17,17 @@ export const INPUTS = {
   year: 2026,
   bottleMl: 330,
   // Delivered bottles per month (whole crates of 40), January–December.
-  delivered: [320, 280, 320, 360, 400, 440, 480, 480, 400, 360, 320, 400],
+  delivered: [320, 280, 320, 360, 400, 440, 480, 480, 400, 360, 320, 320],
+  // The hotel's supply plan (doc 032): rules of product × whole crates × days of the month. The
+  // current plan delivers 8 crates a month (= November and December above); the summer months had a
+  // larger plan version.
+  plan: {
+    days: [5, 19],
+    rules: [
+      ['Liquid Hand Soap', 2],
+      ['Hair & Body Wash', 2],
+    ],
+  },
   returnShareNextMonth: 0.94, // share of a month's deliveries returned and identified the next month
   retiredAtInspection: 0.02, // share of returned bottles retired at inspection
   pumpReplacementPerWash: 0.05, // share of washed bottles that get a new pump

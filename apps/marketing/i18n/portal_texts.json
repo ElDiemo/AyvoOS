@@ -6,17 +6,17 @@
       "rooms": "120",
       "period": "January 2026 – December 2026",
       "kpi": {
-        "delivered": "4,560",
+        "delivered": "4,480",
         "returned": "3,910",
-        "reused": "3,831",
+        "reused": "3,795",
         "completed": "3,910",
         "returnRate": "94.0%",
-        "reference": "1,128.6 kg",
-        "ayvo": "507.3 kg",
-        "differenceKg": "-621.3 kg",
-        "differencePct": "-55.0%",
-        "plastic": "187.0 kg",
-        "packs": "37,620",
+        "reference": "1,108.8 kg",
+        "ayvo": "489.4 kg",
+        "differenceKg": "-619.4 kg",
+        "differencePct": "-55.9%",
+        "plastic": "185.2 kg",
+        "packs": "36,960",
         "breakEven": 2
       },
       "months": [
@@ -154,15 +154,15 @@
         },
         {
           "label": "Dec",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99.0 kg",
-          "ayvoText": "37.4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79.2 kg",
+          "ayvoText": "19.5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -180,6 +180,85 @@
         ["pv_a_retired", "2.0%"],
         ["pv_a_pumps", "5.0%"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 crates"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 crates"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 crates",
+        "months": [
+          {
+            "label": "Jan",
+            "crates": 8,
+            "text": "8 crates"
+          },
+          {
+            "label": "Feb",
+            "crates": 7,
+            "text": "7 crates"
+          },
+          {
+            "label": "Mar",
+            "crates": 8,
+            "text": "8 crates"
+          },
+          {
+            "label": "Apr",
+            "crates": 9,
+            "text": "9 crates"
+          },
+          {
+            "label": "May",
+            "crates": 10,
+            "text": "10 crates"
+          },
+          {
+            "label": "Jun",
+            "crates": 11,
+            "text": "11 crates"
+          },
+          {
+            "label": "Jul",
+            "crates": 12,
+            "text": "12 crates"
+          },
+          {
+            "label": "Aug",
+            "crates": 12,
+            "text": "12 crates"
+          },
+          {
+            "label": "Sept",
+            "crates": 10,
+            "text": "10 crates"
+          },
+          {
+            "label": "Oct",
+            "crates": 9,
+            "text": "9 crates"
+          },
+          {
+            "label": "Nov",
+            "crates": 8,
+            "text": "8 crates"
+          },
+          {
+            "label": "Dec",
+            "crates": 8,
+            "text": "8 crates"
+          }
+        ],
+        "next": ["19 January 2027", "5 February 2027", "19 February 2027"],
+        "planTitle": "Supply plan · next 60 days",
+        "planBadge": "Indicative"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1.15 kg",
@@ -205,9 +284,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 December 2026",
-          "last": "Last delivery 14 December 2026",
-          "qty": "2 crates · 80 bottles"
+          "next": "5 January 2027",
+          "last": "Last delivery 5 December 2026",
+          "qty": "4 crates · 160 bottles"
         },
         {
           "name": "Demo Hotel Linden",
@@ -217,7 +296,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 January 2027",
+          "next": "7 January 2027",
           "last": "Last delivery 10 December 2026",
           "qty": "3 crates · 120 bottles"
         }
@@ -234,41 +313,33 @@
           "order": "Order DEMO-0412",
           "state": "On the way",
           "key": "IN_TRANSIT",
-          "when": "handed to the carrier 21 December 2026",
-          "qty": "3 crates · 120 bottles",
-          "plan": ""
-        },
-        {
-          "order": "Order DEMO-0415",
-          "state": "Being prepared for dispatch",
-          "key": "PREPARED",
-          "when": "planned dispatch 23 December 2026",
-          "qty": "2 crates · 80 bottles",
+          "when": "handed to the carrier 19 December 2026",
+          "qty": "4 crates · 160 bottles",
           "plan": ""
         },
         {
           "order": "Order DEMO-0419",
           "state": "Planned",
           "key": "PLANNED",
-          "when": "planned dispatch 29 December 2026",
-          "qty": "2 crates · 80 bottles",
+          "when": "planned dispatch 5 January 2027",
+          "qty": "4 crates · 160 bottles",
           "plan": "Regular delivery"
         }
       ],
       "planTitle": "Supply plan · next 60 days",
       "planBadge": "Indicative",
-      "plan": ["5 January 2027", "12 January 2027", "19 January 2027"],
+      "plan": ["19 January 2027", "5 February 2027", "19 February 2027"],
       "history": "Delivery history",
       "past": [
         {
           "order": "Order DEMO-0398",
-          "when": "delivered 14 December 2026",
-          "qty": "3 crates · 120 bottles"
+          "when": "delivered 5 December 2026",
+          "qty": "4 crates · 160 bottles"
         },
         {
           "order": "Order DEMO-0391",
-          "when": "delivered 7 December 2026",
-          "qty": "2 crates · 80 bottles"
+          "when": "delivered 19 November 2026",
+          "qty": "4 crates · 160 bottles"
         }
       ]
     },
@@ -358,17 +429,17 @@
       "rooms": "120",
       "period": "leden 2026 – prosinec 2026",
       "kpi": {
-        "delivered": "4 560",
+        "delivered": "4 480",
         "returned": "3 910",
-        "reused": "3 831",
+        "reused": "3 795",
         "completed": "3 910",
         "returnRate": "94,0 %",
-        "reference": "1 128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37 620",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
         "breakEven": 2
       },
       "months": [
@@ -506,15 +577,15 @@
         },
         {
           "label": "pro",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -532,6 +603,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 bedny"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 bedny"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 beden",
+        "months": [
+          {
+            "label": "led",
+            "crates": 8,
+            "text": "8 beden"
+          },
+          {
+            "label": "úno",
+            "crates": 7,
+            "text": "7 beden"
+          },
+          {
+            "label": "bře",
+            "crates": 8,
+            "text": "8 beden"
+          },
+          {
+            "label": "dub",
+            "crates": 9,
+            "text": "9 beden"
+          },
+          {
+            "label": "kvě",
+            "crates": 10,
+            "text": "10 beden"
+          },
+          {
+            "label": "čvn",
+            "crates": 11,
+            "text": "11 beden"
+          },
+          {
+            "label": "čvc",
+            "crates": 12,
+            "text": "12 beden"
+          },
+          {
+            "label": "srp",
+            "crates": 12,
+            "text": "12 beden"
+          },
+          {
+            "label": "zář",
+            "crates": 10,
+            "text": "10 beden"
+          },
+          {
+            "label": "říj",
+            "crates": 9,
+            "text": "9 beden"
+          },
+          {
+            "label": "lis",
+            "crates": 8,
+            "text": "8 beden"
+          },
+          {
+            "label": "pro",
+            "crates": 8,
+            "text": "8 beden"
+          }
+        ],
+        "next": ["19. ledna 2027", "5. února 2027", "19. února 2027"],
+        "planTitle": "Plán zásobování · příštích 60 dní",
+        "planBadge": "Orientačně"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -557,9 +707,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23. prosince 2026",
-          "last": "Poslední doručení 14. prosince 2026",
-          "qty": "2 bedny · 80 lahví"
+          "next": "5. ledna 2027",
+          "last": "Poslední doručení 5. prosince 2026",
+          "qty": "4 bedny · 160 lahví"
         },
         {
           "name": "Demo Hotel Linden",
@@ -569,7 +719,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5. ledna 2027",
+          "next": "7. ledna 2027",
           "last": "Poslední doručení 10. prosince 2026",
           "qty": "3 bedny · 120 lahví"
         }
@@ -586,41 +736,33 @@
           "order": "Objednávka DEMO-0412",
           "state": "Na cestě",
           "key": "IN_TRANSIT",
-          "when": "předáno dopravci 21. prosince 2026",
-          "qty": "3 bedny · 120 lahví",
-          "plan": ""
-        },
-        {
-          "order": "Objednávka DEMO-0415",
-          "state": "Připravujeme k odeslání",
-          "key": "PREPARED",
-          "when": "plánované odeslání 23. prosince 2026",
-          "qty": "2 bedny · 80 lahví",
+          "when": "předáno dopravci 19. prosince 2026",
+          "qty": "4 bedny · 160 lahví",
           "plan": ""
         },
         {
           "order": "Objednávka DEMO-0419",
           "state": "Naplánováno",
           "key": "PLANNED",
-          "when": "plánované odeslání 29. prosince 2026",
-          "qty": "2 bedny · 80 lahví",
+          "when": "plánované odeslání 5. ledna 2027",
+          "qty": "4 bedny · 160 lahví",
           "plan": "Pravidelná dodávka"
         }
       ],
       "planTitle": "Plán zásobování · příštích 60 dní",
       "planBadge": "Orientačně",
-      "plan": ["5. ledna 2027", "12. ledna 2027", "19. ledna 2027"],
+      "plan": ["19. ledna 2027", "5. února 2027", "19. února 2027"],
       "history": "Historie doručení",
       "past": [
         {
           "order": "Objednávka DEMO-0398",
-          "when": "doručeno 14. prosince 2026",
-          "qty": "3 bedny · 120 lahví"
+          "when": "doručeno 5. prosince 2026",
+          "qty": "4 bedny · 160 lahví"
         },
         {
           "order": "Objednávka DEMO-0391",
-          "when": "doručeno 7. prosince 2026",
-          "qty": "2 bedny · 80 lahví"
+          "when": "doručeno 19. listopadu 2026",
+          "qty": "4 bedny · 160 lahví"
         }
       ]
     },
@@ -710,17 +852,17 @@
       "rooms": "120",
       "period": "Januar 2026 – Dezember 2026",
       "kpi": {
-        "delivered": "4.560",
+        "delivered": "4.480",
         "returned": "3.910",
-        "reused": "3.831",
+        "reused": "3.795",
         "completed": "3.910",
         "returnRate": "94,0 %",
-        "reference": "1.128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37.620",
+        "reference": "1.108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
         "breakEven": 2
       },
       "months": [
@@ -858,15 +1000,15 @@
         },
         {
           "label": "Dez",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -884,6 +1026,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 Kisten"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 Kisten"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 Kisten",
+        "months": [
+          {
+            "label": "Jan",
+            "crates": 8,
+            "text": "8 Kisten"
+          },
+          {
+            "label": "Feb",
+            "crates": 7,
+            "text": "7 Kisten"
+          },
+          {
+            "label": "Mär",
+            "crates": 8,
+            "text": "8 Kisten"
+          },
+          {
+            "label": "Apr",
+            "crates": 9,
+            "text": "9 Kisten"
+          },
+          {
+            "label": "Mai",
+            "crates": 10,
+            "text": "10 Kisten"
+          },
+          {
+            "label": "Jun",
+            "crates": 11,
+            "text": "11 Kisten"
+          },
+          {
+            "label": "Jul",
+            "crates": 12,
+            "text": "12 Kisten"
+          },
+          {
+            "label": "Aug",
+            "crates": 12,
+            "text": "12 Kisten"
+          },
+          {
+            "label": "Sep",
+            "crates": 10,
+            "text": "10 Kisten"
+          },
+          {
+            "label": "Okt",
+            "crates": 9,
+            "text": "9 Kisten"
+          },
+          {
+            "label": "Nov",
+            "crates": 8,
+            "text": "8 Kisten"
+          },
+          {
+            "label": "Dez",
+            "crates": 8,
+            "text": "8 Kisten"
+          }
+        ],
+        "next": ["19. Januar 2027", "5. Februar 2027", "19. Februar 2027"],
+        "planTitle": "Lieferplan · nächste 60 Tage",
+        "planBadge": "Voraussichtlich"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -909,9 +1130,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23. Dezember 2026",
-          "last": "Letzte Lieferung 14. Dezember 2026",
-          "qty": "2 Kisten · 80 Flaschen"
+          "next": "5. Januar 2027",
+          "last": "Letzte Lieferung 5. Dezember 2026",
+          "qty": "4 Kisten · 160 Flaschen"
         },
         {
           "name": "Demo Hotel Linden",
@@ -921,7 +1142,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5. Januar 2027",
+          "next": "7. Januar 2027",
           "last": "Letzte Lieferung 10. Dezember 2026",
           "qty": "3 Kisten · 120 Flaschen"
         }
@@ -938,41 +1159,33 @@
           "order": "Bestellung DEMO-0412",
           "state": "Unterwegs",
           "key": "IN_TRANSIT",
-          "when": "an den Spediteur übergeben 21. Dezember 2026",
-          "qty": "3 Kisten · 120 Flaschen",
-          "plan": ""
-        },
-        {
-          "order": "Bestellung DEMO-0415",
-          "state": "Wird für den Versand vorbereitet",
-          "key": "PREPARED",
-          "when": "geplanter Versand 23. Dezember 2026",
-          "qty": "2 Kisten · 80 Flaschen",
+          "when": "an den Spediteur übergeben 19. Dezember 2026",
+          "qty": "4 Kisten · 160 Flaschen",
           "plan": ""
         },
         {
           "order": "Bestellung DEMO-0419",
           "state": "Geplant",
           "key": "PLANNED",
-          "when": "geplanter Versand 29. Dezember 2026",
-          "qty": "2 Kisten · 80 Flaschen",
+          "when": "geplanter Versand 5. Januar 2027",
+          "qty": "4 Kisten · 160 Flaschen",
           "plan": "Regelmäßige Lieferung"
         }
       ],
       "planTitle": "Lieferplan · nächste 60 Tage",
       "planBadge": "Voraussichtlich",
-      "plan": ["5. Januar 2027", "12. Januar 2027", "19. Januar 2027"],
+      "plan": ["19. Januar 2027", "5. Februar 2027", "19. Februar 2027"],
       "history": "Lieferverlauf",
       "past": [
         {
           "order": "Bestellung DEMO-0398",
-          "when": "zugestellt 14. Dezember 2026",
-          "qty": "3 Kisten · 120 Flaschen"
+          "when": "zugestellt 5. Dezember 2026",
+          "qty": "4 Kisten · 160 Flaschen"
         },
         {
           "order": "Bestellung DEMO-0391",
-          "when": "zugestellt 7. Dezember 2026",
-          "qty": "2 Kisten · 80 Flaschen"
+          "when": "zugestellt 19. November 2026",
+          "qty": "4 Kisten · 160 Flaschen"
         }
       ]
     },
@@ -1062,17 +1275,17 @@
       "rooms": "120",
       "period": "janvier 2026 – décembre 2026",
       "kpi": {
-        "delivered": "4 560",
+        "delivered": "4 480",
         "returned": "3 910",
-        "reused": "3 831",
+        "reused": "3 795",
         "completed": "3 910",
         "returnRate": "94,0 %",
-        "reference": "1 128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37 620",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
         "breakEven": 2
       },
       "months": [
@@ -1210,15 +1423,15 @@
         },
         {
           "label": "déc.",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -1236,6 +1449,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 caisses"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 caisses"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 caisses",
+        "months": [
+          {
+            "label": "janv.",
+            "crates": 8,
+            "text": "8 caisses"
+          },
+          {
+            "label": "févr.",
+            "crates": 7,
+            "text": "7 caisses"
+          },
+          {
+            "label": "mars",
+            "crates": 8,
+            "text": "8 caisses"
+          },
+          {
+            "label": "avr.",
+            "crates": 9,
+            "text": "9 caisses"
+          },
+          {
+            "label": "mai",
+            "crates": 10,
+            "text": "10 caisses"
+          },
+          {
+            "label": "juin",
+            "crates": 11,
+            "text": "11 caisses"
+          },
+          {
+            "label": "juil.",
+            "crates": 12,
+            "text": "12 caisses"
+          },
+          {
+            "label": "août",
+            "crates": 12,
+            "text": "12 caisses"
+          },
+          {
+            "label": "sept.",
+            "crates": 10,
+            "text": "10 caisses"
+          },
+          {
+            "label": "oct.",
+            "crates": 9,
+            "text": "9 caisses"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 caisses"
+          },
+          {
+            "label": "déc.",
+            "crates": 8,
+            "text": "8 caisses"
+          }
+        ],
+        "next": ["19 janvier 2027", "5 février 2027", "19 février 2027"],
+        "planTitle": "Plan d'approvisionnement · 60 prochains jours",
+        "planBadge": "Indicatif"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -1261,9 +1553,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 décembre 2026",
-          "last": "Dernière livraison 14 décembre 2026",
-          "qty": "2 caisses · 80 flacons"
+          "next": "5 janvier 2027",
+          "last": "Dernière livraison 5 décembre 2026",
+          "qty": "4 caisses · 160 flacons"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1273,7 +1565,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 janvier 2027",
+          "next": "7 janvier 2027",
           "last": "Dernière livraison 10 décembre 2026",
           "qty": "3 caisses · 120 flacons"
         }
@@ -1290,41 +1582,33 @@
           "order": "Commande DEMO-0412",
           "state": "En route",
           "key": "IN_TRANSIT",
-          "when": "remise au transporteur 21 décembre 2026",
-          "qty": "3 caisses · 120 flacons",
-          "plan": ""
-        },
-        {
-          "order": "Commande DEMO-0415",
-          "state": "En préparation pour l'expédition",
-          "key": "PREPARED",
-          "when": "expédition prévue 23 décembre 2026",
-          "qty": "2 caisses · 80 flacons",
+          "when": "remise au transporteur 19 décembre 2026",
+          "qty": "4 caisses · 160 flacons",
           "plan": ""
         },
         {
           "order": "Commande DEMO-0419",
           "state": "Prévue",
           "key": "PLANNED",
-          "when": "expédition prévue 29 décembre 2026",
-          "qty": "2 caisses · 80 flacons",
+          "when": "expédition prévue 5 janvier 2027",
+          "qty": "4 caisses · 160 flacons",
           "plan": "Livraison régulière"
         }
       ],
       "planTitle": "Plan d'approvisionnement · 60 prochains jours",
       "planBadge": "Indicatif",
-      "plan": ["5 janvier 2027", "12 janvier 2027", "19 janvier 2027"],
+      "plan": ["19 janvier 2027", "5 février 2027", "19 février 2027"],
       "history": "Historique des livraisons",
       "past": [
         {
           "order": "Commande DEMO-0398",
-          "when": "livrée 14 décembre 2026",
-          "qty": "3 caisses · 120 flacons"
+          "when": "livrée 5 décembre 2026",
+          "qty": "4 caisses · 160 flacons"
         },
         {
           "order": "Commande DEMO-0391",
-          "when": "livrée 7 décembre 2026",
-          "qty": "2 caisses · 80 flacons"
+          "when": "livrée 19 novembre 2026",
+          "qty": "4 caisses · 160 flacons"
         }
       ]
     },
@@ -1414,17 +1698,17 @@
       "rooms": "120",
       "period": "enero de 2026 – diciembre de 2026",
       "kpi": {
-        "delivered": "4560",
+        "delivered": "4480",
         "returned": "3910",
-        "reused": "3831",
+        "reused": "3795",
         "completed": "3910",
         "returnRate": "94,0 %",
-        "reference": "1128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37.620",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
         "breakEven": 2
       },
       "months": [
@@ -1562,15 +1846,15 @@
         },
         {
           "label": "dic",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -1588,6 +1872,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 cajas"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 cajas"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 cajas",
+        "months": [
+          {
+            "label": "ene",
+            "crates": 8,
+            "text": "8 cajas"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 cajas"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 cajas"
+          },
+          {
+            "label": "abr",
+            "crates": 9,
+            "text": "9 cajas"
+          },
+          {
+            "label": "may",
+            "crates": 10,
+            "text": "10 cajas"
+          },
+          {
+            "label": "jun",
+            "crates": 11,
+            "text": "11 cajas"
+          },
+          {
+            "label": "jul",
+            "crates": 12,
+            "text": "12 cajas"
+          },
+          {
+            "label": "ago",
+            "crates": 12,
+            "text": "12 cajas"
+          },
+          {
+            "label": "sept",
+            "crates": 10,
+            "text": "10 cajas"
+          },
+          {
+            "label": "oct",
+            "crates": 9,
+            "text": "9 cajas"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 cajas"
+          },
+          {
+            "label": "dic",
+            "crates": 8,
+            "text": "8 cajas"
+          }
+        ],
+        "next": ["19 de enero de 2027", "5 de febrero de 2027", "19 de febrero de 2027"],
+        "planTitle": "Plan de suministro · próximos 60 días",
+        "planBadge": "Orientativo"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -1613,9 +1976,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 de diciembre de 2026",
-          "last": "Última entrega 14 de diciembre de 2026",
-          "qty": "2 cajas · 80 botellas"
+          "next": "5 de enero de 2027",
+          "last": "Última entrega 5 de diciembre de 2026",
+          "qty": "4 cajas · 160 botellas"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1625,7 +1988,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 de enero de 2027",
+          "next": "7 de enero de 2027",
           "last": "Última entrega 10 de diciembre de 2026",
           "qty": "3 cajas · 120 botellas"
         }
@@ -1642,41 +2005,33 @@
           "order": "Pedido DEMO-0412",
           "state": "En camino",
           "key": "IN_TRANSIT",
-          "when": "entregada al transportista 21 de diciembre de 2026",
-          "qty": "3 cajas · 120 botellas",
-          "plan": ""
-        },
-        {
-          "order": "Pedido DEMO-0415",
-          "state": "En preparación para el envío",
-          "key": "PREPARED",
-          "when": "envío previsto 23 de diciembre de 2026",
-          "qty": "2 cajas · 80 botellas",
+          "when": "entregada al transportista 19 de diciembre de 2026",
+          "qty": "4 cajas · 160 botellas",
           "plan": ""
         },
         {
           "order": "Pedido DEMO-0419",
           "state": "Prevista",
           "key": "PLANNED",
-          "when": "envío previsto 29 de diciembre de 2026",
-          "qty": "2 cajas · 80 botellas",
+          "when": "envío previsto 5 de enero de 2027",
+          "qty": "4 cajas · 160 botellas",
           "plan": "Entrega periódica"
         }
       ],
       "planTitle": "Plan de suministro · próximos 60 días",
       "planBadge": "Orientativo",
-      "plan": ["5 de enero de 2027", "12 de enero de 2027", "19 de enero de 2027"],
+      "plan": ["19 de enero de 2027", "5 de febrero de 2027", "19 de febrero de 2027"],
       "history": "Historial de entregas",
       "past": [
         {
           "order": "Pedido DEMO-0398",
-          "when": "entregada 14 de diciembre de 2026",
-          "qty": "3 cajas · 120 botellas"
+          "when": "entregada 5 de diciembre de 2026",
+          "qty": "4 cajas · 160 botellas"
         },
         {
           "order": "Pedido DEMO-0391",
-          "when": "entregada 7 de diciembre de 2026",
-          "qty": "2 cajas · 80 botellas"
+          "when": "entregada 19 de noviembre de 2026",
+          "qty": "4 cajas · 160 botellas"
         }
       ]
     },
@@ -1766,17 +2121,17 @@
       "rooms": "120",
       "period": "gennaio 2026 – dicembre 2026",
       "kpi": {
-        "delivered": "4560",
+        "delivered": "4480",
         "returned": "3910",
-        "reused": "3831",
+        "reused": "3795",
         "completed": "3910",
         "returnRate": "94,0%",
-        "reference": "1128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0%",
-        "plastic": "187,0 kg",
-        "packs": "37.620",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
         "breakEven": 2
       },
       "months": [
@@ -1914,15 +2269,15 @@
         },
         {
           "label": "dic",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -1940,6 +2295,85 @@
         ["pv_a_retired", "2,0%"],
         ["pv_a_pumps", "5,0%"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 casse"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 casse"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 casse",
+        "months": [
+          {
+            "label": "gen",
+            "crates": 8,
+            "text": "8 casse"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 casse"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 casse"
+          },
+          {
+            "label": "apr",
+            "crates": 9,
+            "text": "9 casse"
+          },
+          {
+            "label": "mag",
+            "crates": 10,
+            "text": "10 casse"
+          },
+          {
+            "label": "giu",
+            "crates": 11,
+            "text": "11 casse"
+          },
+          {
+            "label": "lug",
+            "crates": 12,
+            "text": "12 casse"
+          },
+          {
+            "label": "ago",
+            "crates": 12,
+            "text": "12 casse"
+          },
+          {
+            "label": "set",
+            "crates": 10,
+            "text": "10 casse"
+          },
+          {
+            "label": "ott",
+            "crates": 9,
+            "text": "9 casse"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 casse"
+          },
+          {
+            "label": "dic",
+            "crates": 8,
+            "text": "8 casse"
+          }
+        ],
+        "next": ["19 gennaio 2027", "5 febbraio 2027", "19 febbraio 2027"],
+        "planTitle": "Piano di fornitura · prossimi 60 giorni",
+        "planBadge": "Indicativo"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -1965,9 +2399,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 dicembre 2026",
-          "last": "Ultima consegna 14 dicembre 2026",
-          "qty": "2 casse · 80 flaconi"
+          "next": "5 gennaio 2027",
+          "last": "Ultima consegna 5 dicembre 2026",
+          "qty": "4 casse · 160 flaconi"
         },
         {
           "name": "Demo Hotel Linden",
@@ -1977,7 +2411,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 gennaio 2027",
+          "next": "7 gennaio 2027",
           "last": "Ultima consegna 10 dicembre 2026",
           "qty": "3 casse · 120 flaconi"
         }
@@ -1994,41 +2428,33 @@
           "order": "Ordine DEMO-0412",
           "state": "In viaggio",
           "key": "IN_TRANSIT",
-          "when": "affidata al corriere 21 dicembre 2026",
-          "qty": "3 casse · 120 flaconi",
-          "plan": ""
-        },
-        {
-          "order": "Ordine DEMO-0415",
-          "state": "In preparazione per la spedizione",
-          "key": "PREPARED",
-          "when": "spedizione prevista 23 dicembre 2026",
-          "qty": "2 casse · 80 flaconi",
+          "when": "affidata al corriere 19 dicembre 2026",
+          "qty": "4 casse · 160 flaconi",
           "plan": ""
         },
         {
           "order": "Ordine DEMO-0419",
           "state": "Prevista",
           "key": "PLANNED",
-          "when": "spedizione prevista 29 dicembre 2026",
-          "qty": "2 casse · 80 flaconi",
+          "when": "spedizione prevista 5 gennaio 2027",
+          "qty": "4 casse · 160 flaconi",
           "plan": "Consegna periodica"
         }
       ],
       "planTitle": "Piano di fornitura · prossimi 60 giorni",
       "planBadge": "Indicativo",
-      "plan": ["5 gennaio 2027", "12 gennaio 2027", "19 gennaio 2027"],
+      "plan": ["19 gennaio 2027", "5 febbraio 2027", "19 febbraio 2027"],
       "history": "Storico delle consegne",
       "past": [
         {
           "order": "Ordine DEMO-0398",
-          "when": "consegnata 14 dicembre 2026",
-          "qty": "3 casse · 120 flaconi"
+          "when": "consegnata 5 dicembre 2026",
+          "qty": "4 casse · 160 flaconi"
         },
         {
           "order": "Ordine DEMO-0391",
-          "when": "consegnata 7 dicembre 2026",
-          "qty": "2 casse · 80 flaconi"
+          "when": "consegnata 19 novembre 2026",
+          "qty": "4 casse · 160 flaconi"
         }
       ]
     },
@@ -2118,17 +2544,17 @@
       "rooms": "120",
       "period": "styczeń 2026 – grudzień 2026",
       "kpi": {
-        "delivered": "4560",
+        "delivered": "4480",
         "returned": "3910",
-        "reused": "3831",
+        "reused": "3795",
         "completed": "3910",
         "returnRate": "94,0%",
-        "reference": "1128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0%",
-        "plastic": "187,0 kg",
-        "packs": "37 620",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
         "breakEven": 2
       },
       "months": [
@@ -2266,15 +2692,15 @@
         },
         {
           "label": "gru",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -2292,6 +2718,85 @@
         ["pv_a_retired", "2,0%"],
         ["pv_a_pumps", "5,0%"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 skrzynki"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 skrzynki"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 skrzynek",
+        "months": [
+          {
+            "label": "sty",
+            "crates": 8,
+            "text": "8 skrzynek"
+          },
+          {
+            "label": "lut",
+            "crates": 7,
+            "text": "7 skrzynek"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 skrzynek"
+          },
+          {
+            "label": "kwi",
+            "crates": 9,
+            "text": "9 skrzynek"
+          },
+          {
+            "label": "maj",
+            "crates": 10,
+            "text": "10 skrzynek"
+          },
+          {
+            "label": "cze",
+            "crates": 11,
+            "text": "11 skrzynek"
+          },
+          {
+            "label": "lip",
+            "crates": 12,
+            "text": "12 skrzynek"
+          },
+          {
+            "label": "sie",
+            "crates": 12,
+            "text": "12 skrzynek"
+          },
+          {
+            "label": "wrz",
+            "crates": 10,
+            "text": "10 skrzynek"
+          },
+          {
+            "label": "paź",
+            "crates": 9,
+            "text": "9 skrzynek"
+          },
+          {
+            "label": "lis",
+            "crates": 8,
+            "text": "8 skrzynek"
+          },
+          {
+            "label": "gru",
+            "crates": 8,
+            "text": "8 skrzynek"
+          }
+        ],
+        "next": ["19 stycznia 2027", "5 lutego 2027", "19 lutego 2027"],
+        "planTitle": "Plan dostaw · najbliższe 60 dni",
+        "planBadge": "Orientacyjnie"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -2317,9 +2822,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 grudnia 2026",
-          "last": "Ostatnia dostawa 14 grudnia 2026",
-          "qty": "2 skrzynki · 80 butelek"
+          "next": "5 stycznia 2027",
+          "last": "Ostatnia dostawa 5 grudnia 2026",
+          "qty": "4 skrzynki · 160 butelek"
         },
         {
           "name": "Demo Hotel Linden",
@@ -2329,7 +2834,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 stycznia 2027",
+          "next": "7 stycznia 2027",
           "last": "Ostatnia dostawa 10 grudnia 2026",
           "qty": "3 skrzynki · 120 butelek"
         }
@@ -2346,41 +2851,33 @@
           "order": "Zamówienie DEMO-0412",
           "state": "W drodze",
           "key": "IN_TRANSIT",
-          "when": "przekazana przewoźnikowi 21 grudnia 2026",
-          "qty": "3 skrzynki · 120 butelek",
-          "plan": ""
-        },
-        {
-          "order": "Zamówienie DEMO-0415",
-          "state": "Przygotowywana do wysyłki",
-          "key": "PREPARED",
-          "when": "planowana wysyłka 23 grudnia 2026",
-          "qty": "2 skrzynki · 80 butelek",
+          "when": "przekazana przewoźnikowi 19 grudnia 2026",
+          "qty": "4 skrzynki · 160 butelek",
           "plan": ""
         },
         {
           "order": "Zamówienie DEMO-0419",
           "state": "Planowana",
           "key": "PLANNED",
-          "when": "planowana wysyłka 29 grudnia 2026",
-          "qty": "2 skrzynki · 80 butelek",
+          "when": "planowana wysyłka 5 stycznia 2027",
+          "qty": "4 skrzynki · 160 butelek",
           "plan": "Regularna dostawa"
         }
       ],
       "planTitle": "Plan dostaw · najbliższe 60 dni",
       "planBadge": "Orientacyjnie",
-      "plan": ["5 stycznia 2027", "12 stycznia 2027", "19 stycznia 2027"],
+      "plan": ["19 stycznia 2027", "5 lutego 2027", "19 lutego 2027"],
       "history": "Historia dostaw",
       "past": [
         {
           "order": "Zamówienie DEMO-0398",
-          "when": "doręczona 14 grudnia 2026",
-          "qty": "3 skrzynki · 120 butelek"
+          "when": "doręczona 5 grudnia 2026",
+          "qty": "4 skrzynki · 160 butelek"
         },
         {
           "order": "Zamówienie DEMO-0391",
-          "when": "doręczona 7 grudnia 2026",
-          "qty": "2 skrzynki · 80 butelek"
+          "when": "doręczona 19 listopada 2026",
+          "qty": "4 skrzynki · 160 butelek"
         }
       ]
     },
@@ -2470,17 +2967,17 @@
       "rooms": "120",
       "period": "januari 2026 – december 2026",
       "kpi": {
-        "delivered": "4.560",
+        "delivered": "4.480",
         "returned": "3.910",
-        "reused": "3.831",
+        "reused": "3.795",
         "completed": "3.910",
         "returnRate": "94,0%",
-        "reference": "1.128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0%",
-        "plastic": "187,0 kg",
-        "packs": "37.620",
+        "reference": "1.108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
         "breakEven": 2
       },
       "months": [
@@ -2618,15 +3115,15 @@
         },
         {
           "label": "dec",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -2644,6 +3141,85 @@
         ["pv_a_retired", "2,0%"],
         ["pv_a_pumps", "5,0%"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 kratten"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 kratten"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 kratten",
+        "months": [
+          {
+            "label": "jan",
+            "crates": 8,
+            "text": "8 kratten"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 kratten"
+          },
+          {
+            "label": "mrt",
+            "crates": 8,
+            "text": "8 kratten"
+          },
+          {
+            "label": "apr",
+            "crates": 9,
+            "text": "9 kratten"
+          },
+          {
+            "label": "mei",
+            "crates": 10,
+            "text": "10 kratten"
+          },
+          {
+            "label": "jun",
+            "crates": 11,
+            "text": "11 kratten"
+          },
+          {
+            "label": "jul",
+            "crates": 12,
+            "text": "12 kratten"
+          },
+          {
+            "label": "aug",
+            "crates": 12,
+            "text": "12 kratten"
+          },
+          {
+            "label": "sep",
+            "crates": 10,
+            "text": "10 kratten"
+          },
+          {
+            "label": "okt",
+            "crates": 9,
+            "text": "9 kratten"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 kratten"
+          },
+          {
+            "label": "dec",
+            "crates": 8,
+            "text": "8 kratten"
+          }
+        ],
+        "next": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
+        "planTitle": "Leveringsplan · komende 60 dagen",
+        "planBadge": "Indicatief"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -2669,9 +3245,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 december 2026",
-          "last": "Laatste levering 14 december 2026",
-          "qty": "2 kratten · 80 flessen"
+          "next": "5 januari 2027",
+          "last": "Laatste levering 5 december 2026",
+          "qty": "4 kratten · 160 flessen"
         },
         {
           "name": "Demo Hotel Linden",
@@ -2681,7 +3257,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 januari 2027",
+          "next": "7 januari 2027",
           "last": "Laatste levering 10 december 2026",
           "qty": "3 kratten · 120 flessen"
         }
@@ -2698,41 +3274,33 @@
           "order": "Bestelling DEMO-0412",
           "state": "Onderweg",
           "key": "IN_TRANSIT",
-          "when": "overgedragen aan de vervoerder 21 december 2026",
-          "qty": "3 kratten · 120 flessen",
-          "plan": ""
-        },
-        {
-          "order": "Bestelling DEMO-0415",
-          "state": "Wordt voorbereid voor verzending",
-          "key": "PREPARED",
-          "when": "geplande verzending 23 december 2026",
-          "qty": "2 kratten · 80 flessen",
+          "when": "overgedragen aan de vervoerder 19 december 2026",
+          "qty": "4 kratten · 160 flessen",
           "plan": ""
         },
         {
           "order": "Bestelling DEMO-0419",
           "state": "Gepland",
           "key": "PLANNED",
-          "when": "geplande verzending 29 december 2026",
-          "qty": "2 kratten · 80 flessen",
+          "when": "geplande verzending 5 januari 2027",
+          "qty": "4 kratten · 160 flessen",
           "plan": "Regelmatige levering"
         }
       ],
       "planTitle": "Leveringsplan · komende 60 dagen",
       "planBadge": "Indicatief",
-      "plan": ["5 januari 2027", "12 januari 2027", "19 januari 2027"],
+      "plan": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
       "history": "Leveringsgeschiedenis",
       "past": [
         {
           "order": "Bestelling DEMO-0398",
-          "when": "geleverd 14 december 2026",
-          "qty": "3 kratten · 120 flessen"
+          "when": "geleverd 5 december 2026",
+          "qty": "4 kratten · 160 flessen"
         },
         {
           "order": "Bestelling DEMO-0391",
-          "when": "geleverd 7 december 2026",
-          "qty": "2 kratten · 80 flessen"
+          "when": "geleverd 19 november 2026",
+          "qty": "4 kratten · 160 flessen"
         }
       ]
     },
@@ -2822,17 +3390,17 @@
       "rooms": "120",
       "period": "januari 2026 – december 2026",
       "kpi": {
-        "delivered": "4 560",
+        "delivered": "4 480",
         "returned": "3 910",
-        "reused": "3 831",
+        "reused": "3 795",
         "completed": "3 910",
         "returnRate": "94,0 %",
-        "reference": "1 128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "−621,3 kg",
-        "differencePct": "−55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37 620",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "−619,4 kg",
+        "differencePct": "−55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
         "breakEven": 2
       },
       "months": [
@@ -2970,15 +3538,15 @@
         },
         {
           "label": "dec.",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -2996,6 +3564,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 backar"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 backar"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 backar",
+        "months": [
+          {
+            "label": "jan.",
+            "crates": 8,
+            "text": "8 backar"
+          },
+          {
+            "label": "feb.",
+            "crates": 7,
+            "text": "7 backar"
+          },
+          {
+            "label": "mars",
+            "crates": 8,
+            "text": "8 backar"
+          },
+          {
+            "label": "apr.",
+            "crates": 9,
+            "text": "9 backar"
+          },
+          {
+            "label": "maj",
+            "crates": 10,
+            "text": "10 backar"
+          },
+          {
+            "label": "juni",
+            "crates": 11,
+            "text": "11 backar"
+          },
+          {
+            "label": "juli",
+            "crates": 12,
+            "text": "12 backar"
+          },
+          {
+            "label": "aug.",
+            "crates": 12,
+            "text": "12 backar"
+          },
+          {
+            "label": "sep.",
+            "crates": 10,
+            "text": "10 backar"
+          },
+          {
+            "label": "okt.",
+            "crates": 9,
+            "text": "9 backar"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 backar"
+          },
+          {
+            "label": "dec.",
+            "crates": 8,
+            "text": "8 backar"
+          }
+        ],
+        "next": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
+        "planTitle": "Leveransplan · kommande 60 dagar",
+        "planBadge": "Preliminärt"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -3021,9 +3668,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 december 2026",
-          "last": "Senaste leverans 14 december 2026",
-          "qty": "2 backar · 80 flaskor"
+          "next": "5 januari 2027",
+          "last": "Senaste leverans 5 december 2026",
+          "qty": "4 backar · 160 flaskor"
         },
         {
           "name": "Demo Hotel Linden",
@@ -3033,7 +3680,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 januari 2027",
+          "next": "7 januari 2027",
           "last": "Senaste leverans 10 december 2026",
           "qty": "3 backar · 120 flaskor"
         }
@@ -3050,41 +3697,33 @@
           "order": "Beställning DEMO-0412",
           "state": "På väg",
           "key": "IN_TRANSIT",
-          "when": "överlämnad till transportören 21 december 2026",
-          "qty": "3 backar · 120 flaskor",
-          "plan": ""
-        },
-        {
-          "order": "Beställning DEMO-0415",
-          "state": "Förbereds för avsändning",
-          "key": "PREPARED",
-          "when": "planerad avsändning 23 december 2026",
-          "qty": "2 backar · 80 flaskor",
+          "when": "överlämnad till transportören 19 december 2026",
+          "qty": "4 backar · 160 flaskor",
           "plan": ""
         },
         {
           "order": "Beställning DEMO-0419",
           "state": "Planerad",
           "key": "PLANNED",
-          "when": "planerad avsändning 29 december 2026",
-          "qty": "2 backar · 80 flaskor",
+          "when": "planerad avsändning 5 januari 2027",
+          "qty": "4 backar · 160 flaskor",
           "plan": "Regelbunden leverans"
         }
       ],
       "planTitle": "Leveransplan · kommande 60 dagar",
       "planBadge": "Preliminärt",
-      "plan": ["5 januari 2027", "12 januari 2027", "19 januari 2027"],
+      "plan": ["19 januari 2027", "5 februari 2027", "19 februari 2027"],
       "history": "Leveranshistorik",
       "past": [
         {
           "order": "Beställning DEMO-0398",
-          "when": "levererad 14 december 2026",
-          "qty": "3 backar · 120 flaskor"
+          "when": "levererad 5 december 2026",
+          "qty": "4 backar · 160 flaskor"
         },
         {
           "order": "Beställning DEMO-0391",
-          "when": "levererad 7 december 2026",
-          "qty": "2 backar · 80 flaskor"
+          "when": "levererad 19 november 2026",
+          "qty": "4 backar · 160 flaskor"
         }
       ]
     },
@@ -3174,17 +3813,17 @@
       "rooms": "120",
       "period": "januar 2026 – december 2026",
       "kpi": {
-        "delivered": "4.560",
+        "delivered": "4.480",
         "returned": "3.910",
-        "reused": "3.831",
+        "reused": "3.795",
         "completed": "3.910",
         "returnRate": "94,0 %",
-        "reference": "1.128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37.620",
+        "reference": "1.108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36.960",
         "breakEven": 2
       },
       "months": [
@@ -3322,15 +3961,15 @@
         },
         {
           "label": "dec.",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -3348,6 +3987,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 kasser"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 kasser"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 kasser",
+        "months": [
+          {
+            "label": "jan.",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "feb.",
+            "crates": 7,
+            "text": "7 kasser"
+          },
+          {
+            "label": "mar.",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "apr.",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "maj",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "jun.",
+            "crates": 11,
+            "text": "11 kasser"
+          },
+          {
+            "label": "jul.",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "aug.",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "sep.",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "okt.",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "dec.",
+            "crates": 8,
+            "text": "8 kasser"
+          }
+        ],
+        "next": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
+        "planTitle": "Leveringsplan · de næste 60 dage",
+        "planBadge": "Vejledende"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -3373,9 +4091,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23. december 2026",
-          "last": "Seneste levering 14. december 2026",
-          "qty": "2 kasser · 80 flasker"
+          "next": "5. januar 2027",
+          "last": "Seneste levering 5. december 2026",
+          "qty": "4 kasser · 160 flasker"
         },
         {
           "name": "Demo Hotel Linden",
@@ -3385,7 +4103,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5. januar 2027",
+          "next": "7. januar 2027",
           "last": "Seneste levering 10. december 2026",
           "qty": "3 kasser · 120 flasker"
         }
@@ -3402,41 +4120,33 @@
           "order": "Ordre DEMO-0412",
           "state": "På vej",
           "key": "IN_TRANSIT",
-          "when": "overdraget til transportøren 21. december 2026",
-          "qty": "3 kasser · 120 flasker",
-          "plan": ""
-        },
-        {
-          "order": "Ordre DEMO-0415",
-          "state": "Forberedes til afsendelse",
-          "key": "PREPARED",
-          "when": "planlagt afsendelse 23. december 2026",
-          "qty": "2 kasser · 80 flasker",
+          "when": "overdraget til transportøren 19. december 2026",
+          "qty": "4 kasser · 160 flasker",
           "plan": ""
         },
         {
           "order": "Ordre DEMO-0419",
           "state": "Planlagt",
           "key": "PLANNED",
-          "when": "planlagt afsendelse 29. december 2026",
-          "qty": "2 kasser · 80 flasker",
+          "when": "planlagt afsendelse 5. januar 2027",
+          "qty": "4 kasser · 160 flasker",
           "plan": "Fast levering"
         }
       ],
       "planTitle": "Leveringsplan · de næste 60 dage",
       "planBadge": "Vejledende",
-      "plan": ["5. januar 2027", "12. januar 2027", "19. januar 2027"],
+      "plan": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
       "history": "Leveringshistorik",
       "past": [
         {
           "order": "Ordre DEMO-0398",
-          "when": "leveret 14. december 2026",
-          "qty": "3 kasser · 120 flasker"
+          "when": "leveret 5. december 2026",
+          "qty": "4 kasser · 160 flasker"
         },
         {
           "order": "Ordre DEMO-0391",
-          "when": "leveret 7. december 2026",
-          "qty": "2 kasser · 80 flasker"
+          "when": "leveret 19. november 2026",
+          "qty": "4 kasser · 160 flasker"
         }
       ]
     },
@@ -3526,17 +4236,17 @@
       "rooms": "120",
       "period": "januar 2026 – desember 2026",
       "kpi": {
-        "delivered": "4 560",
+        "delivered": "4 480",
         "returned": "3 910",
-        "reused": "3 831",
+        "reused": "3 795",
         "completed": "3 910",
         "returnRate": "94,0 %",
-        "reference": "1 128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "−621,3 kg",
-        "differencePct": "−55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37 620",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "−619,4 kg",
+        "differencePct": "−55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
         "breakEven": 2
       },
       "months": [
@@ -3674,15 +4384,15 @@
         },
         {
           "label": "des",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -3700,6 +4410,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 kasser"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 kasser"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 kasser",
+        "months": [
+          {
+            "label": "jan",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "feb",
+            "crates": 7,
+            "text": "7 kasser"
+          },
+          {
+            "label": "mar",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "apr",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "mai",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "jun",
+            "crates": 11,
+            "text": "11 kasser"
+          },
+          {
+            "label": "jul",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "aug",
+            "crates": 12,
+            "text": "12 kasser"
+          },
+          {
+            "label": "sep",
+            "crates": 10,
+            "text": "10 kasser"
+          },
+          {
+            "label": "okt",
+            "crates": 9,
+            "text": "9 kasser"
+          },
+          {
+            "label": "nov",
+            "crates": 8,
+            "text": "8 kasser"
+          },
+          {
+            "label": "des",
+            "crates": 8,
+            "text": "8 kasser"
+          }
+        ],
+        "next": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
+        "planTitle": "Leveringsplan · neste 60 dager",
+        "planBadge": "Veiledende"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -3725,9 +4514,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23. desember 2026",
-          "last": "Siste levering 14. desember 2026",
-          "qty": "2 kasser · 80 flasker"
+          "next": "5. januar 2027",
+          "last": "Siste levering 5. desember 2026",
+          "qty": "4 kasser · 160 flasker"
         },
         {
           "name": "Demo Hotel Linden",
@@ -3737,7 +4526,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5. januar 2027",
+          "next": "7. januar 2027",
           "last": "Siste levering 10. desember 2026",
           "qty": "3 kasser · 120 flasker"
         }
@@ -3754,41 +4543,33 @@
           "order": "Bestilling DEMO-0412",
           "state": "På vei",
           "key": "IN_TRANSIT",
-          "when": "overlevert til transportøren 21. desember 2026",
-          "qty": "3 kasser · 120 flasker",
-          "plan": ""
-        },
-        {
-          "order": "Bestilling DEMO-0415",
-          "state": "Klargjøres for forsendelse",
-          "key": "PREPARED",
-          "when": "planlagt forsendelse 23. desember 2026",
-          "qty": "2 kasser · 80 flasker",
+          "when": "overlevert til transportøren 19. desember 2026",
+          "qty": "4 kasser · 160 flasker",
           "plan": ""
         },
         {
           "order": "Bestilling DEMO-0419",
           "state": "Planlagt",
           "key": "PLANNED",
-          "when": "planlagt forsendelse 29. desember 2026",
-          "qty": "2 kasser · 80 flasker",
+          "when": "planlagt forsendelse 5. januar 2027",
+          "qty": "4 kasser · 160 flasker",
           "plan": "Fast leveranse"
         }
       ],
       "planTitle": "Leveringsplan · neste 60 dager",
       "planBadge": "Veiledende",
-      "plan": ["5. januar 2027", "12. januar 2027", "19. januar 2027"],
+      "plan": ["19. januar 2027", "5. februar 2027", "19. februar 2027"],
       "history": "Leveransehistorikk",
       "past": [
         {
           "order": "Bestilling DEMO-0398",
-          "when": "levert 14. desember 2026",
-          "qty": "3 kasser · 120 flasker"
+          "when": "levert 5. desember 2026",
+          "qty": "4 kasser · 160 flasker"
         },
         {
           "order": "Bestilling DEMO-0391",
-          "when": "levert 7. desember 2026",
-          "qty": "2 kasser · 80 flasker"
+          "when": "levert 19. november 2026",
+          "qty": "4 kasser · 160 flasker"
         }
       ]
     },
@@ -3878,17 +4659,17 @@
       "rooms": "120",
       "period": "janeiro de 2026 – dezembro de 2026",
       "kpi": {
-        "delivered": "4560",
+        "delivered": "4480",
         "returned": "3910",
-        "reused": "3831",
+        "reused": "3795",
         "completed": "3910",
         "returnRate": "94,0%",
-        "reference": "1128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "-621,3 kg",
-        "differencePct": "-55,0%",
-        "plastic": "187,0 kg",
-        "packs": "37 620",
+        "reference": "1108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "-619,4 kg",
+        "differencePct": "-55,9%",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
         "breakEven": 2
       },
       "months": [
@@ -4026,15 +4807,15 @@
         },
         {
           "label": "dez.",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -4052,6 +4833,85 @@
         ["pv_a_retired", "2,0%"],
         ["pv_a_pumps", "5,0%"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 caixas"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 caixas"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 caixas",
+        "months": [
+          {
+            "label": "jan.",
+            "crates": 8,
+            "text": "8 caixas"
+          },
+          {
+            "label": "fev.",
+            "crates": 7,
+            "text": "7 caixas"
+          },
+          {
+            "label": "mar.",
+            "crates": 8,
+            "text": "8 caixas"
+          },
+          {
+            "label": "abr.",
+            "crates": 9,
+            "text": "9 caixas"
+          },
+          {
+            "label": "mai.",
+            "crates": 10,
+            "text": "10 caixas"
+          },
+          {
+            "label": "jun.",
+            "crates": 11,
+            "text": "11 caixas"
+          },
+          {
+            "label": "jul.",
+            "crates": 12,
+            "text": "12 caixas"
+          },
+          {
+            "label": "ago.",
+            "crates": 12,
+            "text": "12 caixas"
+          },
+          {
+            "label": "set.",
+            "crates": 10,
+            "text": "10 caixas"
+          },
+          {
+            "label": "out.",
+            "crates": 9,
+            "text": "9 caixas"
+          },
+          {
+            "label": "nov.",
+            "crates": 8,
+            "text": "8 caixas"
+          },
+          {
+            "label": "dez.",
+            "crates": 8,
+            "text": "8 caixas"
+          }
+        ],
+        "next": ["19 de janeiro de 2027", "5 de fevereiro de 2027", "19 de fevereiro de 2027"],
+        "planTitle": "Plano de fornecimento · próximos 60 dias",
+        "planBadge": "Indicativo"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -4077,9 +4937,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23 de dezembro de 2026",
-          "last": "Última entrega 14 de dezembro de 2026",
-          "qty": "2 caixas · 80 frascos"
+          "next": "5 de janeiro de 2027",
+          "last": "Última entrega 5 de dezembro de 2026",
+          "qty": "4 caixas · 160 frascos"
         },
         {
           "name": "Demo Hotel Linden",
@@ -4089,7 +4949,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5 de janeiro de 2027",
+          "next": "7 de janeiro de 2027",
           "last": "Última entrega 10 de dezembro de 2026",
           "qty": "3 caixas · 120 frascos"
         }
@@ -4106,41 +4966,33 @@
           "order": "Encomenda DEMO-0412",
           "state": "A caminho",
           "key": "IN_TRANSIT",
-          "when": "entregue à transportadora 21 de dezembro de 2026",
-          "qty": "3 caixas · 120 frascos",
-          "plan": ""
-        },
-        {
-          "order": "Encomenda DEMO-0415",
-          "state": "Em preparação para expedição",
-          "key": "PREPARED",
-          "when": "expedição prevista 23 de dezembro de 2026",
-          "qty": "2 caixas · 80 frascos",
+          "when": "entregue à transportadora 19 de dezembro de 2026",
+          "qty": "4 caixas · 160 frascos",
           "plan": ""
         },
         {
           "order": "Encomenda DEMO-0419",
           "state": "Prevista",
           "key": "PLANNED",
-          "when": "expedição prevista 29 de dezembro de 2026",
-          "qty": "2 caixas · 80 frascos",
+          "when": "expedição prevista 5 de janeiro de 2027",
+          "qty": "4 caixas · 160 frascos",
           "plan": "Entrega regular"
         }
       ],
       "planTitle": "Plano de fornecimento · próximos 60 dias",
       "planBadge": "Indicativo",
-      "plan": ["5 de janeiro de 2027", "12 de janeiro de 2027", "19 de janeiro de 2027"],
+      "plan": ["19 de janeiro de 2027", "5 de fevereiro de 2027", "19 de fevereiro de 2027"],
       "history": "Histórico de entregas",
       "past": [
         {
           "order": "Encomenda DEMO-0398",
-          "when": "entregue 14 de dezembro de 2026",
-          "qty": "3 caixas · 120 frascos"
+          "when": "entregue 5 de dezembro de 2026",
+          "qty": "4 caixas · 160 frascos"
         },
         {
           "order": "Encomenda DEMO-0391",
-          "when": "entregue 7 de dezembro de 2026",
-          "qty": "2 caixas · 80 frascos"
+          "when": "entregue 19 de novembro de 2026",
+          "qty": "4 caixas · 160 frascos"
         }
       ]
     },
@@ -4230,17 +5082,17 @@
       "rooms": "120",
       "period": "tammikuu 2026 – joulukuu 2026",
       "kpi": {
-        "delivered": "4 560",
+        "delivered": "4 480",
         "returned": "3 910",
-        "reused": "3 831",
+        "reused": "3 795",
         "completed": "3 910",
         "returnRate": "94,0 %",
-        "reference": "1 128,6 kg",
-        "ayvo": "507,3 kg",
-        "differenceKg": "−621,3 kg",
-        "differencePct": "−55,0 %",
-        "plastic": "187,0 kg",
-        "packs": "37 620",
+        "reference": "1 108,8 kg",
+        "ayvo": "489,4 kg",
+        "differenceKg": "−619,4 kg",
+        "differencePct": "−55,9 %",
+        "plastic": "185,2 kg",
+        "packs": "36 960",
         "breakEven": 2
       },
       "months": [
@@ -4378,15 +5230,15 @@
         },
         {
           "label": "joulu",
-          "reference": 99,
-          "ayvo": 37.4,
-          "referenceText": "99,0 kg",
-          "ayvoText": "37,4 kg",
-          "delivered": 400,
+          "reference": 79.2,
+          "ayvo": 19.5,
+          "referenceText": "79,2 kg",
+          "ayvoText": "19,5 kg",
+          "delivered": 320,
           "returned": 301,
-          "reused": 356,
+          "reused": 320,
           "completed": 301,
-          "plasticKg": 17.4
+          "plasticKg": 15.6
         }
       ],
       "assumptions": [
@@ -4404,6 +5256,85 @@
         ["pv_a_retired", "2,0 %"],
         ["pv_a_pumps", "5,0 %"]
       ],
+      "supply": {
+        "rules": [
+          {
+            "product": "Liquid Hand Soap",
+            "crates": "2 laatikkoa"
+          },
+          {
+            "product": "Hair & Body Wash",
+            "crates": "2 laatikkoa"
+          }
+        ],
+        "days": "5. · 19.",
+        "perMonth": "8 laatikkoa",
+        "months": [
+          {
+            "label": "tammi",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          },
+          {
+            "label": "helmi",
+            "crates": 7,
+            "text": "7 laatikkoa"
+          },
+          {
+            "label": "maalis",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          },
+          {
+            "label": "huhti",
+            "crates": 9,
+            "text": "9 laatikkoa"
+          },
+          {
+            "label": "touko",
+            "crates": 10,
+            "text": "10 laatikkoa"
+          },
+          {
+            "label": "kesä",
+            "crates": 11,
+            "text": "11 laatikkoa"
+          },
+          {
+            "label": "heinä",
+            "crates": 12,
+            "text": "12 laatikkoa"
+          },
+          {
+            "label": "elo",
+            "crates": 12,
+            "text": "12 laatikkoa"
+          },
+          {
+            "label": "syys",
+            "crates": 10,
+            "text": "10 laatikkoa"
+          },
+          {
+            "label": "loka",
+            "crates": 9,
+            "text": "9 laatikkoa"
+          },
+          {
+            "label": "marras",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          },
+          {
+            "label": "joulu",
+            "crates": 8,
+            "text": "8 laatikkoa"
+          }
+        ],
+        "next": ["19. tammikuuta 2027", "5. helmikuuta 2027", "19. helmikuuta 2027"],
+        "planTitle": "Toimitussuunnitelma · seuraavat 60 päivää",
+        "planBadge": "Suuntaa-antava"
+      },
       "bottle": {
         "cycles": 8,
         "difference": "1,15 kg",
@@ -4429,9 +5360,9 @@
       "hotels": [
         {
           "name": "Demo Hotel Aurora",
-          "next": "23. joulukuuta 2026",
-          "last": "Viimeisin toimitus 14. joulukuuta 2026",
-          "qty": "2 laatikkoa · 80 pulloa"
+          "next": "5. tammikuuta 2027",
+          "last": "Viimeisin toimitus 5. joulukuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa"
         },
         {
           "name": "Demo Hotel Linden",
@@ -4441,7 +5372,7 @@
         },
         {
           "name": "Demo Hotel Riva",
-          "next": "5. tammikuuta 2027",
+          "next": "7. tammikuuta 2027",
           "last": "Viimeisin toimitus 10. joulukuuta 2026",
           "qty": "3 laatikkoa · 120 pulloa"
         }
@@ -4458,41 +5389,33 @@
           "order": "Tilaus DEMO-0412",
           "state": "Matkalla",
           "key": "IN_TRANSIT",
-          "when": "luovutettu kuljetusliikkeelle 21. joulukuuta 2026",
-          "qty": "3 laatikkoa · 120 pulloa",
-          "plan": ""
-        },
-        {
-          "order": "Tilaus DEMO-0415",
-          "state": "Valmistellaan lähetettäväksi",
-          "key": "PREPARED",
-          "when": "suunniteltu lähetys 23. joulukuuta 2026",
-          "qty": "2 laatikkoa · 80 pulloa",
+          "when": "luovutettu kuljetusliikkeelle 19. joulukuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa",
           "plan": ""
         },
         {
           "order": "Tilaus DEMO-0419",
           "state": "Suunniteltu",
           "key": "PLANNED",
-          "when": "suunniteltu lähetys 29. joulukuuta 2026",
-          "qty": "2 laatikkoa · 80 pulloa",
+          "when": "suunniteltu lähetys 5. tammikuuta 2027",
+          "qty": "4 laatikkoa · 160 pulloa",
           "plan": "Säännöllinen toimitus"
         }
       ],
       "planTitle": "Toimitussuunnitelma · seuraavat 60 päivää",
       "planBadge": "Suuntaa-antava",
-      "plan": ["5. tammikuuta 2027", "12. tammikuuta 2027", "19. tammikuuta 2027"],
+      "plan": ["19. tammikuuta 2027", "5. helmikuuta 2027", "19. helmikuuta 2027"],
       "history": "Toimitushistoria",
       "past": [
         {
           "order": "Tilaus DEMO-0398",
-          "when": "toimitettu 14. joulukuuta 2026",
-          "qty": "3 laatikkoa · 120 pulloa"
+          "when": "toimitettu 5. joulukuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa"
         },
         {
           "order": "Tilaus DEMO-0391",
-          "when": "toimitettu 7. joulukuuta 2026",
-          "qty": "2 laatikkoa · 80 pulloa"
+          "when": "toimitettu 19. marraskuuta 2026",
+          "qty": "4 laatikkoa · 160 pulloa"
         }
       ]
     },

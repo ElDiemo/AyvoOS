@@ -4136,3 +4136,92 @@ details.ayvo-std-docs .ayvo-std-docs-note {
     flex: 0 1 auto;
   }
 }
+
+/* Supply plan: crates per month as quiet horizontal bars (one series, values labelled). */
+.ayvo-sb {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-sb li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+  color: #57534e;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-sb-track {
+  height: 10px;
+}
+.ayvo-sb-bar {
+  display: block;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: #0d8a72;
+}
+.ayvo-sb-w0 {
+  width: 0%;
+}
+.ayvo-sb-w1 {
+  width: 5%;
+}
+.ayvo-sb-w2 {
+  width: 10%;
+}
+.ayvo-sb-w3 {
+  width: 15%;
+}
+.ayvo-sb-w4 {
+  width: 20%;
+}
+.ayvo-sb-w5 {
+  width: 25%;
+}
+.ayvo-sb-w6 {
+  width: 30%;
+}
+.ayvo-sb-w7 {
+  width: 35%;
+}
+.ayvo-sb-w8 {
+  width: 40%;
+}
+.ayvo-sb-w9 {
+  width: 45%;
+}
+.ayvo-sb-w10 {
+  width: 50%;
+}
+.ayvo-sb-w11 {
+  width: 55%;
+}
+.ayvo-sb-w12 {
+  width: 60%;
+}
+.ayvo-sb-w13 {
+  width: 65%;
+}
+.ayvo-sb-w14 {
+  width: 70%;
+}
+.ayvo-sb-w15 {
+  width: 75%;
+}
+.ayvo-sb-w16 {
+  width: 80%;
+}
+.ayvo-sb-w17 {
+  width: 85%;
+}
+.ayvo-sb-w18 {
+  width: 90%;
+}
+.ayvo-sb-w19 {
+  width: 95%;
+}
+.ayvo-sb-w20 {
+  width: 100%;
+}

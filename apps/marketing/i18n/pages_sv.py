@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Returnerad följande månad",
     "pv_a_retired": "Kasserad vid kontroll",
     "pv_a_pumps": "Ny pump, per tvätt",
+    "pv_tab_supply": "Leveransplan",
+    "pv_supply_rules": "Planens regler",
+    "pv_supply_days": "Dagar i månaden",
+    "pv_supply_total": "Per månad enligt aktuell plan",
+    "pv_supply_month": "Levererade backar per månad",
+    "pv_supply_note": "Beställningar skapas automatiskt från planen 14 dagar i förväg. Planen kan följa hotellets säsong – under sommarmånaderna gällde här en större plan.",
 }

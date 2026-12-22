@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Im Folgemonat zurückgegeben",
     "pv_a_retired": "Bei der Prüfung ausgemustert",
     "pv_a_pumps": "Neue Pumpe, je Wäsche",
+    "pv_tab_supply": "Versorgungsplan",
+    "pv_supply_rules": "Planregeln",
+    "pv_supply_days": "Tage im Monat",
+    "pv_supply_total": "Pro Monat nach dem aktuellen Plan",
+    "pv_supply_month": "Gelieferte Kisten pro Monat",
+    "pv_supply_note": "Bestellungen entstehen aus dem Plan automatisch 14 Tage im Voraus. Der Plan kann der Saison des Hotels folgen – in den Sommermonaten galt hier ein größerer Plan.",
 }

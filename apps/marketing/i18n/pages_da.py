@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Returneret måneden efter",
     "pv_a_retired": "Kasseret ved kontrol",
     "pv_a_pumps": "Ny pumpe, pr. vask",
+    "pv_tab_supply": "Forsyningsplan",
+    "pv_supply_rules": "Planens regler",
+    "pv_supply_days": "Dage i måneden",
+    "pv_supply_total": "Pr. måned efter den aktuelle plan",
+    "pv_supply_month": "Leverede kasser pr. måned",
+    "pv_supply_note": "Ordrer oprettes automatisk ud fra planen 14 dage i forvejen. Planen kan følge hotellets sæson – i sommermånederne gjaldt her en større plan.",
 }

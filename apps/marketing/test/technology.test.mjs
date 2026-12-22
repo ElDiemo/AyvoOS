@@ -47,7 +47,7 @@ describe('Technology: passport, portal demo, reporting', () => {
       assert.match(html, new RegExp(`src="/assets/img/qr/ayvo-demo-${lang}\\.svg"`));
       const svg = readFileSync(join(site, 'assets', 'img', 'qr', `ayvo-demo-${lang}.svg`), 'utf8');
       assert.match(svg, /^<svg width="200" height="200" /);
-      for (const v of ['hotels', 'deliveries', 'circ', 'esg', 'report'])
+      for (const v of ['hotels', 'deliveries', 'supply', 'circ', 'esg', 'report'])
         assert.ok(html.includes(`id="pd-${v}"`), v);
       for (const v of ['hotels', 'deliveries'])
         assert.ok(html.includes(portal[lang].nav[v]), `${v} label from the portal`);
@@ -95,7 +95,18 @@ describe('Technology: passport, portal demo, reporting', () => {
         `${lang}: last delivery`,
       );
     }
-    assert.equal(DEMO.orders.filter((o) => o.hotel === 0 && o.state !== 'DELIVERED').length, 3);
+    assert.equal(DEMO.orders.filter((o) => o.hotel === 0 && o.state !== 'DELIVERED').length, 2);
+    // Demo Hotel Aurora follows its supply plan: its orders fall on the plan days with the plan's crates,
+    // and the plan's crates per month are the model's latest months (one source for every tab).
+    const perDelivery = INPUTS.plan.rules.reduce((s, [, c]) => s + c, 0);
+    for (const o of DEMO.orders.filter((x) => x.hotel === 0)) {
+      assert.ok(INPUTS.plan.days.includes(Number(o.at.slice(8))), o.order);
+      assert.equal(o.crates, perDelivery, o.order);
+    }
+    for (const iso of DEMO.plan) assert.ok(INPUTS.plan.days.includes(Number(iso.slice(8))), iso);
+    const perMonth = perDelivery * INPUTS.plan.days.length;
+    assert.equal(INPUTS.delivered.at(-1) / 40, perMonth);
+    assert.equal(INPUTS.delivered.at(-2) / 40, perMonth);
   });
 
   it('the illustrative model is mathematically consistent (months → year, CSV, passport)', () => {

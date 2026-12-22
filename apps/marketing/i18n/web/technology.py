@@ -84,6 +84,22 @@ def portal_demo() -> str:
               <div><p class="ayvo-pd-k">{t('pv_diff')}</p><p class="ayvo-pd-big">{e(kp['differenceKg'])} <span class="ayvo-pd-pct">{e(kp['differencePct'])}</span></p></div>
             </div>""" + kpi([("pv_plastic", kp["plastic"]), ("pv_packs", kp["packs"]),
         ("pv_breakeven", T["pv_breakeven_v"].replace("{n}", str(kp["breakEven"])))]) + chart(V)
+    S = V["supply"]
+    top = max(m["crates"] for m in S["months"])
+    rules = "".join(
+        f'<li class="ayvo-pd-row"><p class="ayvo-pd-name">{e(r["product"])}</p><p class="ayvo-pd-sub">{e(r["crates"])} · {t("pv_supply_days")}: {e(S["days"])}</p></li>'
+        for r in S["rules"]
+    )
+    bars = "".join(
+        f'<li><span class="ayvo-sb-m">{e(m["label"])}</span><span class="ayvo-sb-track"><span class="ayvo-sb-bar ayvo-sb-w{round(m["crates"] / top * 20)}"></span></span><span class="ayvo-sb-v">{e(m["text"])}</span></li>'
+        for m in S["months"]
+    )
+    nxt = "".join(f"<li>{e(x)}</li>" for x in S["next"])
+    supply = head(t("pv_tab_supply")) + f"""<p class="ayvo-pd-k ayvo-pd-gap">{t('pv_supply_rules')}</p><ul class="ayvo-pd-list">{rules}</ul>
+            <ul class="ayvo-pd-kpis"><li><p class="ayvo-pd-num">{e(S['perMonth'])}</p><p class="ayvo-pd-k">{t('pv_supply_total')}</p></li></ul>
+            <p class="ayvo-pd-k ayvo-pd-gap">{e(S['planTitle'])} <span class="ayvo-pd-badge ayvo-pd-badge-plan">{e(S['planBadge'])}</span></p><ul class="ayvo-pd-chips">{nxt}</ul>
+            <p class="ayvo-pd-k ayvo-pd-gap">{t('pv_supply_month')}</p><ul class="ayvo-sb">{bars}</ul>
+            <p class="ayvo-pd-note">{t('pv_supply_note')}</p>"""
     assumptions = "".join(f"<li><span>{t(k)}</span><span>{e(v)}</span></li>" for k, v in V["assumptions"])
     report = head(t("pv_report_h")) + f"""<p class="ayvo-pd-p">{t('pv_report_p')}</p>
             <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-{cur.lang}.csv" download>{t('pv_export')}</a>
@@ -94,11 +110,12 @@ def portal_demo() -> str:
         "deliveries": f"""<div class="ayvo-pd-head"><div><p class="ayvo-pd-eyebrow">{e(d['hotel'])}</p><h3 class="ayvo-pd-h">{e(d['current'])}</h3></div></div><ul class="ayvo-pd-list">{current}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['planTitle'])} <span class="ayvo-pd-badge ayvo-pd-badge-plan">{e(d['planBadge'])}</span></p><ul class="ayvo-pd-chips">{plan}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['history'])}</p><ul class="ayvo-pd-list">{past}</ul>""",
+        "supply": supply,
         "circ": circ,
         "esg": esg,
         "report": report,
     }
-    names = {**P["nav"], "circ": T["pv_tab_circ"], "esg": T["pv_tab_esg"], "report": T["pv_tab_report"]}
+    names = {**P["nav"], "supply": T["pv_tab_supply"], "circ": T["pv_tab_circ"], "esg": T["pv_tab_esg"], "report": T["pv_tab_report"]}
     tabs = "".join(
         f'<button type="button" role="tab" id="pd-tab-{v}" aria-controls="pd-{v}" aria-selected="{str(i == 0).lower()}" tabindex="{0 if i == 0 else -1}">{e(names[v])}</button>'
         for i, v in enumerate(panels)

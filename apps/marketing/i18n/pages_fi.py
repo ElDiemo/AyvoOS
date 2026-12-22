@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Palautettu seuraavana kuukautena",
     "pv_a_retired": "Poistettu tarkastuksessa",
     "pv_a_pumps": "Uusi pumppu, pesua kohden",
+    "pv_tab_supply": "Toimitussuunnitelma",
+    "pv_supply_rules": "Suunnitelman säännöt",
+    "pv_supply_days": "Kuukauden päivät",
+    "pv_supply_total": "Kuukaudessa nykyisen suunnitelman mukaan",
+    "pv_supply_month": "Toimitetut laatikot kuukausittain",
+    "pv_supply_note": "Tilaukset syntyvät suunnitelmasta automaattisesti 14 päivää etukäteen. Suunnitelma voi seurata hotellin sesonkia – kesäkuukausina tässä oli voimassa suurempi suunnitelma.",
 }

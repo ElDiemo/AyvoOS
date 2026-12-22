@@ -610,4 +610,10 @@ T = dict(
     pv_a_return="Returned in the following month",
     pv_a_retired="Retired at inspection",
     pv_a_pumps="New pump, per wash",
+    pv_tab_supply="Supply plan",
+    pv_supply_rules="Plan rules",
+    pv_supply_days="Days of the month",
+    pv_supply_total="Per month by the current plan",
+    pv_supply_month="Crates delivered per month",
+    pv_supply_note="Orders are created from the plan automatically 14 days ahead. The plan can follow the hotel's season – the summer months here had a larger plan.",
 )

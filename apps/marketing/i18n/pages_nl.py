@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Teruggekomen in de volgende maand",
     "pv_a_retired": "Afgekeurd bij controle",
     "pv_a_pumps": "Nieuwe pomp, per wasbeurt",
+    "pv_tab_supply": "Leveringsplan",
+    "pv_supply_rules": "Planregels",
+    "pv_supply_days": "Dagen van de maand",
+    "pv_supply_total": "Per maand volgens het huidige plan",
+    "pv_supply_month": "Geleverde kratten per maand",
+    "pv_supply_note": "Bestellingen worden automatisch 14 dagen vooraf uit het plan aangemaakt. Het plan kan het seizoen van het hotel volgen – in de zomermaanden gold hier een groter plan.",
 }

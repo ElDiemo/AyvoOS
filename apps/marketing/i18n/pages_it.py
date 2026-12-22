@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Reso nel mese successivo",
     "pv_a_retired": "Ritirato al controllo",
     "pv_a_pumps": "Pompa nuova, per lavaggio",
+    "pv_tab_supply": "Piano di fornitura",
+    "pv_supply_rules": "Regole del piano",
+    "pv_supply_days": "Giorni del mese",
+    "pv_supply_total": "Al mese secondo il piano attuale",
+    "pv_supply_month": "Casse consegnate per mese",
+    "pv_supply_note": "Gli ordini vengono creati automaticamente dal piano con 14 giorni di anticipo. Il piano può seguire la stagione dell'hotel: qui nei mesi estivi valeva un piano più ampio.",
 }

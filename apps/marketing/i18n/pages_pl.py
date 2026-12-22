@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Zwrot w następnym miesiącu",
     "pv_a_retired": "Wycofane przy kontroli",
     "pv_a_pumps": "Nowa pompka, na mycie",
+    "pv_tab_supply": "Plan zaopatrzenia",
+    "pv_supply_rules": "Reguły planu",
+    "pv_supply_days": "Dni miesiąca",
+    "pv_supply_total": "Miesięcznie według obecnego planu",
+    "pv_supply_month": "Dostarczone skrzynki w miesiącu",
+    "pv_supply_note": "Zamówienia powstają z planu automatycznie 14 dni wcześniej. Plan może podążać za sezonem hotelu – w miesiącach letnich obowiązywał tu większy plan.",
 }

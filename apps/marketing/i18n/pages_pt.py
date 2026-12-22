@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Devolvido no mês seguinte",
     "pv_a_retired": "Retirado na inspeção",
     "pv_a_pumps": "Bomba nova, por lavagem",
+    "pv_tab_supply": "Plano de abastecimento",
+    "pv_supply_rules": "Regras do plano",
+    "pv_supply_days": "Dias do mês",
+    "pv_supply_total": "Por mês segundo o plano atual",
+    "pv_supply_month": "Caixas entregues por mês",
+    "pv_supply_note": "As encomendas são criadas automaticamente a partir do plano com 14 dias de antecedência. O plano pode acompanhar a época do hotel – nos meses de verão vigorou aqui um plano maior.",
 }

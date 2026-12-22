@@ -579,4 +579,10 @@ T = {
     "pv_a_return": "Vráceno v následujícím měsíci",
     "pv_a_retired": "Vyřazeno při kontrole",
     "pv_a_pumps": "Nová pumpička, na mytí",
+    "pv_tab_supply": "Plán zásobování",
+    "pv_supply_rules": "Pravidla plánu",
+    "pv_supply_days": "Dny v měsíci",
+    "pv_supply_total": "Měsíčně podle aktuálního plánu",
+    "pv_supply_month": "Dodané bedny po měsících",
+    "pv_supply_note": "Objednávky z plánu vznikají automaticky 14 dní předem. Plán může sledovat sezónu hotelu – v letních měsících zde platil větší plán.",
 }
