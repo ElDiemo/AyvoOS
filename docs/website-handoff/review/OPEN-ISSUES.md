@@ -1,4 +1,4 @@
-# Open issues – prioritised (2026-12-22, after the final polish)
+# Open issues – prioritised (2026-12-22)
 
 ## P0 – before any production release
 
@@ -14,6 +14,16 @@
    which is not buildable. Replace it with a corrected image (used on the homepage and How it works).
 6. The DEV edge currently runs the enquiry routes from the working branch; a deployment from `main`
    would remove them until the branch is merged.
+
+## P0 – environmental results
+
+A. **CO₂e in AYVO OS is not implemented yet.** The website preview and the passport demo use an
+illustrative model only. The production calculation (methodology versions, emission factors with
+sources, reference systems of hotels, display threshold, statuses, passport / hotel / group
+reporting and export) is planned separately and needs the owner's decisions and real inputs.
+B. **Legal review of the illustrative environmental figures** on the public site (EU rules on
+environmental claims, Directive (EU) 2024/825): the preview is labelled illustrative, but a
+lawyer should confirm the wording before production.
 
 ## P1 – content to document (not published until it is)
 

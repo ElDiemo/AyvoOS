@@ -3897,3 +3897,242 @@ details.ayvo-std-docs .ayvo-std-docs-note {
   border: 0;
   border-bottom: 1px solid #d9d2c6;
 }
+
+/* Portal preview: figures, comparison, chart, report (owner 2026-12-22). */
+.ayvo-pd-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #f0eeec;
+}
+.ayvo-pd-kpis li {
+  padding: 20px 18px 20px 0;
+  border-bottom: 1px solid #f0eeec;
+}
+.ayvo-pd-num {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1c1917;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-pd-note,
+.ayvo-pd-p {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #57534e;
+}
+.ayvo-pd-vs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+.ayvo-pd-vs > div {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fafaf9;
+}
+.ayvo-pd-big {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.1;
+  color: #1c1917;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-pd-ref {
+  color: #8a5a2b;
+}
+.ayvo-pd-ayvo {
+  color: #0b6f5c;
+}
+.ayvo-pd-pct {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: #0b6f5c;
+}
+.ayvo-pd-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #1c1917;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ayvo-pd-export:focus-visible {
+  outline: 2px solid #065f46;
+  outline-offset: 2px;
+}
+.ayvo-pd-method {
+  margin-top: 26px;
+  border-top: 1px solid #f0eeec;
+}
+.ayvo-pd-method summary,
+.ayvo-ch-table summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #292524;
+}
+.ayvo-pd-method p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #57534e;
+}
+.ayvo-pd-assume {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-pd-assume li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f5f5f4;
+  font-size: 13px;
+  color: #44403c;
+}
+.ayvo-pd-assume li span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-ch {
+  margin: 30px 0 0;
+}
+.ayvo-ch figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+.ayvo-ch-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #44403c;
+}
+.ayvo-ch-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 3px;
+}
+.ayvo-ch-key-ref,
+.ayvo-ch-ref {
+  background: #b7793a;
+  fill: #b7793a;
+}
+.ayvo-ch-key-ayvo,
+.ayvo-ch-ayvo {
+  background: #0d8a72;
+  fill: #0d8a72;
+}
+.ayvo-ch svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ayvo-ch-grid {
+  stroke: #f0eeec;
+  stroke-width: 1;
+}
+.ayvo-ch-ax {
+  fill: #78716c;
+  font-size: 12px;
+  font-family: var(--sans);
+}
+.ayvo-ch-hit {
+  fill: transparent;
+}
+.ayvo-ch-hit:hover {
+  fill: rgba(28, 25, 23, 0.05);
+}
+.ayvo-ch-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-ch-table th,
+.ayvo-ch-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #f5f5f4;
+  text-align: right;
+}
+.ayvo-ch-table th[scope='row'],
+.ayvo-ch-table thead th:first-child {
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .ayvo-pd-vs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-pd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ayvo-ch-ax {
+    font-size: 15px;
+  }
+}
+
+/* Discreet labels for visualisations and the preview (owner 2026-12-22). */
+.ayvo-visual-label {
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  background: rgba(21, 17, 13, 0.45);
+  color: rgba(246, 242, 236, 0.85);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.ayvo-pd-demo {
+  background: none;
+  padding: 0;
+  color: #a8a29e;
+  font-size: 11px;
+  font-weight: 500;
+}
+.ayvo-tstat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 5vw, 80px);
+  margin-top: 32px;
+}
+@media (max-width: 700px) {
+  .ayvo-tstat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .ayvo-ch-ax {
+    font-size: 22px;
+  }
+  .ayvo-pd-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    border-radius: 20px;
+    overflow: visible;
+  }
+  .ayvo-pd-tabs button {
+    flex: 0 1 auto;
+  }
+}

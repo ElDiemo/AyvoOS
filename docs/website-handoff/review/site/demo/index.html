@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AYVO Hair &amp; Body Wash – digital bottle passport (illustrative demo)</title>
+    <title>AYVO Hair &amp; Body Wash – digital bottle passport (illustrative example)</title>
     <meta
       name="description"
       content="An illustrative demo of the AYVO digital bottle passport: the screen a guest sees after scanning a bottle's QR code, with illustrative demo data only."
@@ -80,7 +80,7 @@
           <div class="pp-head">
             <p class="pp-product" data-testid="product-name">AYVO® Hair &amp; Body Wash</p>
             <p class="pp-volume" data-testid="bottle-volume">330 ml</p>
-            <h1 class="pp-h1" data-i18n="title">Three journeys. One bottle.</h1>
+            <h1 class="pp-h1" data-i18n="title">Eight journeys. One bottle.</h1>
           </div>
           <div class="pp-invite" data-testid="passport-invite">
             <p class="pp-invite-lead" data-i18n="inviteLead">
@@ -95,7 +95,7 @@
 
         <section class="pp-card" aria-labelledby="passport-cycles">
           <div class="pp-cycles">
-            <p class="pp-count" data-testid="reuse-cycles">3</p>
+            <p class="pp-count" data-testid="reuse-cycles" data-env="cycles">8</p>
             <p id="passport-cycles" class="pp-count-label" data-i18n="counter">
               Completed reuse cycles
             </p>
@@ -112,9 +112,17 @@
             <div class="pp-fact" data-testid="fact-co2e">
               <dt data-i18n="co2Label">CO₂e comparison</dt>
               <dd>
-                <span class="pp-value" data-i18n="co2Pending">To be measured in the pilot</span>
-                <span class="pp-sub" data-i18n="co2Scope">Packaging · Washing · Transport</span>
+                <span class="pp-value" data-env="co2">−1.15 kg CO₂e · −58.3 %</span>
+                <span class="pp-sub" data-i18n="co2Pending">compared with single-use packs</span>
               </dd>
+            </div>
+            <div class="pp-fact" data-testid="fact-plastic">
+              <dt data-i18n="plasticLabel">Plastic saved</dt>
+              <dd class="pp-value" data-env="plastic">346 g</dd>
+            </div>
+            <div class="pp-fact" data-testid="fact-packs">
+              <dt data-i18n="packsLabel">Single-use packs replaced</dt>
+              <dd class="pp-value" data-env="packs">66</dd>
             </div>
             <div class="pp-fact" data-testid="fact-code">
               <dt data-i18n="codeLabel">Bottle code</dt>
@@ -151,7 +159,8 @@
               >
             </p>
             <p data-i18n="methodPilot">
-              No figure is shown until AYVO has measured pilot data and an approved calculation.
+              Illustrative figures for a model bottle after eight cycles. In operation, a bottle's
+              results are shown once enough cycles and complete calculation inputs are recorded.
             </p>
           </details>
         </section>

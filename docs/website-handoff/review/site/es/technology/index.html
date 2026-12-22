@@ -7,7 +7,7 @@
     <title>AYVO OS – identidad digital y trazabilidad del ciclo de vida de cada botella</title>
     <meta
       name="description"
-      content="AYVO OS: identidad QR única para cada botella, trazabilidad del ciclo de vida, entregas y devoluciones, sedes, portal de cliente e informes – funciones disponibles y previstas."
+      content="AYVO OS: una identidad QR única para cada frasco, seguimiento del ciclo de vida, entregas y devoluciones, el portal del hotel e informes ESG."
     />
     <link rel="canonical" href="https://ayvo.co/es/technology/" />
     <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
@@ -33,7 +33,7 @@
     />
     <meta
       property="og:description"
-      content="AYVO OS: identidad QR única para cada botella, trazabilidad del ciclo de vida, entregas y devoluciones, sedes, portal de cliente e informes – funciones disponibles y previstas."
+      content="AYVO OS: una identidad QR única para cada frasco, seguimiento del ciclo de vida, entregas y devoluciones, el portal del hotel e informes ESG."
     />
     <meta property="og:url" content="https://ayvo.co/es/technology/" />
     <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
@@ -240,7 +240,7 @@
             <div class="ayvo-phone-screen">
               <iframe
                 src="/demo/?lang=es"
-                title="Pasaporte digital del frasco – demo ilustrativa"
+                title="Pasaporte digital del frasco – ejemplo"
                 loading="lazy"
                 referrerpolicy="same-origin"
               ></iframe>
@@ -252,9 +252,10 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Portal del hotel</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Las operaciones del hotel de un vistazo.</h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Todo lo que ve su hotel, en un solo portal.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Una demo interactiva del portal de hoteles de AYVO actual, con datos de demostración.
+              Entregas, circulación de frascos, resultados ambientales e informes: descubra el
+              portal de hoteles de AYVO.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -280,12 +281,30 @@
               ><button
                 type="button"
                 role="tab"
-                id="pd-tab-invoices"
-                aria-controls="pd-invoices"
+                id="pd-tab-circ"
+                aria-controls="pd-circ"
                 aria-selected="false"
                 tabindex="-1"
               >
-                Facturas
+                Circularidad</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG y CO₂e</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-report"
+                aria-controls="pd-report"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Informe
               </button>
             </div>
             <div class="ayvo-pd-window">
@@ -301,7 +320,7 @@
                   alt="AYVO"
                 />
                 <span class="ayvo-pd-portal">Portal del hotel</span>
-                <span class="ayvo-pd-demo">Datos de demostración</span>
+                <span class="ayvo-pd-demo">Vista previa interactiva · Datos ilustrativos</span>
               </div>
               <div class="ayvo-pd-body">
                 <div
@@ -316,7 +335,6 @@
                       <h3 class="ayvo-pd-h">Mis hoteles</h3>
                       <p class="ayvo-pd-intro">3 hoteles</p>
                     </div>
-                    <span class="ayvo-pd-status ayvo-pd-status-live">Disponible</span>
                   </div>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row">
@@ -366,7 +384,6 @@
                       <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
                       <h3 class="ayvo-pd-h">Pedidos en curso</h3>
                     </div>
-                    <span class="ayvo-pd-status ayvo-pd-status-live">Disponible</span>
                   </div>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row">
@@ -434,132 +451,482 @@
                 <div
                   class="ayvo-pd-panel"
                   role="tabpanel"
-                  id="pd-invoices"
-                  aria-labelledby="pd-tab-invoices"
+                  id="pd-circ"
+                  aria-labelledby="pd-tab-circ"
                   tabindex="0"
                 >
                   <div class="ayvo-pd-head">
-                    <h3 class="ayvo-pd-h">Facturas</h3>
-                    <span class="ayvo-pd-status ayvo-pd-status-prep">En preparación</span>
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 habitaciones</p>
+                      <h3 class="ayvo-pd-h">Circularidad</h3>
+                      <p class="ayvo-pd-intro">enero de 2026 – diciembre de 2026</p>
+                    </div>
                   </div>
-                  <ul class="ayvo-pd-invs">
-                    <li class="ayvo-pd-inv">
-                      <div class="ayvo-pd-inv-head">
-                        <p class="ayvo-pd-name">DEMO-2026-0011</p>
-                        <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">No pagada</span>
-                      </div>
-                      <dl>
-                        <div>
-                          <dt>Periodo</dt>
-                          <dd>noviembre de 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Emitida</dt>
-                          <dd>1 de diciembre de 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Vencimiento</dt>
-                          <dd>15 de diciembre de 2026</dd>
-                        </div>
-                      </dl>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">4560</p>
+                      <p class="ayvo-pd-k">Frascos entregados</p>
                     </li>
-                    <li class="ayvo-pd-inv">
-                      <div class="ayvo-pd-inv-head">
-                        <p class="ayvo-pd-name">DEMO-2026-0010</p>
-                        <span class="ayvo-pd-badge ayvo-pd-badge-paid">Pagada</span>
-                      </div>
-                      <dl>
-                        <div>
-                          <dt>Periodo</dt>
-                          <dd>octubre de 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Emitida</dt>
-                          <dd>2 de noviembre de 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Vencimiento</dt>
-                          <dd>16 de noviembre de 2026</dd>
-                        </div>
-                      </dl>
+                    <li>
+                      <p class="ayvo-pd-num">3910</p>
+                      <p class="ayvo-pd-k">Frascos devueltos</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3831</p>
+                      <p class="ayvo-pd-k">Entregas en frascos reutilizados</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3910</p>
+                      <p class="ayvo-pd-k">Ciclos completados</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">94,0 %</p>
+                      <p class="ayvo-pd-k">Tasa de retorno</p>
                     </li>
                   </ul>
+                  <p class="ayvo-pd-note">
+                    Frascos devueltos en el mes siguiente a la entrega (entregas de enero a
+                    noviembre)
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-esg"
+                  aria-labelledby="pd-tab-esg"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 habitaciones</p>
+                      <h3 class="ayvo-pd-h">ESG y CO₂e</h3>
+                      <p class="ayvo-pd-intro">enero de 2026 – diciembre de 2026</p>
+                    </div>
+                  </div>
+                  <div class="ayvo-pd-vs">
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e del sistema de un solo uso original</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1128,6 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e con AYVO</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">Diferencia</p>
+                      <p class="ayvo-pd-big">-621,3 kg <span class="ayvo-pd-pct">-55,0 %</span></p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-k">Plástico ahorrado</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">37.620</p>
+                      <p class="ayvo-pd-k">Envases de un solo uso sustituidos</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">tras 2 ciclos</p>
+                      <p class="ayvo-pd-k">Punto de equilibrio ambiental</p>
+                    </li>
+                  </ul>
+                  <figure class="ayvo-ch">
+                    <figcaption>
+                      <span class="ayvo-pd-k">CO₂e por mes (kg CO₂e)</span>
+                      <span class="ayvo-ch-legend"
+                        ><span class="ayvo-ch-key ayvo-ch-key-ref"></span>Sistema original<span
+                          class="ayvo-ch-key ayvo-ch-key-ayvo"
+                        ></span
+                        >AYVO</span
+                      >
+                    </figcaption>
+                    <svg viewBox="0 0 600 240" role="img" aria-label="CO₂e por mes">
+                      <line x1="40" x2="600" y1="212.0" y2="212.0" class="ayvo-ch-grid" />
+                      <text x="34" y="216.0" class="ayvo-ch-ax" text-anchor="end">0</text>
+                      <line x1="40" x2="600" y1="144.7" y2="144.7" class="ayvo-ch-grid" />
+                      <text x="34" y="148.7" class="ayvo-ch-ax" text-anchor="end">40</text>
+                      <line x1="40" x2="600" y1="77.3" y2="77.3" class="ayvo-ch-grid" />
+                      <text x="34" y="81.3" class="ayvo-ch-ax" text-anchor="end">80</text>
+                      <line x1="40" x2="600" y1="10.0" y2="10.0" class="ayvo-ch-grid" />
+                      <text x="34" y="14.0" class="ayvo-ch-ax" text-anchor="end">120</text>
+                      <rect
+                        x="46.5"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="64.4"
+                        y="13.0"
+                        width="15.9"
+                        height="199.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="40.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>ene · Sistema original: 79,2 kg · AYVO: 118,2 kg</title>
+                      </rect>
+                      <text x="63.3" y="232" class="ayvo-ch-ax" text-anchor="middle">ene</text>
+                      <rect
+                        x="93.2"
+                        y="95.3"
+                        width="15.9"
+                        height="116.7"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="111.1"
+                        y="182.4"
+                        width="15.9"
+                        height="29.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="86.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>feb · Sistema original: 69,3 kg · AYVO: 17,6 kg</title>
+                      </rect>
+                      <text x="110.0" y="232" class="ayvo-ch-ax" text-anchor="middle">feb</text>
+                      <rect
+                        x="139.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="157.7"
+                        y="154.6"
+                        width="15.9"
+                        height="57.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="133.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>mar · Sistema original: 79,2 kg · AYVO: 34,1 kg</title>
+                      </rect>
+                      <text x="156.7" y="232" class="ayvo-ch-ax" text-anchor="middle">mar</text>
+                      <rect
+                        x="186.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="204.4"
+                        y="140.6"
+                        width="15.9"
+                        height="71.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="180.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>abr · Sistema original: 89,1 kg · AYVO: 42,4 kg</title>
+                      </rect>
+                      <text x="203.3" y="232" class="ayvo-ch-ax" text-anchor="middle">abr</text>
+                      <rect
+                        x="233.2"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="251.1"
+                        y="134.4"
+                        width="15.9"
+                        height="77.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="226.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>may · Sistema original: 99,0 kg · AYVO: 46,1 kg</title>
+                      </rect>
+                      <text x="250.0" y="232" class="ayvo-ch-ax" text-anchor="middle">may</text>
+                      <rect
+                        x="279.9"
+                        y="28.7"
+                        width="15.9"
+                        height="183.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="297.7"
+                        y="128.8"
+                        width="15.9"
+                        height="83.2"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="273.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jun · Sistema original: 108,9 kg · AYVO: 49,4 kg</title>
+                      </rect>
+                      <text x="296.7" y="232" class="ayvo-ch-ax" text-anchor="middle">jun</text>
+                      <rect
+                        x="326.5"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="344.4"
+                        y="123.6"
+                        width="15.9"
+                        height="88.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="320.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jul · Sistema original: 118,8 kg · AYVO: 52,5 kg</title>
+                      </rect>
+                      <text x="343.3" y="232" class="ayvo-ch-ax" text-anchor="middle">jul</text>
+                      <rect
+                        x="373.2"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="391.1"
+                        y="142.1"
+                        width="15.9"
+                        height="69.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="366.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>ago · Sistema original: 118,8 kg · AYVO: 41,5 kg</title>
+                      </rect>
+                      <text x="390.0" y="232" class="ayvo-ch-ax" text-anchor="middle">ago</text>
+                      <rect
+                        x="419.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="437.7"
+                        y="169.1"
+                        width="15.9"
+                        height="42.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="413.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>sept · Sistema original: 99,0 kg · AYVO: 25,5 kg</title>
+                      </rect>
+                      <text x="436.7" y="232" class="ayvo-ch-ax" text-anchor="middle">sept</text>
+                      <rect
+                        x="466.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="484.4"
+                        y="174.1"
+                        width="15.9"
+                        height="37.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="460.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>oct · Sistema original: 89,1 kg · AYVO: 22,5 kg</title>
+                      </rect>
+                      <text x="483.3" y="232" class="ayvo-ch-ax" text-anchor="middle">oct</text>
+                      <rect
+                        x="513.2"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="531.1"
+                        y="178.2"
+                        width="15.9"
+                        height="33.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="506.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>nov · Sistema original: 79,2 kg · AYVO: 20,1 kg</title>
+                      </rect>
+                      <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">nov</text>
+                      <rect
+                        x="559.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="577.7"
+                        y="149.0"
+                        width="15.9"
+                        height="63.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>dic · Sistema original: 99,0 kg · AYVO: 37,4 kg</title>
+                      </rect>
+                      <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">dic</text>
+                    </svg>
+                    <details class="ayvo-ch-table">
+                      <summary>Cifras mensuales en tabla</summary>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Mes</th>
+                            <th scope="col">Sistema original</th>
+                            <th scope="col">AYVO</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">ene</th>
+                            <td>79,2 kg</td>
+                            <td>118,2 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">feb</th>
+                            <td>69,3 kg</td>
+                            <td>17,6 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">mar</th>
+                            <td>79,2 kg</td>
+                            <td>34,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">abr</th>
+                            <td>89,1 kg</td>
+                            <td>42,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">may</th>
+                            <td>99,0 kg</td>
+                            <td>46,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">jun</th>
+                            <td>108,9 kg</td>
+                            <td>49,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">jul</th>
+                            <td>118,8 kg</td>
+                            <td>52,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">ago</th>
+                            <td>118,8 kg</td>
+                            <td>41,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">sept</th>
+                            <td>99,0 kg</td>
+                            <td>25,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">oct</th>
+                            <td>89,1 kg</td>
+                            <td>22,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">nov</th>
+                            <td>79,2 kg</td>
+                            <td>20,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">dic</th>
+                            <td>99,0 kg</td>
+                            <td>37,4 kg</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-report"
+                  aria-labelledby="pd-tab-report"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 habitaciones</p>
+                      <h3 class="ayvo-pd-h">Informe ESG anual</h3>
+                      <p class="ayvo-pd-intro">enero de 2026 – diciembre de 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-p">
+                    Las entregas, la circulación de frascos y los resultados ambientales del hotel
+                    del año en un solo archivo.
+                  </p>
+                  <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-es.csv" download
+                    >Descargar informe de ejemplo (CSV)</a
+                  >
+                  <details class="ayvo-pd-method">
+                    <summary>Cómo se calculan las cifras</summary>
+                    <p>
+                      AYVO: fabricación de cada frasco y cada bomba una sola vez, lavado, llenado,
+                      envase de recarga, transporte de ida y vuelta, cajas y fin de vida. Sistema
+                      original: los envases de un solo uso necesarios para los mismos litros. Datos
+                      ilustrativos:
+                    </p>
+                    <ul class="ayvo-pd-assume">
+                      <li>
+                        <span>Frasco con etiqueta, fabricación</span><span>0,250 kg CO₂e</span>
+                      </li>
+                      <li><span>Bomba, fabricación</span><span>0,090 kg CO₂e</span></li>
+                      <li><span>Lavado, por frasco</span><span>0,012 kg CO₂e</span></li>
+                      <li><span>Llenado, por frasco</span><span>0,004 kg CO₂e</span></li>
+                      <li><span>Envase de recarga, por litro</span><span>0,010 kg CO₂e</span></li>
+                      <li>
+                        <span>Transporte al hotel, por frasco</span><span>0,020 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>Transporte de vuelta, por frasco</span><span>0,015 kg CO₂e</span>
+                      </li>
+                      <li><span>Caja, por ciclo y frasco</span><span>0,002 kg CO₂e</span></li>
+                      <li>
+                        <span>Fin de vida, por frasco retirado</span><span>0,050 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>Envase original de 40 ml, por unidad</span
+                        ><span>0,030 kg CO₂e · 6 g</span>
+                      </li>
+                      <li><span>Devuelto el mes siguiente</span><span>94,0 %</span></li>
+                      <li><span>Retirado en la inspección</span><span>2,0 %</span></li>
+                      <li><span>Bomba nueva, por lavado</span><span>5,0 %</span></li>
+                    </ul>
+                  </details>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
-      <section id="reporting" class="ayvo-section ayvo-tp-report">
-        <div class="ayvo-wrap">
-          <div class="ayvo-tp-head">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">
-              Informes ambientales
-              <span class="ayvo-pd-status ayvo-pd-status-dev">En desarrollo</span>
-            </p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Documentado. Nunca estimado.</h2>
-            <p class="ayvo-tp-p">
-              La vista ESG de AYVO OS separa entregas, devoluciones y reutilización, y solo muestra
-              lo documentado.
-            </p>
-          </div>
-          <p class="ayvo-tr-period">Datos de demostración · octubre de 2026 – diciembre de 2026</p>
-          <ul class="ayvo-tr-figs">
-            <li>
-              <p class="ayvo-tr-num">1440</p>
-              <p class="ayvo-tr-label">Botellas entregadas</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">1020</p>
-              <p class="ayvo-tr-label">Entregas en botellas reutilizadas</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">475,2 l</p>
-              <p class="ayvo-tr-label">Volumen documentado</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">1150 de 1440</p>
-              <p class="ayvo-tr-label">Devueltas hasta ahora</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">980</p>
-              <p class="ayvo-tr-label">Ciclos completados</p>
-            </li>
-          </ul>
-          <details class="ayvo-tr-more">
-            <summary>Metodología y disponibilidad de los datos</summary>
-            <ul class="ayvo-tr-notes">
-              <li>
-                <strong>Botellas entregadas</strong> Entrega confirmada por el transportista en este
-                periodo.
-              </li>
-              <li>
-                <strong>Entregas en botellas reutilizadas</strong> La misma botella física, lavada y
-                llenada de nuevo tras su devolución (llenado vinculado a «Tras el lavado»),
-                entregada en el periodo. El llenado de una botella nueva solo cuenta en las botellas
-                entregadas; una devolución no es una nueva entrega.
-              </li>
-              <li>
-                <strong>Volumen documentado</strong> Del registro de llenado; las botellas sin
-                justificante no se cuentan y nunca se estiman.
-              </li>
-              <li>
-                <strong>Devueltas hasta ahora</strong> De las botellas entregadas en el periodo, las
-                devueltas hasta ahora. No es una tasa de retorno.
-              </li>
-              <li>
-                <strong>Ciclos completados</strong> Botellas devueltas e identificadas
-                individualmente en este periodo.
-              </li>
-            </ul>
-            <p class="ayvo-tr-label">Lo que aún no indicamos</p>
-            <ul class="ayvo-tr-notes">
-              <li>Consumo: medimos entregas, no el consumo real.</li>
-              <li>Plástico ahorrado: aún sin metodología aprobada.</li>
-              <li>CO₂e: aún sin metodología ni factores de emisión aprobados.</li>
-              <li>Tasa de retorno: el cierre de la cohorte aún no está decidido.</li>
-            </ul>
-          </details>
         </div>
       </section>
       <section id="available" class="ayvo-section ayvo-bg-soft">
@@ -567,26 +934,14 @@
           <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">
             AYVO OS – el sistema detrás de cada botella.
           </h2>
-          <div id="planned" class="ayvo-tstat-cols">
-            <div>
-              <p class="ayvo-eyebrow">Disponible hoy</p>
-              <ul class="ayvo-tstat">
-                <li>Identidad única de la botella</li>
-                <li>Trazabilidad del ciclo de vida</li>
-                <li>Entregas y devoluciones</li>
-                <li>Portal de cliente para hoteles</li>
-              </ul>
-            </div>
-            <div>
-              <p class="ayvo-eyebrow">En desarrollo o acordado individualmente</p>
-              <ul class="ayvo-tstat">
-                <li>Informes ambientales</li>
-                <li>Facturas en el portal del hotel</li>
-                <li>Visiones de grupo</li>
-                <li>Gestión de sedes para otros sectores</li>
-              </ul>
-            </div>
-          </div>
+          <ul class="ayvo-tstat ayvo-tstat-grid">
+            <li>Identidad única de la botella</li>
+            <li>Trazabilidad del ciclo de vida</li>
+            <li>Entregas y devoluciones</li>
+            <li>Portal de cliente para hoteles</li>
+            <li>Informes ambientales</li>
+            <li>Visiones de grupo</li>
+          </ul>
         </div>
       </section>
       <section id="pilot" class="ayvo-section ayvo-pilotband">
@@ -597,8 +952,8 @@
               Encuentre la solución AYVO adecuada para su organización.
             </h2>
             <p class="ayvo-p">
-              Cuéntenos sobre su organización. Los pilotos en hostelería están disponibles hoy;
-              otras aplicaciones empiezan con una conversación individual o piloto.
+              Cuéntenos sobre su organización. Para hoteles, el servicio empieza con un piloto en su
+              establecimiento; los demás sectores empiezan con una conversación individual.
             </p>
           </div>
           <div class="ayvo-pilot-actions">

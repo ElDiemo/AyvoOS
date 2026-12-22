@@ -4,11 +4,21 @@
 // from the browser's preferred languages (no / nn → nb; anything else → English) and the select.
 // Nothing is stored, sent or tracked.
 (() => {
+  /** The illustrative model bottle (apps/marketing/i18n/esg_demo_model.mjs, bottleModel – a test keeps
+   *  these in sync): eight cycles, CO₂e and plastic compared with single-use packs. */
+  const MODEL = {
+    cycles: 8,
+    co2SavedKg: 1.1536,
+    co2SavedPct: 58.26262626262626,
+    plasticSavedG: 346,
+    packs: 66,
+  };
+
   const TEXT = {
     en: {
       language: 'Language',
       eyebrow: 'Reusable AYVO bottle',
-      title: 'Three journeys. One bottle.',
+      title: 'Eight journeys. One bottle.',
       photoAlt: 'AYVO Hair & Body Wash bottle, 330 ml',
       inviteLead: 'You’re part of this bottle’s reuse journey.',
       inviteText:
@@ -19,7 +29,9 @@
       co2Label: 'CO₂e comparison',
       codeLabel: 'Bottle code',
       unavailable: 'Not available yet',
-      co2Pending: 'To be measured in the pilot',
+      co2Pending: 'compared with single-use packs',
+      plasticLabel: 'Plastic saved',
+      packsLabel: 'Single-use packs replaced',
       co2Scope: 'Packaging · Washing · Transport',
       methodTitle: 'How we calculate impact',
       methodText:
@@ -30,7 +42,7 @@
       methodStudy: 'Obersteiner et al. – a study from Lisbon and Ponta Delgada',
       methodStudyNote: '(a different plastics system; its values are not transferred to AYVO).',
       methodPilot:
-        'No figure is shown until AYVO has measured pilot data and an approved calculation.',
+        "Illustrative figures for a model bottle after eight cycles. In operation, a bottle's results are shown once enough cycles and complete calculation inputs are recorded.",
       // Demo only: the band and the example status / hotel.
       flag: 'Example – illustrative data',
       exampleStatus: 'In a hotel',
@@ -39,7 +51,7 @@
     cs: {
       language: 'Jazyk',
       eyebrow: 'Vratná lahev AYVO',
-      title: 'Tři oběhy. Pořád stejná lahev.',
+      title: 'Osm oběhů. Pořád stejná lahev.',
       photoAlt: 'Lahev AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'I váš pobyt je součástí příběhu téhle lahve.',
       inviteText:
@@ -50,7 +62,9 @@
       co2Label: 'Srovnání emisí CO₂e',
       codeLabel: 'Kód lahve',
       unavailable: 'Zatím nedostupné',
-      co2Pending: 'Změříme v pilotu',
+      co2Pending: 'oproti jednorázovým balením',
+      plasticLabel: 'Ušetřený plast',
+      packsLabel: 'Nahrazená jednorázová balení',
       co2Scope: 'Obaly · Mytí · Doprava',
       methodTitle: 'Jak počítáme dopad',
       methodText:
@@ -61,7 +75,7 @@
       methodStudy: 'Obersteiner a kol. – studie z Lisabonu a Ponta Delgady',
       methodStudyNote: '(jiný systém plastů; jeho hodnoty na AYVO nepřenášíme).',
       methodPilot:
-        'Žádné číslo neuvádíme, dokud AYVO nemá naměřená data z pilotu a schválený výpočet.',
+        'Ilustrativní čísla modelové lahve po osmi obězích. V provozu se výsledky lahve zobrazí, jakmile je zaznamenán dostatek oběhů a úplné vstupy výpočtu.',
       // Demo only: the band and the example status / hotel.
       flag: 'Ukázková data',
       exampleStatus: 'V hotelu',
@@ -70,7 +84,7 @@
     de: {
       language: 'Sprache',
       eyebrow: 'Mehrweg-Flasche von AYVO',
-      title: '3 Reisen. Eine Flasche.',
+      title: '8 Reisen. Eine Flasche.',
       photoAlt: 'Flasche AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Sie sind Teil der Mehrweg-Reise dieser Flasche.',
       inviteText:
@@ -81,7 +95,9 @@
       co2Label: 'CO₂e-Vergleich',
       codeLabel: 'Flaschencode',
       unavailable: 'Noch nicht verfügbar',
-      co2Pending: 'Wird im Pilotprojekt gemessen',
+      co2Pending: 'im Vergleich zu Einwegverpackungen',
+      plasticLabel: 'Eingespartes Plastik',
+      packsLabel: 'Ersetzte Einwegverpackungen',
       co2Scope: 'Verpackung · Waschen · Transport',
       methodTitle: 'So berechnen wir die Wirkung',
       methodText:
@@ -93,7 +109,7 @@
       methodStudyNote:
         '(ein anderes Kunststoffsystem; die Werte werden nicht auf AYVO übertragen).',
       methodPilot:
-        'Eine Zahl zeigen wir erst, wenn AYVO gemessene Pilotdaten und eine freigegebene Berechnung hat.',
+        'Illustrative Zahlen einer Modellflasche nach acht Umläufen. Im Betrieb werden die Ergebnisse einer Flasche angezeigt, sobald genügend Umläufe und vollständige Berechnungsdaten erfasst sind.',
       // Demo only: the band and the example status / hotel.
       flag: 'Beispiel – illustrative Daten',
       exampleStatus: 'Im Hotel',
@@ -102,7 +118,7 @@
     fr: {
       language: 'Langue',
       eyebrow: 'Bouteille réutilisable AYVO',
-      title: '3 voyages. Une bouteille.',
+      title: '8 voyages. Une bouteille.',
       photoAlt: 'Bouteille AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Vous faites partie du voyage de réutilisation de cette bouteille.',
       inviteText:
@@ -113,7 +129,9 @@
       co2Label: 'Comparaison CO₂e',
       codeLabel: 'Code de la bouteille',
       unavailable: 'Pas encore disponible',
-      co2Pending: 'Sera mesuré pendant le pilote',
+      co2Pending: 'par rapport aux emballages à usage unique',
+      plasticLabel: 'Plastique économisé',
+      packsLabel: 'Emballages à usage unique remplacés',
       co2Scope: 'Emballage · Lavage · Transport',
       methodTitle: 'Comment nous calculons l’impact',
       methodText:
@@ -125,7 +143,7 @@
       methodStudyNote:
         '(un autre système de plastiques ; ses valeurs ne sont pas transposées à AYVO).',
       methodPilot:
-        'Aucun chiffre n’est affiché tant qu’AYVO ne dispose pas de données pilotes mesurées et d’un calcul approuvé.',
+        "Chiffres illustratifs d'une bouteille modèle après huit cycles. En exploitation, les résultats d'une bouteille s'affichent dès que suffisamment de cycles et des données de calcul complètes sont enregistrés.",
       // Demo only: the band and the example status / hotel.
       flag: 'Exemple – données illustratives',
       exampleStatus: 'À l’hôtel',
@@ -134,7 +152,7 @@
     es: {
       language: 'Idioma',
       eyebrow: 'Botella reutilizable AYVO',
-      title: '3 viajes. Una botella.',
+      title: '8 viajes. Una botella.',
       photoAlt: 'Botella AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Forma parte del viaje de reutilización de esta botella.',
       inviteText:
@@ -145,7 +163,9 @@
       co2Label: 'Comparación de CO₂e',
       codeLabel: 'Código de la botella',
       unavailable: 'Aún no disponible',
-      co2Pending: 'Se medirá en el piloto',
+      co2Pending: 'frente a los envases de un solo uso',
+      plasticLabel: 'Plástico ahorrado',
+      packsLabel: 'Envases de un solo uso sustituidos',
       co2Scope: 'Envases · Lavado · Transporte',
       methodTitle: 'Cómo calculamos el impacto',
       methodText:
@@ -156,7 +176,7 @@
       methodStudy: 'Obersteiner et al. – un estudio de Lisboa y Ponta Delgada',
       methodStudyNote: '(un sistema de plásticos distinto; sus valores no se trasladan a AYVO).',
       methodPilot:
-        'No mostramos ninguna cifra hasta que AYVO disponga de datos medidos del piloto y de un cálculo aprobado.',
+        'Cifras ilustrativas de una botella modelo tras ocho ciclos. En funcionamiento, los resultados de una botella se muestran cuando se han registrado suficientes ciclos y datos de cálculo completos.',
       // Demo only: the band and the example status / hotel.
       flag: 'Ejemplo – datos ilustrativos',
       exampleStatus: 'En un hotel',
@@ -165,7 +185,7 @@
     it: {
       language: 'Lingua',
       eyebrow: 'Bottiglia riutilizzabile AYVO',
-      title: '3 viaggi. Una bottiglia.',
+      title: '8 viaggi. Una bottiglia.',
       photoAlt: 'Bottiglia AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Fa parte del viaggio di riutilizzo di questa bottiglia.',
       inviteText:
@@ -176,7 +196,9 @@
       co2Label: 'Confronto CO₂e',
       codeLabel: 'Codice della bottiglia',
       unavailable: 'Non ancora disponibile',
-      co2Pending: 'Sarà misurato nel progetto pilota',
+      co2Pending: 'rispetto alle confezioni monouso',
+      plasticLabel: 'Plastica risparmiata',
+      packsLabel: 'Confezioni monouso sostituite',
       co2Scope: 'Imballaggio · Lavaggio · Trasporto',
       methodTitle: 'Come calcoliamo l’impatto',
       methodText:
@@ -188,7 +210,7 @@
       methodStudyNote:
         '(un sistema di plastiche diverso; i suoi valori non vengono trasferiti ad AYVO).',
       methodPilot:
-        'Nessuna cifra viene mostrata finché AYVO non dispone di dati misurati nel pilota e di un calcolo approvato.',
+        'Dati illustrativi di una bottiglia modello dopo otto cicli. In esercizio, i risultati di una bottiglia vengono mostrati quando sono registrati cicli sufficienti e dati di calcolo completi.',
       // Demo only: the band and the example status / hotel.
       flag: 'Esempio – dati illustrativi',
       exampleStatus: 'In hotel',
@@ -197,7 +219,7 @@
     pl: {
       language: 'Język',
       eyebrow: 'Butelka wielokrotnego użytku AYVO',
-      title: '3 podróże. Wciąż ta sama butelka.',
+      title: '8 podróży. Wciąż ta sama butelka.',
       photoAlt: 'Butelka AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Jesteś częścią podróży tej butelki wielokrotnego użytku.',
       inviteText:
@@ -208,7 +230,9 @@
       co2Label: 'Porównanie CO₂e',
       codeLabel: 'Kod butelki',
       unavailable: 'Jeszcze niedostępne',
-      co2Pending: 'Zostanie zmierzone w pilotażu',
+      co2Pending: 'w porównaniu z opakowaniami jednorazowymi',
+      plasticLabel: 'Zaoszczędzony plastik',
+      packsLabel: 'Zastąpione opakowania jednorazowe',
       co2Scope: 'Opakowania · Mycie · Transport',
       methodTitle: 'Jak obliczamy wpływ',
       methodText:
@@ -220,7 +244,7 @@
       methodStudyNote:
         '(inny system tworzyw sztucznych; jego wartości nie są przenoszone na AYVO).',
       methodPilot:
-        'Nie podajemy żadnej liczby, dopóki AYVO nie będzie mieć zmierzonych danych z pilotażu i zatwierdzonych obliczeń.',
+        'Przykładowe dane modelowej butelki po ośmiu obiegach. W praktyce wyniki butelki pojawiają się, gdy zarejestrowano wystarczająco wiele obiegów i komplet danych do obliczeń.',
       // Demo only: the band and the example status / hotel.
       flag: 'Przykład – dane poglądowe',
       exampleStatus: 'W hotelu',
@@ -229,7 +253,7 @@
     nl: {
       language: 'Taal',
       eyebrow: 'Herbruikbare AYVO-fles',
-      title: '3 reizen. Eén fles.',
+      title: '8 reizen. Eén fles.',
       photoAlt: 'Fles AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Je bent onderdeel van de hergebruikreis van deze fles.',
       inviteText:
@@ -240,7 +264,9 @@
       co2Label: 'CO₂e-vergelijking',
       codeLabel: 'Flescode',
       unavailable: 'Nog niet beschikbaar',
-      co2Pending: 'Wordt gemeten in de pilot',
+      co2Pending: 'vergeleken met wegwerpverpakkingen',
+      plasticLabel: 'Bespaard plastic',
+      packsLabel: 'Vervangen wegwerpverpakkingen',
       co2Scope: 'Verpakking · Wassen · Transport',
       methodTitle: 'Hoe we de impact berekenen',
       methodText:
@@ -251,7 +277,7 @@
       methodStudy: 'Obersteiner et al. – een studie uit Lissabon en Ponta Delgada',
       methodStudyNote: '(een ander kunststofsysteem; de waarden worden niet op AYVO toegepast).',
       methodPilot:
-        'We tonen geen cijfer zolang AYVO geen gemeten pilotgegevens en een goedgekeurde berekening heeft.',
+        'Illustratieve cijfers van een modelfles na acht omlopen. In de praktijk verschijnen de resultaten van een fles zodra er genoeg omlopen en volledige rekengegevens zijn vastgelegd.',
       // Demo only: the band and the example status / hotel.
       flag: 'Voorbeeld – illustratieve gegevens',
       exampleStatus: 'In een hotel',
@@ -260,7 +286,7 @@
     sv: {
       language: 'Språk',
       eyebrow: 'Återanvändbar AYVO-flaska',
-      title: '3 resor. En flaska.',
+      title: '8 resor. En flaska.',
       photoAlt: 'Flaska AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Du är en del av den här flaskans återanvändningsresa.',
       inviteText:
@@ -271,7 +297,9 @@
       co2Label: 'CO₂e-jämförelse',
       codeLabel: 'Flaskkod',
       unavailable: 'Inte tillgängligt ännu',
-      co2Pending: 'Mäts i pilotprojektet',
+      co2Pending: 'jämfört med engångsförpackningar',
+      plasticLabel: 'Sparad plast',
+      packsLabel: 'Ersatta engångsförpackningar',
       co2Scope: 'Förpackning · Rengöring · Transport',
       methodTitle: 'Så beräknar vi påverkan',
       methodText:
@@ -282,7 +310,7 @@
       methodStudy: 'Obersteiner m.fl. – en studie från Lissabon och Ponta Delgada',
       methodStudyNote: '(ett annat plastsystem; dess värden överförs inte till AYVO).',
       methodPilot:
-        'Ingen siffra visas förrän AYVO har uppmätta pilotdata och en godkänd beräkning.',
+        'Illustrativa siffror för en modellflaska efter åtta cykler. I drift visas en flaskas resultat när tillräckligt många cykler och fullständiga beräkningsdata har registrerats.',
       // Demo only: the band and the example status / hotel.
       flag: 'Exempel – illustrativa data',
       exampleStatus: 'På ett hotell',
@@ -291,7 +319,7 @@
     da: {
       language: 'Sprog',
       eyebrow: 'Genbrugelig AYVO-flaske',
-      title: '3 rejser. Én flaske.',
+      title: '8 rejser. Én flaske.',
       photoAlt: 'Flaske AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Du er en del af denne flaskes genbrugsrejse.',
       inviteText:
@@ -302,7 +330,9 @@
       co2Label: 'CO₂e-sammenligning',
       codeLabel: 'Flaskekode',
       unavailable: 'Endnu ikke tilgængelig',
-      co2Pending: 'Måles i pilotprojektet',
+      co2Pending: 'sammenlignet med engangsemballage',
+      plasticLabel: 'Sparet plast',
+      packsLabel: 'Erstattede engangsemballager',
       co2Scope: 'Emballage · Vask · Transport',
       methodTitle: 'Sådan beregner vi påvirkningen',
       methodText:
@@ -312,7 +342,8 @@
       methodContext: 'Forskningskontekst:',
       methodStudy: 'Obersteiner et al. – et studie fra Lissabon og Ponta Delgada',
       methodStudyNote: '(et andet plastsystem; værdierne overføres ikke til AYVO).',
-      methodPilot: 'Der vises intet tal, før AYVO har målte pilotdata og en godkendt beregning.',
+      methodPilot:
+        'Illustrative tal for en modelflaske efter otte cyklusser. I drift vises en flaskes resultater, når der er registreret tilstrækkeligt mange cyklusser og komplette beregningsdata.',
       // Demo only: the band and the example status / hotel.
       flag: 'Eksempel – illustrative data',
       exampleStatus: 'På et hotel',
@@ -321,7 +352,7 @@
     nb: {
       language: 'Språk',
       eyebrow: 'Gjenbrukbar AYVO-flaske',
-      title: '3 reiser. Én flaske.',
+      title: '8 reiser. Én flaske.',
       photoAlt: 'Flaske AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Du er en del av denne flaskens gjenbruksreise.',
       inviteText:
@@ -332,7 +363,9 @@
       co2Label: 'CO₂e-sammenligning',
       codeLabel: 'Flaskekode',
       unavailable: 'Ikke tilgjengelig ennå',
-      co2Pending: 'Måles i pilotprosjektet',
+      co2Pending: 'sammenlignet med engangsemballasje',
+      plasticLabel: 'Spart plast',
+      packsLabel: 'Erstattede engangsemballasjer',
       co2Scope: 'Emballasje · Vask · Transport',
       methodTitle: 'Slik beregner vi påvirkningen',
       methodText:
@@ -342,7 +375,8 @@
       methodContext: 'Forskningskontekst:',
       methodStudy: 'Obersteiner mfl. – en studie fra Lisboa og Ponta Delgada',
       methodStudyNote: '(et annet plastsystem; verdiene overføres ikke til AYVO).',
-      methodPilot: 'Ingen tall vises før AYVO har målte pilotdata og en godkjent beregning.',
+      methodPilot:
+        'Illustrative tall for en modellflaske etter åtte omløp. I drift vises en flaskes resultater når nok omløp og fullstendige beregningsdata er registrert.',
       // Demo only: the band and the example status / hotel.
       flag: 'Eksempel – illustrerende data',
       exampleStatus: 'På et hotell',
@@ -351,7 +385,7 @@
     pt: {
       language: 'Idioma',
       eyebrow: 'Garrafa reutilizável AYVO',
-      title: '3 viagens. Uma garrafa.',
+      title: '8 viagens. Uma garrafa.',
       photoAlt: 'Garrafa AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Faz parte da viagem de reutilização desta garrafa.',
       inviteText:
@@ -362,7 +396,9 @@
       co2Label: 'Comparação de CO₂e',
       codeLabel: 'Código da garrafa',
       unavailable: 'Ainda não disponível',
-      co2Pending: 'Será medido no piloto',
+      co2Pending: 'em comparação com embalagens de uso único',
+      plasticLabel: 'Plástico poupado',
+      packsLabel: 'Embalagens de uso único substituídas',
       co2Scope: 'Embalagem · Lavagem · Transporte',
       methodTitle: 'Como calculamos o impacto',
       methodText:
@@ -374,7 +410,7 @@
       methodStudyNote:
         '(um sistema de plásticos diferente; os seus valores não são transpostos para a AYVO).',
       methodPilot:
-        'Não mostramos nenhum valor enquanto a AYVO não tiver dados medidos do piloto e um cálculo aprovado.',
+        'Números ilustrativos de uma garrafa modelo após oito ciclos. Em operação, os resultados de uma garrafa são apresentados quando há ciclos suficientes e dados de cálculo completos registados.',
       // Demo only: the band and the example status / hotel.
       flag: 'Exemplo – dados ilustrativos',
       exampleStatus: 'Num hotel',
@@ -383,7 +419,7 @@
     fi: {
       language: 'Kieli',
       eyebrow: 'Uudelleenkäytettävä AYVO-pullo',
-      title: '3 matkaa. Yksi pullo.',
+      title: '8 matkaa. Yksi pullo.',
       photoAlt: 'Pullo AYVO Hair & Body Wash, 330 ml',
       inviteLead: 'Olet osa tämän pullon uudelleenkäytön matkaa.',
       inviteText:
@@ -394,7 +430,9 @@
       co2Label: 'CO₂e-vertailu',
       codeLabel: 'Pullon koodi',
       unavailable: 'Ei vielä saatavilla',
-      co2Pending: 'Mitataan pilotissa',
+      co2Pending: 'verrattuna kertakäyttöpakkauksiin',
+      plasticLabel: 'Säästetty muovi',
+      packsLabel: 'Korvatut kertakäyttöpakkaukset',
       co2Scope: 'Pakkaukset · Pesu · Kuljetus',
       methodTitle: 'Näin laskemme vaikutuksen',
       methodText:
@@ -405,7 +443,7 @@
       methodStudy: 'Obersteiner ym. – tutkimus Lissabonista ja Ponta Delgadasta',
       methodStudyNote: '(eri muovijärjestelmä; sen arvoja ei siirretä AYVOon).',
       methodPilot:
-        'Lukua ei näytetä ennen kuin AYVOlla on mitattua pilottidataa ja hyväksytty laskelma.',
+        'Havainnollistavat luvut mallipullosta kahdeksan kierron jälkeen. Käytössä pullon tulokset näytetään, kun kiertoja ja laskennan lähtötietoja on kirjattu riittävästi.',
       // Demo only: the band and the example status / hotel.
       flag: 'Esimerkki – havainnollistavat tiedot',
       exampleStatus: 'Hotellissa',
@@ -452,6 +490,21 @@
     }
     if (select) select.value = document.documentElement.lang;
     if (brand) brand.setAttribute('href', home(code));
+    const nf = (n, d = 0) =>
+      new Intl.NumberFormat(code === 'nb' ? 'nb-NO' : code, {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+      }).format(n);
+    const env = {
+      cycles: nf(MODEL.cycles),
+      co2: `−${nf(MODEL.co2SavedKg, 2)} kg CO₂e · −${nf(MODEL.co2SavedPct, 1)} %`,
+      plastic: `${nf(MODEL.plasticSavedG)} g`,
+      packs: nf(MODEL.packs),
+    };
+    for (const el of document.querySelectorAll('[data-env]')) {
+      const v = env[el.dataset.env];
+      if (v !== undefined) el.textContent = v;
+    }
     document.title = `AYVO Hair & Body Wash – ${t.flag}`;
   };
 

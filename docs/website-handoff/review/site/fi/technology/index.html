@@ -7,7 +7,7 @@
     <title>AYVO OS – digitaalinen identiteetti ja elinkaaren seuranta jokaiselle pullolle</title>
     <meta
       name="description"
-      content="AYVO OS: yksilöllinen QR-identiteetti jokaiselle pullolle, elinkaaren seuranta, toimitukset ja palautukset, kohteet, asiakasportaali ja raportointi – saatavilla olevat ja suunnitellut toiminnot."
+      content="AYVO OS: jokaisen pullon yksilöllinen QR-tunniste, elinkaaren seuranta, toimitukset ja palautukset, hotelliportaali ja ESG-raportointi."
     />
     <link rel="canonical" href="https://ayvo.co/fi/technology/" />
     <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
@@ -33,7 +33,7 @@
     />
     <meta
       property="og:description"
-      content="AYVO OS: yksilöllinen QR-identiteetti jokaiselle pullolle, elinkaaren seuranta, toimitukset ja palautukset, kohteet, asiakasportaali ja raportointi – saatavilla olevat ja suunnitellut toiminnot."
+      content="AYVO OS: jokaisen pullon yksilöllinen QR-tunniste, elinkaaren seuranta, toimitukset ja palautukset, hotelliportaali ja ESG-raportointi."
     />
     <meta property="og:url" content="https://ayvo.co/fi/technology/" />
     <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
@@ -239,7 +239,7 @@
             <div class="ayvo-phone-screen">
               <iframe
                 src="/demo/?lang=fi"
-                title="Pullon digitaalinen passi – havainnollistava demo"
+                title="Pullon digitaalinen passi – esimerkki"
                 loading="lazy"
                 referrerpolicy="same-origin"
               ></iframe>
@@ -251,9 +251,12 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Hotelliportaali</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Hotellin toiminta yhdellä silmäyksellä.</h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">
+              Kaikki, mitä hotellinne näkee, yhdessä portaalissa.
+            </h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Interaktiivinen demo nykyisestä AYVO-hotelliportaalista esimerkkitiedoilla.
+              Toimitukset, pullojen kierto, ympäristötulokset ja raportit – tutustu
+              AYVO-hotelliportaaliin.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -279,12 +282,30 @@
               ><button
                 type="button"
                 role="tab"
-                id="pd-tab-invoices"
-                aria-controls="pd-invoices"
+                id="pd-tab-circ"
+                aria-controls="pd-circ"
                 aria-selected="false"
                 tabindex="-1"
               >
-                Laskut
+                Kiertotalous</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG ja CO₂e</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-report"
+                aria-controls="pd-report"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Raportti
               </button>
             </div>
             <div class="ayvo-pd-window">
@@ -300,7 +321,9 @@
                   alt="AYVO"
                 />
                 <span class="ayvo-pd-portal">Hotelliportaali</span>
-                <span class="ayvo-pd-demo">Esimerkkitiedot</span>
+                <span class="ayvo-pd-demo"
+                  >Interaktiivinen esikatselu · Havainnollistavat tiedot</span
+                >
               </div>
               <div class="ayvo-pd-body">
                 <div
@@ -315,7 +338,6 @@
                       <h3 class="ayvo-pd-h">Omat hotellit</h3>
                       <p class="ayvo-pd-intro">3 hotellia</p>
                     </div>
-                    <span class="ayvo-pd-status ayvo-pd-status-live">Saatavilla</span>
                   </div>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row">
@@ -365,7 +387,6 @@
                       <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
                       <h3 class="ayvo-pd-h">Avoimet tilaukset</h3>
                     </div>
-                    <span class="ayvo-pd-status ayvo-pd-status-live">Saatavilla</span>
                   </div>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row">
@@ -431,132 +452,478 @@
                 <div
                   class="ayvo-pd-panel"
                   role="tabpanel"
-                  id="pd-invoices"
-                  aria-labelledby="pd-tab-invoices"
+                  id="pd-circ"
+                  aria-labelledby="pd-tab-circ"
                   tabindex="0"
                 >
                   <div class="ayvo-pd-head">
-                    <h3 class="ayvo-pd-h">Laskut</h3>
-                    <span class="ayvo-pd-status ayvo-pd-status-prep">Valmisteilla</span>
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 huonetta</p>
+                      <h3 class="ayvo-pd-h">Kiertotalous</h3>
+                      <p class="ayvo-pd-intro">tammikuu 2026 – joulukuu 2026</p>
+                    </div>
                   </div>
-                  <ul class="ayvo-pd-invs">
-                    <li class="ayvo-pd-inv">
-                      <div class="ayvo-pd-inv-head">
-                        <p class="ayvo-pd-name">DEMO-2026-0011</p>
-                        <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Maksamatta</span>
-                      </div>
-                      <dl>
-                        <div>
-                          <dt>Kausi</dt>
-                          <dd>marraskuu 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Laadittu</dt>
-                          <dd>1. joulukuuta 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Eräpäivä</dt>
-                          <dd>15. joulukuuta 2026</dd>
-                        </div>
-                      </dl>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">4 560</p>
+                      <p class="ayvo-pd-k">Toimitetut pullot</p>
                     </li>
-                    <li class="ayvo-pd-inv">
-                      <div class="ayvo-pd-inv-head">
-                        <p class="ayvo-pd-name">DEMO-2026-0010</p>
-                        <span class="ayvo-pd-badge ayvo-pd-badge-paid">Maksettu</span>
-                      </div>
-                      <dl>
-                        <div>
-                          <dt>Kausi</dt>
-                          <dd>lokakuu 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Laadittu</dt>
-                          <dd>2. marraskuuta 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Eräpäivä</dt>
-                          <dd>16. marraskuuta 2026</dd>
-                        </div>
-                      </dl>
+                    <li>
+                      <p class="ayvo-pd-num">3 910</p>
+                      <p class="ayvo-pd-k">Palautetut pullot</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3 831</p>
+                      <p class="ayvo-pd-k">Toimitukset uudelleenkäytetyissä pulloissa</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3 910</p>
+                      <p class="ayvo-pd-k">Päättyneet kierrot</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">94,0 %</p>
+                      <p class="ayvo-pd-k">Palautusaste</p>
                     </li>
                   </ul>
+                  <p class="ayvo-pd-note">
+                    Toimitusta seuraavana kuukautena palautetut pullot (toimitukset tammi–marraskuu)
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-esg"
+                  aria-labelledby="pd-tab-esg"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 huonetta</p>
+                      <h3 class="ayvo-pd-h">ESG ja CO₂e</h3>
+                      <p class="ayvo-pd-intro">tammikuu 2026 – joulukuu 2026</p>
+                    </div>
+                  </div>
+                  <div class="ayvo-pd-vs">
+                    <div>
+                      <p class="ayvo-pd-k">Alkuperäisen kertakäyttöjärjestelmän CO₂e</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1 128,6 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e AYVOlla</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">Ero</p>
+                      <p class="ayvo-pd-big">−621,3 kg <span class="ayvo-pd-pct">−55,0 %</span></p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-k">Säästetty muovi</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">37 620</p>
+                      <p class="ayvo-pd-k">Korvatut kertakäyttöpakkaukset</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">2 kierron jälkeen</p>
+                      <p class="ayvo-pd-k">Ympäristön takaisinmaksupiste</p>
+                    </li>
+                  </ul>
+                  <figure class="ayvo-ch">
+                    <figcaption>
+                      <span class="ayvo-pd-k">CO₂e kuukausittain (kg CO₂e)</span>
+                      <span class="ayvo-ch-legend"
+                        ><span class="ayvo-ch-key ayvo-ch-key-ref"></span>Alkuperäinen
+                        järjestelmä<span class="ayvo-ch-key ayvo-ch-key-ayvo"></span>AYVO</span
+                      >
+                    </figcaption>
+                    <svg viewBox="0 0 600 240" role="img" aria-label="CO₂e kuukausittain">
+                      <line x1="40" x2="600" y1="212.0" y2="212.0" class="ayvo-ch-grid" />
+                      <text x="34" y="216.0" class="ayvo-ch-ax" text-anchor="end">0</text>
+                      <line x1="40" x2="600" y1="144.7" y2="144.7" class="ayvo-ch-grid" />
+                      <text x="34" y="148.7" class="ayvo-ch-ax" text-anchor="end">40</text>
+                      <line x1="40" x2="600" y1="77.3" y2="77.3" class="ayvo-ch-grid" />
+                      <text x="34" y="81.3" class="ayvo-ch-ax" text-anchor="end">80</text>
+                      <line x1="40" x2="600" y1="10.0" y2="10.0" class="ayvo-ch-grid" />
+                      <text x="34" y="14.0" class="ayvo-ch-ax" text-anchor="end">120</text>
+                      <rect
+                        x="46.5"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="64.4"
+                        y="13.0"
+                        width="15.9"
+                        height="199.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="40.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>tammi · Alkuperäinen järjestelmä: 79,2 kg · AYVO: 118,2 kg</title>
+                      </rect>
+                      <text x="63.3" y="232" class="ayvo-ch-ax" text-anchor="middle">tammi</text>
+                      <rect
+                        x="93.2"
+                        y="95.3"
+                        width="15.9"
+                        height="116.7"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="111.1"
+                        y="182.4"
+                        width="15.9"
+                        height="29.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="86.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>helmi · Alkuperäinen järjestelmä: 69,3 kg · AYVO: 17,6 kg</title>
+                      </rect>
+                      <text x="110.0" y="232" class="ayvo-ch-ax" text-anchor="middle">helmi</text>
+                      <rect
+                        x="139.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="157.7"
+                        y="154.6"
+                        width="15.9"
+                        height="57.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="133.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>maalis · Alkuperäinen järjestelmä: 79,2 kg · AYVO: 34,1 kg</title>
+                      </rect>
+                      <text x="156.7" y="232" class="ayvo-ch-ax" text-anchor="middle">maalis</text>
+                      <rect
+                        x="186.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="204.4"
+                        y="140.6"
+                        width="15.9"
+                        height="71.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="180.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>huhti · Alkuperäinen järjestelmä: 89,1 kg · AYVO: 42,4 kg</title>
+                      </rect>
+                      <text x="203.3" y="232" class="ayvo-ch-ax" text-anchor="middle">huhti</text>
+                      <rect
+                        x="233.2"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="251.1"
+                        y="134.4"
+                        width="15.9"
+                        height="77.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="226.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>touko · Alkuperäinen järjestelmä: 99,0 kg · AYVO: 46,1 kg</title>
+                      </rect>
+                      <text x="250.0" y="232" class="ayvo-ch-ax" text-anchor="middle">touko</text>
+                      <rect
+                        x="279.9"
+                        y="28.7"
+                        width="15.9"
+                        height="183.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="297.7"
+                        y="128.8"
+                        width="15.9"
+                        height="83.2"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="273.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>kesä · Alkuperäinen järjestelmä: 108,9 kg · AYVO: 49,4 kg</title>
+                      </rect>
+                      <text x="296.7" y="232" class="ayvo-ch-ax" text-anchor="middle">kesä</text>
+                      <rect
+                        x="326.5"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="344.4"
+                        y="123.6"
+                        width="15.9"
+                        height="88.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="320.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>heinä · Alkuperäinen järjestelmä: 118,8 kg · AYVO: 52,5 kg</title>
+                      </rect>
+                      <text x="343.3" y="232" class="ayvo-ch-ax" text-anchor="middle">heinä</text>
+                      <rect
+                        x="373.2"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="391.1"
+                        y="142.1"
+                        width="15.9"
+                        height="69.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="366.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>elo · Alkuperäinen järjestelmä: 118,8 kg · AYVO: 41,5 kg</title>
+                      </rect>
+                      <text x="390.0" y="232" class="ayvo-ch-ax" text-anchor="middle">elo</text>
+                      <rect
+                        x="419.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="437.7"
+                        y="169.1"
+                        width="15.9"
+                        height="42.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="413.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>syys · Alkuperäinen järjestelmä: 99,0 kg · AYVO: 25,5 kg</title>
+                      </rect>
+                      <text x="436.7" y="232" class="ayvo-ch-ax" text-anchor="middle">syys</text>
+                      <rect
+                        x="466.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="484.4"
+                        y="174.1"
+                        width="15.9"
+                        height="37.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="460.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>loka · Alkuperäinen järjestelmä: 89,1 kg · AYVO: 22,5 kg</title>
+                      </rect>
+                      <text x="483.3" y="232" class="ayvo-ch-ax" text-anchor="middle">loka</text>
+                      <rect
+                        x="513.2"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="531.1"
+                        y="178.2"
+                        width="15.9"
+                        height="33.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="506.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>marras · Alkuperäinen järjestelmä: 79,2 kg · AYVO: 20,1 kg</title>
+                      </rect>
+                      <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">marras</text>
+                      <rect
+                        x="559.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="577.7"
+                        y="149.0"
+                        width="15.9"
+                        height="63.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>joulu · Alkuperäinen järjestelmä: 99,0 kg · AYVO: 37,4 kg</title>
+                      </rect>
+                      <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">joulu</text>
+                    </svg>
+                    <details class="ayvo-ch-table">
+                      <summary>Kuukausiluvut taulukkona</summary>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Kuukausi</th>
+                            <th scope="col">Alkuperäinen järjestelmä</th>
+                            <th scope="col">AYVO</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">tammi</th>
+                            <td>79,2 kg</td>
+                            <td>118,2 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">helmi</th>
+                            <td>69,3 kg</td>
+                            <td>17,6 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">maalis</th>
+                            <td>79,2 kg</td>
+                            <td>34,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">huhti</th>
+                            <td>89,1 kg</td>
+                            <td>42,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">touko</th>
+                            <td>99,0 kg</td>
+                            <td>46,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">kesä</th>
+                            <td>108,9 kg</td>
+                            <td>49,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">heinä</th>
+                            <td>118,8 kg</td>
+                            <td>52,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">elo</th>
+                            <td>118,8 kg</td>
+                            <td>41,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">syys</th>
+                            <td>99,0 kg</td>
+                            <td>25,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">loka</th>
+                            <td>89,1 kg</td>
+                            <td>22,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">marras</th>
+                            <td>79,2 kg</td>
+                            <td>20,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">joulu</th>
+                            <td>99,0 kg</td>
+                            <td>37,4 kg</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-report"
+                  aria-labelledby="pd-tab-report"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 huonetta</p>
+                      <h3 class="ayvo-pd-h">Vuotuinen ESG-raportti</h3>
+                      <p class="ayvo-pd-intro">tammikuu 2026 – joulukuu 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-p">
+                    Hotellin toimitukset, pullojen kierto ja ympäristötulokset vuodelta yhdessä
+                    tiedostossa.
+                  </p>
+                  <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-fi.csv" download
+                    >Lataa esimerkkiraportti (CSV)</a
+                  >
+                  <details class="ayvo-pd-method">
+                    <summary>Näin luvut lasketaan</summary>
+                    <p>
+                      AYVO: jokaisen pullon ja pumpun valmistus kerran, pesu, täyttö,
+                      täyttöpakkaukset, kuljetus molempiin suuntiin, laatikot ja elinkaaren loppu.
+                      Alkuperäinen järjestelmä: samoihin litroihin tarvittavat
+                      kertakäyttöpakkaukset. Havainnollistavat lähtötiedot:
+                    </p>
+                    <ul class="ayvo-pd-assume">
+                      <li><span>Pullo etiketteineen, valmistus</span><span>0,250 kg CO₂e</span></li>
+                      <li><span>Pumppu, valmistus</span><span>0,090 kg CO₂e</span></li>
+                      <li><span>Pesu, pulloa kohden</span><span>0,012 kg CO₂e</span></li>
+                      <li><span>Täyttö, pulloa kohden</span><span>0,004 kg CO₂e</span></li>
+                      <li><span>Täyttöpakkaus, litraa kohden</span><span>0,010 kg CO₂e</span></li>
+                      <li>
+                        <span>Kuljetus hotelliin, pulloa kohden</span><span>0,020 kg CO₂e</span>
+                      </li>
+                      <li><span>Paluukuljetus, pulloa kohden</span><span>0,015 kg CO₂e</span></li>
+                      <li>
+                        <span>Laatikko, kiertoa ja pulloa kohden</span><span>0,002 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>Elinkaaren loppu, poistettua pulloa kohden</span
+                        ><span>0,050 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>Alkuperäinen 40 ml:n pakkaus, kappaleelta</span
+                        ><span>0,030 kg CO₂e · 6 g</span>
+                      </li>
+                      <li><span>Palautettu seuraavana kuukautena</span><span>94,0 %</span></li>
+                      <li><span>Poistettu tarkastuksessa</span><span>2,0 %</span></li>
+                      <li><span>Uusi pumppu, pesua kohden</span><span>5,0 %</span></li>
+                    </ul>
+                  </details>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
-      <section id="reporting" class="ayvo-section ayvo-tp-report">
-        <div class="ayvo-wrap">
-          <div class="ayvo-tp-head">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">
-              Ympäristöraportointi
-              <span class="ayvo-pd-status ayvo-pd-status-dev">Kehitteillä</span>
-            </p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Dokumentoitu. Ei koskaan arvioitu.</h2>
-            <p class="ayvo-tp-p">
-              AYVO OS:n ESG-näkymä pitää toimitukset, palautukset ja uudelleenkäytön erillään – ja
-              näyttää vain dokumentoidun.
-            </p>
-          </div>
-          <p class="ayvo-tr-period">Esimerkkitiedot · lokakuu 2026 – joulukuu 2026</p>
-          <ul class="ayvo-tr-figs">
-            <li>
-              <p class="ayvo-tr-num">1 440</p>
-              <p class="ayvo-tr-label">Toimitetut pullot</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">1 020</p>
-              <p class="ayvo-tr-label">Toimitukset uudelleenkäytetyissä pulloissa</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">475,2 l</p>
-              <p class="ayvo-tr-label">Todennettu tilavuus</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">1 150/1 440</p>
-              <p class="ayvo-tr-label">Palautettu tähän mennessä</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">980</p>
-              <p class="ayvo-tr-label">Päättyneet kierrot</p>
-            </li>
-          </ul>
-          <details class="ayvo-tr-more">
-            <summary>Menetelmä ja tietojen saatavuus</summary>
-            <ul class="ayvo-tr-notes">
-              <li>
-                <strong>Toimitetut pullot</strong> Kuljetusliikkeen tällä kaudella vahvistama
-                toimitus.
-              </li>
-              <li>
-                <strong>Toimitukset uudelleenkäytetyissä pulloissa</strong> Sama fyysinen pullo,
-                joka on palautuksen jälkeen pesty ja täytetty uudelleen (täyttö liitetty vaiheeseen
-                ”Pesun jälkeen”) ja toimitettu jaksolla. Uuden pullon täyttö lasketaan vain
-                toimitettuihin pulloihin; palautus ei ole uusi toimitus.
-              </li>
-              <li>
-                <strong>Todennettu tilavuus</strong> Täyttörekisteristä; pulloja ilman tositetta ei
-                lasketa eikä koskaan arvioida.
-              </li>
-              <li>
-                <strong>Palautettu tähän mennessä</strong> Kaudella toimitetuista pulloista tähän
-                mennessä palautetut. Tämä ei ole palautusaste.
-              </li>
-              <li>
-                <strong>Päättyneet kierrot</strong> Tällä kaudella palautetut ja yksitellen
-                tunnistetut pullot.
-              </li>
-            </ul>
-            <p class="ayvo-tr-label">Mitä emme vielä ilmoita</p>
-            <ul class="ayvo-tr-notes">
-              <li>Kulutus – mittaamme toimituksia, emme todellista kulutusta.</li>
-              <li>Säästetty muovi – ei vielä hyväksyttyä menetelmää.</li>
-              <li>CO₂e – ei vielä hyväksyttyä menetelmää eikä päästökertoimia.</li>
-              <li>Palautusaste – kohortin sulkemisesta ei ole vielä päätetty.</li>
-            </ul>
-          </details>
         </div>
       </section>
       <section id="available" class="ayvo-section ayvo-bg-soft">
@@ -564,26 +931,14 @@
           <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">
             AYVO OS – järjestelmä jokaisen pullon takana.
           </h2>
-          <div id="planned" class="ayvo-tstat-cols">
-            <div>
-              <p class="ayvo-eyebrow">Saatavilla nyt</p>
-              <ul class="ayvo-tstat">
-                <li>Yksilöllinen pullon identiteetti</li>
-                <li>Elinkaaren seuranta</li>
-                <li>Toimitukset ja palautukset</li>
-                <li>Asiakasportaali hotelleille</li>
-              </ul>
-            </div>
-            <div>
-              <p class="ayvo-eyebrow">Kehitteillä tai tapauskohtaisesti sovittavissa</p>
-              <ul class="ayvo-tstat">
-                <li>Ympäristöraportointi</li>
-                <li>Laskut hotelliportaalissa</li>
-                <li>Konsernin näkymät</li>
-                <li>Kohteiden hallinta muille toimialoille</li>
-              </ul>
-            </div>
-          </div>
+          <ul class="ayvo-tstat ayvo-tstat-grid">
+            <li>Yksilöllinen pullon identiteetti</li>
+            <li>Elinkaaren seuranta</li>
+            <li>Toimitukset ja palautukset</li>
+            <li>Asiakasportaali hotelleille</li>
+            <li>Ympäristöraportointi</li>
+            <li>Konsernin näkymät</li>
+          </ul>
         </div>
       </section>
       <section id="pilot" class="ayvo-section ayvo-pilotband">
@@ -594,8 +949,8 @@
               Löydä organisaatiollesi sopiva AYVO-ratkaisu.
             </h2>
             <p class="ayvo-p">
-              Kerro meille organisaatiostasi. Hotellipilotit ovat saatavilla jo nyt; muut
-              käyttökohteet alkavat yksilöllisellä tai pilottikeskustelulla.
+              Kerro meille organisaatiostanne. Hotelleissa palvelu alkaa pilotilla omassa
+              kohteessanne; muut alat alkavat yksilöllisellä keskustelulla.
             </p>
           </div>
           <div class="ayvo-pilot-actions">

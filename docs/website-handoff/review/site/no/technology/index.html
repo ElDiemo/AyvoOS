@@ -7,7 +7,7 @@
     <title>AYVO OS – digital identitet og livsløpssporing for hver flaske</title>
     <meta
       name="description"
-      content="AYVO OS: unik QR-identitet for hver flaske, livsløpssporing, leveranser og returer, lokasjoner, kundeportal og rapportering – tilgjengelige og planlagte funksjoner."
+      content="AYVO OS: en unik QR-identitet for hver flaske, livssyklussporing, leveranser og returer, hotellportalen og ESG-rapportering."
     />
     <link rel="canonical" href="https://ayvo.co/no/technology/" />
     <link rel="alternate" hreflang="en" href="https://ayvo.co/technology/" />
@@ -33,7 +33,7 @@
     />
     <meta
       property="og:description"
-      content="AYVO OS: unik QR-identitet for hver flaske, livsløpssporing, leveranser og returer, lokasjoner, kundeportal og rapportering – tilgjengelige og planlagte funksjoner."
+      content="AYVO OS: en unik QR-identitet for hver flaske, livssyklussporing, leveranser og returer, hotellportalen og ESG-rapportering."
     />
     <meta property="og:url" content="https://ayvo.co/no/technology/" />
     <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
@@ -235,7 +235,7 @@
             <div class="ayvo-phone-screen">
               <iframe
                 src="/demo/?lang=nb"
-                title="Digitalt flaskepass – illustrativ demo"
+                title="Digitalt flaskepass – eksempel"
                 loading="lazy"
                 referrerpolicy="same-origin"
               ></iframe>
@@ -247,9 +247,10 @@
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Hotellportal</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Hotelldriften på ett blikk.</h2>
+            <h2 class="ayvo-tp-h ayvo-wordwrap">Alt hotellet ditt ser, i én portal.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              En interaktiv demo av dagens AYVO-hotellportal med demodata.
+              Leveranser, flaskesirkulasjon, miljøresultater og rapporter – utforsk AYVOs
+              hotellportal.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
@@ -275,12 +276,30 @@
               ><button
                 type="button"
                 role="tab"
-                id="pd-tab-invoices"
-                aria-controls="pd-invoices"
+                id="pd-tab-circ"
+                aria-controls="pd-circ"
                 aria-selected="false"
                 tabindex="-1"
               >
-                Fakturaer
+                Sirkularitet</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-esg"
+                aria-controls="pd-esg"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                ESG og CO₂e</button
+              ><button
+                type="button"
+                role="tab"
+                id="pd-tab-report"
+                aria-controls="pd-report"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Rapport
               </button>
             </div>
             <div class="ayvo-pd-window">
@@ -296,7 +315,7 @@
                   alt="AYVO"
                 />
                 <span class="ayvo-pd-portal">Hotellportal</span>
-                <span class="ayvo-pd-demo">Demodata</span>
+                <span class="ayvo-pd-demo">Interaktiv forhåndsvisning · Illustrative data</span>
               </div>
               <div class="ayvo-pd-body">
                 <div
@@ -311,7 +330,6 @@
                       <h3 class="ayvo-pd-h">Mine hoteller</h3>
                       <p class="ayvo-pd-intro">3 hoteller</p>
                     </div>
-                    <span class="ayvo-pd-status ayvo-pd-status-live">Tilgjengelig</span>
                   </div>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row">
@@ -361,7 +379,6 @@
                       <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
                       <h3 class="ayvo-pd-h">Aktuelle bestillinger</h3>
                     </div>
-                    <span class="ayvo-pd-status ayvo-pd-status-live">Tilgjengelig</span>
                   </div>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row">
@@ -423,156 +440,491 @@
                 <div
                   class="ayvo-pd-panel"
                   role="tabpanel"
-                  id="pd-invoices"
-                  aria-labelledby="pd-tab-invoices"
+                  id="pd-circ"
+                  aria-labelledby="pd-tab-circ"
                   tabindex="0"
                 >
                   <div class="ayvo-pd-head">
-                    <h3 class="ayvo-pd-h">Fakturaer</h3>
-                    <span class="ayvo-pd-status ayvo-pd-status-prep">Under forberedelse</span>
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rom</p>
+                      <h3 class="ayvo-pd-h">Sirkularitet</h3>
+                      <p class="ayvo-pd-intro">januar 2026 – desember 2026</p>
+                    </div>
                   </div>
-                  <ul class="ayvo-pd-invs">
-                    <li class="ayvo-pd-inv">
-                      <div class="ayvo-pd-inv-head">
-                        <p class="ayvo-pd-name">DEMO-2026-0011</p>
-                        <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Ubetalt</span>
-                      </div>
-                      <dl>
-                        <div>
-                          <dt>Periode</dt>
-                          <dd>november 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Utstedt</dt>
-                          <dd>1. desember 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Forfall</dt>
-                          <dd>15. desember 2026</dd>
-                        </div>
-                      </dl>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">4 560</p>
+                      <p class="ayvo-pd-k">Leverte flasker</p>
                     </li>
-                    <li class="ayvo-pd-inv">
-                      <div class="ayvo-pd-inv-head">
-                        <p class="ayvo-pd-name">DEMO-2026-0010</p>
-                        <span class="ayvo-pd-badge ayvo-pd-badge-paid">Betalt</span>
-                      </div>
-                      <dl>
-                        <div>
-                          <dt>Periode</dt>
-                          <dd>oktober 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Utstedt</dt>
-                          <dd>2. november 2026</dd>
-                        </div>
-                        <div>
-                          <dt>Forfall</dt>
-                          <dd>16. november 2026</dd>
-                        </div>
-                      </dl>
+                    <li>
+                      <p class="ayvo-pd-num">3 910</p>
+                      <p class="ayvo-pd-k">Returnerte flasker</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3 831</p>
+                      <p class="ayvo-pd-k">Leveranser i gjenbrukte flasker</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">3 910</p>
+                      <p class="ayvo-pd-k">Fullførte omløp</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">94,0 %</p>
+                      <p class="ayvo-pd-k">Returandel</p>
                     </li>
                   </ul>
+                  <p class="ayvo-pd-note">
+                    Flasker returnert måneden etter levering (leveranser januar–november)
+                  </p>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-esg"
+                  aria-labelledby="pd-tab-esg"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rom</p>
+                      <h3 class="ayvo-pd-h">ESG og CO₂e</h3>
+                      <p class="ayvo-pd-intro">januar 2026 – desember 2026</p>
+                    </div>
+                  </div>
+                  <div class="ayvo-pd-vs">
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e for det tidligere engangssystemet</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1 128,6 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">CO₂e med AYVO</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                    </div>
+                    <div>
+                      <p class="ayvo-pd-k">Differanse</p>
+                      <p class="ayvo-pd-big">−621,3 kg <span class="ayvo-pd-pct">−55,0 %</span></p>
+                    </div>
+                  </div>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-k">Spart plast</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">37 620</p>
+                      <p class="ayvo-pd-k">Erstattede engangsemballasjer</p>
+                    </li>
+                    <li>
+                      <p class="ayvo-pd-num">etter 2 omløp</p>
+                      <p class="ayvo-pd-k">Miljømessig break-even</p>
+                    </li>
+                  </ul>
+                  <figure class="ayvo-ch">
+                    <figcaption>
+                      <span class="ayvo-pd-k">CO₂e per måned (kg CO₂e)</span>
+                      <span class="ayvo-ch-legend"
+                        ><span class="ayvo-ch-key ayvo-ch-key-ref"></span>Tidligere system<span
+                          class="ayvo-ch-key ayvo-ch-key-ayvo"
+                        ></span
+                        >AYVO</span
+                      >
+                    </figcaption>
+                    <svg viewBox="0 0 600 240" role="img" aria-label="CO₂e per måned">
+                      <line x1="40" x2="600" y1="212.0" y2="212.0" class="ayvo-ch-grid" />
+                      <text x="34" y="216.0" class="ayvo-ch-ax" text-anchor="end">0</text>
+                      <line x1="40" x2="600" y1="144.7" y2="144.7" class="ayvo-ch-grid" />
+                      <text x="34" y="148.7" class="ayvo-ch-ax" text-anchor="end">40</text>
+                      <line x1="40" x2="600" y1="77.3" y2="77.3" class="ayvo-ch-grid" />
+                      <text x="34" y="81.3" class="ayvo-ch-ax" text-anchor="end">80</text>
+                      <line x1="40" x2="600" y1="10.0" y2="10.0" class="ayvo-ch-grid" />
+                      <text x="34" y="14.0" class="ayvo-ch-ax" text-anchor="end">120</text>
+                      <rect
+                        x="46.5"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="64.4"
+                        y="13.0"
+                        width="15.9"
+                        height="199.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="40.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jan · Tidligere system: 79,2 kg · AYVO: 118,2 kg</title>
+                      </rect>
+                      <text x="63.3" y="232" class="ayvo-ch-ax" text-anchor="middle">jan</text>
+                      <rect
+                        x="93.2"
+                        y="95.3"
+                        width="15.9"
+                        height="116.7"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="111.1"
+                        y="182.4"
+                        width="15.9"
+                        height="29.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="86.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>feb · Tidligere system: 69,3 kg · AYVO: 17,6 kg</title>
+                      </rect>
+                      <text x="110.0" y="232" class="ayvo-ch-ax" text-anchor="middle">feb</text>
+                      <rect
+                        x="139.9"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="157.7"
+                        y="154.6"
+                        width="15.9"
+                        height="57.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="133.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>mar · Tidligere system: 79,2 kg · AYVO: 34,1 kg</title>
+                      </rect>
+                      <text x="156.7" y="232" class="ayvo-ch-ax" text-anchor="middle">mar</text>
+                      <rect
+                        x="186.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="204.4"
+                        y="140.6"
+                        width="15.9"
+                        height="71.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="180.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>apr · Tidligere system: 89,1 kg · AYVO: 42,4 kg</title>
+                      </rect>
+                      <text x="203.3" y="232" class="ayvo-ch-ax" text-anchor="middle">apr</text>
+                      <rect
+                        x="233.2"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="251.1"
+                        y="134.4"
+                        width="15.9"
+                        height="77.6"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="226.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>mai · Tidligere system: 99,0 kg · AYVO: 46,1 kg</title>
+                      </rect>
+                      <text x="250.0" y="232" class="ayvo-ch-ax" text-anchor="middle">mai</text>
+                      <rect
+                        x="279.9"
+                        y="28.7"
+                        width="15.9"
+                        height="183.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="297.7"
+                        y="128.8"
+                        width="15.9"
+                        height="83.2"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="273.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jun · Tidligere system: 108,9 kg · AYVO: 49,4 kg</title>
+                      </rect>
+                      <text x="296.7" y="232" class="ayvo-ch-ax" text-anchor="middle">jun</text>
+                      <rect
+                        x="326.5"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="344.4"
+                        y="123.6"
+                        width="15.9"
+                        height="88.4"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="320.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>jul · Tidligere system: 118,8 kg · AYVO: 52,5 kg</title>
+                      </rect>
+                      <text x="343.3" y="232" class="ayvo-ch-ax" text-anchor="middle">jul</text>
+                      <rect
+                        x="373.2"
+                        y="12.0"
+                        width="15.9"
+                        height="200.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="391.1"
+                        y="142.1"
+                        width="15.9"
+                        height="69.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="366.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>aug · Tidligere system: 118,8 kg · AYVO: 41,5 kg</title>
+                      </rect>
+                      <text x="390.0" y="232" class="ayvo-ch-ax" text-anchor="middle">aug</text>
+                      <rect
+                        x="419.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="437.7"
+                        y="169.1"
+                        width="15.9"
+                        height="42.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="413.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>sep · Tidligere system: 99,0 kg · AYVO: 25,5 kg</title>
+                      </rect>
+                      <text x="436.7" y="232" class="ayvo-ch-ax" text-anchor="middle">sep</text>
+                      <rect
+                        x="466.5"
+                        y="62.0"
+                        width="15.9"
+                        height="150.0"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="484.4"
+                        y="174.1"
+                        width="15.9"
+                        height="37.9"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="460.0" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>okt · Tidligere system: 89,1 kg · AYVO: 22,5 kg</title>
+                      </rect>
+                      <text x="483.3" y="232" class="ayvo-ch-ax" text-anchor="middle">okt</text>
+                      <rect
+                        x="513.2"
+                        y="78.7"
+                        width="15.9"
+                        height="133.3"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="531.1"
+                        y="178.2"
+                        width="15.9"
+                        height="33.8"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="506.7" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>nov · Tidligere system: 79,2 kg · AYVO: 20,1 kg</title>
+                      </rect>
+                      <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">nov</text>
+                      <rect
+                        x="559.9"
+                        y="45.4"
+                        width="15.9"
+                        height="166.6"
+                        rx="3"
+                        class="ayvo-ch-ref"
+                      />
+                      <rect
+                        x="577.7"
+                        y="149.0"
+                        width="15.9"
+                        height="63.0"
+                        rx="3"
+                        class="ayvo-ch-ayvo"
+                      />
+                      <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
+                        <title>des · Tidligere system: 99,0 kg · AYVO: 37,4 kg</title>
+                      </rect>
+                      <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">des</text>
+                    </svg>
+                    <details class="ayvo-ch-table">
+                      <summary>Månedstall som tabell</summary>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Måned</th>
+                            <th scope="col">Tidligere system</th>
+                            <th scope="col">AYVO</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">jan</th>
+                            <td>79,2 kg</td>
+                            <td>118,2 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">feb</th>
+                            <td>69,3 kg</td>
+                            <td>17,6 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">mar</th>
+                            <td>79,2 kg</td>
+                            <td>34,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">apr</th>
+                            <td>89,1 kg</td>
+                            <td>42,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">mai</th>
+                            <td>99,0 kg</td>
+                            <td>46,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">jun</th>
+                            <td>108,9 kg</td>
+                            <td>49,4 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">jul</th>
+                            <td>118,8 kg</td>
+                            <td>52,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">aug</th>
+                            <td>118,8 kg</td>
+                            <td>41,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">sep</th>
+                            <td>99,0 kg</td>
+                            <td>25,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">okt</th>
+                            <td>89,1 kg</td>
+                            <td>22,5 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">nov</th>
+                            <td>79,2 kg</td>
+                            <td>20,1 kg</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">des</th>
+                            <td>99,0 kg</td>
+                            <td>37,4 kg</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </details>
+                  </figure>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-report"
+                  aria-labelledby="pd-tab-report"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 rom</p>
+                      <h3 class="ayvo-pd-h">Årlig ESG-rapport</h3>
+                      <p class="ayvo-pd-intro">januar 2026 – desember 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-p">
+                    Hotellets leveranser, flaskesirkulasjon og miljøresultater for året i én fil.
+                  </p>
+                  <a class="ayvo-pd-export" href="/assets/demo/ayvo-esg-report-nb.csv" download
+                    >Last ned eksempelrapport (CSV)</a
+                  >
+                  <details class="ayvo-pd-method">
+                    <summary>Slik beregnes tallene</summary>
+                    <p>
+                      AYVO: produksjon av hver flaske og pumpe én gang, vask, fylling,
+                      påfyllingsemballasje, transport begge veier, kasser og avfallshåndtering.
+                      Tidligere system: engangsemballasjen som trengs for de samme literne.
+                      Illustrative inndata:
+                    </p>
+                    <ul class="ayvo-pd-assume">
+                      <li><span>Flaske med etikett, produksjon</span><span>0,250 kg CO₂e</span></li>
+                      <li><span>Pumpe, produksjon</span><span>0,090 kg CO₂e</span></li>
+                      <li><span>Vask, per flaske</span><span>0,012 kg CO₂e</span></li>
+                      <li><span>Fylling, per flaske</span><span>0,004 kg CO₂e</span></li>
+                      <li>
+                        <span>Påfyllingsemballasje, per liter</span><span>0,010 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>Transport til hotellet, per flaske</span><span>0,020 kg CO₂e</span>
+                      </li>
+                      <li><span>Returtransport, per flaske</span><span>0,015 kg CO₂e</span></li>
+                      <li><span>Kasse, per omløp og flaske</span><span>0,002 kg CO₂e</span></li>
+                      <li>
+                        <span>Avfallshåndtering, per kassert flaske</span><span>0,050 kg CO₂e</span>
+                      </li>
+                      <li>
+                        <span>Tidligere emballasje på 40 ml, per stk.</span
+                        ><span>0,030 kg CO₂e · 6 g</span>
+                      </li>
+                      <li><span>Returnert måneden etter</span><span>94,0 %</span></li>
+                      <li><span>Kassert ved kontroll</span><span>2,0 %</span></li>
+                      <li><span>Ny pumpe, per vask</span><span>5,0 %</span></li>
+                    </ul>
+                  </details>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-      <section id="reporting" class="ayvo-section ayvo-tp-report">
-        <div class="ayvo-wrap">
-          <div class="ayvo-tp-head">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">
-              Miljørapportering
-              <span class="ayvo-pd-status ayvo-pd-status-dev">Under utvikling</span>
-            </p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Dokumentert. Aldri anslått.</h2>
-            <p class="ayvo-tp-p">
-              ESG-oversikten i AYVO OS holder leveranser, returer og gjenbruk adskilt – og viser
-              bare det som er dokumentert.
-            </p>
-          </div>
-          <p class="ayvo-tr-period">Demodata · oktober 2026 – desember 2026</p>
-          <ul class="ayvo-tr-figs">
-            <li>
-              <p class="ayvo-tr-num">1 440</p>
-              <p class="ayvo-tr-label">Leverte flasker</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">1 020</p>
-              <p class="ayvo-tr-label">Leveranser i gjenbrukte flasker</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">475,2 l</p>
-              <p class="ayvo-tr-label">Dokumentert volum</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">1 150 av 1 440</p>
-              <p class="ayvo-tr-label">Returnert hittil</p>
-            </li>
-            <li>
-              <p class="ayvo-tr-num">980</p>
-              <p class="ayvo-tr-label">Fullførte kretsløp</p>
-            </li>
-          </ul>
-          <details class="ayvo-tr-more">
-            <summary>Metode og datatilgjengelighet</summary>
-            <ul class="ayvo-tr-notes">
-              <li>
-                <strong>Leverte flasker</strong> Levering bekreftet av transportøren i perioden.
-              </li>
-              <li>
-                <strong>Leveranser i gjenbrukte flasker</strong> Den samme fysiske flasken, vasket
-                og fylt på nytt etter returen (påfylling knyttet til «Etter vask»), levert i
-                perioden. En ny flaskes påfylling teller bare blant leverte flasker; en retur er
-                ingen ny leveranse.
-              </li>
-              <li>
-                <strong>Dokumentert volum</strong> Fra påfyllingsregisteret; flasker uten bilag
-                telles ikke og anslås aldri.
-              </li>
-              <li>
-                <strong>Returnert hittil</strong> Av flaskene levert i perioden, de som er returnert
-                hittil. Dette er ikke en returrate.
-              </li>
-              <li>
-                <strong>Fullførte kretsløp</strong> Flasker returnert og identifisert enkeltvis i
-                perioden.
-              </li>
-            </ul>
-            <p class="ayvo-tr-label">Hva vi ennå ikke oppgir</p>
-            <ul class="ayvo-tr-notes">
-              <li>Forbruk – vi måler leveranser, ikke faktisk forbruk.</li>
-              <li>Spart plast – ennå ingen godkjent metodikk.</li>
-              <li>CO₂e – ennå ingen godkjent metodikk og utslippsfaktorer.</li>
-              <li>Returrate – avslutningen av kohorten er ennå ikke besluttet.</li>
-            </ul>
-          </details>
-        </div>
-      </section>
       <section id="available" class="ayvo-section ayvo-bg-soft">
         <div class="ayvo-wrap">
           <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">AYVO OS – systemet bak hver flaske.</h2>
-          <div id="planned" class="ayvo-tstat-cols">
-            <div>
-              <p class="ayvo-eyebrow">Tilgjengelig i dag</p>
-              <ul class="ayvo-tstat">
-                <li>Unik flaskeidentitet</li>
-                <li>Livsløpssporing</li>
-                <li>Leveranser og returer</li>
-                <li>Kundeportal for hoteller</li>
-              </ul>
-            </div>
-            <div>
-              <p class="ayvo-eyebrow">Under utvikling eller etter individuell avtale</p>
-              <ul class="ayvo-tstat">
-                <li>Miljørapportering</li>
-                <li>Fakturaer i hotellportalen</li>
-                <li>Konsernoversikter</li>
-                <li>Lokasjonsstyring for andre bransjer</li>
-              </ul>
-            </div>
-          </div>
+          <ul class="ayvo-tstat ayvo-tstat-grid">
+            <li>Unik flaskeidentitet</li>
+            <li>Livsløpssporing</li>
+            <li>Leveranser og returer</li>
+            <li>Kundeportal for hoteller</li>
+            <li>Miljørapportering</li>
+            <li>Konsernoversikter</li>
+          </ul>
         </div>
       </section>
       <section id="pilot" class="ayvo-section ayvo-pilotband">
@@ -583,8 +935,8 @@
               Finn riktig AYVO-løsning for organisasjonen deres.
             </h2>
             <p class="ayvo-p">
-              Fortell oss om organisasjonen deres. Hotellpiloter er tilgjengelige i dag; andre
-              bruksområder starter med en individuell samtale eller en pilotsamtale.
+              Fortell oss om organisasjonen deres. For hoteller starter tjenesten med en pilot på
+              hotellet deres; andre områder starter med en individuell samtale.
             </p>
           </div>
           <div class="ayvo-pilot-actions">
