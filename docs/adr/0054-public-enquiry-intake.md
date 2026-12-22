@@ -139,5 +139,5 @@
 
 1. The owner's approval of this ADR for PROD and of the production addresses.
 2. A privacy notice in 13 languages, legally reviewed, linked from the form; native review of the form texts.
-3. The PROD edge routes (`deploy/prod`) and a PROD release step for the image, parallel to the marketing image.
-4. Monitoring of `ENQUIRY_ALERT` and `/healthz` on PROD.
+3. ~~The PROD edge routes (`deploy/prod`) and a PROD release step for the image, parallel to the marketing image.~~ Prepared (2026-12-22): `deploy-prod.sh --enquiry*`, docs/036 §11.
+4. ~~Monitoring of `ENQUIRY_ALERT` and `/healthz` on PROD.~~ Prepared: `ayvo-prod-enquiry-check.timer` (docs/036 §11); it fails visibly and sends nothing anywhere.

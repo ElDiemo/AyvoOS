@@ -183,6 +183,10 @@ test('delivery: retried with backoff (also after an uncertain attempt), failed a
   assert.equal(item.notify.state, 'failed');
   assert.ok(s.logs.some((l) => l.event === 'ENQUIRY_ALERT'));
   assert.equal(s.worker.status().failed, 1);
+  assert.equal(s.worker.status().failedRecent, 1, 'alerts during the first 24 h');
+  s.advance(24 * 60 * 60 * 1000);
+  assert.equal(s.worker.status().failed, 1, 'kept for the person who forwards it by hand');
+  assert.equal(s.worker.status().failedRecent, 0, 'no month-long alarm for one handled failure');
 });
 
 test('confirmation: at most one per address per 24 h; never retried after an uncertain attempt', async () => {

@@ -405,7 +405,11 @@ describe('the production host scripts refuse a wrong host before any change (PRO
       mutations: () => readFileSync(log, 'utf8').trim(),
     };
   }
-  const scripts = ['deploy/prod/host/install.sh', 'deploy/prod/host/uninstall.sh'];
+  const scripts = [
+    'deploy/prod/host/install.sh',
+    'deploy/prod/host/uninstall.sh',
+    'deploy/prod/host/enquiry-check/install.sh',
+  ];
 
   it('the DEV server (hostname, containers, address) changes nothing', () => {
     const host = simulate({

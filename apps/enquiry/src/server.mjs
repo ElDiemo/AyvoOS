@@ -143,7 +143,7 @@ export function createApp({ config, spool, tokens, limits, worker, log, now = ()
       if (path === '/enquiry' && req.method === 'POST') return await post(req, res);
       if (path === '/healthz' && req.method === 'GET') {
         const s = worker.status();
-        const degraded = s.failed > 0 || s.pending > 20 || s.oldestPendingMs > 60 * 60 * 1000;
+        const degraded = s.failedRecent > 0 || s.pending > 20 || s.oldestPendingMs > 60 * 60 * 1000;
         return reply(res, 200, { status: degraded ? 'degraded' : 'ok', ...s });
       }
       if (path === '/enquiry' || path === '/enquiry/token')
