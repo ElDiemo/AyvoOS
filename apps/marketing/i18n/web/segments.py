@@ -54,7 +54,11 @@ def sector_page(slug: str) -> str:
             <div class="ayvo-panel"><p class="ayvo-eyebrow">{t('hosp_inc_k')}</p>{inc}</div>
           </div>""",
         )
-        config = fee + "\n      " + hotel_sections(cur.lang, collection_media())
+        # Owner 2026-12-22: products and the price model early; deliveries after the technology.
+        hs = hotel_sections(cur.lang, collection_media())
+        collections, deliveries = hs.split('<section id="deliveries"', 1)
+        deliveries = '<section id="deliveries"' + deliveries
+        config = collections.rstrip() + "\n      " + fee
     else:
         config = section(
             "configuration",
@@ -100,5 +104,17 @@ def sector_page(slug: str) -> str:
         "ayvo-bg-soft",
     )
     planning = planning_block(k)
-    blocks = [hero, intro, scenario, benefits, ops, planning, config, techb, pilot, others] if not is_h else [hero, intro, ops, planning, config, benefits, techb, faq_block(), pilot, others]
+    if not is_h:
+        blocks = [hero, intro, scenario, benefits, ops, planning, config, techb, pilot, others]
+    else:
+        # One section for what the hotel gains: "what matters", "how AYVO helps" and the benefits
+        # said the same in three places (owner 2026-12-22); the solution text leads the four cards.
+        gains = section(
+            "benefits",
+            f"""{head2(t('sec_benefits'), t('s_' + k))}
+          <p class="ayvo-lead ayvo-p ayvo-muted ayvo-measure">{e(T['hosp_sol'])}</p>
+          {cards([(e(T[f'hosp_ben{i}h']), e(T[f'hosp_ben{i}p'])) for i in range(1, 5)], cols=4, numbered=True)}""",
+            "ayvo-bg-soft",
+        )
+        blocks = [hero, gains, config, ops, planning, techb, deliveries, faq_block(), pilot, others]
     return page(slug, T[f"{p}_title"], T[f"{p}_desc"], "\n".join(b for b in blocks if b))

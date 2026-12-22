@@ -350,7 +350,7 @@ test('an unknown address is a real 404 page with the way back; old addresses red
   expect(img.headers()['content-type']).toBe('image/png');
 });
 
-test('Hospitality: Collections (pictures + three rows), then European deliveries — side by side on desktops, one column on phones', async ({
+test('Hospitality: Collections (pictures + three rows), the fee, later European deliveries — side by side on desktops, one column on phones', async ({
   page,
 }) => {
   for (const p of PAGES) {
@@ -361,8 +361,9 @@ test('Hospitality: Collections (pictures + three rows), then European deliveries
       const collections = await page.locator('#collections').boundingBox();
       const deliveries = await page.locator('#deliveries').boundingBox();
       const pilot = await page.locator('#pilot').boundingBox();
-      expect(collections.y).toBeGreaterThan(includes.y);
-      expect(deliveries.y).toBeGreaterThan(collections.y);
+      // Owner 2026-12-22: the collections first, then the fee; deliveries after the technology.
+      expect(includes.y).toBeGreaterThan(collections.y);
+      expect(deliveries.y).toBeGreaterThan(includes.y);
       expect(pilot.y).toBeGreaterThan(deliveries.y);
       const media = await page.locator('#collections .ayvo-collmedia').boundingBox();
       const copy = await page.locator('#collections .ayvo-hotelcol-text').boundingBox();

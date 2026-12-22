@@ -14,6 +14,9 @@ const SEGMENT_CS = {
   other: 'Jiné / partnerství',
 };
 
+const prague = (iso) =>
+  `${new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))} (Praha)`;
+
 export function notification(item, { devPrefix }) {
   const e = item.enquiry;
   const rows = [
@@ -29,7 +32,7 @@ export function notification(item, { devPrefix }) {
     ['Jazyk stránky', e.lang],
   ].filter(([, v]) => v !== undefined && v !== '');
   const text = [
-    `Nová poptávka z webu ayvo.co (${item.id}, přijato ${item.createdAt}).`,
+    `Nová poptávka z webu ayvo.co (${item.id}, přijato ${prague(item.createdAt)}).`,
     '',
     ...rows.map(([k, v]) => `${k}: ${v}`),
     '',
@@ -107,17 +110,283 @@ const NOT_YOU = {
   fi: 'Jos et lähettänyt tiedustelua, voit jättää tämän viestin huomiotta.',
 };
 
+// What the sender gets back (owner 2026-12-22: "almost no information"): a summary of the
+// structured fields only — never the free-text message or the phone, so the form cannot carry
+// arbitrary text to a third party; each echoed value is cut to 120 characters. Replies go to
+// hello@ayvo.co (Reply-To). Facts only: no promised response time.
+const L = {
+  en: {
+    sum: 'Your enquiry',
+    area: 'Area',
+    org: 'Organisation',
+    country: 'Country',
+    name: 'Contact person',
+    sites: 'Number of sites',
+    rooms: 'Number of rooms',
+    size: 'Size of the operation',
+    next: 'What happens next',
+    nextP:
+      'We read every enquiry and reply to this e-mail address with a proposal for the next steps. To add anything, simply reply to this e-mail.',
+    msg: 'Your message has been passed on to our team.',
+    privacy: 'How we handle your data',
+    groups: 'AYVO for groups',
+    other: 'Other / partnership',
+    path: '',
+  },
+  cs: {
+    sum: 'Vaše poptávka',
+    area: 'Oblast',
+    org: 'Organizace',
+    country: 'Země',
+    name: 'Kontaktní osoba',
+    sites: 'Počet lokalit',
+    rooms: 'Počet pokojů',
+    size: 'Velikost provozu',
+    next: 'Co bude dál',
+    nextP:
+      'Každou poptávku čteme a odpovíme na tuto e-mailovou adresu s návrhem dalšího postupu. Chcete-li něco doplnit, stačí na tento e-mail odpovědět.',
+    msg: 'Vaši zprávu jsme předali našemu týmu.',
+    privacy: 'Jak zacházíme s vašimi údaji',
+    groups: 'AYVO pro skupiny',
+    other: 'Jiné / partnerství',
+    path: 'cz/',
+  },
+  de: {
+    sum: 'Ihre Anfrage',
+    area: 'Bereich',
+    org: 'Organisation',
+    country: 'Land',
+    name: 'Ansprechperson',
+    sites: 'Anzahl der Standorte',
+    rooms: 'Anzahl der Zimmer',
+    size: 'Größe des Betriebs',
+    next: 'Wie es weitergeht',
+    nextP:
+      'Wir lesen jede Anfrage und antworten an diese E-Mail-Adresse mit einem Vorschlag für die nächsten Schritte. Möchten Sie etwas ergänzen, antworten Sie einfach auf diese E-Mail.',
+    msg: 'Ihre Nachricht haben wir an unser Team weitergegeben.',
+    privacy: 'Wie wir mit Ihren Daten umgehen',
+    groups: 'AYVO für Gruppen',
+    other: 'Sonstiges / Partnerschaft',
+    path: 'de/',
+  },
+  fr: {
+    sum: 'Votre demande',
+    area: 'Domaine',
+    org: 'Organisation',
+    country: 'Pays',
+    name: 'Personne de contact',
+    sites: 'Nombre de sites',
+    rooms: 'Nombre de chambres',
+    size: "Taille de l'exploitation",
+    next: 'La suite',
+    nextP:
+      'Nous lisons chaque demande et répondons à cette adresse e-mail avec une proposition pour la suite. Pour ajouter un élément, répondez simplement à cet e-mail.',
+    msg: 'Votre message a été transmis à notre équipe.',
+    privacy: 'Comment nous traitons vos données',
+    groups: 'AYVO pour les groupes',
+    other: 'Autre / partenariat',
+    path: 'fr/',
+  },
+  es: {
+    sum: 'Su consulta',
+    area: 'Ámbito',
+    org: 'Organización',
+    country: 'País',
+    name: 'Persona de contacto',
+    sites: 'Número de centros',
+    rooms: 'Número de habitaciones',
+    size: 'Tamaño del establecimiento',
+    next: 'Próximos pasos',
+    nextP:
+      'Leemos cada consulta y respondemos a esta dirección de correo con una propuesta de próximos pasos. Si desea añadir algo, basta con responder a este correo.',
+    msg: 'Hemos trasladado su mensaje a nuestro equipo.',
+    privacy: 'Cómo tratamos sus datos',
+    groups: 'AYVO para grupos',
+    other: 'Otro / colaboración',
+    path: 'es/',
+  },
+  it: {
+    sum: 'La vostra richiesta',
+    area: 'Ambito',
+    org: 'Organizzazione',
+    country: 'Paese',
+    name: 'Persona di contatto',
+    sites: 'Numero di sedi',
+    rooms: 'Numero di camere',
+    size: 'Dimensioni della struttura',
+    next: 'Prossimi passi',
+    nextP:
+      'Leggiamo ogni richiesta e rispondiamo a questo indirizzo e-mail con una proposta per i prossimi passi. Per aggiungere qualcosa, basta rispondere a questa e-mail.',
+    msg: 'Il vostro messaggio è stato inoltrato al nostro team.',
+    privacy: 'Come trattiamo i vostri dati',
+    groups: 'AYVO per i gruppi',
+    other: 'Altro / partnership',
+    path: 'it/',
+  },
+  pl: {
+    sum: 'Twoje zapytanie',
+    area: 'Obszar',
+    org: 'Organizacja',
+    country: 'Kraj',
+    name: 'Osoba kontaktowa',
+    sites: 'Liczba lokalizacji',
+    rooms: 'Liczba pokoi',
+    size: 'Wielkość obiektu',
+    next: 'Co dalej',
+    nextP:
+      'Czytamy każde zapytanie i odpowiadamy na ten adres e-mail z propozycją dalszych kroków. Jeśli chcesz coś dodać, po prostu odpowiedz na tę wiadomość.',
+    msg: 'Twoją wiadomość przekazaliśmy naszemu zespołowi.',
+    privacy: 'Jak przetwarzamy Twoje dane',
+    groups: 'AYVO dla grup',
+    other: 'Inne / partnerstwo',
+    path: 'pl/',
+  },
+  nl: {
+    sum: 'Uw aanvraag',
+    area: 'Sector',
+    org: 'Organisatie',
+    country: 'Land',
+    name: 'Contactpersoon',
+    sites: 'Aantal locaties',
+    rooms: 'Aantal kamers',
+    size: 'Omvang van de organisatie',
+    next: 'Hoe het verder gaat',
+    nextP:
+      'We lezen elke aanvraag en antwoorden op dit e-mailadres met een voorstel voor de volgende stappen. Wilt u iets toevoegen, beantwoord dan gewoon deze e-mail.',
+    msg: 'Uw bericht is doorgegeven aan ons team.',
+    privacy: 'Hoe we met uw gegevens omgaan',
+    groups: 'AYVO voor groepen',
+    other: 'Overig / samenwerking',
+    path: 'nl/',
+  },
+  sv: {
+    sum: 'Din förfrågan',
+    area: 'Område',
+    org: 'Organisation',
+    country: 'Land',
+    name: 'Kontaktperson',
+    sites: 'Antal platser',
+    rooms: 'Antal rum',
+    size: 'Verksamhetens storlek',
+    next: 'Så går det till',
+    nextP:
+      'Vi läser varje förfrågan och svarar till den här e-postadressen med ett förslag på nästa steg. Vill du lägga till något svarar du bara på det här mejlet.',
+    msg: 'Ditt meddelande har lämnats vidare till vårt team.',
+    privacy: 'Hur vi hanterar dina uppgifter',
+    groups: 'AYVO för koncerner',
+    other: 'Annat / partnerskap',
+    path: 'sv/',
+  },
+  da: {
+    sum: 'Din henvendelse',
+    area: 'Område',
+    org: 'Organisation',
+    country: 'Land',
+    name: 'Kontaktperson',
+    sites: 'Antal lokationer',
+    rooms: 'Antal værelser',
+    size: 'Driftens størrelse',
+    next: 'Det sker der nu',
+    nextP:
+      'Vi læser hver henvendelse og svarer på denne e-mailadresse med et forslag til de næste skridt. Vil du tilføje noget, så svar blot på denne e-mail.',
+    msg: 'Din besked er givet videre til vores team.',
+    privacy: 'Sådan behandler vi dine oplysninger',
+    groups: 'AYVO for grupper',
+    other: 'Andet / partnerskab',
+    path: 'da/',
+  },
+  nb: {
+    sum: 'Din henvendelse',
+    area: 'Område',
+    org: 'Organisasjon',
+    country: 'Land',
+    name: 'Kontaktperson',
+    sites: 'Antall steder',
+    rooms: 'Antall rom',
+    size: 'Virksomhetens størrelse',
+    next: 'Dette skjer nå',
+    nextP:
+      'Vi leser hver henvendelse og svarer til denne e-postadressen med et forslag til neste steg. Vil du legge til noe, svarer du bare på denne e-posten.',
+    msg: 'Meldingen din er sendt videre til teamet vårt.',
+    privacy: 'Slik behandler vi opplysningene dine',
+    groups: 'AYVO for grupper',
+    other: 'Annet / partnerskap',
+    path: 'no/',
+  },
+  pt: {
+    sum: 'O seu pedido',
+    area: 'Área',
+    org: 'Organização',
+    country: 'País',
+    name: 'Pessoa de contacto',
+    sites: 'Número de locais',
+    rooms: 'Número de quartos',
+    size: 'Dimensão da operação',
+    next: 'Próximos passos',
+    nextP:
+      'Lemos cada pedido e respondemos para este endereço de e-mail com uma proposta de próximos passos. Para acrescentar algo, basta responder a este e-mail.',
+    msg: 'A sua mensagem foi encaminhada para a nossa equipa.',
+    privacy: 'Como tratamos os seus dados',
+    groups: 'AYVO para grupos',
+    other: 'Outro / parceria',
+    path: 'pt/',
+  },
+  fi: {
+    sum: 'Yhteydenottonne',
+    area: 'Toimiala',
+    org: 'Organisaatio',
+    country: 'Maa',
+    name: 'Yhteyshenkilö',
+    sites: 'Kohteiden määrä',
+    rooms: 'Huoneiden määrä',
+    size: 'Toiminnan koko',
+    next: 'Mitä seuraavaksi',
+    nextP:
+      'Luemme jokaisen yhteydenoton ja vastaamme tähän sähköpostiosoitteeseen ehdotuksella seuraavista vaiheista. Jos haluatte lisätä jotain, vastatkaa tähän viestiin.',
+    msg: 'Viestinne on välitetty tiimillemme.',
+    privacy: 'Miten käsittelemme tietojanne',
+    groups: 'AYVO ketjuille',
+    other: 'Muu / kumppanuus',
+    path: 'fi/',
+  },
+};
+const COMPANY = 'REvolaris, s.r.o. · Příčná 1892/4, 110 00 Praha 1 · IČO 23261781';
+const cut = (v) => (String(v).length > 120 ? `${String(v).slice(0, 119)}…` : String(v));
+
 export function confirmation(item, { devPrefix }) {
-  const lang = item.enquiry.lang;
+  const e = item.enquiry;
+  const lang = e.lang;
   const [subject, line] = CONFIRM[lang];
+  const l = L[lang];
+  const area =
+    e.segment === 'groups' ? l.groups : e.segment === 'other' ? l.other : SEGMENT_CS[e.segment];
+  const rows = [
+    [l.area, area],
+    [l.org, e.organisation],
+    [l.country, e.country],
+    [l.name, e.name],
+    [l.sites, e.sites],
+    [l.rooms, e.rooms],
+    [l.size, e.size],
+  ].filter(([, v]) => v !== undefined && v !== '');
   return {
     subject: `${devPrefix}${subject}`,
     text: [
       line,
       '',
+      `${l.sum}:`,
+      ...rows.map(([k, v]) => `  ${k}: ${cut(v)}`),
+      ...(e.message ? [`  ${l.msg}`] : []),
+      '',
+      `${l.next}:`,
+      l.nextP,
+      '',
       NOT_YOU[lang],
       '',
+      `${l.privacy}: https://ayvo.co/${l.path}privacy/`,
+      '',
       'AYVO · hello@ayvo.co · https://ayvo.co',
+      COMPANY,
       `(${item.id})`,
     ].join('\n'),
   };
