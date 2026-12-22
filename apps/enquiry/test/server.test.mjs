@@ -17,7 +17,7 @@ const spool = new Spool(dir);
 const ticks = [];
 const worker = {
   tick: async () => ticks.push(1),
-  status: () => ({ pending: 0, oldestPendingMs: 0, failed: 0 }),
+  status: () => ({ pending: 0, oldestPendingMs: 0, failed: 0, failedRecent: 0 }),
 };
 const config = { appEnv: 'test', origin: ORIGIN, langs: LANGS, consentVersion: 'v' };
 const app = createApp({

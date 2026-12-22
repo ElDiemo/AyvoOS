@@ -5,7 +5,9 @@
 #   scripts/deploy-enquiry-dev.sh                 build the image from this clean checkout (pinned base,
 #                                                 source revision label), start ONLY the enquiry
 #                                                 container (the previous one restored if the new one
-#                                                 fails), verify it through https://<DEV_DOMAIN>:8443
+#                                                 fails), verify it through https://<DEV_DOMAIN>:8443,
+#                                                 save the TESTED image as an archive and print
+#                                                 what PROD loads (scripts/deploy-prod.sh --enquiry)
 #   scripts/deploy-enquiry-dev.sh --check         validate the env file and Compose; change nothing
 #   scripts/deploy-enquiry-dev.sh --rollback TAG  start a previously built enquiry image again
 #   scripts/deploy-enquiry-dev.sh --help
@@ -27,6 +29,7 @@ readonly STATE_DIR="${AYVO_DEV_STATE_DIR:-/opt/ayvo/logs}"
 readonly DEPLOY_LOG="$STATE_DIR/deployments-dev-enquiry.log"
 readonly IMAGE="ayvo-dev-preview/enquiry"
 readonly PROJECT="ayvo-dev-preview"
+readonly ARTIFACT_DIR="${AYVO_ENQUIRY_ARTIFACT_DIR:-/opt/ayvo/artifacts/enquiry}"
 
 MODE=deploy
 TAG=""
@@ -121,7 +124,7 @@ while (($#)); do
 done
 
 STEP="validate prerequisites"
-for cmd in docker git curl tailscale; do
+for cmd in docker git curl tailscale sha256sum gzip; do
   command -v "$cmd" >/dev/null || die "required command not found: $cmd"
 done
 [[ -f $ENV_FILE ]] || die "env file not found: $ENV_FILE"
@@ -173,3 +176,17 @@ verify
 printf '%s SUCCESS tag=%s image=%s git=%s mode=%s\n' "$(date -u +%FT%TZ)" "$TAG" "$image" \
   "$(git -C "$REPO_ROOT" rev-parse HEAD)" "$MODE" >>"$DEPLOY_LOG"
 log "Enquiry intake deployed (tag $TAG). Logs (no personal data): docker logs $PROJECT-enquiry-1"
+if [[ $MODE != rollback ]]; then
+  # The image just verified, exactly one tag, as a file for PROD (no registry): PROD checks the
+  # archive's SHA-256, its single DEV tag and the image ID before it loads anything.
+  STEP="save the tested image for PROD"
+  mkdir -p "$ARTIFACT_DIR"
+  archive="$ARTIFACT_DIR/enquiry-$TAG.tar.gz"
+  docker save "$IMAGE:$TAG" | gzip -n >"$archive.partial"
+  mv "$archive.partial" "$archive"
+  chmod 0644 "$archive"
+  sum="$(sha256sum "$archive" | cut -d' ' -f1)"
+  ok "saved $archive ($(du -h "$archive" | cut -f1), sha256 $sum)"
+  log "After acceptance and merge, copy the archive to PROD and run:"
+  log "  scripts/deploy-prod.sh --enquiry --image-archive <file> --expect-image $image --expect-archive sha256:$sum"
+fi
