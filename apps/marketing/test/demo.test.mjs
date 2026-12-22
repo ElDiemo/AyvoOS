@@ -160,8 +160,8 @@ describe('/demo/ — illustrative digital bottle passport', () => {
 
   it('CO2e, plastic and packs of the model bottle (owner 2026-12-22): figures only from the illustrative model, under the example band; the method opens on request', () => {
     const t = dictionary();
-    assert.equal(t.en.co2Pending, 'compared with single-use packs');
-    assert.equal(t.cs.co2Pending, 'oproti jednorázovým balením');
+    assert.equal(t.en.co2Pending, 'less than single-use packs');
+    assert.equal(t.cs.co2Pending, 'méně než jednorázová balení');
     for (const k of ['co2', 'plastic', 'packs'])
       assert.match(html, new RegExp(`data-env="${k}"`), k);
     assert.match(t.en.methodPilot, /^Illustrative figures for a model bottle/);

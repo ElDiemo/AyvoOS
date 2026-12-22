@@ -245,3 +245,13 @@ def faq_block() -> str:
 def demo_url() -> str:
     """The bottle passport demo in the visitor's language (demo.js validates ?lang=)."""
     return f"/demo/?lang={cur.lang}"
+
+
+def collection_media() -> str:
+    """Hospitality collections (owner 2026-12-22): one picture area for Essential, Premium and
+    Signature; Premium shows by default, the names choose (site.js); without JS Premium stays."""
+    figs = "".join(
+        f'<div class="ayvo-collmedia-item{" is-active" if n == "premium" else ""}" data-coll="{n}">{visual("collection-" + n)}</div>'
+        for n in ("essential", "premium", "signature")
+    )
+    return f'<div class="ayvo-collmedia" data-coll-media>{figs}</div>'

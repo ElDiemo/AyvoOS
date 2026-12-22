@@ -257,8 +257,11 @@ function esgPreview(lang, L) {
       returnRate: pct(t.returnRatePct),
       reference: kg(t.referenceKg),
       ayvo: kg(t.ayvoKg),
-      differenceKg: kg(-t.differenceKg),
-      differencePct: pct(-t.differencePct),
+      // One metric everywhere (owner review 2026-12-22): saving = original system − AYVO; a negative
+      // saving is shown as an increase.
+      saving: t.differenceKg >= 0,
+      differenceKg: kg(Math.abs(t.differenceKg)),
+      differencePct: pct(Math.abs(t.differencePct)),
       plastic: kg(t.plasticSavedKg),
       packs: num(t.packs),
       breakEven: t.breakEvenCycles,
@@ -274,7 +277,23 @@ function esgPreview(lang, L) {
       reused: m.reused,
       completed: m.completed,
       plasticKg: Math.round(m.plasticSavedG / 100) / 10,
+      csv: {
+        reference: m.reference.toFixed(3),
+        ayvo: m.ayvo.toFixed(3),
+        saving: (m.reference - m.ayvo).toFixed(3),
+        plastic: (m.plasticSavedG / 1000).toFixed(3),
+      },
     })),
+    csvTotal: {
+      delivered: t.delivered,
+      returned: t.returned,
+      reused: t.reused,
+      completed: t.completed,
+      reference: t.referenceKg.toFixed(3),
+      ayvo: t.ayvoKg.toFixed(3),
+      saving: t.differenceKg.toFixed(3),
+      plastic: t.plasticSavedKg.toFixed(3),
+    },
     assumptions: [
       ['pv_a_bottle', co2(k.bottle, '')],
       ['pv_a_pump', co2(k.pump, '')],

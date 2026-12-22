@@ -163,17 +163,16 @@
     {
       "id": "exchange",
       "placement": "Homepage – Product & design; How it works",
-      "width": 2400,
-      "height": 1600,
+      "width": 1536,
+      "height": 1024,
       "file": "assets/img/v/ayvo-exchange.webp",
       "mobile": "assets/img/v/ayvo-exchange-m.webp",
       "scene": "Close-up of two hands exchanging bottles in a hotel bathroom: one hand places a full AYVO bottle into a matte-black wall holder, the other holds a used AYVO bottle; the pump stays on the bottle; a reusable crate softly out of focus; natural light.",
       "alt": "Visualisation: exchanging a used AYVO bottle for a full one",
       "label": "Visualisation",
-      "mobile_crop": [267, 0, 2133, 1600],
+      "mobile_crop": [85, 0, 1365, 1024],
       "mobile_size": [960, 720],
-      "status": "working",
-      "replace": "Working visualisation only (owner 2026-12-22): the opened bracket has closed pump openings, which is constructively problematic. Replace with a corrected exchange visual."
+      "note": "Revised 2026-12-22 (owner): opened fork with a side lock next to a locked holder – a concept of single holders, not a technical guide."
     },
     {
       "id": "processing",
@@ -242,36 +241,42 @@
     },
     {
       "id": "collection-essential",
-      "placement": "Homepage – Hospitality collections (Essential), shown only once delivered",
-      "width": 1200,
-      "height": 1200,
+      "placement": "Hospitality – collections picture area (Essential); 3:2, phone crop 4:3 centre",
+      "width": 1536,
+      "height": 1024,
       "file": "assets/img/v/ayvo-collection-essential.webp",
       "mobile": "assets/img/v/ayvo-collection-essential-m.webp",
       "scene": "Product photograph of the Essential collection set (to be delivered).",
-      "alt": "The AYVO Essential collection",
-      "label": "Visualisation"
+      "alt": "Visualisation: AYVO Essential – two 330 ml bottles, hand soap and hair & body wash",
+      "label": "Visualisation",
+      "mobile_crop": [85, 0, 1365, 1024],
+      "mobile_size": [960, 720]
     },
     {
       "id": "collection-premium",
-      "placement": "Homepage – Hospitality collections (Premium), shown only once delivered",
-      "width": 1200,
-      "height": 1200,
+      "placement": "Hospitality – collections picture area (Premium); 3:2, phone crop 4:3 centre",
+      "width": 1536,
+      "height": 1024,
       "file": "assets/img/v/ayvo-collection-premium.webp",
       "mobile": "assets/img/v/ayvo-collection-premium-m.webp",
       "scene": "Product photograph of the Premium collection set (to be delivered).",
-      "alt": "The AYVO Premium collection",
-      "label": "Visualisation"
+      "alt": "Visualisation: AYVO Premium – four 330 ml bottles: soap, shower gel, shampoo and conditioner",
+      "label": "Visualisation",
+      "mobile_crop": [85, 0, 1365, 1024],
+      "mobile_size": [960, 720]
     },
     {
       "id": "collection-signature",
-      "placement": "Homepage – Hospitality collections (Signature), shown only once delivered",
-      "width": 1200,
-      "height": 1200,
+      "placement": "Hospitality – collections picture area (Signature); 3:2, phone crop 4:3 centre",
+      "width": 1536,
+      "height": 1024,
       "file": "assets/img/v/ayvo-collection-signature.webp",
       "mobile": "assets/img/v/ayvo-collection-signature-m.webp",
       "scene": "Product photograph of the Signature collection set (to be delivered).",
-      "alt": "The AYVO Signature collection",
-      "label": "Visualisation"
+      "alt": "Visualisation: AYVO Signature – five 330 ml bottles including body lotion",
+      "label": "Visualisation",
+      "mobile_crop": [85, 0, 1365, 1024],
+      "mobile_size": [960, 720]
     }
   ],
   "mobile_rule": "mobile_crop = [left, top, width, height] in source pixels, chosen by hand so that whole bottles, the AYVO logo, the pumps and the holder lock stay in the phone crop; mobile_size is the written mobile WebP (served below 960 px).",

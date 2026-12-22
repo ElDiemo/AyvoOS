@@ -63,7 +63,24 @@ describe('Technology: passport, portal demo, reporting', () => {
         new RegExp(`href="/assets/demo/ayvo-esg-report-${lang}\\.csv" download`),
       );
       const csv = readFileSync(join(site, 'assets', 'demo', `ayvo-esg-report-${lang}.csv`), 'utf8');
-      assert.equal(csv.trim().split('\r\n').length, 3 + 12);
+      assert.equal(csv.trim().split('\r\n').length, 3 + 12 + 1);
+      // One metric: saving = original − AYVO; the total row (from unrounded values) matches the cards.
+      const total = csv
+        .trim()
+        .split('\r\n')
+        .at(-1)
+        .split(',')
+        .map((c) => c.replace(/"/g, ''));
+      const HT = hotelModel().totals;
+      assert.equal(Number(total[7]).toFixed(1), HT.differenceKg.toFixed(1));
+      assert.equal(Number(total[8]).toFixed(1), HT.plasticSavedKg.toFixed(1));
+      assert.equal(Number(total[1]), HT.delivered);
+      assert.ok(preview.includes(portal[lang].preview.kpi.differenceKg.replace(/\s+/g, ' ')));
+      assert.doesNotMatch(
+        portal[lang].preview.kpi.differenceKg,
+        /^-|^−/,
+        'a saving is shown as a positive amount',
+      );
       for (const k of Object.values(portal[lang].preview.kpi))
         assert.ok(preview.includes(String(k).replace(/\s+/g, ' ')), `figure ${k} shown`);
       assert.doesNotMatch(html, /ayvo-portal-deliveries/);
@@ -141,12 +158,17 @@ describe('Technology: passport, portal demo, reporting', () => {
     const rows = csv
       .trim()
       .split('\r\n')
-      .slice(3)
+      .slice(3, 15)
       .map((r) => r.split(',').map((c) => c.replace(/"/g, '')));
     rows.forEach((r, i) => {
       assert.equal(Number(r[1]), H.months[i].delivered);
-      assert.equal(Number(r[5]), Math.round(H.months[i].reference * 10) / 10);
-      assert.equal(Number(r[6]), Math.round(H.months[i].ayvo * 10) / 10);
+      assert.equal(r[5], H.months[i].reference.toFixed(3));
+      assert.equal(r[6], H.months[i].ayvo.toFixed(3));
+      assert.equal(
+        r[7],
+        (H.months[i].reference - H.months[i].ayvo).toFixed(3),
+        'saving = original − AYVO',
+      );
     });
     // The passport's model bottle: production once, then per cycle; break-even after 2 cycles.
     const B = bottleModel();
@@ -173,24 +195,38 @@ describe('Technology: passport, portal demo, reporting', () => {
     });
   });
 
-  it('homepage collections: room for product photos, never an empty placeholder', () => {
+  it('collections: one picture area on Hospitality (Premium by default, names choose); the homepage stays compact', () => {
     for (const [prefix] of LANGS) {
-      const html = page(prefix, '');
-      const colls = html.match(/<ul class="ayvo-colls">[\s\S]*?<\/ul>/)[0];
+      const hosp = page(prefix, 'hospitality');
+      const coll = hosp.match(/<section id="collections"[\s\S]*?<\/section>/)[0];
       for (const n of ['essential', 'premium', 'signature']) {
-        const file = join(site, 'assets', 'img', 'v', `ayvo-collection-${n}.webp`);
-        assert.equal(colls.includes(`ayvo-collection-${n}`), existsSync(file), n);
+        assert.ok(existsSync(join(site, 'assets', 'img', 'v', `ayvo-collection-${n}.webp`)), n);
+        assert.match(coll, new RegExp(`data-coll="${n}"`));
+        assert.match(coll, new RegExp(`data-pick="${n}"`));
       }
-      assert.doesNotMatch(colls, /placeholder|ayvo-coll-photo"><\/figure>/);
+      assert.equal((coll.match(/ayvo-collmedia-item is-active/g) ?? []).length, 1);
+      assert.match(coll, /class="ayvo-collmedia-item is-active" data-coll="premium"/);
+      const home = page(prefix, '');
+      const list = home.match(/<ul class="ayvo-colls">[\s\S]*?<\/ul>/)[0];
+      assert.doesNotMatch(list, /<img|ayvo-collection-/);
     }
   });
 
-  it('visualisations: processing is a concept, translucent planned, exchange a working visual', () => {
+  it('visualisations: processing is a concept, translucent planned, the revised exchange and the collections are 3:2', () => {
     const v = JSON.parse(readFileSync(join(root, 'i18n', 'visuals.json'), 'utf8')).images;
     const by = Object.fromEntries(v.map((x) => [x.id, x]));
     assert.equal(by.processing.label_key, 'vis_label_concept');
     assert.equal(by.translucent.label_key, 'vis_label_planned');
-    assert.equal(by.exchange.status, 'working');
+    assert.equal(by.exchange.status, undefined);
+    for (const id of [
+      'exchange',
+      'collection-essential',
+      'collection-premium',
+      'collection-signature',
+    ]) {
+      assert.deepEqual([by[id].width, by[id].height], [1536, 1024], id);
+      assert.deepEqual(by[id].mobile_crop, [85, 0, 1365, 1024], id);
+    }
     assert.equal(by['qr-macro'].status, 'decorative');
     const home = page('', '');
     assert.doesNotMatch(home, /ayvo-qr-macro/, 'the decorative QR is not placed');

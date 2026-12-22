@@ -62,15 +62,19 @@ def deliver_heading(lang: str, n: int) -> str:
     return f'{e(before)}<span class="ayvo-display-gold">{n}{e(after)}</span>'
 
 
-def row(key: str, items: list[str]) -> str:
+def row(key: str, items: list[str], pick: bool = False) -> str:
     lis = "".join(f"<li>{x}</li>" for x in items)
+    # With a picture area (owner 2026-12-22) the name also selects the collection's photo; the names
+    # and products stay plain, visible text without JavaScript.
+    name = f'<button type="button" class="ayvo-row-pick" data-pick="{key.lower()}" aria-pressed="{str(key == "Premium").lower()}">{key}</button>' if pick else key
     return f"""<div class="ayvo-row" data-collection="{key.lower()}">
-                <dt class="ayvo-row-name">{key}</dt>
+                <dt class="ayvo-row-name">{name}</dt>
                 <dd class="ayvo-row-items"><ul class="ayvo-dotlist">{lis}</ul></dd>
               </div>"""
 
 
-def sections(lang: str) -> str:
+def sections(lang: str, media: str = "") -> str:
+    """`media`: the collections' picture area (three photos, one shown); else the hotel photo."""
     t = T[lang]
     soap, gel, shampoo, cond = e(t["soap"]), e(t["gel"]), e(t["shampoo"]), e(t["cond"])
     lotion = f'{e(t["lotion"])} <span class="ayvo-avail">({e(t["avail"])})</span>'
@@ -85,17 +89,17 @@ def sections(lang: str) -> str:
     mail = f"mailto:hello@ayvo.co?subject={quote(t['subj'], safe='')}"
     return f"""<section id="collections" class="ayvo-section ayvo-editorial">
         <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
+          {media or f"""<figure class="ayvo-hotelcol-photo">
             <img src="/assets/img/ayvo-hotel-detail.webp" width="900" height="948" loading="lazy" decoding="async" alt="{a(t['photo_alt'])}" />
-          </figure>
+          </figure>"""}
           <div class="ayvo-hotelcol-text">
             <p class="ayvo-eyebrow">{e(t['col_k'])}</p>
             <h2 class="ayvo-display ayvo-wordwrap">{e(t['col_h'])}</h2>
             <p class="ayvo-p ayvo-muted ayvo-hotelcol-lead">{e(t['col_lead'])}</p>
             <dl class="ayvo-rows">
-              {row('Essential', [soap, 'Hair &amp; Body Wash'])}
-              {row('Premium', [soap, gel, shampoo, cond])}
-              {row('Signature', [soap, gel, shampoo, cond, lotion])}
+              {row('Essential', [soap, 'Hair &amp; Body Wash'], bool(media))}
+              {row('Premium', [soap, gel, shampoo, cond], bool(media))}
+              {row('Signature', [soap, gel, shampoo, cond, lotion], bool(media))}
             </dl>
           </div>
         </div>
@@ -104,7 +108,7 @@ def sections(lang: str) -> str:
         <div class="ayvo-wrap ayvo-deliveries">
           <div class="ayvo-deliveries-text">
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>{heading}</h2>
-            <p class="ayvo-p">{e(t['hq_sentence'])}</p>
+            <p class="ayvo-p">{e(t['hq_sentence'])} {e(t['route'])}</p>
             <a class="ayvo-textlink" href="{a(mail)}">{e(t['cta'])}<span class="ayvo-arrow" aria-hidden="true">→</span></a>
           </div>
           <figure class="ayvo-map">

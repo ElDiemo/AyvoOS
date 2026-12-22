@@ -279,7 +279,8 @@
               <span class="ayvo-loop-n">01</span>
               <h3 class="ayvo-loop-h">Dostawa</h3>
               <p class="ayvo-p ayvo-muted">
-                AYVO dostarcza pełne, gotowe do użycia butelki zgodnie z uzgodnionym planem usługi.
+                AYVO planuje dostawy według pokoi i obłożenia oraz dostosowuje je do dostaw i
+                zwrotów.
               </p>
             </li>
             <li class="ayvo-loop-step">
@@ -315,7 +316,11 @@
           <div class="ayvo-loop-in">
             <p class="ayvo-eyebrow">W AYVO Hospitality</p>
             <ul class="ayvo-check">
-              <li>Dostawy odbywają się zgodnie z uzgodnionym planem usługi dla każdego obiektu.</li>
+              <li>
+                Pierwszą dostawę planujemy według liczby pokoi, obłożenia i dostępnych statystyk
+                hotelu. Ilości i terminy kolejnych dostaw dostosowujemy do historii dostaw, zwrotów
+                i potrzeb Twojego zespołu.
+              </li>
               <li>
                 Housekeeping wymienia butelki podczas sprzątania pokoju – bez przelewania i
                 dolewania w pokoju.
@@ -363,16 +368,65 @@
       </section>
       <section id="collections" class="ayvo-section ayvo-editorial">
         <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
-            <img
-              src="/assets/img/ayvo-hotel-detail.webp"
-              width="900"
-              height="948"
-              loading="lazy"
-              decoding="async"
-              alt="Zdjęcie poglądowe: złożone ręczniki w hotelowej łazience"
-            />
-          </figure>
+          <div class="ayvo-collmedia" data-coll-media>
+            <div class="ayvo-collmedia-item" data-coll="essential">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-essential-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-essential.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Wizualizacja: AYVO Essential – dwie butelki 330 ml, mydło do rąk i żel do włosów i ciała"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Wizualizacja</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item is-active" data-coll="premium">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-premium-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-premium.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Wizualizacja: AYVO Premium – cztery butelki 330 ml: mydło, żel pod prysznic, szampon i odżywka"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Wizualizacja</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item" data-coll="signature">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-signature-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-signature.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Wizualizacja: AYVO Signature – pięć butelek 330 ml z balsamem do ciała"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Wizualizacja</figcaption>
+              </figure>
+            </div>
+          </div>
           <div class="ayvo-hotelcol-text">
             <p class="ayvo-eyebrow">Kosmetyki hotelowe</p>
             <h2 class="ayvo-display ayvo-wordwrap">Kolekcje dla Twojego hotelu</h2>
@@ -381,7 +435,16 @@
             </p>
             <dl class="ayvo-rows">
               <div class="ayvo-row" data-collection="essential">
-                <dt class="ayvo-row-name">Essential</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="essential"
+                    aria-pressed="false"
+                  >
+                    Essential
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Mydło w płynie</li>
@@ -390,7 +453,16 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="premium">
-                <dt class="ayvo-row-name">Premium</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="premium"
+                    aria-pressed="true"
+                  >
+                    Premium
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Mydło w płynie</li>
@@ -401,16 +473,23 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="signature">
-                <dt class="ayvo-row-name">Signature</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="signature"
+                    aria-pressed="false"
+                  >
+                    Signature
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Mydło w płynie</li>
                     <li>Żel pod prysznic</li>
                     <li>Szampon</li>
                     <li>Odżywka</li>
-                    <li>
-                      Balsam do ciała <span class="ayvo-avail">(zależnie od dostępności)</span>
-                    </li>
+                    <li>Balsam do ciała <span class="ayvo-avail">(na zapytanie)</span></li>
                   </ul>
                 </dd>
               </div>
@@ -424,7 +503,10 @@
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>
               Dostawy w Europie
             </h2>
-            <p class="ayvo-p">Centrala AYVO znajduje się w Czechach.</p>
+            <p class="ayvo-p">
+              Centrala AYVO znajduje się w Czechach. Dostawy do każdej lokalizacji weryfikujemy
+              indywidualnie – trasę, częstotliwość i odbiór zwrotów.
+            </p>
             <a
               class="ayvo-textlink"
               href="mailto:hello@ayvo.co?subject=AYVO%20%E2%80%93%20Dostawy%20w%20Europie"
@@ -857,7 +939,8 @@
           </nav>
         </div>
         <div class="ayvo-legal">
-          Operator: <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, Czechy
+          Operator: <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, Czechy ·
+          <a href="/pl/privacy/">Ochrona danych osobowych</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Ustawienia statystyk

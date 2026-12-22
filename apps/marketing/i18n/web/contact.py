@@ -51,7 +51,7 @@ def contact_page() -> str:
             <div class="ayvo-field ayvo-field-check" data-field="f-privacy"><input id="f-privacy" name="privacy" type="checkbox" required /><label for="f-privacy">{t('f_privacy')}</label><span class="ayvo-err" id="f-privacy-err" hidden></span></div>
             <p class="ayvo-form-status" role="alert" data-form-status hidden></p>
             <div class="ayvo-cta"><button type="submit" class="ayvo-btn primary">{t('f_submit')}{arrow()}</button></div>
-            <p class="ayvo-note ayvo-muted">{t('f_note')}</p>
+            <p class="ayvo-note ayvo-muted">{t('f_note')} <a class="ayvo-textlink-dark" href="{url('privacy')}">{t('pp_link')}</a></p>
           </form>"""
     body = "\n".join([
         hero,

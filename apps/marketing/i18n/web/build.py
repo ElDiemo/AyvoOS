@@ -7,6 +7,7 @@ from .context import ORDER, PATHS, SECTORS, T_EN, TEXTS, _load, re, set_lang
 from .context import *  # noqa: F401,F403 (url, ORIGIN, PAGES for the sitemap)
 from .cross import groups_page, how_page, innovation_page
 from .technology import tech_page
+from .privacy import privacy_page
 from .home import home
 from .segments import sector_page
 
@@ -19,6 +20,7 @@ TEMPLATES = {
     "for-groups/index.html": groups_page,
     "innovation/index.html": innovation_page,
     "contact/index.html": contact_page,
+    "privacy/index.html": privacy_page,
     "contact/thanks/index.html": lambda: result_page(True),
     "contact/error/index.html": lambda: result_page(False),
 }

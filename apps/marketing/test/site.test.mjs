@@ -262,19 +262,21 @@ describe('pages', () => {
       // Whitespace as formatted by prettier (line breaks inside tags) normalised away.
       const flat = (h) => h.replace(/\s+/g, ' ').replace(/\s+>/g, '>').replace(/> </g, '><');
       const collections = flat(html.match(/<section id="collections"[\s\S]*?<\/section>/)[0]);
-      // One illustrative hotel photo (no product) beside the three collections in rows: real
-      // HTML (dl / ul), no icons, logos, labels or product pictures.
+      // One picture area (owner 2026-12-22): the three collection photos, one shown; the names choose
+      // it and stay real text, the products real HTML lists (dl / ul) – visible without JavaScript.
       const imgs = [...collections.matchAll(/<img\s[^>]*>/g)].map((m) => m[0]);
-      assert.equal(imgs.length, 1);
-      assert.match(imgs[0], /src="\/assets\/img\/ayvo-hotel-detail\.webp"/);
-      assert.match(imgs[0], /loading="lazy"/);
+      assert.deepEqual(
+        imgs.map((i) => i.match(/src="\/assets\/img\/v\/ayvo-collection-([a-z]+)\.webp"/)[1]),
+        ['essential', 'premium', 'signature'],
+      );
+      for (const i of imgs) assert.match(i, /loading="lazy"/);
       assert.doesNotMatch(
         collections,
         /<svg|ayvo-hero-products|ayvo-card|ayvo-btn|ayvo-collection-tag/,
       );
       const rows = [
         ...collections.matchAll(
-          /<div class="ayvo-row" data-collection="([a-z]+)"><dt class="ayvo-row-name">([A-Za-z]+)<\/dt><dd class="ayvo-row-items"><ul class="ayvo-dotlist">([\s\S]*?)<\/ul><\/dd><\/div>/g,
+          /<div class="ayvo-row" data-collection="([a-z]+)"><dt class="ayvo-row-name"><button type="button" class="ayvo-row-pick" data-pick="[a-z]+" aria-pressed="(?:true|false)"> ?([A-Za-z]+) ?<\/button><\/dt><dd class="ayvo-row-items"><ul class="ayvo-dotlist">([\s\S]*?)<\/ul><\/dd><\/div>/g,
         ),
       ];
       assert.deepEqual(
@@ -288,7 +290,7 @@ describe('pages', () => {
       const items = (c) => [...c.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].trim());
       const [essential, premium, signature] = rows.map((r) => items(r[3]));
       // Essential: liquid soap + Hair & Body Wash; Premium: soap, shower gel, shampoo, conditioner;
-      // Signature: Premium + body lotion, subject to availability.
+      // Signature: Premium + body lotion, on request.
       assert.equal(essential.length, 2);
       assert.equal(essential[0], premium[0]);
       assert.equal(essential[1], 'Hair &amp; Body Wash');

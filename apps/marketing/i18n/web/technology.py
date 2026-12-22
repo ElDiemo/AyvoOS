@@ -81,7 +81,7 @@ def portal_demo() -> str:
     esg = head(t("pv_tab_esg")) + f"""<div class="ayvo-pd-vs">
               <div><p class="ayvo-pd-k">{t('pv_ref')}</p><p class="ayvo-pd-big ayvo-pd-ref">{e(kp['reference'])}</p></div>
               <div><p class="ayvo-pd-k">{t('pv_ayvo')}</p><p class="ayvo-pd-big ayvo-pd-ayvo">{e(kp['ayvo'])}</p></div>
-              <div><p class="ayvo-pd-k">{t('pv_diff')}</p><p class="ayvo-pd-big">{e(kp['differenceKg'])} <span class="ayvo-pd-pct">{e(kp['differencePct'])}</span></p></div>
+              <div><p class="ayvo-pd-k">{t('pv_diff' if kp['saving'] else 'pv_increase')}</p><p class="ayvo-pd-big">{e(kp['differenceKg'])} <span class="ayvo-pd-pct">{e(kp['differencePct'])}</span></p></div>
             </div>""" + kpi([("pv_plastic", kp["plastic"]), ("pv_packs", kp["packs"]),
         ("pv_breakeven", T["pv_breakeven_v"].replace("{n}", str(kp["breakEven"])))]) + chart(V)
     S = V["supply"]
@@ -106,7 +106,7 @@ def portal_demo() -> str:
             <details class="ayvo-pd-method"><summary>{t('pv_method')}</summary><p>{t('pv_method_p')}</p><ul class="ayvo-pd-assume">{assumptions}</ul></details>"""
     write_report_csv(V)
     panels = {
-        "hotels": f"""<div class="ayvo-pd-head"><div><h3 class="ayvo-pd-h">{e(o['title'])}</h3><p class="ayvo-pd-intro">{e(o['count'])}</p></div></div><ul class="ayvo-pd-list">{hotels}</ul>""",
+        "hotels": f"""<div class="ayvo-pd-head"><div><h3 class="ayvo-pd-h">{e(o['title'])}</h3><p class="ayvo-pd-intro">{e(o['count'])}</p></div></div><ul class="ayvo-pd-list">{hotels}</ul><p class="ayvo-pd-note">{t('pv_aurora_note')}</p>""",
         "deliveries": f"""<div class="ayvo-pd-head"><div><p class="ayvo-pd-eyebrow">{e(d['hotel'])}</p><h3 class="ayvo-pd-h">{e(d['current'])}</h3></div></div><ul class="ayvo-pd-list">{current}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['planTitle'])} <span class="ayvo-pd-badge ayvo-pd-badge-plan">{e(d['planBadge'])}</span></p><ul class="ayvo-pd-chips">{plan}</ul>
             <p class="ayvo-pd-k ayvo-pd-gap">{e(d['history'])}</p><ul class="ayvo-pd-list">{past}</ul>""",
@@ -187,11 +187,17 @@ def write_report_csv(V: dict) -> None:
     """The downloadable sample report of the preview: one row per month and the year, same numbers."""
     head = [T["pv_month"], T["pv_delivered"], T["pv_returned"], T["pv_reused"], T["pv_completed"],
             f"{T['pv_ref']} (kg CO₂e)", f"{T['pv_ayvo']} (kg CO₂e)", f"{T['pv_diff']} (kg CO₂e)", f"{T['pv_plastic']} (kg)"]
+    # Saving = original system − AYVO (negative = an increase); three decimals; the total row is computed
+    # from unrounded values (owner review 2026-12-22).
     q = lambda x: '"' + str(x).replace('"', '""') + '"'  # noqa: E731
     lines = [T["pv_label"], f"{V['hotel']} · {V['period']}", ",".join(map(q, head))]
     for m in V["months"]:
+        c = m["csv"]
         lines.append(",".join(map(q, [m["label"], m["delivered"], m["returned"], m["reused"], m["completed"],
-                                      m["reference"], m["ayvo"], round(m["reference"] - m["ayvo"], 1), m["plasticKg"]])))
+                                      c["reference"], c["ayvo"], c["saving"], c["plastic"]])))
+    tt = V["csvTotal"]
+    lines.append(",".join(map(q, [T["pv_total"], tt["delivered"], tt["returned"], tt["reused"], tt["completed"],
+                                  tt["reference"], tt["ayvo"], tt["saving"], tt["plastic"]])))
     path = os.path.join(SITE_DIR, "assets", "demo", f"ayvo-esg-report-{cur.lang}.csv")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:

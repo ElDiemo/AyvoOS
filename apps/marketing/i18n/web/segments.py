@@ -54,7 +54,7 @@ def sector_page(slug: str) -> str:
             <div class="ayvo-panel"><p class="ayvo-eyebrow">{t('hosp_inc_k')}</p>{inc}<p class="ayvo-panel-strong">{t('hosp_inc_note')}</p></div>
           </div>""",
         )
-        config = fee + "\n      " + hotel_sections(cur.lang)
+        config = fee + "\n      " + hotel_sections(cur.lang, collection_media())
     else:
         config = section(
             "configuration",

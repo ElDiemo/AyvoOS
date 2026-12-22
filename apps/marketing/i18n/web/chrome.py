@@ -108,7 +108,7 @@ def footer(slug: str) -> str:
           <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
           <nav class="ayvo-langs ayvo-langs-all" aria-label="{a(CHROME[cur.lang]['lang_aria'])}">{langs}</nav>
         </div>
-        <div class="ayvo-legal">{CHROME[cur.lang]['legal']}</div>
+        <div class="ayvo-legal">{CHROME[cur.lang]['legal']} · <a href="{url('privacy')}">{t('pp_link')}</a></div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>{e(CHROME[cur.lang]['settings'])}</button>
       </div>
     </footer>"""

@@ -40,10 +40,9 @@ def home() -> str:
     # 3. Hospitality, dominant, with the three collections
     st = SECTION_T[cur.lang]
     soap, gel, sh, co, lo = (e(st[k]) for k in ("soap", "gel", "shampoo", "cond", "lotion"))
-    # Room for the collections' product photos (visuals.json collection-*): shown once the file exists,
-    # never an empty placeholder.
+    # The same collections data as Hospitality (its photos are there; the homepage stays compact).
     coll = "".join(
-        f'<li>{visual("collection-" + n.lower(), "", "ayvo-coll-photo")}<strong>{n}</strong><span>{items}</span></li>'
+        f'<li><strong>{n}</strong><span>{items}</span></li>'
         for n, items in [
             ("Essential", f"{soap} · Hair &amp; Body Wash"),
             ("Premium", f"{soap} · {gel} · {sh} · {co}"),
