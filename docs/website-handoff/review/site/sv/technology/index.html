@@ -197,42 +197,40 @@
     </header>
     <p class="ayvo-proto">Designförslag för granskning – ej publicerat</p>
     <main id="content">
-      <section id="top" class="ayvo-subhero">
-        <div class="ayvo-wrap ayvo-subhero-in">
-          <p class="ayvo-subhero-k">Teknik</p>
-          <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>AYVO OS.</span>
-            <span class="ayvo-display-gold">En plattform för varje flaska.</span>
-          </h1>
-          <p class="ayvo-subhero-lead">
-            AYVO OS är AYVO-systemets gemensamma teknikplattform. Den identifierar varje flaska och
-            registrerar vad som händer med den – i alla användningar.
-          </p>
-        </div>
-      </section>
-      <section id="passport" class="ayvo-section ayvo-tp ayvo-tp-pass">
-        <div class="ayvo-wrap ayvo-tp-pass-in">
+      <section id="top" class="ayvo-tp-hero">
+        <div class="ayvo-wrap ayvo-tp-hero-in">
           <div class="ayvo-tp-copy">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">Digitalt flaskpass</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Skanna en flaska. Se dess historia.</h2>
-            <p class="ayvo-tp-p">
-              Den riktiga demon av passet som en gäst öppnar via QR-koden på en flaska – med
-              illustrativa data.
+            <p class="ayvo-subhero-k">Teknik</p>
+            <h1 class="ayvo-display ayvo-tp-h1 ayvo-wordwrap">
+              <span>AYVO OS.</span>
+              <span class="ayvo-display-gold">En plattform för varje flaska.</span>
+            </h1>
+            <p class="ayvo-tp-lead">
+              AYVO OS är AYVO-systemets gemensamma teknikplattform. Den identifierar varje flaska
+              och registrerar vad som händer med den – i alla användningar.
             </p>
-            <div class="ayvo-tp-qr">
-              <img
-                src="/assets/img/qr/ayvo-demo-sv.svg"
-                width="200"
-                height="200"
-                loading="lazy"
-                decoding="async"
-                alt="QR-kod som öppnar demon av flaskpasset"
-              />
-              <p>Skanna med mobilen</p>
+            <div id="passport" class="ayvo-tp-pass">
+              <p class="ayvo-eyebrow ayvo-eyebrow-light">Digitalt flaskpass</p>
+              <p class="ayvo-tp-pass-p">
+                Så ser passet ut som en gäst öppnar via QR-koden på en flaska.
+              </p>
+              <div class="ayvo-tp-pass-act">
+                <img
+                  class="ayvo-tp-qr"
+                  src="/assets/img/qr/ayvo-demo-sv.svg"
+                  width="200"
+                  height="200"
+                  decoding="async"
+                  alt="QR-kod som öppnar demon av flaskpasset"
+                />
+                <div>
+                  <p class="ayvo-tp-scan">Skanna med mobilen</p>
+                  <a class="ayvo-btn ayvo-tp-open" href="/demo/?lang=sv"
+                    >Öppna passet<span class="ayvo-arrow" aria-hidden="true">→</span></a
+                  >
+                </div>
+              </div>
             </div>
-            <a class="ayvo-btn primary ayvo-tp-open" href="/demo/?lang=sv"
-              >Öppna passet<span class="ayvo-arrow" aria-hidden="true">→</span></a
-            >
           </div>
           <div class="ayvo-phone">
             <div class="ayvo-phone-screen">
@@ -246,30 +244,16 @@
           </div>
         </div>
       </section>
-      <section id="portal" class="ayvo-section ayvo-tp ayvo-tp-portal">
+      <section id="portal" class="ayvo-section ayvo-tp-portal">
         <div class="ayvo-wrap">
-          <div class="ayvo-tp-head">
+          <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Hotellportal</p>
             <h2 class="ayvo-tp-h ayvo-wordwrap">Hotellets drift i en överblick.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              En interaktiv demo av dagens AYVO-hotellportal, med syntetiska hotell och siffror.
+              En interaktiv demo av dagens AYVO-hotellportal med demodata.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
-            <div class="ayvo-pd-bar">
-              <span class="ayvo-pd-dots" aria-hidden="true"
-                ><span></span><span></span><span></span
-              ></span>
-              <img
-                class="ayvo-pd-logo"
-                src="/assets/img/ayvo-wordmark.svg"
-                width="3386"
-                height="985"
-                alt="AYVO"
-              />
-              <span class="ayvo-pd-portal">Hotellportal</span>
-              <span class="ayvo-pd-demo">DEMO · Syntetiska data</span>
-            </div>
             <div class="ayvo-pd-tabs" role="tablist" aria-label="Portalens vyer">
               <button
                 type="button"
@@ -297,379 +281,301 @@
                 aria-selected="false"
                 tabindex="-1"
               >
-                Fakturor</button
-              ><button
-                type="button"
-                role="tab"
-                id="pd-tab-esg"
-                aria-controls="pd-esg"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                ESG
+                Fakturor
               </button>
             </div>
-            <div class="ayvo-pd-body">
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-hotels"
-                aria-labelledby="pd-tab-hotels"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-live">Tillgänglig</span>
-                <h3 class="ayvo-pd-h">Mina hotell</h3>
-                <p class="ayvo-pd-intro">Översikt över hotell · 3 hotell</p>
-                <ul class="ayvo-pd-list">
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Demo Hotel Aurora</p>
-                      <p class="ayvo-pd-sub">Senaste leverans 14 december 2026</p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
-                      <p class="ayvo-pd-v">23 december 2026</p>
-                      <p class="ayvo-pd-sub">3 backar · 120 flaskor</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Demo Hotel Linden</p>
-                      <p class="ayvo-pd-sub">Senaste leverans 16 december 2026</p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
-                      <p class="ayvo-pd-v">29 december 2026</p>
-                      <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Demo Hotel Riva</p>
-                      <p class="ayvo-pd-sub">Senaste leverans 10 december 2026</p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
-                      <p class="ayvo-pd-v">5 januari 2027</p>
-                      <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
-                    </div>
-                  </li>
-                </ul>
+            <div class="ayvo-pd-window">
+              <div class="ayvo-pd-bar">
+                <span class="ayvo-pd-dots" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+                <img
+                  class="ayvo-pd-logo"
+                  src="/assets/img/ayvo-wordmark.svg"
+                  width="3386"
+                  height="985"
+                  alt="AYVO"
+                />
+                <span class="ayvo-pd-portal">Hotellportal</span>
+                <span class="ayvo-pd-demo">Demodata</span>
               </div>
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-deliveries"
-                aria-labelledby="pd-tab-deliveries"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-live">Tillgänglig</span>
-                <p class="ayvo-pd-eyebrow">Hotellets leveranser · Demo Hotel Aurora</p>
-                <h3 class="ayvo-pd-h">Aktuella beställningar</h3>
-                <ul class="ayvo-pd-list">
-                  <li class="ayvo-pd-row">
+              <div class="ayvo-pd-body">
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-hotels"
+                  aria-labelledby="pd-tab-hotels"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
                     <div>
-                      <p class="ayvo-pd-name">Beställning DEMO-0412</p>
-                      <p class="ayvo-pd-sub">överlämnad till transportören 21 december 2026</p>
+                      <h3 class="ayvo-pd-h">Mina hotell</h3>
+                      <p class="ayvo-pd-intro">3 hotell</p>
                     </div>
-                    <div class="ayvo-pd-right">
-                      <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">På väg</span>
-                      <p class="ayvo-pd-sub">3 backar · 120 flaskor</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
+                    <span class="ayvo-pd-status ayvo-pd-status-live">Tillgänglig</span>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                        <p class="ayvo-pd-sub">Senaste leverans 14 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
+                        <p class="ayvo-pd-v">23 december 2026</p>
+                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                        <p class="ayvo-pd-sub">Senaste leverans 16 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
+                        <p class="ayvo-pd-v">29 december 2026</p>
+                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                        <p class="ayvo-pd-sub">Senaste leverans 10 december 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Nästa avsändning (planerad)</p>
+                        <p class="ayvo-pd-v">5 januari 2027</p>
+                        <p class="ayvo-pd-sub">3 backar · 120 flaskor</p>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-deliveries"
+                  aria-labelledby="pd-tab-deliveries"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
                     <div>
-                      <p class="ayvo-pd-name">Beställning DEMO-0415</p>
-                      <p class="ayvo-pd-sub">planerad avsändning 23 december 2026</p>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
+                      <h3 class="ayvo-pd-h">Aktuella beställningar</h3>
                     </div>
-                    <div class="ayvo-pd-right">
-                      <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
-                        >Förbereds för avsändning</span
-                      >
-                      <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Beställning DEMO-0419</p>
-                      <p class="ayvo-pd-sub">
-                        planerad avsändning 29 december 2026 · Regelbunden leverans
-                      </p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <span class="ayvo-pd-badge ayvo-pd-badge-planned">Planerad</span>
-                      <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
-                    </div>
-                  </li>
-                </ul>
-                <p class="ayvo-pd-k ayvo-pd-gap">
-                  Leveransplan · kommande 60 dagar
-                  <span class="ayvo-pd-badge ayvo-pd-badge-plan">Preliminärt</span>
-                </p>
-                <ul class="ayvo-pd-chips">
-                  <li>5 januari 2027</li>
-                  <li>12 januari 2027</li>
-                  <li>19 januari 2027</li>
-                </ul>
-                <p class="ayvo-pd-k ayvo-pd-gap">Leveranshistorik</p>
-                <ul class="ayvo-pd-list">
-                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
-                    <p class="ayvo-pd-name">Beställning DEMO-0398</p>
-                    <p class="ayvo-pd-sub">levererad 14 december 2026 · 3 backar · 120 flaskor</p>
-                  </li>
-                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
-                    <p class="ayvo-pd-name">Beställning DEMO-0391</p>
-                    <p class="ayvo-pd-sub">levererad 7 december 2026 · 2 backar · 80 flaskor</p>
-                  </li>
-                </ul>
-              </div>
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-invoices"
-                aria-labelledby="pd-tab-invoices"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-prep">Under förberedelse</span>
-                <h3 class="ayvo-pd-h">Fakturor</h3>
-                <ul class="ayvo-pd-invs">
-                  <li class="ayvo-pd-inv">
-                    <div class="ayvo-pd-inv-head">
-                      <p class="ayvo-pd-name">DEMO-2026-0011</p>
-                      <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Obetald</span>
-                    </div>
-                    <dl>
+                    <span class="ayvo-pd-status ayvo-pd-status-live">Tillgänglig</span>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
                       <div>
-                        <dt>Period</dt>
-                        <dd>november 2026</dd>
+                        <p class="ayvo-pd-name">Beställning DEMO-0412</p>
+                        <p class="ayvo-pd-sub">överlämnad till transportören 21 december 2026</p>
                       </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">På väg</span>
+                        <p class="ayvo-pd-sub">3 backar · 120 flaskor</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
                       <div>
-                        <dt>Utfärdad</dt>
-                        <dd>1 december 2026</dd>
+                        <p class="ayvo-pd-name">Beställning DEMO-0415</p>
+                        <p class="ayvo-pd-sub">planerad avsändning 23 december 2026</p>
                       </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
+                          >Förbereds för avsändning</span
+                        >
+                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
                       <div>
-                        <dt>Förfallodag</dt>
-                        <dd>15 december 2026</dd>
+                        <p class="ayvo-pd-name">Beställning DEMO-0419</p>
+                        <p class="ayvo-pd-sub">
+                          planerad avsändning 29 december 2026 · Regelbunden leverans
+                        </p>
                       </div>
-                    </dl>
-                    <span class="ayvo-pd-pdf" aria-disabled="true">Ladda ned PDF</span>
-                  </li>
-                  <li class="ayvo-pd-inv">
-                    <div class="ayvo-pd-inv-head">
-                      <p class="ayvo-pd-name">DEMO-2026-0010</p>
-                      <span class="ayvo-pd-badge ayvo-pd-badge-paid">Betald</span>
-                    </div>
-                    <dl>
-                      <div>
-                        <dt>Period</dt>
-                        <dd>oktober 2026</dd>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-planned">Planerad</span>
+                        <p class="ayvo-pd-sub">2 backar · 80 flaskor</p>
                       </div>
-                      <div>
-                        <dt>Utfärdad</dt>
-                        <dd>2 november 2026</dd>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Leveransplan · kommande 60 dagar
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Preliminärt</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>5 januari 2027</li>
+                    <li>12 januari 2027</li>
+                    <li>19 januari 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Leveranshistorik</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Beställning DEMO-0398</p>
+                      <p class="ayvo-pd-sub">levererad 14 december 2026 · 3 backar · 120 flaskor</p>
+                    </li>
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Beställning DEMO-0391</p>
+                      <p class="ayvo-pd-sub">levererad 7 december 2026 · 2 backar · 80 flaskor</p>
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-invoices"
+                  aria-labelledby="pd-tab-invoices"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <h3 class="ayvo-pd-h">Fakturor</h3>
+                    <span class="ayvo-pd-status ayvo-pd-status-prep">Under förberedelse</span>
+                  </div>
+                  <ul class="ayvo-pd-invs">
+                    <li class="ayvo-pd-inv">
+                      <div class="ayvo-pd-inv-head">
+                        <p class="ayvo-pd-name">DEMO-2026-0011</p>
+                        <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Obetald</span>
                       </div>
-                      <div>
-                        <dt>Förfallodag</dt>
-                        <dd>16 november 2026</dd>
+                      <dl>
+                        <div>
+                          <dt>Period</dt>
+                          <dd>november 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Utfärdad</dt>
+                          <dd>1 december 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Förfallodag</dt>
+                          <dd>15 december 2026</dd>
+                        </div>
+                      </dl>
+                    </li>
+                    <li class="ayvo-pd-inv">
+                      <div class="ayvo-pd-inv-head">
+                        <p class="ayvo-pd-name">DEMO-2026-0010</p>
+                        <span class="ayvo-pd-badge ayvo-pd-badge-paid">Betald</span>
                       </div>
-                    </dl>
-                    <span class="ayvo-pd-pdf" aria-disabled="true">Ladda ned PDF</span>
-                  </li>
-                </ul>
-              </div>
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-esg"
-                aria-labelledby="pd-tab-esg"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-dev">Under utveckling</span>
-                <h3 class="ayvo-pd-h">ESG-översikt</h3>
-                <p class="ayvo-pd-intro">oktober 2026 – december 2026</p>
-                <ul class="ayvo-pd-metrics">
-                  <li>
-                    <p class="ayvo-pd-k">Levererade flaskor</p>
-                    <p class="ayvo-pd-num">1 440</p>
-                    <p class="ayvo-pd-sub">Levererade backar: 36</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Leveranser i återanvända flaskor</p>
-                    <p class="ayvo-pd-num">1 020</p>
-                    <p class="ayvo-pd-sub">av totalt 1 440 levererade flaskor</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Styrkt volym</p>
-                    <p class="ayvo-pd-num">475,2 l</p>
-                    <p class="ayvo-pd-sub">Påfyllning styrkt för 1 440 av 1 440</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Hittills returnerade</p>
-                    <p class="ayvo-pd-num">1 150 av 1 440</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Avslutade kretslopp</p>
-                    <p class="ayvo-pd-num">980</p>
-                  </li>
-                </ul>
+                      <dl>
+                        <div>
+                          <dt>Period</dt>
+                          <dd>oktober 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Utfärdad</dt>
+                          <dd>2 november 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Förfallodag</dt>
+                          <dd>16 november 2026</dd>
+                        </div>
+                      </dl>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
-          <p class="ayvo-tp-note">
-            Endast demodata – inga kunddata och ingen anslutning till AYVO OS. Etiketterna kommer
-            från portalen själv.
-          </p>
         </div>
       </section>
-      <section id="reporting" class="ayvo-section ayvo-tp ayvo-tp-report">
+      <section id="reporting" class="ayvo-section ayvo-tp-report">
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">Miljörapportering</p>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">
+              Miljörapportering
+              <span class="ayvo-pd-status ayvo-pd-status-dev">Under utveckling</span>
+            </p>
             <h2 class="ayvo-tp-h ayvo-wordwrap">Dokumenterat. Aldrig uppskattat.</h2>
             <p class="ayvo-tp-p">
               ESG-översikten i AYVO OS håller isär leveranser, returer och återanvändning – och
               visar bara det som är dokumenterat.
             </p>
-            <p class="ayvo-tr-period">DEMO · Syntetiska data · oktober 2026 – december 2026</p>
           </div>
-          <ol class="ayvo-tr-list">
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Levererade flaskor</p>
+          <p class="ayvo-tr-period">Demodata · oktober 2026 – december 2026</p>
+          <ul class="ayvo-tr-figs">
+            <li>
               <p class="ayvo-tr-num">1 440</p>
-              <p class="ayvo-tr-hint">Levererade backar: 36</p>
-              <p class="ayvo-tr-note">Leverans bekräftad av transportören under perioden.</p>
+              <p class="ayvo-tr-label">Levererade flaskor</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Leveranser i återanvända flaskor</p>
+            <li>
               <p class="ayvo-tr-num">1 020</p>
-              <p class="ayvo-tr-hint">av totalt 1 440 levererade flaskor</p>
-              <p class="ayvo-tr-note">
-                Samma fysiska flaska, diskad och påfylld igen efter returen (påfyllning kopplad till
-                ”Efter disk”), levererad under perioden. En ny flaskas påfyllning räknas bara bland
-                levererade flaskor; en retur är ingen ny leverans.
-              </p>
+              <p class="ayvo-tr-label">Leveranser i återanvända flaskor</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Styrkt volym</p>
+            <li>
               <p class="ayvo-tr-num">475,2 l</p>
-              <p class="ayvo-tr-hint">Påfyllning styrkt för 1 440 av 1 440</p>
-              <p class="ayvo-tr-note">
-                Från påfyllningsregistret; flaskor utan underlag räknas inte och uppskattas aldrig.
-              </p>
+              <p class="ayvo-tr-label">Styrkt volym</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Hittills returnerade</p>
+            <li>
               <p class="ayvo-tr-num">1 150 av 1 440</p>
-              <p class="ayvo-tr-note">
-                Av flaskorna som levererats under perioden, de som returnerats hittills. Detta är
-                ingen returgrad.
-              </p>
+              <p class="ayvo-tr-label">Hittills returnerade</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Avslutade kretslopp</p>
+            <li>
               <p class="ayvo-tr-num">980</p>
-              <p class="ayvo-tr-note">
-                Flaskor som returnerats och identifierats var för sig under perioden.
-              </p>
+              <p class="ayvo-tr-label">Avslutade kretslopp</p>
             </li>
-          </ol>
-          <div class="ayvo-tr-not">
+          </ul>
+          <details class="ayvo-tr-more">
+            <summary>Metod och datatillgång</summary>
+            <ul class="ayvo-tr-notes">
+              <li>
+                <strong>Levererade flaskor</strong> Leverans bekräftad av transportören under
+                perioden.
+              </li>
+              <li>
+                <strong>Leveranser i återanvända flaskor</strong> Samma fysiska flaska, diskad och
+                påfylld igen efter returen (påfyllning kopplad till ”Efter disk”), levererad under
+                perioden. En ny flaskas påfyllning räknas bara bland levererade flaskor; en retur är
+                ingen ny leverans.
+              </li>
+              <li>
+                <strong>Styrkt volym</strong> Från påfyllningsregistret; flaskor utan underlag
+                räknas inte och uppskattas aldrig.
+              </li>
+              <li>
+                <strong>Hittills returnerade</strong> Av flaskorna som levererats under perioden, de
+                som returnerats hittills. Detta är ingen returgrad.
+              </li>
+              <li>
+                <strong>Avslutade kretslopp</strong> Flaskor som returnerats och identifierats var
+                för sig under perioden.
+              </li>
+            </ul>
             <p class="ayvo-tr-label">Det vi ännu inte anger</p>
-            <ul>
+            <ul class="ayvo-tr-notes">
               <li>Förbrukning – vi mäter leveranser, inte faktisk förbrukning.</li>
               <li>Sparad plast – ännu ingen godkänd metodik.</li>
               <li>CO₂e – ännu ingen godkänd metodik och inga emissionsfaktorer.</li>
               <li>Returgrad – stängningen av kohorten är ännu inte beslutad.</li>
             </ul>
-          </div>
-          <p class="ayvo-tp-note ayvo-tp-note-dark">
-            Syntetiska demosiffror. ESG-översikten är en arbetsversion i AYVO OS; omfattningen
-            avtalas med varje kund.
-          </p>
+          </details>
         </div>
       </section>
-      <section id="available" class="ayvo-section">
+      <section id="available" class="ayvo-section ayvo-bg-soft">
         <div class="ayvo-wrap">
-          <p class="ayvo-eyebrow">Tillgängligt i dag</p>
-          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+          <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">
             AYVO OS – systemet bakom varje flaska.
           </h2>
-          <ol class="ayvo-caps ayvo-caps-wide">
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">01</span>
-              <div>
-                <h3 class="ayvo-cap-h">Unik flaskidentitet</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Varje flaska har en egen QR-kod med en stabil identitet under hela sin fysiska
-                  livslängd.
-                </p>
-              </div>
-            </li>
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">02</span>
-              <div>
-                <h3 class="ayvo-cap-h">Livscykelspårning</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Etikettering, påfyllning, leverans, retur, bearbetning och utrangering registreras
-                  per flaska.
-                </p>
-              </div>
-            </li>
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">03</span>
-              <div>
-                <h3 class="ayvo-cap-h">Leveranser och returer</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Sändningar, hämtningar och backar hanteras i ett system.
-                </p>
-              </div>
-            </li>
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">04</span>
-              <div>
-                <h3 class="ayvo-cap-h">Kundportal för hotell</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Hotellen ser sina leveranser och tjänsteinformation online.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-      <section id="planned" class="ayvo-section ayvo-bg-soft">
-        <div class="ayvo-wrap">
-          <p class="ayvo-eyebrow">AYVO OS</p>
-          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
-            Under utveckling eller enligt individuellt avtal
-          </h2>
-
-          <div class="ayvo-planned">
-            <div class="ayvo-xgrid ayvo-xgrid-3">
-              <div class="ayvo-xcard">
-                <h3 class="ayvo-xcard-h">Miljörapportering</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Indikatorer baserade på dokumenterade data och metodik, omfattningen avtalas med
-                  varje kund.
-                </p>
-              </div>
-              <div class="ayvo-xcard">
-                <h3 class="ayvo-xcard-h">Koncernöversikter</h3>
-                <p class="ayvo-p ayvo-muted">Samlade vyer över flera platser eller anläggningar.</p>
-              </div>
-              <div class="ayvo-xcard">
-                <h3 class="ayvo-xcard-h">Platshantering för andra branscher</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Konfiguration av platser och serviceplaner för nya användningar, utvecklad med
-                  pilotpartner.
-                </p>
-              </div>
+          <div id="planned" class="ayvo-tstat-cols">
+            <div>
+              <p class="ayvo-eyebrow">Tillgängligt i dag</p>
+              <ul class="ayvo-tstat">
+                <li>Unik flaskidentitet</li>
+                <li>Livscykelspårning</li>
+                <li>Leveranser och returer</li>
+                <li>Kundportal för hotell</li>
+              </ul>
             </div>
-          </div>
-          <div class="ayvo-scope" role="note">
-            <p class="ayvo-p">
-              AYVO publicerar inga interna tekniska detaljer. Kundåtkomsten är skyddad och begränsad
-              till kundens egna data.
-            </p>
+            <div>
+              <p class="ayvo-eyebrow">Under utveckling eller enligt individuellt avtal</p>
+              <ul class="ayvo-tstat">
+                <li>Miljörapportering</li>
+                <li>Fakturor i hotellportalen</li>
+                <li>Koncernöversikter</li>
+                <li>Platshantering för andra branscher</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>

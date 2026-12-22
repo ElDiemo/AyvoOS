@@ -201,42 +201,40 @@
     </header>
     <p class="ayvo-proto">Proposition de design à valider – non publiée</p>
     <main id="content">
-      <section id="top" class="ayvo-subhero">
-        <div class="ayvo-wrap ayvo-subhero-in">
-          <p class="ayvo-subhero-k">Technologie</p>
-          <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
-            <span>AYVO OS.</span>
-            <span class="ayvo-display-gold">Une plateforme pour chaque flacon.</span>
-          </h1>
-          <p class="ayvo-subhero-lead">
-            AYVO OS est la plateforme technologique commune du système AYVO. Elle identifie chaque
-            flacon et enregistre ce qui lui arrive – dans toutes les applications.
-          </p>
-        </div>
-      </section>
-      <section id="passport" class="ayvo-section ayvo-tp ayvo-tp-pass">
-        <div class="ayvo-wrap ayvo-tp-pass-in">
+      <section id="top" class="ayvo-tp-hero">
+        <div class="ayvo-wrap ayvo-tp-hero-in">
           <div class="ayvo-tp-copy">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">Passeport numérique du flacon</p>
-            <h2 class="ayvo-tp-h ayvo-wordwrap">Scannez un flacon. Découvrez son histoire.</h2>
-            <p class="ayvo-tp-p">
-              La vraie démo du passeport qu'un client ouvre depuis le code QR d'un flacon – avec des
-              données illustratives.
+            <p class="ayvo-subhero-k">Technologie</p>
+            <h1 class="ayvo-display ayvo-tp-h1 ayvo-wordwrap">
+              <span>AYVO OS.</span>
+              <span class="ayvo-display-gold">Une plateforme pour chaque flacon.</span>
+            </h1>
+            <p class="ayvo-tp-lead">
+              AYVO OS est la plateforme technologique commune du système AYVO. Elle identifie chaque
+              flacon et enregistre ce qui lui arrive – dans toutes les applications.
             </p>
-            <div class="ayvo-tp-qr">
-              <img
-                src="/assets/img/qr/ayvo-demo-fr.svg"
-                width="200"
-                height="200"
-                loading="lazy"
-                decoding="async"
-                alt="Code QR qui ouvre la démo du passeport de flacon"
-              />
-              <p>Scannez avec votre téléphone</p>
+            <div id="passport" class="ayvo-tp-pass">
+              <p class="ayvo-eyebrow ayvo-eyebrow-light">Passeport numérique du flacon</p>
+              <p class="ayvo-tp-pass-p">
+                Voici le passeport qu'un client ouvre depuis le code QR d'un flacon.
+              </p>
+              <div class="ayvo-tp-pass-act">
+                <img
+                  class="ayvo-tp-qr"
+                  src="/assets/img/qr/ayvo-demo-fr.svg"
+                  width="200"
+                  height="200"
+                  decoding="async"
+                  alt="Code QR qui ouvre la démo du passeport de flacon"
+                />
+                <div>
+                  <p class="ayvo-tp-scan">Scannez avec votre téléphone</p>
+                  <a class="ayvo-btn ayvo-tp-open" href="/demo/?lang=fr"
+                    >Ouvrir le passeport<span class="ayvo-arrow" aria-hidden="true">→</span></a
+                  >
+                </div>
+              </div>
             </div>
-            <a class="ayvo-btn primary ayvo-tp-open" href="/demo/?lang=fr"
-              >Ouvrir le passeport<span class="ayvo-arrow" aria-hidden="true">→</span></a
-            >
           </div>
           <div class="ayvo-phone">
             <div class="ayvo-phone-screen">
@@ -250,31 +248,16 @@
           </div>
         </div>
       </section>
-      <section id="portal" class="ayvo-section ayvo-tp ayvo-tp-portal">
+      <section id="portal" class="ayvo-section ayvo-tp-portal">
         <div class="ayvo-wrap">
-          <div class="ayvo-tp-head">
+          <div class="ayvo-tp-head ayvo-tp-head-c">
             <p class="ayvo-eyebrow">Portail hôtel</p>
             <h2 class="ayvo-tp-h ayvo-wordwrap">Les opérations de l'hôtel en un coup d'œil.</h2>
             <p class="ayvo-tp-p ayvo-muted">
-              Une démo interactive du portail hôtel AYVO actuel, avec des hôtels et des chiffres
-              synthétiques.
+              Une démo interactive du portail hôtel AYVO actuel, avec des données de démonstration.
             </p>
           </div>
           <div class="ayvo-pd" data-portal-demo>
-            <div class="ayvo-pd-bar">
-              <span class="ayvo-pd-dots" aria-hidden="true"
-                ><span></span><span></span><span></span
-              ></span>
-              <img
-                class="ayvo-pd-logo"
-                src="/assets/img/ayvo-wordmark.svg"
-                width="3386"
-                height="985"
-                alt="AYVO"
-              />
-              <span class="ayvo-pd-portal">Portail hôtel</span>
-              <span class="ayvo-pd-demo">DÉMO · Données synthétiques</span>
-            </div>
             <div class="ayvo-pd-tabs" role="tablist" aria-label="Vues du portail">
               <button
                 type="button"
@@ -302,382 +285,301 @@
                 aria-selected="false"
                 tabindex="-1"
               >
-                Factures</button
-              ><button
-                type="button"
-                role="tab"
-                id="pd-tab-esg"
-                aria-controls="pd-esg"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                ESG
+                Factures
               </button>
             </div>
-            <div class="ayvo-pd-body">
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-hotels"
-                aria-labelledby="pd-tab-hotels"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-live">Disponible</span>
-                <h3 class="ayvo-pd-h">Mes hôtels</h3>
-                <p class="ayvo-pd-intro">Aperçu des hôtels · 3 hôtels</p>
-                <ul class="ayvo-pd-list">
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Demo Hotel Aurora</p>
-                      <p class="ayvo-pd-sub">Dernière livraison 14 décembre 2026</p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <p class="ayvo-pd-k">Prochaine expédition (prévue)</p>
-                      <p class="ayvo-pd-v">23 décembre 2026</p>
-                      <p class="ayvo-pd-sub">3 caisses · 120 flacons</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Demo Hotel Linden</p>
-                      <p class="ayvo-pd-sub">Dernière livraison 16 décembre 2026</p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <p class="ayvo-pd-k">Prochaine expédition (prévue)</p>
-                      <p class="ayvo-pd-v">29 décembre 2026</p>
-                      <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Demo Hotel Riva</p>
-                      <p class="ayvo-pd-sub">Dernière livraison 10 décembre 2026</p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <p class="ayvo-pd-k">Prochaine expédition (prévue)</p>
-                      <p class="ayvo-pd-v">5 janvier 2027</p>
-                      <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
-                    </div>
-                  </li>
-                </ul>
+            <div class="ayvo-pd-window">
+              <div class="ayvo-pd-bar">
+                <span class="ayvo-pd-dots" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+                <img
+                  class="ayvo-pd-logo"
+                  src="/assets/img/ayvo-wordmark.svg"
+                  width="3386"
+                  height="985"
+                  alt="AYVO"
+                />
+                <span class="ayvo-pd-portal">Portail hôtel</span>
+                <span class="ayvo-pd-demo">Données de démonstration</span>
               </div>
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-deliveries"
-                aria-labelledby="pd-tab-deliveries"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-live">Disponible</span>
-                <p class="ayvo-pd-eyebrow">Livraisons de l'hôtel · Demo Hotel Aurora</p>
-                <h3 class="ayvo-pd-h">Commandes en cours</h3>
-                <ul class="ayvo-pd-list">
-                  <li class="ayvo-pd-row">
+              <div class="ayvo-pd-body">
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-hotels"
+                  aria-labelledby="pd-tab-hotels"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
                     <div>
-                      <p class="ayvo-pd-name">Commande DEMO-0412</p>
-                      <p class="ayvo-pd-sub">remise au transporteur 21 décembre 2026</p>
+                      <h3 class="ayvo-pd-h">Mes hôtels</h3>
+                      <p class="ayvo-pd-intro">3 hôtels</p>
                     </div>
-                    <div class="ayvo-pd-right">
-                      <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">En route</span>
-                      <p class="ayvo-pd-sub">3 caisses · 120 flacons</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
+                    <span class="ayvo-pd-status ayvo-pd-status-live">Disponible</span>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Aurora</p>
+                        <p class="ayvo-pd-sub">Dernière livraison 14 décembre 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Prochaine expédition (prévue)</p>
+                        <p class="ayvo-pd-v">23 décembre 2026</p>
+                        <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Linden</p>
+                        <p class="ayvo-pd-sub">Dernière livraison 16 décembre 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Prochaine expédition (prévue)</p>
+                        <p class="ayvo-pd-v">29 décembre 2026</p>
+                        <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <div>
+                        <p class="ayvo-pd-name">Demo Hotel Riva</p>
+                        <p class="ayvo-pd-sub">Dernière livraison 10 décembre 2026</p>
+                      </div>
+                      <div class="ayvo-pd-right">
+                        <p class="ayvo-pd-k">Prochaine expédition (prévue)</p>
+                        <p class="ayvo-pd-v">5 janvier 2027</p>
+                        <p class="ayvo-pd-sub">3 caisses · 120 flacons</p>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-deliveries"
+                  aria-labelledby="pd-tab-deliveries"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
                     <div>
-                      <p class="ayvo-pd-name">Commande DEMO-0415</p>
-                      <p class="ayvo-pd-sub">expédition prévue 23 décembre 2026</p>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora</p>
+                      <h3 class="ayvo-pd-h">Commandes en cours</h3>
                     </div>
-                    <div class="ayvo-pd-right">
-                      <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
-                        >En préparation pour l'expédition</span
-                      >
-                      <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
-                    </div>
-                  </li>
-                  <li class="ayvo-pd-row">
-                    <div>
-                      <p class="ayvo-pd-name">Commande DEMO-0419</p>
-                      <p class="ayvo-pd-sub">
-                        expédition prévue 29 décembre 2026 · Livraison régulière
-                      </p>
-                    </div>
-                    <div class="ayvo-pd-right">
-                      <span class="ayvo-pd-badge ayvo-pd-badge-planned">Prévue</span>
-                      <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
-                    </div>
-                  </li>
-                </ul>
-                <p class="ayvo-pd-k ayvo-pd-gap">
-                  Plan d'approvisionnement · 60 prochains jours
-                  <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicatif</span>
-                </p>
-                <ul class="ayvo-pd-chips">
-                  <li>5 janvier 2027</li>
-                  <li>12 janvier 2027</li>
-                  <li>19 janvier 2027</li>
-                </ul>
-                <p class="ayvo-pd-k ayvo-pd-gap">Historique des livraisons</p>
-                <ul class="ayvo-pd-list">
-                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
-                    <p class="ayvo-pd-name">Commande DEMO-0398</p>
-                    <p class="ayvo-pd-sub">livrée 14 décembre 2026 · 3 caisses · 120 flacons</p>
-                  </li>
-                  <li class="ayvo-pd-row ayvo-pd-row-quiet">
-                    <p class="ayvo-pd-name">Commande DEMO-0391</p>
-                    <p class="ayvo-pd-sub">livrée 7 décembre 2026 · 2 caisses · 80 flacons</p>
-                  </li>
-                </ul>
-              </div>
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-invoices"
-                aria-labelledby="pd-tab-invoices"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-prep">En préparation</span>
-                <h3 class="ayvo-pd-h">Factures</h3>
-                <ul class="ayvo-pd-invs">
-                  <li class="ayvo-pd-inv">
-                    <div class="ayvo-pd-inv-head">
-                      <p class="ayvo-pd-name">DEMO-2026-0011</p>
-                      <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Non payée</span>
-                    </div>
-                    <dl>
+                    <span class="ayvo-pd-status ayvo-pd-status-live">Disponible</span>
+                  </div>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
                       <div>
-                        <dt>Période</dt>
-                        <dd>novembre 2026</dd>
+                        <p class="ayvo-pd-name">Commande DEMO-0412</p>
+                        <p class="ayvo-pd-sub">remise au transporteur 21 décembre 2026</p>
                       </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">En route</span>
+                        <p class="ayvo-pd-sub">3 caisses · 120 flacons</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
                       <div>
-                        <dt>Émise le</dt>
-                        <dd>1 décembre 2026</dd>
+                        <p class="ayvo-pd-name">Commande DEMO-0415</p>
+                        <p class="ayvo-pd-sub">expédition prévue 23 décembre 2026</p>
                       </div>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
+                          >En préparation pour l'expédition</span
+                        >
+                        <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
+                      </div>
+                    </li>
+                    <li class="ayvo-pd-row">
                       <div>
-                        <dt>Échéance</dt>
-                        <dd>15 décembre 2026</dd>
+                        <p class="ayvo-pd-name">Commande DEMO-0419</p>
+                        <p class="ayvo-pd-sub">
+                          expédition prévue 29 décembre 2026 · Livraison régulière
+                        </p>
                       </div>
-                    </dl>
-                    <span class="ayvo-pd-pdf" aria-disabled="true">Télécharger le PDF</span>
-                  </li>
-                  <li class="ayvo-pd-inv">
-                    <div class="ayvo-pd-inv-head">
-                      <p class="ayvo-pd-name">DEMO-2026-0010</p>
-                      <span class="ayvo-pd-badge ayvo-pd-badge-paid">Payée</span>
-                    </div>
-                    <dl>
-                      <div>
-                        <dt>Période</dt>
-                        <dd>octobre 2026</dd>
+                      <div class="ayvo-pd-right">
+                        <span class="ayvo-pd-badge ayvo-pd-badge-planned">Prévue</span>
+                        <p class="ayvo-pd-sub">2 caisses · 80 flacons</p>
                       </div>
-                      <div>
-                        <dt>Émise le</dt>
-                        <dd>2 novembre 2026</dd>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Plan d'approvisionnement · 60 prochains jours
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicatif</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>5 janvier 2027</li>
+                    <li>12 janvier 2027</li>
+                    <li>19 janvier 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Historique des livraisons</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Commande DEMO-0398</p>
+                      <p class="ayvo-pd-sub">livrée 14 décembre 2026 · 3 caisses · 120 flacons</p>
+                    </li>
+                    <li class="ayvo-pd-row ayvo-pd-row-quiet">
+                      <p class="ayvo-pd-name">Commande DEMO-0391</p>
+                      <p class="ayvo-pd-sub">livrée 7 décembre 2026 · 2 caisses · 80 flacons</p>
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-invoices"
+                  aria-labelledby="pd-tab-invoices"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <h3 class="ayvo-pd-h">Factures</h3>
+                    <span class="ayvo-pd-status ayvo-pd-status-prep">En préparation</span>
+                  </div>
+                  <ul class="ayvo-pd-invs">
+                    <li class="ayvo-pd-inv">
+                      <div class="ayvo-pd-inv-head">
+                        <p class="ayvo-pd-name">DEMO-2026-0011</p>
+                        <span class="ayvo-pd-badge ayvo-pd-badge-unpaid">Non payée</span>
                       </div>
-                      <div>
-                        <dt>Échéance</dt>
-                        <dd>16 novembre 2026</dd>
+                      <dl>
+                        <div>
+                          <dt>Période</dt>
+                          <dd>novembre 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Émise le</dt>
+                          <dd>1 décembre 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Échéance</dt>
+                          <dd>15 décembre 2026</dd>
+                        </div>
+                      </dl>
+                    </li>
+                    <li class="ayvo-pd-inv">
+                      <div class="ayvo-pd-inv-head">
+                        <p class="ayvo-pd-name">DEMO-2026-0010</p>
+                        <span class="ayvo-pd-badge ayvo-pd-badge-paid">Payée</span>
                       </div>
-                    </dl>
-                    <span class="ayvo-pd-pdf" aria-disabled="true">Télécharger le PDF</span>
-                  </li>
-                </ul>
-              </div>
-              <div
-                class="ayvo-pd-panel"
-                role="tabpanel"
-                id="pd-esg"
-                aria-labelledby="pd-tab-esg"
-                tabindex="0"
-              >
-                <span class="ayvo-pd-status ayvo-pd-status-dev">En développement</span>
-                <h3 class="ayvo-pd-h">Aperçu ESG</h3>
-                <p class="ayvo-pd-intro">octobre 2026 – décembre 2026</p>
-                <ul class="ayvo-pd-metrics">
-                  <li>
-                    <p class="ayvo-pd-k">Flacons livrés</p>
-                    <p class="ayvo-pd-num">1 440</p>
-                    <p class="ayvo-pd-sub">Caisses livrées : 36</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Livraisons en flacons réutilisés</p>
-                    <p class="ayvo-pd-num">1 020</p>
-                    <p class="ayvo-pd-sub">sur 1 440 flacons livrés au total</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Volume justifié</p>
-                    <p class="ayvo-pd-num">475,2 l</p>
-                    <p class="ayvo-pd-sub">Remplissage justifié pour 1 440 sur 1 440</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Retournés à ce jour</p>
-                    <p class="ayvo-pd-num">1 150 sur 1 440</p>
-                  </li>
-                  <li>
-                    <p class="ayvo-pd-k">Cycles terminés</p>
-                    <p class="ayvo-pd-num">980</p>
-                  </li>
-                </ul>
+                      <dl>
+                        <div>
+                          <dt>Période</dt>
+                          <dd>octobre 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Émise le</dt>
+                          <dd>2 novembre 2026</dd>
+                        </div>
+                        <div>
+                          <dt>Échéance</dt>
+                          <dd>16 novembre 2026</dd>
+                        </div>
+                      </dl>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
-          <p class="ayvo-tp-note">
-            Données de démonstration uniquement – aucune donnée client ni connexion à AYVO OS. Les
-            libellés viennent du portail lui-même.
-          </p>
         </div>
       </section>
-      <section id="reporting" class="ayvo-section ayvo-tp ayvo-tp-report">
+      <section id="reporting" class="ayvo-section ayvo-tp-report">
         <div class="ayvo-wrap">
           <div class="ayvo-tp-head">
-            <p class="ayvo-eyebrow ayvo-eyebrow-light">Reporting environnemental</p>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">
+              Reporting environnemental
+              <span class="ayvo-pd-status ayvo-pd-status-dev">En développement</span>
+            </p>
             <h2 class="ayvo-tp-h ayvo-wordwrap">Documenté. Jamais estimé.</h2>
             <p class="ayvo-tp-p">
               La vue ESG d'AYVO OS distingue livraisons, retours et réutilisation – et ne montre que
               ce qui est documenté.
             </p>
-            <p class="ayvo-tr-period">DÉMO · Données synthétiques · octobre 2026 – décembre 2026</p>
           </div>
-          <ol class="ayvo-tr-list">
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Flacons livrés</p>
+          <p class="ayvo-tr-period">Données de démonstration · octobre 2026 – décembre 2026</p>
+          <ul class="ayvo-tr-figs">
+            <li>
               <p class="ayvo-tr-num">1 440</p>
-              <p class="ayvo-tr-hint">Caisses livrées : 36</p>
-              <p class="ayvo-tr-note">Livraison confirmée par le transporteur sur cette période.</p>
+              <p class="ayvo-tr-label">Flacons livrés</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Livraisons en flacons réutilisés</p>
+            <li>
               <p class="ayvo-tr-num">1 020</p>
-              <p class="ayvo-tr-hint">sur 1 440 flacons livrés au total</p>
-              <p class="ayvo-tr-note">
-                Le même flacon physique, lavé et rempli à nouveau après son retour (remplissage lié
-                à « Après lavage »), livré sur la période. Le remplissage d’un flacon neuf compte
-                uniquement dans les flacons livrés ; un retour n’est pas une nouvelle livraison.
-              </p>
+              <p class="ayvo-tr-label">Livraisons en flacons réutilisés</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Volume justifié</p>
+            <li>
               <p class="ayvo-tr-num">475,2 l</p>
-              <p class="ayvo-tr-hint">Remplissage justifié pour 1 440 sur 1 440</p>
-              <p class="ayvo-tr-note">
-                Selon le registre de remplissage ; les flacons sans justificatif ne sont pas
-                comptés, jamais estimés.
-              </p>
+              <p class="ayvo-tr-label">Volume justifié</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Retournés à ce jour</p>
+            <li>
               <p class="ayvo-tr-num">1 150 sur 1 440</p>
-              <p class="ayvo-tr-note">
-                Parmi les flacons livrés sur la période, ceux retournés à ce jour. Ce n'est pas un
-                taux de retour.
-              </p>
+              <p class="ayvo-tr-label">Retournés à ce jour</p>
             </li>
-            <li class="ayvo-tr-m">
-              <p class="ayvo-tr-label">Cycles terminés</p>
+            <li>
               <p class="ayvo-tr-num">980</p>
-              <p class="ayvo-tr-note">
-                Flacons retournés et identifiés individuellement sur cette période.
-              </p>
+              <p class="ayvo-tr-label">Cycles terminés</p>
             </li>
-          </ol>
-          <div class="ayvo-tr-not">
+          </ul>
+          <details class="ayvo-tr-more">
+            <summary>Méthodologie et disponibilité des données</summary>
+            <ul class="ayvo-tr-notes">
+              <li>
+                <strong>Flacons livrés</strong> Livraison confirmée par le transporteur sur cette
+                période.
+              </li>
+              <li>
+                <strong>Livraisons en flacons réutilisés</strong> Le même flacon physique, lavé et
+                rempli à nouveau après son retour (remplissage lié à « Après lavage »), livré sur la
+                période. Le remplissage d’un flacon neuf compte uniquement dans les flacons livrés ;
+                un retour n’est pas une nouvelle livraison.
+              </li>
+              <li>
+                <strong>Volume justifié</strong> Selon le registre de remplissage ; les flacons sans
+                justificatif ne sont pas comptés, jamais estimés.
+              </li>
+              <li>
+                <strong>Retournés à ce jour</strong> Parmi les flacons livrés sur la période, ceux
+                retournés à ce jour. Ce n'est pas un taux de retour.
+              </li>
+              <li>
+                <strong>Cycles terminés</strong> Flacons retournés et identifiés individuellement
+                sur cette période.
+              </li>
+            </ul>
             <p class="ayvo-tr-label">Ce que nous n'indiquons pas encore</p>
-            <ul>
+            <ul class="ayvo-tr-notes">
               <li>Consommation – nous mesurons les livraisons, pas la consommation réelle.</li>
               <li>Plastique économisé – pas encore de méthodologie approuvée.</li>
               <li>CO₂e – pas encore de méthodologie ni de facteurs d'émission approuvés.</li>
               <li>Taux de retour – la clôture de la cohorte n'est pas encore décidée.</li>
             </ul>
-          </div>
-          <p class="ayvo-tp-note ayvo-tp-note-dark">
-            Chiffres de démonstration synthétiques. La vue ESG est une version de travail dans AYVO
-            OS ; son périmètre est convenu avec chaque client.
-          </p>
+          </details>
         </div>
       </section>
-      <section id="available" class="ayvo-section">
+      <section id="available" class="ayvo-section ayvo-bg-soft">
         <div class="ayvo-wrap">
-          <p class="ayvo-eyebrow">Disponible aujourd'hui</p>
-          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+          <h2 class="ayvo-tp-h ayvo-tp-h-sm ayvo-wordwrap">
             AYVO OS – le système derrière chaque flacon.
           </h2>
-          <ol class="ayvo-caps ayvo-caps-wide">
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">01</span>
-              <div>
-                <h3 class="ayvo-cap-h">Identité unique du flacon</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Chaque flacon porte son propre code QR avec une identité stable pendant toute sa
-                  vie physique.
-                </p>
-              </div>
-            </li>
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">02</span>
-              <div>
-                <h3 class="ayvo-cap-h">Suivi du cycle de vie</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Étiquetage, remplissage, livraison, retour, traitement et retrait enregistrés pour
-                  chaque flacon.
-                </p>
-              </div>
-            </li>
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">03</span>
-              <div>
-                <h3 class="ayvo-cap-h">Livraisons et retours</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Expéditions, collectes et caisses gérées dans un seul système.
-                </p>
-              </div>
-            </li>
-            <li class="ayvo-cap">
-              <span class="ayvo-cap-n">04</span>
-              <div>
-                <h3 class="ayvo-cap-h">Portail client pour les hôtels</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Les hôtels consultent leurs livraisons et les informations du service en ligne.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-      <section id="planned" class="ayvo-section ayvo-bg-soft">
-        <div class="ayvo-wrap">
-          <p class="ayvo-eyebrow">AYVO OS</p>
-          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
-            En développement ou convenu individuellement
-          </h2>
-
-          <div class="ayvo-planned">
-            <div class="ayvo-xgrid ayvo-xgrid-3">
-              <div class="ayvo-xcard">
-                <h3 class="ayvo-xcard-h">Reporting environnemental</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Des indicateurs fondés sur des données et une méthodologie documentées, périmètre
-                  convenu avec chaque client.
-                </p>
-              </div>
-              <div class="ayvo-xcard">
-                <h3 class="ayvo-xcard-h">Vues de groupe</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Des vues consolidées sur plusieurs sites ou établissements.
-                </p>
-              </div>
-              <div class="ayvo-xcard">
-                <h3 class="ayvo-xcard-h">Gestion des sites pour d'autres secteurs</h3>
-                <p class="ayvo-p ayvo-muted">
-                  Configuration des sites et des plans de service pour de nouvelles applications,
-                  développée avec des partenaires pilotes.
-                </p>
-              </div>
+          <div id="planned" class="ayvo-tstat-cols">
+            <div>
+              <p class="ayvo-eyebrow">Disponible aujourd'hui</p>
+              <ul class="ayvo-tstat">
+                <li>Identité unique du flacon</li>
+                <li>Suivi du cycle de vie</li>
+                <li>Livraisons et retours</li>
+                <li>Portail client pour les hôtels</li>
+              </ul>
             </div>
-          </div>
-          <div class="ayvo-scope" role="note">
-            <p class="ayvo-p">
-              AYVO ne publie aucun détail technique interne. L'accès client est protégé et limité
-              aux propres données du client.
-            </p>
+            <div>
+              <p class="ayvo-eyebrow">En développement ou convenu individuellement</p>
+              <ul class="ayvo-tstat">
+                <li>Reporting environnemental</li>
+                <li>Factures dans le portail hôtel</li>
+                <li>Vues de groupe</li>
+                <li>Gestion des sites pour d'autres secteurs</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>

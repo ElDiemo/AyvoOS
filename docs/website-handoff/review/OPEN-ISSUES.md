@@ -1,4 +1,4 @@
-# Open issues – prioritised (2026-12-22)
+# Open issues – prioritised (2026-12-22, after the final polish)
 
 ## P0 – before any production release
 
@@ -35,13 +35,14 @@
 
 ## P2 – experience
 
-13. **Cookie banner on phones** covers about half of the first screen on a first visit (see
-    `screenshots/first-visit/`); a more compact phone variant would help.
-14. **Mobile length** of the homepage (about 15 000–16 000 px at 390 px) – candidates to shorten: the
-    Standard pillars and the European operations block.
+13. **Native review of the copy edit**: the Czech site was edited for natural phrasing; the other
+    languages got the same principle only for the CTA, headlines and demo wording – a native pass per
+    language is still needed (legal texts unchanged).
+14. **Collection photos**: the homepage has room for Essential, Premium and Signature product photos
+    (`visuals.json` collection-*); they appear once the files are delivered – no placeholder meanwhile.
 15. The `?lang=` handling of `/demo/` and its framing on Technology become public only with the next
     production release of the site; until then the QR codes open the demo in the browser's language.
-16. Group reporting: the ESG demo shows one access with three hotels (the portal's "total of the
+16. Group reporting: the ESG figures show one access with three hotels (the portal's "total of the
     access"); a dedicated multi-property view is not shown because it is not a separate portal feature.
 17. The decorative QR macro visual is delivered but not placed (it must never be read as a functional
     code).
