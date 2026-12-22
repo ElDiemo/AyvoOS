@@ -16,8 +16,8 @@ nothing here is in production.
 
 ## Source
 
-- Website code: branch `feat/marketing-circular-system`, commit `0cd8906b` (local working branch, not
-  merged to `main`). DEV marketing release `0cd8906bf0b4-20261222T144437Z`.
+- Website code: branch `feat/marketing-circular-system`, commit `9c3c6a11` (local working branch, not
+  merged to `main`). DEV marketing release `9c3c6a11f0b4-20261222T144437Z`.
 - Visualisations: this branch, `docs/website-handoff/visuals/` at `1e534607`.
 - The site is generated from shared templates (`apps/marketing/i18n/web/*`) and one text file per
   language; every page exists in all 13 languages.

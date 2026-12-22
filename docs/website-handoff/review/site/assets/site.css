@@ -4275,3 +4275,95 @@ details.ayvo-std-docs .ayvo-std-docs-note {
   font-size: clamp(22px, 2vw, 28px);
   color: var(--ink);
 }
+
+/* Intelligent supply planning: three phases (owner 2026-12-22). */
+.ayvo-sp-lead {
+  max-width: 38em;
+  margin-top: 8px;
+}
+.ayvo-sp {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-sp li {
+  padding-top: 22px;
+  border-top: 1px solid #d9d2c6;
+}
+.ayvo-sp-n {
+  display: block;
+  font-family: var(--serif);
+  font-size: 28px;
+  color: var(--gold);
+}
+.ayvo-sp-h {
+  margin: 8px 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ayvo-sp-note {
+  margin: 32px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(19px, 1.8vw, 24px);
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .ayvo-sp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-sp li + li {
+    margin-top: 24px;
+  }
+}
+
+/* How we calculate environmental impact: one disclosure under the preview. */
+.ayvo-em {
+  max-width: 1040px;
+  margin: 28px auto 0;
+  padding: 0 4px;
+}
+.ayvo-em summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 5px;
+}
+.ayvo-em summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.ayvo-em-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-em-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #e4ddd1;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.ayvo-em-k {
+  margin: 22px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.ayvo-em-refs,
+.ayvo-em-note {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
