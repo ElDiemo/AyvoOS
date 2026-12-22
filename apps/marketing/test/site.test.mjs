@@ -546,8 +546,8 @@ describe('robots, sitemap, Caddy', () => {
         /\/(privacy|contact\/thanks|contact\/error|demo)\/index\.html$|404\.html$/.test(f);
       assert.equal(own, expected, f);
       assert.doesNotMatch(html, /noindex, nofollow/, f);
-      if (html.includes('ayvo-proto'))
-        assert.match(html, /<p class="ayvo-proto" data-dev-only hidden>/, f);
+      // Owner 2026-12-22 (GO LIVE): no "design proposal for review" notice in the released files.
+      assert.doesNotMatch(html, /ayvo-proto|data-dev-only/, f);
     }
   });
 

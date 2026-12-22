@@ -58,7 +58,7 @@ def home() -> str:
             <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_k')}</p>
             <h2 class="ayvo-display ayvo-wordwrap">{t('hosp_h')}</h2>
             <p class="ayvo-p">{t('hosp_lead')}</p>
-            {checklist([t('hosp_b3'), t('hosp_b5'), t('hosp_b6')])}
+            {checklist([t('hosp_b5'), t('hosp_b6')])}
             <div class="ayvo-fee"><p class="ayvo-fee-h">{t('hosp_fee_h')}</p><p class="ayvo-fee-p">{t('hosp_fee_p')}</p></div>
             <p class="ayvo-eyebrow ayvo-eyebrow-light ayvo-mt24">{t('hosp_coll_k')}</p>
             <ul class="ayvo-colls">{coll}</ul>

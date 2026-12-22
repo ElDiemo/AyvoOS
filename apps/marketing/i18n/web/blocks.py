@@ -227,7 +227,7 @@ def audiences(cls: str = "") -> str:
           <ul class="ayvo-aud">{items}</ul>""", cls)
 
 
-FAQ_GROUPS = (("proc", ("fee", "brand", "cert", "pilot")), ("hk", ("exch", "scan", "lock", "store", "collect")), ("mgmt", ("mat", "fill", "deliv", "trace")))
+FAQ_GROUPS = (("proc", ("brand", "cert", "pilot")), ("hk", ("exch", "scan", "lock", "store", "collect")), ("mgmt", ("mat", "fill", "deliv")))
 
 
 def faq_block() -> str:

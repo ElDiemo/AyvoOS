@@ -76,8 +76,7 @@ def header(current: str) -> str:
           </details>
         </div>
       </div>
-    </header>
-    <p class="ayvo-proto" data-dev-only hidden>{t('proto_badge')}</p>"""
+    </header>"""
 
 
 def footer(slug: str) -> str:

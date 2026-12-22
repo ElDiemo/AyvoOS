@@ -51,7 +51,7 @@ def sector_page(slug: str) -> str:
             "includes",
             f"""<div class="ayvo-split">
             <div>{head2(t('hosp_fee_k'), t('hosp_fee_h'))}<p class="ayvo-lead ayvo-p ayvo-muted">{t('hosp_fee_p')}</p></div>
-            <div class="ayvo-panel"><p class="ayvo-eyebrow">{t('hosp_inc_k')}</p>{inc}<p class="ayvo-panel-strong">{t('hosp_inc_note')}</p></div>
+            <div class="ayvo-panel"><p class="ayvo-eyebrow">{t('hosp_inc_k')}</p>{inc}</div>
           </div>""",
         )
         config = fee + "\n      " + hotel_sections(cur.lang, collection_media())
@@ -79,15 +79,13 @@ def sector_page(slug: str) -> str:
       </section>"""
     if is_h:
         steps = "".join(f"<li>{t(f'hosp_pilot_s{i}')}</li>" for i in range(1, 4))
-        fit = checklist([t(f"hosp_fit{i}") for i in range(1, 5)])
         pilot = f"""      <section id="pilot" class="ayvo-section ayvo-pilotband">
         <div class="ayvo-wrap">
           <p class="ayvo-eyebrow ayvo-eyebrow-light">{t('sec_pilot')}</p>
           <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('hosp_pilot_h')}</h2>
           <p class="ayvo-p">{t('hosp_pilot_p')}</p>
-          <div class="ayvo-pilot-cols">
+          <div class="ayvo-pilot-cols ayvo-pilot-cols-one">
             <div class="ayvo-pilot-card"><p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_pilot_steps_h')}</p><ol class="ayvo-steps">{steps}</ol></div>
-            <div class="ayvo-pilot-card"><p class="ayvo-eyebrow ayvo-eyebrow-light">{t('hosp_fit_h')}</p>{fit}</div>
           </div>
           {cta_btns((t('cta_hosp'), '/contact/?area=hospitality'), (t('groups'), '/for-groups/'), dark=True)}
           <p class="ayvo-note">{t('hosp_pilot_terms')}</p>
@@ -102,5 +100,5 @@ def sector_page(slug: str) -> str:
         "ayvo-bg-soft",
     )
     planning = planning_block(k)
-    blocks = [hero, intro, scenario, benefits, ops, planning, config, techb, pilot, others] if not is_h else [hero, intro, ops, planning, config, benefits, audiences(), techb, faq_block(), pilot, others]
+    blocks = [hero, intro, scenario, benefits, ops, planning, config, techb, pilot, others] if not is_h else [hero, intro, ops, planning, config, benefits, techb, faq_block(), pilot, others]
     return page(slug, T[f"{p}_title"], T[f"{p}_desc"], "\n".join(b for b in blocks if b))

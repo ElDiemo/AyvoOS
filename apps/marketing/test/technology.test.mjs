@@ -89,7 +89,10 @@ describe('Technology: passport, portal demo, reporting', () => {
     it(`/${prefix}hospitality/: FAQ for purchasing, housekeeping and management`, () => {
       const html = page(prefix, 'hospitality');
       assert.match(html, /<section id="faq"/);
-      assert.equal((html.match(/<details class="ayvo-faq">/g) ?? []).length, 13);
+      // Owner 2026-12-22, no duplicated information: the fee and traceability are answered by the
+      // fee block and the technology section, not again in the FAQ; no separate "teams" section.
+      assert.equal((html.match(/<details class="ayvo-faq">/g) ?? []).length, 11);
+      assert.doesNotMatch(html, /<section id="teams"/);
       assert.match(html, new RegExp(`href="/demo/\\?lang=${lang}"`));
     });
   }
