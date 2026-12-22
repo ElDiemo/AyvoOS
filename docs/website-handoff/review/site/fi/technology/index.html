@@ -282,6 +282,15 @@
               ><button
                 type="button"
                 role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Toimitussuunnitelma</button
+              ><button
+                type="button"
+                role="tab"
                 id="pd-tab-circ"
                 aria-controls="pd-circ"
                 aria-selected="false"
@@ -343,12 +352,12 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Demo Hotel Aurora</p>
-                        <p class="ayvo-pd-sub">Viimeisin toimitus 14. joulukuuta 2026</p>
+                        <p class="ayvo-pd-sub">Viimeisin toimitus 5. joulukuuta 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Seuraava lähetys (suunniteltu)</p>
-                        <p class="ayvo-pd-v">23. joulukuuta 2026</p>
-                        <p class="ayvo-pd-sub">2 laatikkoa · 80 pulloa</p>
+                        <p class="ayvo-pd-v">5. tammikuuta 2027</p>
+                        <p class="ayvo-pd-sub">4 laatikkoa · 160 pulloa</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
@@ -369,11 +378,14 @@
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Seuraava lähetys (suunniteltu)</p>
-                        <p class="ayvo-pd-v">5. tammikuuta 2027</p>
+                        <p class="ayvo-pd-v">7. tammikuuta 2027</p>
                         <p class="ayvo-pd-sub">3 laatikkoa · 120 pulloa</p>
                       </div>
                     </li>
                   </ul>
+                  <p class="ayvo-pd-note">
+                    Seuraavat näkymät esittävät mallihotellia Demo Hotel Aurora.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -392,35 +404,23 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Tilaus DEMO-0412</p>
-                        <p class="ayvo-pd-sub">luovutettu kuljetusliikkeelle 21. joulukuuta 2026</p>
+                        <p class="ayvo-pd-sub">luovutettu kuljetusliikkeelle 19. joulukuuta 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">Matkalla</span>
-                        <p class="ayvo-pd-sub">3 laatikkoa · 120 pulloa</p>
-                      </div>
-                    </li>
-                    <li class="ayvo-pd-row">
-                      <div>
-                        <p class="ayvo-pd-name">Tilaus DEMO-0415</p>
-                        <p class="ayvo-pd-sub">suunniteltu lähetys 23. joulukuuta 2026</p>
-                      </div>
-                      <div class="ayvo-pd-right">
-                        <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
-                          >Valmistellaan lähetettäväksi</span
-                        >
-                        <p class="ayvo-pd-sub">2 laatikkoa · 80 pulloa</p>
+                        <p class="ayvo-pd-sub">4 laatikkoa · 160 pulloa</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Tilaus DEMO-0419</p>
                         <p class="ayvo-pd-sub">
-                          suunniteltu lähetys 29. joulukuuta 2026 · Säännöllinen toimitus
+                          suunniteltu lähetys 5. tammikuuta 2027 · Säännöllinen toimitus
                         </p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-planned">Suunniteltu</span>
-                        <p class="ayvo-pd-sub">2 laatikkoa · 80 pulloa</p>
+                        <p class="ayvo-pd-sub">4 laatikkoa · 160 pulloa</p>
                       </div>
                     </li>
                   </ul>
@@ -429,25 +429,146 @@
                     <span class="ayvo-pd-badge ayvo-pd-badge-plan">Suuntaa-antava</span>
                   </p>
                   <ul class="ayvo-pd-chips">
-                    <li>5. tammikuuta 2027</li>
-                    <li>12. tammikuuta 2027</li>
                     <li>19. tammikuuta 2027</li>
+                    <li>5. helmikuuta 2027</li>
+                    <li>19. helmikuuta 2027</li>
                   </ul>
                   <p class="ayvo-pd-k ayvo-pd-gap">Toimitushistoria</p>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Tilaus DEMO-0398</p>
                       <p class="ayvo-pd-sub">
-                        toimitettu 14. joulukuuta 2026 · 3 laatikkoa · 120 pulloa
+                        toimitettu 5. joulukuuta 2026 · 4 laatikkoa · 160 pulloa
                       </p>
                     </li>
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Tilaus DEMO-0391</p>
                       <p class="ayvo-pd-sub">
-                        toimitettu 7. joulukuuta 2026 · 2 laatikkoa · 80 pulloa
+                        toimitettu 19. marraskuuta 2026 · 4 laatikkoa · 160 pulloa
                       </p>
                     </li>
                   </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 huonetta</p>
+                      <h3 class="ayvo-pd-h">Toimitussuunnitelma</h3>
+                      <p class="ayvo-pd-intro">tammikuu 2026 – joulukuu 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Suunnitelman säännöt</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 laatikkoa · Kuukauden päivät: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 laatikkoa · Kuukauden päivät: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 laatikkoa</p>
+                      <p class="ayvo-pd-k">Kuukaudessa nykyisen suunnitelman mukaan</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Toimitussuunnitelma · seuraavat 60 päivää
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Suuntaa-antava</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19. tammikuuta 2027</li>
+                    <li>5. helmikuuta 2027</li>
+                    <li>19. helmikuuta 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Toimitetut laatikot kuukausittain</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">tammi</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">helmi</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">maalis</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">huhti</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">touko</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">kesä</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">heinä</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">elo</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">syys</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">loka</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">marras</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 laatikkoa</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">joulu</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 laatikkoa</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Tilaukset syntyvät suunnitelmasta automaattisesti 14 päivää etukäteen.
+                    Suunnitelma voi seurata hotellin sesonkia – kesäkuukausina tässä oli voimassa
+                    suurempi suunnitelma.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -465,7 +586,7 @@
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">4 560</p>
+                      <p class="ayvo-pd-num">4 480</p>
                       <p class="ayvo-pd-k">Toimitetut pullot</p>
                     </li>
                     <li>
@@ -473,7 +594,7 @@
                       <p class="ayvo-pd-k">Palautetut pullot</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">3 831</p>
+                      <p class="ayvo-pd-num">3 795</p>
                       <p class="ayvo-pd-k">Toimitukset uudelleenkäytetyissä pulloissa</p>
                     </li>
                     <li>
@@ -506,24 +627,24 @@
                   <div class="ayvo-pd-vs">
                     <div>
                       <p class="ayvo-pd-k">Alkuperäisen kertakäyttöjärjestelmän CO₂e</p>
-                      <p class="ayvo-pd-big ayvo-pd-ref">1 128,6 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1 108,8 kg</p>
                     </div>
                     <div>
                       <p class="ayvo-pd-k">CO₂e AYVOlla</p>
-                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489,4 kg</p>
                     </div>
                     <div>
-                      <p class="ayvo-pd-k">Ero</p>
-                      <p class="ayvo-pd-big">−621,3 kg <span class="ayvo-pd-pct">−55,0 %</span></p>
+                      <p class="ayvo-pd-k">Säästö</p>
+                      <p class="ayvo-pd-big">619,4 kg <span class="ayvo-pd-pct">55,9 %</span></p>
                     </div>
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-num">185,2 kg</p>
                       <p class="ayvo-pd-k">Säästetty muovi</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">37 620</p>
+                      <p class="ayvo-pd-num">36 960</p>
                       <p class="ayvo-pd-k">Korvatut kertakäyttöpakkaukset</p>
                     </li>
                     <li>
@@ -770,22 +891,22 @@
                       <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">marras</text>
                       <rect
                         x="559.9"
-                        y="45.4"
+                        y="78.7"
                         width="15.9"
-                        height="166.6"
+                        height="133.3"
                         rx="3"
                         class="ayvo-ch-ref"
                       />
                       <rect
                         x="577.7"
-                        y="149.0"
+                        y="179.2"
                         width="15.9"
-                        height="63.0"
+                        height="32.8"
                         rx="3"
                         class="ayvo-ch-ayvo"
                       />
                       <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
-                        <title>joulu · Alkuperäinen järjestelmä: 99,0 kg · AYVO: 37,4 kg</title>
+                        <title>joulu · Alkuperäinen järjestelmä: 79,2 kg · AYVO: 19,5 kg</title>
                       </rect>
                       <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">joulu</text>
                     </svg>
@@ -857,8 +978,8 @@
                           </tr>
                           <tr>
                             <th scope="row">joulu</th>
-                            <td>99,0 kg</td>
-                            <td>37,4 kg</td>
+                            <td>79,2 kg</td>
+                            <td>19,5 kg</td>
                           </tr>
                         </tbody>
                       </table>
@@ -1038,7 +1159,8 @@
           </nav>
         </div>
         <div class="ayvo-legal">
-          Ylläpitäjä <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Tšekki
+          Ylläpitäjä <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Tšekki ·
+          <a href="/fi/privacy/">Tietosuojaseloste</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Tilastoasetukset

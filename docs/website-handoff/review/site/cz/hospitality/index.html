@@ -274,7 +274,8 @@
               <span class="ayvo-loop-n">01</span>
               <h3 class="ayvo-loop-h">Dodání</h3>
               <p class="ayvo-p ayvo-muted">
-                AYVO dodává plné lahve připravené k použití podle sjednaného plánu služby.
+                AYVO plánuje dodávky podle pokojů a obsazenosti a upravuje je podle dodávek a
+                vratek.
               </p>
             </li>
             <li class="ayvo-loop-step">
@@ -308,7 +309,11 @@
           <div class="ayvo-loop-in">
             <p class="ayvo-eyebrow">V AYVO Hospitality</p>
             <ul class="ayvo-check">
-              <li>Dodávky se řídí sjednaným plánem služby pro každý objekt.</li>
+              <li>
+                První dodávku naplánujeme podle počtu pokojů, obsazenosti a dostupných statistik
+                hotelu. Množství i termíny dalších dodávek upravujeme podle historie dodávek, vratek
+                a potřeb vašeho týmu.
+              </li>
               <li>
                 Housekeeping vyměňuje lahve při úklidu pokoje – nic se nepřelévá ani nedoplňuje.
               </li>
@@ -352,16 +357,65 @@
       </section>
       <section id="collections" class="ayvo-section ayvo-editorial">
         <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
-            <img
-              src="/assets/img/ayvo-hotel-detail.webp"
-              width="900"
-              height="948"
-              loading="lazy"
-              decoding="async"
-              alt="Ilustrační fotografie: složené ručníky v hotelové koupelně"
-            />
-          </figure>
+          <div class="ayvo-collmedia" data-coll-media>
+            <div class="ayvo-collmedia-item" data-coll="essential">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-essential-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-essential.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Vizualizace: AYVO Essential – dvě lahve po 330 ml, mýdlo na ruce a gel na vlasy a tělo"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Vizualizace</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item is-active" data-coll="premium">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-premium-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-premium.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Vizualizace: AYVO Premium – čtyři lahve po 330 ml: mýdlo, sprchový gel, šampon a kondicionér"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Vizualizace</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item" data-coll="signature">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-signature-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-signature.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Vizualizace: AYVO Signature – pět lahví po 330 ml včetně tělového mléka"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Vizualizace</figcaption>
+              </figure>
+            </div>
+          </div>
           <div class="ayvo-hotelcol-text">
             <p class="ayvo-eyebrow">Hotelová kosmetika</p>
             <h2 class="ayvo-display ayvo-wordwrap">Kolekce pro váš hotel</h2>
@@ -370,7 +424,16 @@
             </p>
             <dl class="ayvo-rows">
               <div class="ayvo-row" data-collection="essential">
-                <dt class="ayvo-row-name">Essential</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="essential"
+                    aria-pressed="false"
+                  >
+                    Essential
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Tekuté mýdlo</li>
@@ -379,7 +442,16 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="premium">
-                <dt class="ayvo-row-name">Premium</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="premium"
+                    aria-pressed="true"
+                  >
+                    Premium
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Tekuté mýdlo</li>
@@ -390,14 +462,23 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="signature">
-                <dt class="ayvo-row-name">Signature</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="signature"
+                    aria-pressed="false"
+                  >
+                    Signature
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Tekuté mýdlo</li>
                     <li>Sprchový gel</li>
                     <li>Šampon</li>
                     <li>Kondicionér</li>
-                    <li>Tělové mléko <span class="ayvo-avail">(podle dostupnosti)</span></li>
+                    <li>Tělové mléko <span class="ayvo-avail">(na dotaz)</span></li>
                   </ul>
                 </dd>
               </div>
@@ -411,7 +492,10 @@
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>
               Evropské dodávky
             </h2>
-            <p class="ayvo-p">Centrála AYVO je v České republice.</p>
+            <p class="ayvo-p">
+              Centrála AYVO je v České republice. Dodávky do každé lokality ověřujeme individuálně –
+              trasu, četnost i svoz vratek.
+            </p>
             <a
               class="ayvo-textlink"
               href="mailto:hello@ayvo.co?subject=AYVO%20%E2%80%93%20Evropsk%C3%A9%20dod%C3%A1vky"
@@ -841,7 +925,7 @@
         </div>
         <div class="ayvo-legal">
           Provozováno společností <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Česká
-          republika
+          republika · <a href="/cz/privacy/">Ochrana osobních údajů</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Nastavení analytiky

@@ -278,6 +278,15 @@
               ><button
                 type="button"
                 role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Leveringsplan</button
+              ><button
+                type="button"
+                role="tab"
                 id="pd-tab-circ"
                 aria-controls="pd-circ"
                 aria-selected="false"
@@ -337,12 +346,12 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Demo Hotel Aurora</p>
-                        <p class="ayvo-pd-sub">Laatste levering 14 december 2026</p>
+                        <p class="ayvo-pd-sub">Laatste levering 5 december 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Volgende verzending (gepland)</p>
-                        <p class="ayvo-pd-v">23 december 2026</p>
-                        <p class="ayvo-pd-sub">2 kratten · 80 flessen</p>
+                        <p class="ayvo-pd-v">5 januari 2027</p>
+                        <p class="ayvo-pd-sub">4 kratten · 160 flessen</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
@@ -363,11 +372,14 @@
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Volgende verzending (gepland)</p>
-                        <p class="ayvo-pd-v">5 januari 2027</p>
+                        <p class="ayvo-pd-v">7 januari 2027</p>
                         <p class="ayvo-pd-sub">3 kratten · 120 flessen</p>
                       </div>
                     </li>
                   </ul>
+                  <p class="ayvo-pd-note">
+                    De volgende weergaven tonen het modelhotel Demo Hotel Aurora.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -386,35 +398,23 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Bestelling DEMO-0412</p>
-                        <p class="ayvo-pd-sub">overgedragen aan de vervoerder 21 december 2026</p>
+                        <p class="ayvo-pd-sub">overgedragen aan de vervoerder 19 december 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">Onderweg</span>
-                        <p class="ayvo-pd-sub">3 kratten · 120 flessen</p>
-                      </div>
-                    </li>
-                    <li class="ayvo-pd-row">
-                      <div>
-                        <p class="ayvo-pd-name">Bestelling DEMO-0415</p>
-                        <p class="ayvo-pd-sub">geplande verzending 23 december 2026</p>
-                      </div>
-                      <div class="ayvo-pd-right">
-                        <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
-                          >Wordt voorbereid voor verzending</span
-                        >
-                        <p class="ayvo-pd-sub">2 kratten · 80 flessen</p>
+                        <p class="ayvo-pd-sub">4 kratten · 160 flessen</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Bestelling DEMO-0419</p>
                         <p class="ayvo-pd-sub">
-                          geplande verzending 29 december 2026 · Regelmatige levering
+                          geplande verzending 5 januari 2027 · Regelmatige levering
                         </p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-planned">Gepland</span>
-                        <p class="ayvo-pd-sub">2 kratten · 80 flessen</p>
+                        <p class="ayvo-pd-sub">4 kratten · 160 flessen</p>
                       </div>
                     </li>
                   </ul>
@@ -423,21 +423,142 @@
                     <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicatief</span>
                   </p>
                   <ul class="ayvo-pd-chips">
-                    <li>5 januari 2027</li>
-                    <li>12 januari 2027</li>
                     <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
                   </ul>
                   <p class="ayvo-pd-k ayvo-pd-gap">Leveringsgeschiedenis</p>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Bestelling DEMO-0398</p>
-                      <p class="ayvo-pd-sub">geleverd 14 december 2026 · 3 kratten · 120 flessen</p>
+                      <p class="ayvo-pd-sub">geleverd 5 december 2026 · 4 kratten · 160 flessen</p>
                     </li>
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Bestelling DEMO-0391</p>
-                      <p class="ayvo-pd-sub">geleverd 7 december 2026 · 2 kratten · 80 flessen</p>
+                      <p class="ayvo-pd-sub">geleverd 19 november 2026 · 4 kratten · 160 flessen</p>
                     </li>
                   </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 kamers</p>
+                      <h3 class="ayvo-pd-h">Leveringsplan</h3>
+                      <p class="ayvo-pd-intro">januari 2026 – december 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Planregels</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 kratten · Dagen van de maand: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 kratten · Dagen van de maand: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 kratten</p>
+                      <p class="ayvo-pd-k">Per maand volgens het huidige plan</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Leveringsplan · komende 60 dagen
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Indicatief</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 januari 2027</li>
+                    <li>5 februari 2027</li>
+                    <li>19 februari 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Geleverde kratten per maand</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">jan</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">feb</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">mrt</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">apr</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">mei</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">jun</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">jul</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">aug</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">sep</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">okt</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">nov</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">dec</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 kratten</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Bestellingen worden automatisch 14 dagen vooraf uit het plan aangemaakt. Het
+                    plan kan het seizoen van het hotel volgen – in de zomermaanden gold hier een
+                    groter plan.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -455,7 +576,7 @@
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">4.560</p>
+                      <p class="ayvo-pd-num">4.480</p>
                       <p class="ayvo-pd-k">Geleverde flessen</p>
                     </li>
                     <li>
@@ -463,7 +584,7 @@
                       <p class="ayvo-pd-k">Teruggekomen flessen</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">3.831</p>
+                      <p class="ayvo-pd-num">3.795</p>
                       <p class="ayvo-pd-k">Leveringen in hergebruikte flessen</p>
                     </li>
                     <li>
@@ -496,24 +617,24 @@
                   <div class="ayvo-pd-vs">
                     <div>
                       <p class="ayvo-pd-k">CO₂e van het oorspronkelijke wegwerpsysteem</p>
-                      <p class="ayvo-pd-big ayvo-pd-ref">1.128,6 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1.108,8 kg</p>
                     </div>
                     <div>
                       <p class="ayvo-pd-k">CO₂e met AYVO</p>
-                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489,4 kg</p>
                     </div>
                     <div>
-                      <p class="ayvo-pd-k">Verschil</p>
-                      <p class="ayvo-pd-big">-621,3 kg <span class="ayvo-pd-pct">-55,0%</span></p>
+                      <p class="ayvo-pd-k">Besparing</p>
+                      <p class="ayvo-pd-big">619,4 kg <span class="ayvo-pd-pct">55,9%</span></p>
                     </div>
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-num">185,2 kg</p>
                       <p class="ayvo-pd-k">Bespaard plastic</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">37.620</p>
+                      <p class="ayvo-pd-num">36.960</p>
                       <p class="ayvo-pd-k">Vervangen wegwerpverpakkingen</p>
                     </li>
                     <li>
@@ -760,22 +881,22 @@
                       <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">nov</text>
                       <rect
                         x="559.9"
-                        y="45.4"
+                        y="78.7"
                         width="15.9"
-                        height="166.6"
+                        height="133.3"
                         rx="3"
                         class="ayvo-ch-ref"
                       />
                       <rect
                         x="577.7"
-                        y="149.0"
+                        y="179.2"
                         width="15.9"
-                        height="63.0"
+                        height="32.8"
                         rx="3"
                         class="ayvo-ch-ayvo"
                       />
                       <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
-                        <title>dec · Oorspronkelijk systeem: 99,0 kg · AYVO: 37,4 kg</title>
+                        <title>dec · Oorspronkelijk systeem: 79,2 kg · AYVO: 19,5 kg</title>
                       </rect>
                       <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">dec</text>
                     </svg>
@@ -847,8 +968,8 @@
                           </tr>
                           <tr>
                             <th scope="row">dec</th>
-                            <td>99,0 kg</td>
-                            <td>37,4 kg</td>
+                            <td>79,2 kg</td>
+                            <td>19,5 kg</td>
                           </tr>
                         </tbody>
                       </table>
@@ -1024,7 +1145,8 @@
           </nav>
         </div>
         <div class="ayvo-legal">
-          Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië
+          Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië ·
+          <a href="/nl/privacy/">Privacyverklaring</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Statistiekinstellingen

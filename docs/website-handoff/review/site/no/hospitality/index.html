@@ -273,7 +273,8 @@
               <span class="ayvo-loop-n">01</span>
               <h3 class="ayvo-loop-h">Levere</h3>
               <p class="ayvo-p ayvo-muted">
-                AYVO leverer fulle, bruksklare flasker etter en avtalt serviceplan.
+                AYVO planlegger leveranser ut fra rom og belegg og tilpasser dem til leveranser og
+                returer.
               </p>
             </li>
             <li class="ayvo-loop-step">
@@ -309,7 +310,11 @@
           <div class="ayvo-loop-in">
             <p class="ayvo-eyebrow">Innen AYVO Hospitality</p>
             <ul class="ayvo-check">
-              <li>Leveransene følger den avtalte serviceplanen for hvert hotell.</li>
+              <li>
+                Den første leveransen planlegger vi ut fra antall rom, belegg og hotellets
+                tilgjengelige statistikk. Mengder og datoer for neste leveranser tilpasser vi
+                historikken for leveranser og returer og behovene til teamet deres.
+              </li>
               <li>
                 Housekeeping bytter flasker under romrengjøringen – ingen omhelling, ingen
                 etterfylling på rommet.
@@ -357,16 +362,65 @@
       </section>
       <section id="collections" class="ayvo-section ayvo-editorial">
         <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
-            <img
-              src="/assets/img/ayvo-hotel-detail.webp"
-              width="900"
-              height="948"
-              loading="lazy"
-              decoding="async"
-              alt="Illustrasjonsfoto: brettede håndklær på et hotellbad"
-            />
-          </figure>
+          <div class="ayvo-collmedia" data-coll-media>
+            <div class="ayvo-collmedia-item" data-coll="essential">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-essential-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-essential.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisering: AYVO Essential – to flasker på 330 ml, håndsåpe og hair &amp; body wash"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisering</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item is-active" data-coll="premium">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-premium-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-premium.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisering: AYVO Premium – fire flasker på 330 ml: såpe, dusjsåpe, sjampo og balsam"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisering</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item" data-coll="signature">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-signature-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-signature.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisering: AYVO Signature – fem flasker på 330 ml inkludert body lotion"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisering</figcaption>
+              </figure>
+            </div>
+          </div>
           <div class="ayvo-hotelcol-text">
             <p class="ayvo-eyebrow">Hotellamenities</p>
             <h2 class="ayvo-display ayvo-wordwrap">Kolleksjoner for hotellet deres</h2>
@@ -375,7 +429,16 @@
             </p>
             <dl class="ayvo-rows">
               <div class="ayvo-row" data-collection="essential">
-                <dt class="ayvo-row-name">Essential</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="essential"
+                    aria-pressed="false"
+                  >
+                    Essential
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Flytende såpe</li>
@@ -384,7 +447,16 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="premium">
-                <dt class="ayvo-row-name">Premium</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="premium"
+                    aria-pressed="true"
+                  >
+                    Premium
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Flytende såpe</li>
@@ -395,16 +467,23 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="signature">
-                <dt class="ayvo-row-name">Signature</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="signature"
+                    aria-pressed="false"
+                  >
+                    Signature
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Flytende såpe</li>
                     <li>Dusjsåpe</li>
                     <li>Sjampo</li>
                     <li>Balsam</li>
-                    <li>
-                      Bodylotion <span class="ayvo-avail">(avhengig av tilgjengelighet)</span>
-                    </li>
+                    <li>Bodylotion <span class="ayvo-avail">(på forespørsel)</span></li>
                   </ul>
                 </dd>
               </div>
@@ -418,7 +497,10 @@
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>
               Leveranser i Europa
             </h2>
-            <p class="ayvo-p">AYVOs hovedkontor ligger i Tsjekkia.</p>
+            <p class="ayvo-p">
+              AYVOs hovedkontor ligger i Tsjekkia. Leveranser til hvert sted verifiseres individuelt
+              – rute, hyppighet og returer.
+            </p>
             <a
               class="ayvo-textlink"
               href="mailto:hello@ayvo.co?subject=AYVO%20%E2%80%93%20Leveranser%20i%20Europa"
@@ -848,7 +930,8 @@
           </nav>
         </div>
         <div class="ayvo-legal">
-          Drevet av <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Tsjekkia
+          Drevet av <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Tsjekkia ·
+          <a href="/no/privacy/">Personvernerklæring</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Statistikkinnstillinger

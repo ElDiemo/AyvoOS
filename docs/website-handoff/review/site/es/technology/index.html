@@ -281,6 +281,15 @@
               ><button
                 type="button"
                 role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Plan de suministro</button
+              ><button
+                type="button"
+                role="tab"
                 id="pd-tab-circ"
                 aria-controls="pd-circ"
                 aria-selected="false"
@@ -340,12 +349,12 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Demo Hotel Aurora</p>
-                        <p class="ayvo-pd-sub">Última entrega 14 de diciembre de 2026</p>
+                        <p class="ayvo-pd-sub">Última entrega 5 de diciembre de 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Próximo envío (previsto)</p>
-                        <p class="ayvo-pd-v">23 de diciembre de 2026</p>
-                        <p class="ayvo-pd-sub">2 cajas · 80 botellas</p>
+                        <p class="ayvo-pd-v">5 de enero de 2027</p>
+                        <p class="ayvo-pd-sub">4 cajas · 160 botellas</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
@@ -366,11 +375,14 @@
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Próximo envío (previsto)</p>
-                        <p class="ayvo-pd-v">5 de enero de 2027</p>
+                        <p class="ayvo-pd-v">7 de enero de 2027</p>
                         <p class="ayvo-pd-sub">3 cajas · 120 botellas</p>
                       </div>
                     </li>
                   </ul>
+                  <p class="ayvo-pd-note">
+                    Las siguientes vistas muestran el hotel modelo Demo Hotel Aurora.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -390,36 +402,24 @@
                       <div>
                         <p class="ayvo-pd-name">Pedido DEMO-0412</p>
                         <p class="ayvo-pd-sub">
-                          entregada al transportista 21 de diciembre de 2026
+                          entregada al transportista 19 de diciembre de 2026
                         </p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">En camino</span>
-                        <p class="ayvo-pd-sub">3 cajas · 120 botellas</p>
-                      </div>
-                    </li>
-                    <li class="ayvo-pd-row">
-                      <div>
-                        <p class="ayvo-pd-name">Pedido DEMO-0415</p>
-                        <p class="ayvo-pd-sub">envío previsto 23 de diciembre de 2026</p>
-                      </div>
-                      <div class="ayvo-pd-right">
-                        <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
-                          >En preparación para el envío</span
-                        >
-                        <p class="ayvo-pd-sub">2 cajas · 80 botellas</p>
+                        <p class="ayvo-pd-sub">4 cajas · 160 botellas</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Pedido DEMO-0419</p>
                         <p class="ayvo-pd-sub">
-                          envío previsto 29 de diciembre de 2026 · Entrega periódica
+                          envío previsto 5 de enero de 2027 · Entrega periódica
                         </p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-planned">Prevista</span>
-                        <p class="ayvo-pd-sub">2 cajas · 80 botellas</p>
+                        <p class="ayvo-pd-sub">4 cajas · 160 botellas</p>
                       </div>
                     </li>
                   </ul>
@@ -428,25 +428,146 @@
                     <span class="ayvo-pd-badge ayvo-pd-badge-plan">Orientativo</span>
                   </p>
                   <ul class="ayvo-pd-chips">
-                    <li>5 de enero de 2027</li>
-                    <li>12 de enero de 2027</li>
                     <li>19 de enero de 2027</li>
+                    <li>5 de febrero de 2027</li>
+                    <li>19 de febrero de 2027</li>
                   </ul>
                   <p class="ayvo-pd-k ayvo-pd-gap">Historial de entregas</p>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Pedido DEMO-0398</p>
                       <p class="ayvo-pd-sub">
-                        entregada 14 de diciembre de 2026 · 3 cajas · 120 botellas
+                        entregada 5 de diciembre de 2026 · 4 cajas · 160 botellas
                       </p>
                     </li>
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Pedido DEMO-0391</p>
                       <p class="ayvo-pd-sub">
-                        entregada 7 de diciembre de 2026 · 2 cajas · 80 botellas
+                        entregada 19 de noviembre de 2026 · 4 cajas · 160 botellas
                       </p>
                     </li>
                   </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 habitaciones</p>
+                      <h3 class="ayvo-pd-h">Plan de suministro</h3>
+                      <p class="ayvo-pd-intro">enero de 2026 – diciembre de 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Reglas del plan</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 cajas · Días del mes: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 cajas · Días del mes: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 cajas</p>
+                      <p class="ayvo-pd-k">Al mes según el plan actual</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Plan de suministro · próximos 60 días
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Orientativo</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19 de enero de 2027</li>
+                    <li>5 de febrero de 2027</li>
+                    <li>19 de febrero de 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Cajas entregadas por mes</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">ene</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">feb</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">mar</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">abr</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">may</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">jun</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">jul</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">ago</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">sept</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">oct</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">nov</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 cajas</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">dic</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 cajas</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Los pedidos se crean automáticamente a partir del plan con 14 días de
+                    antelación. El plan puede seguir la temporada del hotel: aquí en verano regía un
+                    plan mayor.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -464,7 +585,7 @@
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">4560</p>
+                      <p class="ayvo-pd-num">4480</p>
                       <p class="ayvo-pd-k">Frascos entregados</p>
                     </li>
                     <li>
@@ -472,7 +593,7 @@
                       <p class="ayvo-pd-k">Frascos devueltos</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">3831</p>
+                      <p class="ayvo-pd-num">3795</p>
                       <p class="ayvo-pd-k">Entregas en frascos reutilizados</p>
                     </li>
                     <li>
@@ -506,24 +627,24 @@
                   <div class="ayvo-pd-vs">
                     <div>
                       <p class="ayvo-pd-k">CO₂e del sistema de un solo uso original</p>
-                      <p class="ayvo-pd-big ayvo-pd-ref">1128,6 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1108,8 kg</p>
                     </div>
                     <div>
                       <p class="ayvo-pd-k">CO₂e con AYVO</p>
-                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489,4 kg</p>
                     </div>
                     <div>
-                      <p class="ayvo-pd-k">Diferencia</p>
-                      <p class="ayvo-pd-big">-621,3 kg <span class="ayvo-pd-pct">-55,0 %</span></p>
+                      <p class="ayvo-pd-k">Ahorro</p>
+                      <p class="ayvo-pd-big">619,4 kg <span class="ayvo-pd-pct">55,9 %</span></p>
                     </div>
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-num">185,2 kg</p>
                       <p class="ayvo-pd-k">Plástico ahorrado</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">37.620</p>
+                      <p class="ayvo-pd-num">36.960</p>
                       <p class="ayvo-pd-k">Envases de un solo uso sustituidos</p>
                     </li>
                     <li>
@@ -772,22 +893,22 @@
                       <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">nov</text>
                       <rect
                         x="559.9"
-                        y="45.4"
+                        y="78.7"
                         width="15.9"
-                        height="166.6"
+                        height="133.3"
                         rx="3"
                         class="ayvo-ch-ref"
                       />
                       <rect
                         x="577.7"
-                        y="149.0"
+                        y="179.2"
                         width="15.9"
-                        height="63.0"
+                        height="32.8"
                         rx="3"
                         class="ayvo-ch-ayvo"
                       />
                       <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
-                        <title>dic · Sistema original: 99,0 kg · AYVO: 37,4 kg</title>
+                        <title>dic · Sistema original: 79,2 kg · AYVO: 19,5 kg</title>
                       </rect>
                       <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">dic</text>
                     </svg>
@@ -859,8 +980,8 @@
                           </tr>
                           <tr>
                             <th scope="row">dic</th>
-                            <td>99,0 kg</td>
-                            <td>37,4 kg</td>
+                            <td>79,2 kg</td>
+                            <td>19,5 kg</td>
                           </tr>
                         </tbody>
                       </table>
@@ -1041,6 +1162,7 @@
         </div>
         <div class="ayvo-legal">
           Gestionado por <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, República Checa
+          · <a href="/es/privacy/">Protección de datos</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Configuración de analítica

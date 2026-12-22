@@ -214,3 +214,17 @@
     show(tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0], false);
   }
 })();
+
+// Hospitality collections (owner 2026-12-22): the collection names choose the photo of the shared
+// picture area. Without this script Premium's photo stays and all names and products remain visible.
+(() => {
+  const media = document.querySelector('[data-coll-media]');
+  if (!media) return;
+  const picks = Array.from(document.querySelectorAll('[data-pick]'));
+  const show = (key) => {
+    for (const item of media.querySelectorAll('[data-coll]'))
+      item.classList.toggle('is-active', item.dataset.coll === key);
+    for (const p of picks) p.setAttribute('aria-pressed', String(p.dataset.pick === key));
+  };
+  for (const p of picks) p.addEventListener('click', () => show(p.dataset.pick));
+})();

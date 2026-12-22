@@ -1,20 +1,23 @@
-# Test results – 2026-12-22, commit `d446966f`
+# Test results – 2026-12-22, commit `0cd8906b`
 
-| Check                                                                                                               | Result                                                                              |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Marketing site tests (`apps/marketing`, incl. Docker container tests with the real headers)                         | 664 / 664 pass                                                                      |
-| Enquiry intake tests (`apps/enquiry`)                                                                               | 24 / 24 pass                                                                        |
-| Formatting (`prettier --check apps/marketing`)                                                                      | clean                                                                               |
-| Translation build check (13 languages: missing, empty, untranslated, placeholders)                                  | 0 problems                                                                          |
-| Portal demo texts = the portal's current texts (`portal_texts.json` re-rendered in the test)                        | equal                                                                               |
-| Demo data consistency: overview vs. deliveries detail (next dispatch, crates, bottles, last delivery), 13 languages | equal                                                                               |
-| Screenshots: every image loaded and visible (56 captures)                                                           | 0 not visible                                                                       |
-| Illustrative model: months → year, CO₂e difference and %, reuse ≤ returns, chart = CSV = model, passport = model    | consistent                                                                          |
-| Preview: one label, no development states, 5 working tabs, 12-month chart with tooltips and table, CSV per language | as expected                                                                         |
-| QR codes on Technology (13), decoded                                                                                | 13 / 13 open `https://ayvo.co/demo/?lang=<language>`                                |
-| Widths 320, 390, 768, 959, 960, 961, 1440 px × 183 pages on DEV (1 281 page loads)                                  | 0 horizontal overflow, 0 console errors, 0 broken images                            |
-| Headers on DEV: `/demo/` framable by the same origin only; every other page `DENY`                                  | as expected                                                                         |
-| Enquiry intake on DEV: token endpoint, cross-origin and incomplete posts refused                                    | as expected; the delivered real test enquiry of 2026-12-21 is the only spooled item |
+| Check                                                                                                                    | Result                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Marketing site tests (`apps/marketing`, incl. Docker container tests with the real headers)                              | 664 / 664 pass                                                                      |
+| Enquiry intake tests (`apps/enquiry`)                                                                                    | 24 / 24 pass                                                                        |
+| Formatting (`prettier --check apps/marketing`)                                                                           | clean                                                                               |
+| Translation build check (13 languages: missing, empty, untranslated, placeholders)                                       | 0 problems                                                                          |
+| Portal demo texts = the portal's current texts (`portal_texts.json` re-rendered in the test)                             | equal                                                                               |
+| Demo data consistency: overview vs. deliveries detail (next dispatch, crates, bottles, last delivery), 13 languages      | equal                                                                               |
+| Screenshots: every image loaded and visible (60 captures)                                                                | 0 not visible                                                                       |
+| One saving metric (original − AYVO): cards = CSV total row (3 decimals, unrounded) = passport, 13 languages              | consistent                                                                          |
+| Collections picture area: Premium by default, names choose, lists visible without JS; enquiry preset `?area=hospitality` | as expected                                                                         |
+| Supply plan = orders = model (plan days, crates per delivery and per month)                                              | consistent                                                                          |
+| Illustrative model: months → year, CO₂e difference and %, reuse ≤ returns, chart = CSV = model, passport = model         | consistent                                                                          |
+| Preview: one label, no development states, 6 working tabs, 12-month chart with tooltips and table, CSV per language      | as expected                                                                         |
+| QR codes on Technology (13), decoded                                                                                     | 13 / 13 open `https://ayvo.co/demo/?lang=<language>`                                |
+| Widths 320, 390, 768, 959, 960, 961, 1440 px × 196 pages on DEV (1 372 page loads)                                       | 0 horizontal overflow, 0 console errors, 0 broken images                            |
+| Headers on DEV: `/demo/` framable by the same origin only; every other page `DENY`                                       | as expected                                                                         |
+| Enquiry intake on DEV: token endpoint, cross-origin and incomplete posts refused                                         | as expected; the delivered real test enquiry of 2026-12-21 is the only spooled item |
 
 ## What the site tests cover
 

@@ -5,8 +5,9 @@ nothing here is in production.
 
 | What                  | Where                                                                                                                                                     |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static export         | `site/` – the exact files served by the DEV preview (HTML, CSS, JS, images, all 13 languages, 183 pages incl. the `/demo/` passport and the result pages) |
+| Static export         | `site/` – the exact files served by the DEV preview (HTML, CSS, JS, images, all 13 languages, 196 pages incl. the `/demo/` passport and the result pages) |
 | Full-page screenshots | `screenshots/full/` – the 12 pages in EN and CZ, desktop 1440 px and mobile 390 px (48 files)                                                             |
+| Privacy (draft)       | `site/privacy/` and `screenshots/full/*-privacy-*` – draft for legal review, 13 languages                                                                 |
 | First visit           | `screenshots/first-visit/` – a fresh browser: header, DEV notice and the cookie banner (home and Hospitality, EN/CZ, desktop/mobile)                      |
 | Test results          | `TEST-RESULTS.md`                                                                                                                                         |
 | Page sizes            | `SIZES.md` – before the final review round and now, EN/CZ/DE/FI                                                                                           |
@@ -15,8 +16,8 @@ nothing here is in production.
 
 ## Source
 
-- Website code: branch `feat/marketing-circular-system`, commit `d446966f` (local working branch, not
-  merged to `main`). DEV marketing release `d446966ff0b4-20261222T144437Z`.
+- Website code: branch `feat/marketing-circular-system`, commit `0cd8906b` (local working branch, not
+  merged to `main`). DEV marketing release `0cd8906bf0b4-20261222T144437Z`.
 - Visualisations: this branch, `docs/website-handoff/visuals/` at `1e534607`.
 - The site is generated from shared templates (`apps/marketing/i18n/web/*`) and one text file per
   language; every page exists in all 13 languages.
@@ -32,7 +33,7 @@ Caddy server).
 
 - `/demo/` – the digital bottle passport of a model bottle with eight cycles, illustrative data
   (labelled on the page).
-- Technology – the interactive portal preview (My hotels, Deliveries, Circularity, ESG & CO₂e, Report)
+- Technology – the interactive portal preview (My hotels, Deliveries, Supply plan, Circularity, ESG & CO₂e, Report)
   is labelled once, "Interactive preview · Illustrative data". Its figures come from one transparent
   illustrative model (`apps/marketing/i18n/esg_demo_model.mjs`, model hotel with 12 months); the
   sample report (CSV) and the passport demo use the same model. **AYVO OS does not yet calculate CO₂e

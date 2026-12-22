@@ -6,12 +6,12 @@
    review – not published".
 2. **Native-speaker and legal review** of the translations, above all the Hospitality FAQ, The AYVO
    Standard and its documentation block, Health, the consent banner and the enquiry form.
-3. **Privacy notice** in 13 languages – the enquiry form collects personal data and the site has no
-   privacy page yet.
+3. **Privacy notice**: a draft exists in 13 languages (`/privacy/`, labelled as a draft, not in the
+   sitemap); a lawyer must review and complete it (providers, retention of correspondence).
 4. **Enquiry intake in production**: approved for DEV only; production needs the owner's approval,
    the production edge routes and monitoring. (The form posts to a real intake – no `mailto`.)
-5. **Exchange visualisation** is a working visual only: the opened bracket has closed pump openings,
-   which is not buildable. Replace it with a corrected image (used on the homepage and How it works).
+5. **Exchange visualisation**: replaced by the revised visual (separate holders, side lock); it is a
+   concept, not a technical guide.
 6. The DEV edge currently runs the enquiry routes from the working branch; a deployment from `main`
    would remove them until the branch is merged.
 

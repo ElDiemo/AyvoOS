@@ -279,8 +279,8 @@
               <span class="ayvo-loop-n">01</span>
               <h3 class="ayvo-loop-h">Consegna</h3>
               <p class="ayvo-p ayvo-muted">
-                AYVO consegna flaconi pieni e pronti all'uso secondo un piano di servizio
-                concordato.
+                AYVO pianifica le consegne in base a camere e occupazione e le adegua a consegne e
+                resi.
               </p>
             </li>
             <li class="ayvo-loop-step">
@@ -316,7 +316,11 @@
           <div class="ayvo-loop-in">
             <p class="ayvo-eyebrow">In AYVO Hospitality</p>
             <ul class="ayvo-check">
-              <li>Le consegne seguono il piano di servizio concordato per ogni struttura.</li>
+              <li>
+                Pianifichiamo la prima consegna in base al numero di camere, all'occupazione e alle
+                statistiche disponibili dell'hotel. Quantità e date delle consegne successive
+                vengono adeguate allo storico di consegne e resi e alle esigenze del vostro team.
+              </li>
               <li>
                 L'housekeeping sostituisce i flaconi durante la pulizia della camera – niente
                 travasi, nessun rabbocco in camera.
@@ -367,16 +371,65 @@
       </section>
       <section id="collections" class="ayvo-section ayvo-editorial">
         <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
-            <img
-              src="/assets/img/ayvo-hotel-detail.webp"
-              width="900"
-              height="948"
-              loading="lazy"
-              decoding="async"
-              alt="Foto illustrativa: asciugamani piegati in un bagno d’hotel"
-            />
-          </figure>
+          <div class="ayvo-collmedia" data-coll-media>
+            <div class="ayvo-collmedia-item" data-coll="essential">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-essential-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-essential.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualizzazione: AYVO Essential – due flaconi da 330 ml, sapone mani e hair &amp; body wash"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualizzazione</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item is-active" data-coll="premium">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-premium-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-premium.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualizzazione: AYVO Premium – quattro flaconi da 330 ml: sapone, gel doccia, shampoo e balsamo"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualizzazione</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item" data-coll="signature">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-signature-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-signature.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualizzazione: AYVO Signature – cinque flaconi da 330 ml, crema corpo inclusa"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualizzazione</figcaption>
+              </figure>
+            </div>
+          </div>
           <div class="ayvo-hotelcol-text">
             <p class="ayvo-eyebrow">Cortesie per hotel</p>
             <h2 class="ayvo-display ayvo-wordwrap">Collezioni per il vostro hotel</h2>
@@ -385,7 +438,16 @@
             </p>
             <dl class="ayvo-rows">
               <div class="ayvo-row" data-collection="essential">
-                <dt class="ayvo-row-name">Essential</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="essential"
+                    aria-pressed="false"
+                  >
+                    Essential
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Sapone liquido</li>
@@ -394,7 +456,16 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="premium">
-                <dt class="ayvo-row-name">Premium</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="premium"
+                    aria-pressed="true"
+                  >
+                    Premium
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Sapone liquido</li>
@@ -405,14 +476,23 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="signature">
-                <dt class="ayvo-row-name">Signature</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="signature"
+                    aria-pressed="false"
+                  >
+                    Signature
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Sapone liquido</li>
                     <li>Gel doccia</li>
                     <li>Shampoo</li>
                     <li>Balsamo</li>
-                    <li>Lozione corpo <span class="ayvo-avail">(secondo disponibilità)</span></li>
+                    <li>Lozione corpo <span class="ayvo-avail">(su richiesta)</span></li>
                   </ul>
                 </dd>
               </div>
@@ -426,7 +506,10 @@
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>
               Consegne in Europa
             </h2>
-            <p class="ayvo-p">La sede di AYVO è in Repubblica Ceca.</p>
+            <p class="ayvo-p">
+              La sede di AYVO è in Repubblica Ceca. La consegna a ogni sede viene verificata
+              individualmente: percorso, frequenza e resi.
+            </p>
             <a
               class="ayvo-textlink"
               href="mailto:hello@ayvo.co?subject=AYVO%20%E2%80%93%20Consegne%20in%20Europa"
@@ -866,7 +949,8 @@
           </nav>
         </div>
         <div class="ayvo-legal">
-          Gestito da <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, Repubblica Ceca
+          Gestito da <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praga, Repubblica Ceca ·
+          <a href="/it/privacy/">Informativa privacy</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Impostazioni statistiche

@@ -275,6 +275,15 @@
               ><button
                 type="button"
                 role="tab"
+                id="pd-tab-supply"
+                aria-controls="pd-supply"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Plán zásobování</button
+              ><button
+                type="button"
+                role="tab"
                 id="pd-tab-circ"
                 aria-controls="pd-circ"
                 aria-selected="false"
@@ -334,12 +343,12 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Demo Hotel Aurora</p>
-                        <p class="ayvo-pd-sub">Poslední doručení 14. prosince 2026</p>
+                        <p class="ayvo-pd-sub">Poslední doručení 5. prosince 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Nejbližší expedice (plánované odeslání)</p>
-                        <p class="ayvo-pd-v">23. prosince 2026</p>
-                        <p class="ayvo-pd-sub">2 bedny · 80 lahví</p>
+                        <p class="ayvo-pd-v">5. ledna 2027</p>
+                        <p class="ayvo-pd-sub">4 bedny · 160 lahví</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
@@ -360,11 +369,12 @@
                       </div>
                       <div class="ayvo-pd-right">
                         <p class="ayvo-pd-k">Nejbližší expedice (plánované odeslání)</p>
-                        <p class="ayvo-pd-v">5. ledna 2027</p>
+                        <p class="ayvo-pd-v">7. ledna 2027</p>
                         <p class="ayvo-pd-sub">3 bedny · 120 lahví</p>
                       </div>
                     </li>
                   </ul>
+                  <p class="ayvo-pd-note">Další pohledy ukazují modelový Demo Hotel Aurora.</p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -383,35 +393,23 @@
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Objednávka DEMO-0412</p>
-                        <p class="ayvo-pd-sub">předáno dopravci 21. prosince 2026</p>
+                        <p class="ayvo-pd-sub">předáno dopravci 19. prosince 2026</p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-in_transit">Na cestě</span>
-                        <p class="ayvo-pd-sub">3 bedny · 120 lahví</p>
-                      </div>
-                    </li>
-                    <li class="ayvo-pd-row">
-                      <div>
-                        <p class="ayvo-pd-name">Objednávka DEMO-0415</p>
-                        <p class="ayvo-pd-sub">plánované odeslání 23. prosince 2026</p>
-                      </div>
-                      <div class="ayvo-pd-right">
-                        <span class="ayvo-pd-badge ayvo-pd-badge-prepared"
-                          >Připravujeme k odeslání</span
-                        >
-                        <p class="ayvo-pd-sub">2 bedny · 80 lahví</p>
+                        <p class="ayvo-pd-sub">4 bedny · 160 lahví</p>
                       </div>
                     </li>
                     <li class="ayvo-pd-row">
                       <div>
                         <p class="ayvo-pd-name">Objednávka DEMO-0419</p>
                         <p class="ayvo-pd-sub">
-                          plánované odeslání 29. prosince 2026 · Pravidelná dodávka
+                          plánované odeslání 5. ledna 2027 · Pravidelná dodávka
                         </p>
                       </div>
                       <div class="ayvo-pd-right">
                         <span class="ayvo-pd-badge ayvo-pd-badge-planned">Naplánováno</span>
-                        <p class="ayvo-pd-sub">2 bedny · 80 lahví</p>
+                        <p class="ayvo-pd-sub">4 bedny · 160 lahví</p>
                       </div>
                     </li>
                   </ul>
@@ -420,21 +418,141 @@
                     <span class="ayvo-pd-badge ayvo-pd-badge-plan">Orientačně</span>
                   </p>
                   <ul class="ayvo-pd-chips">
-                    <li>5. ledna 2027</li>
-                    <li>12. ledna 2027</li>
                     <li>19. ledna 2027</li>
+                    <li>5. února 2027</li>
+                    <li>19. února 2027</li>
                   </ul>
                   <p class="ayvo-pd-k ayvo-pd-gap">Historie doručení</p>
                   <ul class="ayvo-pd-list">
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Objednávka DEMO-0398</p>
-                      <p class="ayvo-pd-sub">doručeno 14. prosince 2026 · 3 bedny · 120 lahví</p>
+                      <p class="ayvo-pd-sub">doručeno 5. prosince 2026 · 4 bedny · 160 lahví</p>
                     </li>
                     <li class="ayvo-pd-row ayvo-pd-row-quiet">
                       <p class="ayvo-pd-name">Objednávka DEMO-0391</p>
-                      <p class="ayvo-pd-sub">doručeno 7. prosince 2026 · 2 bedny · 80 lahví</p>
+                      <p class="ayvo-pd-sub">doručeno 19. listopadu 2026 · 4 bedny · 160 lahví</p>
                     </li>
                   </ul>
+                </div>
+                <div
+                  class="ayvo-pd-panel"
+                  role="tabpanel"
+                  id="pd-supply"
+                  aria-labelledby="pd-tab-supply"
+                  tabindex="0"
+                >
+                  <div class="ayvo-pd-head">
+                    <div>
+                      <p class="ayvo-pd-eyebrow">Demo Hotel Aurora · 120 pokojů</p>
+                      <h3 class="ayvo-pd-h">Plán zásobování</h3>
+                      <p class="ayvo-pd-intro">leden 2026 – prosinec 2026</p>
+                    </div>
+                  </div>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Pravidla plánu</p>
+                  <ul class="ayvo-pd-list">
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Liquid Hand Soap</p>
+                      <p class="ayvo-pd-sub">2 bedny · Dny v měsíci: 5. · 19.</p>
+                    </li>
+                    <li class="ayvo-pd-row">
+                      <p class="ayvo-pd-name">Hair &amp; Body Wash</p>
+                      <p class="ayvo-pd-sub">2 bedny · Dny v měsíci: 5. · 19.</p>
+                    </li>
+                  </ul>
+                  <ul class="ayvo-pd-kpis">
+                    <li>
+                      <p class="ayvo-pd-num">8 beden</p>
+                      <p class="ayvo-pd-k">Měsíčně podle aktuálního plánu</p>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">
+                    Plán zásobování · příštích 60 dní
+                    <span class="ayvo-pd-badge ayvo-pd-badge-plan">Orientačně</span>
+                  </p>
+                  <ul class="ayvo-pd-chips">
+                    <li>19. ledna 2027</li>
+                    <li>5. února 2027</li>
+                    <li>19. února 2027</li>
+                  </ul>
+                  <p class="ayvo-pd-k ayvo-pd-gap">Dodané bedny po měsících</p>
+                  <ul class="ayvo-sb">
+                    <li>
+                      <span class="ayvo-sb-m">led</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">úno</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w12"></span></span
+                      ><span class="ayvo-sb-v">7 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">bře</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">dub</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">kvě</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">čvn</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w18"></span></span
+                      ><span class="ayvo-sb-v">11 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">čvc</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">srp</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w20"></span></span
+                      ><span class="ayvo-sb-v">12 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">zář</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w17"></span></span
+                      ><span class="ayvo-sb-v">10 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">říj</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w15"></span></span
+                      ><span class="ayvo-sb-v">9 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">lis</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 beden</span>
+                    </li>
+                    <li>
+                      <span class="ayvo-sb-m">pro</span
+                      ><span class="ayvo-sb-track"
+                        ><span class="ayvo-sb-bar ayvo-sb-w13"></span></span
+                      ><span class="ayvo-sb-v">8 beden</span>
+                    </li>
+                  </ul>
+                  <p class="ayvo-pd-note">
+                    Objednávky z plánu vznikají automaticky 14 dní předem. Plán může sledovat sezónu
+                    hotelu – v letních měsících zde platil větší plán.
+                  </p>
                 </div>
                 <div
                   class="ayvo-pd-panel"
@@ -452,7 +570,7 @@
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">4 560</p>
+                      <p class="ayvo-pd-num">4 480</p>
                       <p class="ayvo-pd-k">Dodané lahve</p>
                     </li>
                     <li>
@@ -460,7 +578,7 @@
                       <p class="ayvo-pd-k">Vrácené lahve</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">3 831</p>
+                      <p class="ayvo-pd-num">3 795</p>
                       <p class="ayvo-pd-k">Dodání v opakovaně použitých lahvích</p>
                     </li>
                     <li>
@@ -493,24 +611,24 @@
                   <div class="ayvo-pd-vs">
                     <div>
                       <p class="ayvo-pd-k">CO₂e původního jednorázového řešení</p>
-                      <p class="ayvo-pd-big ayvo-pd-ref">1 128,6 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ref">1 108,8 kg</p>
                     </div>
                     <div>
                       <p class="ayvo-pd-k">CO₂e s AYVO</p>
-                      <p class="ayvo-pd-big ayvo-pd-ayvo">507,3 kg</p>
+                      <p class="ayvo-pd-big ayvo-pd-ayvo">489,4 kg</p>
                     </div>
                     <div>
-                      <p class="ayvo-pd-k">Rozdíl</p>
-                      <p class="ayvo-pd-big">-621,3 kg <span class="ayvo-pd-pct">-55,0 %</span></p>
+                      <p class="ayvo-pd-k">Úspora</p>
+                      <p class="ayvo-pd-big">619,4 kg <span class="ayvo-pd-pct">55,9 %</span></p>
                     </div>
                   </div>
                   <ul class="ayvo-pd-kpis">
                     <li>
-                      <p class="ayvo-pd-num">187,0 kg</p>
+                      <p class="ayvo-pd-num">185,2 kg</p>
                       <p class="ayvo-pd-k">Ušetřený plast</p>
                     </li>
                     <li>
-                      <p class="ayvo-pd-num">37 620</p>
+                      <p class="ayvo-pd-num">36 960</p>
                       <p class="ayvo-pd-k">Nahrazená jednorázová balení</p>
                     </li>
                     <li>
@@ -759,22 +877,22 @@
                       <text x="530.0" y="232" class="ayvo-ch-ax" text-anchor="middle">lis</text>
                       <rect
                         x="559.9"
-                        y="45.4"
+                        y="78.7"
                         width="15.9"
-                        height="166.6"
+                        height="133.3"
                         rx="3"
                         class="ayvo-ch-ref"
                       />
                       <rect
                         x="577.7"
-                        y="149.0"
+                        y="179.2"
                         width="15.9"
-                        height="63.0"
+                        height="32.8"
                         rx="3"
                         class="ayvo-ch-ayvo"
                       />
                       <rect x="553.3" y="10" width="46.7" height="202" class="ayvo-ch-hit">
-                        <title>pro · Původní řešení: 99,0 kg · AYVO: 37,4 kg</title>
+                        <title>pro · Původní řešení: 79,2 kg · AYVO: 19,5 kg</title>
                       </rect>
                       <text x="576.7" y="232" class="ayvo-ch-ax" text-anchor="middle">pro</text>
                     </svg>
@@ -846,8 +964,8 @@
                           </tr>
                           <tr>
                             <th scope="row">pro</th>
-                            <td>99,0 kg</td>
-                            <td>37,4 kg</td>
+                            <td>79,2 kg</td>
+                            <td>19,5 kg</td>
                           </tr>
                         </tbody>
                       </table>
@@ -1017,7 +1135,7 @@
         </div>
         <div class="ayvo-legal">
           Provozováno společností <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praha, Česká
-          republika
+          republika · <a href="/cz/privacy/">Ochrana osobních údajů</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Nastavení analytiky

@@ -277,7 +277,8 @@
               <span class="ayvo-loop-n">01</span>
               <h3 class="ayvo-loop-h">Leveren</h3>
               <p class="ayvo-p ayvo-muted">
-                AYVO levert volle, gebruiksklare flessen volgens een afgesproken serviceplan.
+                AYVO plant leveringen op basis van kamers en bezetting en stemt ze af op leveringen
+                en retouren.
               </p>
             </li>
             <li class="ayvo-loop-step">
@@ -313,7 +314,11 @@
           <div class="ayvo-loop-in">
             <p class="ayvo-eyebrow">In AYVO Hospitality</p>
             <ul class="ayvo-check">
-              <li>Leveringen volgen het afgesproken serviceplan voor elke accommodatie.</li>
+              <li>
+                De eerste levering plannen we op basis van het aantal kamers, de bezetting en de
+                beschikbare cijfers van het hotel. Hoeveelheden en data van volgende leveringen
+                stemmen we af op de historie van leveringen, retouren en de behoeften van uw team.
+              </li>
               <li>
                 Housekeeping ruilt flessen om tijdens het schoonmaken van de kamer – geen
                 overgieten, geen bijvullen op de kamer.
@@ -362,16 +367,65 @@
       </section>
       <section id="collections" class="ayvo-section ayvo-editorial">
         <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
-            <img
-              src="/assets/img/ayvo-hotel-detail.webp"
-              width="900"
-              height="948"
-              loading="lazy"
-              decoding="async"
-              alt="Illustratieve foto: opgevouwen handdoeken in een hotelbadkamer"
-            />
-          </figure>
+          <div class="ayvo-collmedia" data-coll-media>
+            <div class="ayvo-collmedia-item" data-coll="essential">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-essential-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-essential.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisatie: AYVO Essential – twee flessen van 330 ml, handzeep en hair &amp; body wash"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisatie</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item is-active" data-coll="premium">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-premium-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-premium.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisatie: AYVO Premium – vier flessen van 330 ml: zeep, douchegel, shampoo en conditioner"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisatie</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-collmedia-item" data-coll="signature">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-collection-signature-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-collection-signature.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisatie: AYVO Signature – vijf flessen van 330 ml inclusief bodylotion"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisatie</figcaption>
+              </figure>
+            </div>
+          </div>
           <div class="ayvo-hotelcol-text">
             <p class="ayvo-eyebrow">Hotelamenities</p>
             <h2 class="ayvo-display ayvo-wordwrap">Collecties voor uw hotel</h2>
@@ -380,7 +434,16 @@
             </p>
             <dl class="ayvo-rows">
               <div class="ayvo-row" data-collection="essential">
-                <dt class="ayvo-row-name">Essential</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="essential"
+                    aria-pressed="false"
+                  >
+                    Essential
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Vloeibare zeep</li>
@@ -389,7 +452,16 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="premium">
-                <dt class="ayvo-row-name">Premium</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="premium"
+                    aria-pressed="true"
+                  >
+                    Premium
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Vloeibare zeep</li>
@@ -400,16 +472,23 @@
                 </dd>
               </div>
               <div class="ayvo-row" data-collection="signature">
-                <dt class="ayvo-row-name">Signature</dt>
+                <dt class="ayvo-row-name">
+                  <button
+                    type="button"
+                    class="ayvo-row-pick"
+                    data-pick="signature"
+                    aria-pressed="false"
+                  >
+                    Signature
+                  </button>
+                </dt>
                 <dd class="ayvo-row-items">
                   <ul class="ayvo-dotlist">
                     <li>Vloeibare zeep</li>
                     <li>Douchegel</li>
                     <li>Shampoo</li>
                     <li>Conditioner</li>
-                    <li>
-                      Bodylotion <span class="ayvo-avail">(afhankelijk van beschikbaarheid)</span>
-                    </li>
+                    <li>Bodylotion <span class="ayvo-avail">(op aanvraag)</span></li>
                   </ul>
                 </dd>
               </div>
@@ -423,7 +502,10 @@
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>
               Leveringen in Europa
             </h2>
-            <p class="ayvo-p">Het hoofdkantoor van AYVO staat in Tsjechië.</p>
+            <p class="ayvo-p">
+              Het hoofdkantoor van AYVO staat in Tsjechië. Levering op elke locatie controleren we
+              individueel – route, frequentie en retouren.
+            </p>
             <a
               class="ayvo-textlink"
               href="mailto:hello@ayvo.co?subject=AYVO%20%E2%80%93%20Leveringen%20in%20Europa"
@@ -862,7 +944,8 @@
           </nav>
         </div>
         <div class="ayvo-legal">
-          Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië
+          Beheerd door <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Praag, Tsjechië ·
+          <a href="/nl/privacy/">Privacyverklaring</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Statistiekinstellingen
