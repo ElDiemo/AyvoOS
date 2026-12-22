@@ -230,8 +230,18 @@ describe('pages', () => {
     }
     assert.deepEqual(
       [...read('index.html').matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]),
-      ['top', 'system', 'hospitality', 'solutions', 'product', 'standard', 'europe', 'contact'],
-      'the 8 home blocks (owner 2026-12-22: the technology block merged into the Standard)',
+      [
+        'top',
+        'system',
+        'hospitality',
+        'solutions',
+        'product',
+        'ayvo-os',
+        'standard',
+        'europe',
+        'contact',
+      ],
+      'the 9 home blocks (owner 2026-12-22: one compact AYVO OS block between Product & design and the Standard)',
     );
   });
 
@@ -542,8 +552,7 @@ describe('robots, sitemap, Caddy', () => {
     for (const f of files(site).filter((x) => x.endsWith('.html'))) {
       const html = readFileSync(f, 'utf8');
       const own = /<meta name="robots" content="noindex" \/>/.test(html);
-      const expected =
-        /\/(privacy|contact\/thanks|contact\/error|demo)\/index\.html$|404\.html$/.test(f);
+      const expected = /\/(contact\/thanks|contact\/error|demo)\/index\.html$|404\.html$/.test(f);
       assert.equal(own, expected, f);
       assert.doesNotMatch(html, /noindex, nofollow/, f);
       // Owner 2026-12-22 (GO LIVE): no "design proposal for review" notice in the released files.
@@ -559,7 +568,7 @@ describe('robots, sitemap, Caddy', () => {
   });
 });
 
-it('privacy draft (audit 2026-12-22): full identification, per-purpose bases as proposals, real infrastructure facts', () => {
+it('privacy notice, public version (owner 2026-12-22): full identification, legal bases per purpose, verified facts, no draft label or internal notes', () => {
   for (const l of ['en', 'cz', 'de', 'fr', 'es', 'it', 'pl', 'nl', 'sv', 'da', 'no', 'pt', 'fi']) {
     const prefix = l === 'en' ? '' : `${l}/`;
     const html = readFileSync(join(site, `${prefix}privacy/index.html`), 'utf8').replace(
@@ -576,13 +585,22 @@ it('privacy draft (audit 2026-12-22): full identification, per-purpose bases as 
       assert.match(page, /23261781/, l);
       assert.match(page, /423467/, l);
     }
-    assert.equal((html.match(/<div class="ayvo-pp-part">/g) ?? []).length, 7, l);
+    assert.equal((html.match(/<div class="ayvo-pp-part">/g) ?? []).length, 9, l);
     assert.match(html, /6\s?\(?1\)?/, l); // GDPR article 6(1) named per purpose
     assert.match(html, /180/, l); // consent choice and _ga cookies
     assert.match(html, /30/, l); // technical copy of an enquiry
     assert.match(html, /24/, l); // in-memory rate limit window
     assert.match(html, /Google Workspace/, l);
-    assert.match(html, /name="robots" content="noindex"/, l);
+    assert.doesNotMatch(html, /name="robots" content="noindex"/, l);
+    assert.match(html, /Hetzner Online GmbH/, l);
+    assert.match(html, /Data Privacy Framework/, l);
+    assert.match(html, /14/, l); // Google Analytics, at most 14 months
+    // No internal notes on the public page (owner 2026-12-22).
+    assert.doesNotMatch(
+      html,
+      /legal review|právní kontrol|rechtliche Prüfung|revue juridique|ayvo-tag-onDark/i,
+      l,
+    );
   }
 });
 
@@ -634,4 +652,42 @@ it('the form asks to acknowledge the privacy notice, not for consent (owner 2026
     );
     assert.doesNotMatch(label, /\{link\}/, l);
   }
+});
+
+it('homepage AYVO OS block (owner 2026-12-22): a real, labelled portal view per language, the CTA to the interactive preview', () => {
+  for (const [code, lang] of [
+    ['', 'en'],
+    ['cz/', 'cs'],
+    ['de/', 'de'],
+    ['no/', 'nb'],
+    ['fi/', 'fi'],
+  ]) {
+    const html = readFileSync(join(site, `${code}index.html`), 'utf8').replace(/\s+/g, ' ');
+    const block = html.match(/<section id="ayvo-os".*?<\/section>/)?.[0] ?? '';
+    assert.match(block, new RegExp(`src="/assets/img/os/ayvo-os-portal-${lang}\\.webp"`), code);
+    assert.match(block, /loading="lazy"/, code);
+    assert.match(block, new RegExp(`href="/${code}technology/#portal"`), code);
+    assert.equal((block.match(/<li>/g) ?? []).length, 4, code);
+    assert.ok(existsSync(join(site, `assets/img/os/ayvo-os-portal-${lang}.webp`)), code);
+  }
+});
+
+it('Hospitality order (owner 2026-12-22): products and the price model early, deliveries after the technology', () => {
+  const html = read('hospitality/index.html');
+  assert.deepEqual(
+    [...html.matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]),
+    [
+      'top',
+      'benefits',
+      'collections',
+      'includes',
+      'how',
+      'planning',
+      'technology',
+      'deliveries',
+      'faq',
+      'pilot',
+      'more',
+    ],
+  );
 });

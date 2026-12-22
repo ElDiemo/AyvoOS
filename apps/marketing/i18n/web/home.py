@@ -90,6 +90,25 @@ def home() -> str:
           </div>""",
         "ayvo-editorial ayvo-compact",
     )
+    # 6. AYVO OS (owner 2026-12-22): one compact section with a real view of the model portal
+    #    (Circularity + the monthly crates chart, captured from the Technology preview, labelled
+    #    illustrative in the picture itself); the CTA opens the interactive preview.
+    os_w, os_h = OS_VISUAL[cur.lang]
+    os_items = checklist([t(f"os_b{i}") for i in range(1, 5)])
+    ayvo_os = section(
+        "ayvo-os",
+        f"""<div class="ayvo-os">
+            <div class="ayvo-os-text">
+              <p class="ayvo-eyebrow">{t('os_k')}</p>
+              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">{t('os_h_a')} <span class="ayvo-gold">{t("os_h_b")}</span></h2>
+              <p class="ayvo-p ayvo-muted">{t('os_p')}</p>
+              {os_items}
+              <div class="ayvo-cta"><a href="{url('technology')}#portal" class="ayvo-btn primary">{t('os_cta')}{arrow()}</a></div>
+            </div>
+            <figure class="ayvo-os-media"><img src="/assets/img/os/ayvo-os-portal-{cur.lang}.webp" width="{os_w}" height="{os_h}" loading="lazy" decoding="async" alt="{a(T['os_alt'])}" /></figure>
+          </div>""",
+        "ayvo-bg-soft ayvo-compact",
+    )
     # 7. European operations, with For Groups and Innovation & Partnerships
     deliveries = hotel_sections(cur.lang).split('<section id="deliveries"', 1)[1]
     deliveries = deliveries.replace(' class="ayvo-section ayvo-darkband">', ' class="ayvo-section ayvo-darkband ayvo-europe">', 1)
@@ -106,5 +125,5 @@ def home() -> str:
           {cta_btns((t('cta_hosp'), '/contact/?area=hospitality'), (t('cta_segment'), '/contact/'))}
         </div>
       </section>"""
-    body = "\n".join([hero, system, hosp, solutions, product, standard_section(), europe, contact])
+    body = "\n".join([hero, system, hosp, solutions, product, ayvo_os, standard_section(), europe, contact])
     return page("home", T["home_title"], T["home_desc"], body, preload_hero=True)

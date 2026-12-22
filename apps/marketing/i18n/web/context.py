@@ -18,6 +18,8 @@ sys.path.insert(0, I18N)
 from pages_en import SECTORS  # noqa: E402
 from pages_en import T as T_EN  # noqa: E402
 from sections import sections as hotel_sections  # noqa: E402,F401
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "os_visual.json"), encoding="utf-8") as _f:
+    OS_VISUAL = json.load(_f)
 from sections_texts import T as SECTION_T  # noqa: E402,F401
 from translations import CODES, NAMES, OG_LOCALE, PATHS  # noqa: E402,F401
 

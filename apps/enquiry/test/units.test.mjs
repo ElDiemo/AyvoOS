@@ -133,4 +133,12 @@ test('messages: the notification has every field, the confirmation never the mes
   const c = confirmation(item, { devPrefix: '' });
   assert.equal(c.subject, 'Vaše poptávka u AYVO');
   assert.doesNotMatch(c.text, /SECRET TEXT/);
+  // A useful confirmation (owner 2026-12-22): the structured fields, what happens next, the
+  // company and the privacy link — never the message or the phone.
+  assert.match(c.text, /Organizace: Hotel Test/);
+  assert.match(c.text, /Co bude dál:/);
+  assert.match(c.text, /https:\/\/ayvo\.co\/cz\/privacy\//);
+  assert.match(c.text, /IČO 23261781/);
+  assert.doesNotMatch(c.text, /Telefon/);
+  assert.match(n.text, /přijato \d{1,2}\. \d{1,2}\. 2026 \d{1,2}:\d{2} \(Praha\)/);
 });
