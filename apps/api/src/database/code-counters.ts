@@ -17,7 +17,8 @@ export type CodeCounterName =
   | 'contract_draft'
   | 'return_receipt'
   | 'return_issue'
-  | 'carrier_pickup';
+  | 'carrier_pickup'
+  | 'facility';
 
 /**
  * Allocates `count` consecutive serials from a gapless counter. Must run inside the business

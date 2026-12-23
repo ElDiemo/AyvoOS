@@ -8,6 +8,7 @@ export * from './dispatch-printing.js';
 export * from './employee-cards.js';
 export * from './health.js';
 export * from './hotels.js';
+export * from './facilities.js';
 export * from './identity.js';
 export * from './inventory.js';
 export * from './labeling.js';

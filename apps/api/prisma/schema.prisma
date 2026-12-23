@@ -1047,39 +1047,45 @@ enum OperationKind {
   CARRIER_PICKUP_CANCEL_RESOLVE
   SALES_COMMISSION_TERMS_RECORD
   SALES_HOTEL_ATTRIBUTION_RECORD
+  FACILITY_TYPE_CREATE
+  FACILITY_TYPE_STATUS
+  FACILITY_CREATE
 }
 
 /// One row per successful mutating request. Same request id + same payload → stored result;
 /// different payload → conflict. DB: insert-only except setting `result` once (NULL → value).
 model OperationRequest {
-  returnReceiptsOpened ReturnReceipt[]          @relation("ReturnReceiptOpenOperation")
-  returnReceiptsClosed ReturnReceipt[]          @relation("ReturnReceiptCloseOperation")
-  returnLinesScanned   ReturnReceiptLine[]      @relation("ReturnLineScanOperation")
-  returnLinesEmptied   ReturnReceiptLine[]      @relation("ReturnLineEmptyOperation")
-  returnIssuesRecorded ReturnReceiptIssue[]     @relation("ReturnIssueRecordOperation")
-  returnIssuesResolved ReturnReceiptIssue[]     @relation("ReturnIssueResolveOperation")
+  returnReceiptsOpened ReturnReceipt[]            @relation("ReturnReceiptOpenOperation")
+  returnReceiptsClosed ReturnReceipt[]            @relation("ReturnReceiptCloseOperation")
+  returnLinesScanned   ReturnReceiptLine[]        @relation("ReturnLineScanOperation")
+  returnLinesEmptied   ReturnReceiptLine[]        @relation("ReturnLineEmptyOperation")
+  returnIssuesRecorded ReturnReceiptIssue[]       @relation("ReturnIssueRecordOperation")
+  returnIssuesResolved ReturnReceiptIssue[]       @relation("ReturnIssueResolveOperation")
   returnPumpCounts     ReturnPumpCount[]
   itemWeights          ItemReferenceWeight[]
   productWeights       ProductReferenceWeight[]
   tareWeights          CrateTypeTareWeight[]
   crateDimensions      CrateTypeDimension[]
   hotels               Hotel[]
+  facilityTypes        FacilityType[]
+  facilityTypeStatuses FacilityTypeStatusChange[]
+  facilities           Facility[]
   orders               Order[]
-  allocations          OrderCrateAllocation[]   @relation("AllocateOperation")
-  allocationReleases   OrderCrateAllocation[]   @relation("AllocationReleaseOperation")
+  allocations          OrderCrateAllocation[]     @relation("AllocateOperation")
+  allocationReleases   OrderCrateAllocation[]     @relation("AllocationReleaseOperation")
   orderEvents          OrderEvent[]
-  bottleEvents         BottleEvent[]            @relation("BottleEventOperation")
-  labelApprovals       ProductLabelApproval[]   @relation("ApproveOperation")
-  labelRevocations     ProductLabelApproval[]   @relation("RevokeOperation")
-  cyclesOpened         CrateCycle[]             @relation("CycleOpenOperation")
-  assignments          CrateAssignment[]        @relation("AssignOperation")
-  releases             CrateAssignment[]        @relation("ReleaseOperation")
+  bottleEvents         BottleEvent[]              @relation("BottleEventOperation")
+  labelApprovals       ProductLabelApproval[]     @relation("ApproveOperation")
+  labelRevocations     ProductLabelApproval[]     @relation("RevokeOperation")
+  cyclesOpened         CrateCycle[]               @relation("CycleOpenOperation")
+  assignments          CrateAssignment[]          @relation("AssignOperation")
+  releases             CrateAssignment[]          @relation("ReleaseOperation")
   bindings             BottleProductBinding[]
-  requestId            String                   @id @map("request_id") @db.Uuid
+  requestId            String                     @id @map("request_id") @db.Uuid
   kind                 OperationKind
-  payloadSha256        String                   @map("payload_sha256") @db.Char(64)
+  payloadSha256        String                     @map("payload_sha256") @db.Char(64)
   result               Json?
-  createdAt            DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt            DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
 
   catalogComponents        CatalogComponent[]
   crateTypes               CrateType[]
@@ -1117,14 +1123,14 @@ enum UserStatus {
 /// An AYVO user. Never deleted; deactivation revokes access immediately.
 /// DB: email lower-case and unique; deactivation fields all-or-none; DELETE rejected.
 model User {
-  returnReceiptsOpened ReturnReceipt[]          @relation("ReturnReceiptOpenedBy")
-  returnReceiptsClosed ReturnReceipt[]          @relation("ReturnReceiptClosedBy")
-  returnLinesScanned   ReturnReceiptLine[]      @relation("ReturnLineScannedBy")
-  returnLinesEmptied   ReturnReceiptLine[]      @relation("ReturnLineEmptiedBy")
-  returnIssuesRecorded ReturnReceiptIssue[]     @relation("ReturnIssueRecordedBy")
-  returnIssuesResolved ReturnReceiptIssue[]     @relation("ReturnIssueResolvedBy")
+  returnReceiptsOpened ReturnReceipt[]            @relation("ReturnReceiptOpenedBy")
+  returnReceiptsClosed ReturnReceipt[]            @relation("ReturnReceiptClosedBy")
+  returnLinesScanned   ReturnReceiptLine[]        @relation("ReturnLineScannedBy")
+  returnLinesEmptied   ReturnReceiptLine[]        @relation("ReturnLineEmptiedBy")
+  returnIssuesRecorded ReturnReceiptIssue[]       @relation("ReturnIssueRecordedBy")
+  returnIssuesResolved ReturnReceiptIssue[]       @relation("ReturnIssueResolvedBy")
   returnPumpCounts     ReturnPumpCount[]
-  allocationsCompleted OrderCrateAllocation[]   @relation("AllocationCompletedBy")
+  allocationsCompleted OrderCrateAllocation[]     @relation("AllocationCompletedBy")
   stockIssues          StockIssue[]
   nativeCredential     NativeCredential?
   nativeTokens         NativeAuthToken[]
@@ -1136,35 +1142,38 @@ model User {
   productWeights       ProductReferenceWeight[]
   tareWeights          CrateTypeTareWeight[]
   crateDimensions      CrateTypeDimension[]
-  hotelsCreated        Hotel[]                  @relation("HotelCreatedBy")
-  ordersCreated        Order[]                  @relation("OrderCreatedBy")
-  supplyPlansCreated   SupplyPlan[]             @relation("SupplyPlanCreatedBy")
-  supplyPlansUpdated   SupplyPlan[]             @relation("SupplyPlanUpdatedBy")
-  supplyPlansActivated SupplyPlan[]             @relation("SupplyPlanActivatedBy")
-  ordersCompleted      Order[]                  @relation("OrderCompletedBy")
-  ordersCancelled      Order[]                  @relation("OrderCancelledBy")
-  allocationsMade      OrderCrateAllocation[]   @relation("AllocatedBy")
-  allocationsRelease   OrderCrateAllocation[]   @relation("AllocationReleasedBy")
+  hotelsCreated        Hotel[]                    @relation("HotelCreatedBy")
+  facilityTypesCreated FacilityType[]             @relation("FacilityTypeCreatedBy")
+  facilityTypeStatuses FacilityTypeStatusChange[] @relation("FacilityTypeStatusBy")
+  facilitiesCreated    Facility[]                 @relation("FacilityCreatedBy")
+  ordersCreated        Order[]                    @relation("OrderCreatedBy")
+  supplyPlansCreated   SupplyPlan[]               @relation("SupplyPlanCreatedBy")
+  supplyPlansUpdated   SupplyPlan[]               @relation("SupplyPlanUpdatedBy")
+  supplyPlansActivated SupplyPlan[]               @relation("SupplyPlanActivatedBy")
+  ordersCompleted      Order[]                    @relation("OrderCompletedBy")
+  ordersCancelled      Order[]                    @relation("OrderCancelledBy")
+  allocationsMade      OrderCrateAllocation[]     @relation("AllocatedBy")
+  allocationsRelease   OrderCrateAllocation[]     @relation("AllocationReleasedBy")
   orderEvents          OrderEvent[]
-  labelApprovals       ProductLabelApproval[]   @relation("ApprovalBy")
-  labelRevocations     ProductLabelApproval[]   @relation("ApprovalRevokedBy")
-  cyclesOpened         CrateCycle[]             @relation("CycleOpenedBy")
-  cyclesAborted        CrateCycle[]             @relation("CycleAbortedBy")
-  assignmentsMade      CrateAssignment[]        @relation("AssignedBy")
-  assignmentsReleased  CrateAssignment[]        @relation("ReleasedBy")
-  id                   String                   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  email                String                   @unique
-  displayName          String                   @map("display_name")
-  status               UserStatus               @default(ACTIVE)
-  createdAt            DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  labelApprovals       ProductLabelApproval[]     @relation("ApprovalBy")
+  labelRevocations     ProductLabelApproval[]     @relation("ApprovalRevokedBy")
+  cyclesOpened         CrateCycle[]               @relation("CycleOpenedBy")
+  cyclesAborted        CrateCycle[]               @relation("CycleAbortedBy")
+  assignmentsMade      CrateAssignment[]          @relation("AssignedBy")
+  assignmentsReleased  CrateAssignment[]          @relation("ReleasedBy")
+  id                   String                     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email                String                     @unique
+  displayName          String                     @map("display_name")
+  status               UserStatus                 @default(ACTIVE)
+  createdAt            DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   /// NULL only for the bootstrap administrator.
-  createdBy            String?                  @map("created_by") @db.Uuid
-  deactivatedAt        DateTime?                @map("deactivated_at") @db.Timestamptz(3)
-  deactivatedBy        String?                  @map("deactivated_by") @db.Uuid
-  deactivationReason   String?                  @map("deactivation_reason")
-  lastLoginAt          DateTime?                @map("last_login_at") @db.Timestamptz(3)
+  createdBy            String?                    @map("created_by") @db.Uuid
+  deactivatedAt        DateTime?                  @map("deactivated_at") @db.Timestamptz(3)
+  deactivatedBy        String?                    @map("deactivated_by") @db.Uuid
+  deactivationReason   String?                    @map("deactivation_reason")
+  lastLoginAt          DateTime?                  @map("last_login_at") @db.Timestamptz(3)
   /// STAFF (the internal OS) or PORTAL (the hotel portal); set at creation, never changed (DB).
-  audience             AccountAudience          @default(STAFF)
+  audience             AccountAudience            @default(STAFF)
 
   createdByUser             User?                     @relation("UserCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
   createdUsers              User[]                    @relation("UserCreatedBy")
@@ -1597,6 +1606,7 @@ enum SiteCapability {
 model Site {
   returnReceipts  ReturnReceipt[]
   hotels          Hotel[]
+  facilities      Facility[]
   orders          Order[]
   crateCycles     CrateCycle[]
   id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
@@ -2510,6 +2520,79 @@ model Hotel {
 
   @@index([fulfillmentSiteId])
   @@map("hotels")
+}
+
+/// Zákazníci (ADR 0053): a facility type is data (school, care home, wellness …), never code and
+/// never "Hotel" (hotels are their own table). Never deleted; deactivation is a status change with
+/// a reason (facility_type_status_changes). An active type may be chosen before it has facilities;
+/// an inactive one takes no new facility (DB trigger under the type's row lock).
+model FacilityType {
+  id                  String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name                String
+  /// Optional default for a new facility's capacity unit (never the billed unit).
+  defaultCapacityUnit String?  @map("default_capacity_unit")
+  active              Boolean  @default(true)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy           String   @map("created_by") @db.Uuid
+  operationRequestId  String   @unique @map("operation_request_id") @db.Uuid
+
+  creator       User                       @relation("FacilityTypeCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  operation     OperationRequest           @relation(fields: [operationRequestId], references: [requestId], onDelete: Restrict)
+  facilities    Facility[]
+  statusChanges FacilityTypeStatusChange[]
+
+  @@map("facility_types")
+}
+
+/// Append-only history of a type's activation (ADR 0053, ADR 0006); the current flag on the type
+/// changes in the same transaction.
+model FacilityTypeStatusChange {
+  id                 String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  facilityTypeId     String   @map("facility_type_id") @db.Uuid
+  active             Boolean
+  reason             String
+  recordedAt         DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy         String   @map("recorded_by") @db.Uuid
+  operationRequestId String   @unique @map("operation_request_id") @db.Uuid
+
+  facilityType FacilityType     @relation(fields: [facilityTypeId], references: [id], onDelete: Restrict)
+  recorder     User             @relation("FacilityTypeStatusBy", fields: [recordedBy], references: [id], onDelete: Restrict)
+  operation    OperationRequest @relation(fields: [operationRequestId], references: [requestId], onDelete: Restrict)
+
+  @@index([facilityTypeId])
+  @@map("facility_type_status_changes")
+}
+
+/// A served place that is not a hotel (ADR 0053): its own FC numbering (counter `facility`,
+/// CHECK code = FC + serial), always a type, a delivery address and an explicitly chosen serving
+/// site. Optional operational capacity (never the billed unit). Creates no payer, role or portal
+/// access; no orders, plans, transport or Finance yet. Never deleted.
+model Facility {
+  id                 String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial             BigInt   @unique
+  code               String   @unique
+  facilityTypeId     String   @map("facility_type_id") @db.Uuid
+  name               String
+  addressLine1       String   @map("address_line1")
+  addressLine2       String?  @map("address_line2")
+  postalCode         String   @map("postal_code")
+  city               String
+  countryCode        String   @map("country_code") @db.Char(2)
+  fulfillmentSiteId  String   @map("fulfillment_site_id") @db.Uuid
+  capacity           Int?
+  capacityUnit       String?  @map("capacity_unit")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy          String   @map("created_by") @db.Uuid
+  operationRequestId String   @unique @map("operation_request_id") @db.Uuid
+
+  facilityType    FacilityType     @relation(fields: [facilityTypeId], references: [id], onDelete: Restrict)
+  fulfillmentSite Site             @relation(fields: [fulfillmentSiteId], references: [id], onDelete: Restrict)
+  creator         User             @relation("FacilityCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  operation       OperationRequest @relation(fields: [operationRequestId], references: [requestId], onDelete: Restrict)
+
+  @@index([facilityTypeId])
+  @@index([fulfillmentSiteId])
+  @@map("facilities")
 }
 
 enum OrderStatus {

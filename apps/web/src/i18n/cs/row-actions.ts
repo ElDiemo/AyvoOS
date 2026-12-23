@@ -5,4 +5,6 @@ export const rowActionsCs = {
   addFor: (record: string) => `Přidat akci pro ${record}`,
   menuFor: (record: string) => `Akce pro ${record}`,
   column: 'Akce',
+  /** The compact trigger (Zákazníci, owner's design 2026-12-20). */
+  compact: 'Akce',
 };
