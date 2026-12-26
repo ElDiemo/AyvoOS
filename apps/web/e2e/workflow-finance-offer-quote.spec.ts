@@ -7,8 +7,29 @@ import { expect, test, type Page } from '@playwright/test';
  * #10423 used by two positions, EUR — first incomplete, then indicative with labelled test
  * estimates; an impossible input is refused before computing; 25 EUR compared side by side; the
  * scenario switch recomputes; an edited input clears the result. Nothing stored.
+ * The simple start (owner 2026-12-21): the basics, the next step, the SIMULACE demo, reset and
+ * the page at 1280, 390 and 320 px.
  */
 test.use({ storageState: 'e2e/.auth/admin.json', timezoneId: 'Europe/Prague' });
+
+/** Opens Pokročilé and exactly the named groups of it (never closes one). */
+async function openGroups(page: Page, ...keys: string[]) {
+  const adv = page.getByTestId('offer-advanced');
+  if ((await adv.getAttribute('open')) === null) await adv.locator(':scope > summary').click();
+  for (const key of keys) {
+    const g = page.getByTestId(`offer-group-${key}`);
+    if ((await g.getAttribute('open')) === null) await g.locator(':scope > summary').click();
+  }
+}
+async function openOptions(page: Page) {
+  const o = page.getByTestId('offer-options');
+  if ((await o.getAttribute('open')) === null) await o.locator(':scope > summary').click();
+}
+async function openDetail(page: Page, n: number) {
+  const b = page.getByRole('button', { name: `Detail ${n}`, exact: true });
+  if (await b.count()) await b.click();
+}
+const ALL_GROUPS = ['program', 'bottles', 'ops', 'equipment', 'commercial', 'transport'];
 
 type Est = { value: string; source: string; status: string };
 type Ref = {
@@ -66,20 +87,23 @@ async function fillReference(page: Page) {
     if (i > 0) await page.getByRole('button', { name: 'Přidat hotel' }).click();
     const h = ref.hotels[i]!;
     const n = i + 1;
-    await page.getByLabel(`Hotel / skupina ${n}`).fill(h.name);
+    await page.getByLabel(`Název (nepovinný) ${n}`).fill(h.name);
     await page.getByLabel(`Země ${n}`).selectOption('SE');
+    await page.getByLabel(`Pokojů ${n}`).fill(String(h.rooms));
+    await page.getByLabel(`Závozů měsíčně ${n}`).selectOption('1');
+    await openDetail(page, n);
     await page.getByLabel(`Město ${n}`).fill('Stockholm');
-    await page.getByLabel(`Pokojů na hotel ${n}`).fill(String(h.rooms));
     await page.getByLabel(`Obsazenost % ${n}`).fill('72,2');
     await page.getByLabel(`Hostů na pokoj ${n}`).fill('1,5');
     await page.getByLabel(`Historicky ks/rok ${n}`).fill(String(h.historicalUnitsPerYear));
   }
   await page.getByLabel('Měna nabídky', { exact: true }).selectOption('EUR');
-  await page.getByLabel('Cena', { exact: true }).first().selectOption('MANUAL');
+  await page.getByLabel('Vlastní cena', { exact: true }).check();
   await page.getByLabel('Vlastní cena za pokoj a měsíc').fill('28,90');
+  await openOptions(page);
   await page.getByLabel('Porovnat ceny (oddělené čárkou)').fill('25.00');
 
-  await page.getByText('Pokročilé: parametry simulace a import').click();
+  await openGroups(page, ...ALL_GROUPS);
   const p = ref.estimates.program;
   await page.getByLabel('Kód programu').fill(p.code);
   await page.getByLabel('Název programu').fill(p.label);
@@ -177,6 +201,7 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
 
   // Labour by capacity (method B) and working capital, typed into the advanced fields.
   await page.getByLabel('Plán', { exact: true }).check();
+  await openGroups(page, 'labour', 'wc');
   await page.getByLabel('Metoda práce', { exact: true }).selectOption('CAPACITY');
   const minutes: Record<string, string> = {
     'Příjem vratek': '0.2',
@@ -248,7 +273,7 @@ test('Stockholm reference typed into the form: incomplete, then indicative; chec
   await page.screenshot({ path: 'test-results/offer-quote-paid-employee.png', fullPage: true });
 
   // A changed input never leaves the previous result on screen as current.
-  await page.getByLabel('Pokojů na hotel 1').fill('460');
+  await page.getByLabel('Pokojů 1').fill('460');
   await expect(page.getByTestId('offer-result')).toHaveCount(0);
 });
 
@@ -276,6 +301,7 @@ test('a late answer, quick scenario switches, leaving stress and a bad import ne
   await page.goto('/finance/offer-quote');
   await fillReference(page);
   await completeWithTestEstimates(page);
+  await openGroups(page, 'import');
   const result = page.getByTestId('offer-result');
   const trust = result.getByTestId('offer-trust');
   const margin = result.getByTestId('offer-margin');
@@ -301,7 +327,7 @@ test('a late answer, quick scenario switches, leaving stress and a bad import ne
   let release = await holdNext();
   await compute.click();
   await expect(page.getByRole('button', { name: 'Počítám…' })).toBeVisible();
-  await page.getByLabel('Pokojů na hotel 1').fill('460');
+  await page.getByLabel('Pokojů 1').fill('460');
   await expect(result).toHaveCount(0);
   let late = page.waitForResponse((r) => isPreview(r.url()));
   release();
@@ -309,7 +335,7 @@ test('a late answer, quick scenario switches, leaving stress and a bad import ne
   await page.waitForTimeout(500);
   await expect(result).toHaveCount(0);
   await expect(compute).toBeEnabled();
-  await page.getByLabel('Pokojů na hotel 1').fill(String(ref.hotels[0]!.rooms));
+  await page.getByLabel('Pokojů 1').fill(String(ref.hotels[0]!.rooms));
   await compute.click();
   await expect(margin).toHaveText(expected.PLAN!);
 
@@ -367,12 +393,12 @@ test('a late answer, quick scenario switches, leaving stress and a bad import ne
       estimates: {},
     }),
   );
-  await page.getByRole('button', { name: 'Načíst' }).click();
+  await page.getByRole('button', { name: 'Načíst', exact: true }).click();
   await expect(page.getByTestId('offer-form').getByRole('alert')).toContainText(
     'JSON nelze načíst.',
   );
-  await expect(page.getByLabel('Hotel / skupina 1')).toHaveValue(ref.hotels[0]!.name);
-  await expect(page.getByLabel(`Hotel / skupina ${ref.hotels.length}`)).toBeVisible();
+  await expect(page.getByLabel('Název (nepovinný) 1')).toHaveValue(ref.hotels[0]!.name);
+  await expect(page.getByLabel(`Název (nepovinný) ${ref.hotels.length}`)).toBeVisible();
   await expect(trust).toContainText('Vysoká');
   await expect(margin).toHaveText(expected.HIGH!);
 });
@@ -417,11 +443,11 @@ test('an import replaces labour, working capital and the simulation length; a ba
   };
   const load = async (json: string) => {
     await page.getByLabel('Import celé kalkulace (JSON)').fill(json);
-    await page.getByRole('button', { name: 'Načíst' }).click();
+    await page.getByRole('button', { name: 'Načíst', exact: true }).click();
   };
 
   await page.goto('/finance/offer-quote');
-  await page.getByText('Pokročilé: parametry simulace a import').click();
+  await openGroups(page, 'import', 'labour', 'wc');
   await load(JSON.stringify(withLabour));
   await expect(page.getByLabel('Metoda práce', { exact: true })).toHaveValue('CAPACITY');
   await expect(page.getByLabel('Plnění (min/výměna)', { exact: true })).toHaveValue('0.25');
@@ -470,54 +496,363 @@ test('an import replaces labour, working capital and the simulation length; a ba
   await expect(page.getByLabel('Administrativa (Kč/měsíc)', { exact: true })).toHaveValue('');
 });
 
-for (const width of [1280, 390])
-  test(`hotel rows at ${width} px: the hotel stays named next to every field, also the last`, async ({
+const czkOf = async (l: ReturnType<Page['locator']>) =>
+  Number((await l.textContent())!.replace(/[^\d,-]/g, '').replace(',', '.'));
+const OUT = 'test-results/offer-quote-simple';
+
+test('empty start: only the basics, each missing input named and opened where it lives', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('/finance/offer-quote');
+  const form = page.getByTestId('offer-form');
+  // No hotel table, no technical wording; the basics and one place.
+  await expect(page.getByTestId('offer-hotels').locator('table')).toHaveCount(0);
+  await expect(page.getByTestId('offer-hotel-2')).toHaveCount(0);
+  await expect(form).not.toContainText('API');
+  await expect(page.getByLabel('Obsazenost % 1')).toHaveCount(0);
+  await expect(page.getByTestId('offer-program')).toContainText(
+    'Zatím nemáte připravený program. Načtěte nabídku nebo doplňte produkty.',
+  );
+  await expect(page.getByTestId('offer-program').locator('select')).toHaveCount(0);
+  // No invented default: deliveries and country start empty.
+  await expect(page.getByLabel('Závozů měsíčně 1')).toHaveValue('');
+  await expect(page.getByLabel('Země 1')).toHaveValue('');
+  // A clean start: one next step, the rest only on request; no JSON, the unit always shown.
+  await expect(page.getByTestId('offer-next-more')).not.toHaveAttribute('open');
+  await expect(page.getByText('JSON').filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByTestId('offer-price-unit')).toHaveText('%');
+  await page.getByLabel('Vlastní cena', { exact: true }).check();
+  await expect(page.getByTestId('offer-price-unit')).toHaveText('EUR / pokoj / měsíc');
+  await page.getByLabel('Cílová marže', { exact: true }).check();
+  // Own work first: the computation is the primary button, the demo a secondary one.
+  await expect(page.getByRole('button', { name: 'Spočítat' })).toHaveClass(/bg-stone-900/);
+  await expect(page.getByRole('button', { name: 'Načíst ukázku Stockholm' })).not.toHaveClass(
+    /bg-stone-900/,
+  );
+  await page.screenshot({ path: `${OUT}-empty-1280.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}-empty-1280-viewport.png` });
+
+  // The next step opens and focuses exactly its input.
+  const next = page.getByTestId('offer-next');
+  await expect(next).toContainText(/Další krok:\s*Země/);
+  await page.getByTestId('offer-next-go').click();
+  await expect(page.getByLabel('Země 1')).toBeFocused();
+  // Computing with gaps names them and focuses the first; nothing is sent.
+  let sent = 0;
+  page.on('request', (r) => {
+    if (r.url().includes('/offer-quote/preview')) sent++;
+  });
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(form.getByRole('alert')).toContainText('Před výpočtem doplňte: Země');
+  expect(sent).toBe(0);
+
+  await page.getByLabel('Země 1').selectOption('CZ');
+  await page.getByLabel('Pokojů 1').fill('40');
+  await page.getByLabel('Závozů měsíčně 1').selectOption('2');
+  await expect(next).toContainText(/Další krok:\s*Obsazenost % \(v detailu\)/);
+  await page.getByTestId('offer-next-go').click();
+  await expect(page.getByLabel('Obsazenost % 1')).toBeFocused();
+  await page.getByLabel('Obsazenost % 1').fill('70');
+  await page.getByLabel('Hostů na pokoj 1').fill('1,6');
+  await expect(next).toContainText(/Další krok:\s*Cílová marže/);
+  await page.getByTestId('offer-next-go').click();
+  await expect(page.getByLabel('Cílová marže %')).toBeFocused();
+  await page.getByLabel('Cílová marže %').fill('30');
+  // The request to fill in ends by itself once the fields are filled.
+  await expect(form.getByRole('alert')).toHaveCount(0);
+  // The programme: its own group opens, no other group of Pokročilé.
+  await expect(next).toContainText(/Další krok:\s*Program a produkty/);
+  await page.getByTestId('offer-next-go').click();
+  await expect(page.getByLabel('Kód programu')).toBeFocused();
+  for (const g of [
+    'bottles',
+    'ops',
+    'equipment',
+    'commercial',
+    'labour',
+    'wc',
+    'transport',
+    'import',
+  ])
+    await expect(page.getByTestId(`offer-group-${g}`)).not.toHaveAttribute('open');
+
+  // Returns follow the deliveries unless set apart in the detail.
+  let body = page.waitForRequest((r) => r.url().includes('/offer-quote/preview'));
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  let hotel = ((await body).postDataJSON() as { hotels: Record<string, unknown>[] }).hotels[0]!;
+  expect(hotel).toMatchObject({ name: 'Hotel 1', deliveriesPerMonth: 2, returnsPerMonth: 2 });
+  const result = page.getByTestId('offer-result');
+  await expect(result.getByTestId('offer-trust')).toContainText('Neúplná kalkulace');
+  // Incomplete: one sentence, the first step, the other reasons folded; no empty figures, no
+  // formula on top; the summary is in view at once.
+  const missing = result.getByTestId('offer-missing');
+  await expect(missing).toContainText('Cenu zatím nelze spočítat: chybí některé vstupy.');
+  await expect(missing).toContainText(/Další krok:\s*Program a produkty/);
+  await expect(result.getByTestId('offer-missing-more')).not.toHaveAttribute('open');
+  await expect(result.getByTestId('offer-trust').locator('..')).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-price')).toHaveCount(0);
+  await expect(result).not.toContainText('Doporučená cena');
+  await expect(result.getByTestId('offer-methodology')).toBeHidden();
+  await expect(result.getByTestId('offer-revenue')).toHaveCount(0);
+  await expect(result.getByTestId('offer-trust')).toBeInViewport();
+  await expect(missing).not.toContainText('API');
+  await page.screenshot({ path: `${OUT}-incomplete-1280.png`, fullPage: true });
+  await page.screenshot({ path: `${OUT}-incomplete-1280-viewport.png` });
+  await page.getByTestId('offer-group-program').locator(':scope > summary').click();
+  await result.getByTestId('offer-missing-more').locator(':scope > summary').click();
+  await missing
+    .locator('li', { hasText: 'Vybavení a jeho rozpočítání' })
+    .getByRole('button', { name: 'Doplnit' })
+    .click();
+  await expect(page.getByTestId('offer-group-equipment')).toHaveAttribute('open');
+  await expect(page.getByLabel('Vratná lahev (Kč)', { exact: true })).toBeFocused();
+  for (const g of ['program', 'bottles', 'ops', 'commercial'])
+    await expect(page.getByTestId(`offer-group-${g}`)).not.toHaveAttribute('open');
+
+  await openDetail(page, 1);
+  await page.getByLabel('Svoz jinak než závoz 1').check();
+  await page.getByLabel('Svozů měsíčně 1').selectOption('1');
+  body = page.waitForRequest((r) => r.url().includes('/offer-quote/preview'));
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  hotel = ((await body).postDataJSON() as { hotels: Record<string, unknown>[] }).hotels[0]!;
+  expect(hotel).toMatchObject({ deliveriesPerMonth: 2, returnsPerMonth: 1 });
+});
+
+test('the Stockholm demo: one click, SIMULACE, 1 or 5 holders, edit, replace, reset', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto('/finance/offer-quote');
+  const result = page.getByTestId('offer-result');
+  const margin = result.getByTestId('offer-margin');
+  const investment = result.getByTestId('offer-investment');
+  await page.getByRole('button', { name: 'Načíst ukázku Stockholm' }).click();
+  const demo = page.getByTestId('offer-demo');
+  await expect(demo).toContainText('SIMULACE');
+  await expect(demo).toContainText('nejde o ceník ani o nabídku');
+  // Computed at once with the same submit: an indicative result, marked as a simulation.
+  await expect(result.getByTestId('offer-trust')).toContainText('SIMULACE');
+  await expect(result.getByTestId('offer-trust')).toContainText('Orientační kalkulace');
+  await expect(result.getByTestId('offer-price')).toContainText(/25,00/);
+  await expect(result.getByTestId('offer-price')).toContainText('zkušební cena ukázky, ne ceník');
+  await expect(result.getByTestId('offer-warnings')).toContainText('chybí 1,712 h.');
+  await expect(page.getByLabel('1 držák', { exact: true })).toBeChecked();
+  await expect(page.getByTestId('offer-program')).toContainText('Ukázkový program · 5 produktů');
+  const one = { margin: (await margin.textContent())!, investment: await czkOf(investment) };
+  // The summary in view at once; details stay closed; no unavailable recommended price.
+  await expect(result.getByTestId('offer-margin')).toBeInViewport();
+  await expect(result.getByTestId('offer-investment')).toBeInViewport();
+  await expect(result).not.toContainText('Doporučená cena');
+  await expect(result).not.toContainText('nedostupné');
+  await expect(result.getByTestId('offer-hotel-results-section')).not.toHaveAttribute('open');
+  await page.screenshot({ path: `${OUT}-done-1280-viewport.png` });
+  // A simple way back to the inputs.
+  await result.getByTestId('offer-back').click();
+  await expect(page.getByRole('button', { name: 'Načíst ukázku Stockholm' })).toBeInViewport();
+  await expect(result.getByTestId('offer-unavailable')).toContainText('pracovní kapitál');
+  await page.screenshot({ path: `${OUT}-demo-1-1280.png`, fullPage: true });
+  // The same fields through the ordinary button give the same result.
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(margin).toHaveText(one.margin);
+
+  // 5 holders: only the holders change — 4 × 1 215 rooms × 500 Kč more investment.
+  await page.getByLabel('5 držáků', { exact: true }).check();
+  await expect(margin).not.toHaveText(one.margin);
+  await expect(margin).toBeInViewport();
+  const five = { margin: (await margin.textContent())!, investment: await czkOf(investment) };
+  expect(Math.round((five.investment - one.investment) * 100)).toBe(2_430_000_00);
+  await openGroups(page, 'equipment');
+  await expect(page.getByLabel('Držáků na pokoj', { exact: true })).toHaveValue('5');
+  await page.screenshot({ path: `${OUT}-demo-5-1280.png`, fullPage: true });
+  test.info().annotations.push({
+    type: 'demo',
+    description: `1 holder: ${one.margin} / ${one.investment}; 5 holders: ${five.margin} / ${five.investment}`,
+  });
+  await page.getByLabel('1 držák', { exact: true }).check();
+  await expect(margin).toHaveText(one.margin);
+
+  // A target margin instead of the trial price: the recommended price is computed.
+  await page.getByLabel('Cílová marže', { exact: true }).check();
+  await page.getByLabel('Cílová marže %').fill('30');
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(result.getByTestId('offer-price')).not.toContainText(/25,00/);
+  await expect(margin).toContainText(/3\d,\d\d %$/);
+  // After an edit the demo stays an estimate, labelled as such.
+  await expect(demo).toContainText('Upravená vymyšlená ukázka');
+  await expect(demo).not.toContainText('25 EUR');
+  await expect(result.getByTestId('offer-trust')).toContainText('Orientační kalkulace');
+  await page.getByLabel('Vlastní cena', { exact: true }).check();
+  await page.getByLabel('Vlastní cena za pokoj a měsíc').fill('25');
+  await page.getByLabel('Pokojů 1').fill('500');
+  await expect(result).toHaveCount(0);
+
+  // The demo never silently replaces typed work.
+  await page.getByRole('button', { name: 'Načíst ukázku Stockholm' }).click();
+  const confirm = page.getByTestId('offer-confirm');
+  await expect(confirm).toContainText('Ukázka nahradí rozepsanou kalkulaci.');
+  await confirm.getByRole('button', { name: 'Ponechat' }).click();
+  await expect(page.getByLabel('Pokojů 1')).toHaveValue('500');
+  await page.getByRole('button', { name: 'Načíst ukázku Stockholm' }).click();
+  await confirm.getByRole('button', { name: 'Ano, nahradit' }).click();
+  await expect(page.getByLabel('Pokojů 1')).toHaveValue('459');
+  await expect(margin).toHaveText(one.margin);
+
+  // Several places: a short row each, its own detail; a new one is focused.
+  await expect(page.getByTestId('offer-hotel-3')).toBeVisible();
+  await page.getByRole('button', { name: 'Přidat hotel' }).click();
+  await expect(page.getByLabel('Název (nepovinný) 4')).toBeFocused();
+  await expect(page.getByTestId('offer-hotel-detail-4')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Detail 2', exact: true }).click();
+  await expect(page.getByLabel('Obsazenost % 2')).toHaveValue('72.2');
+  await page.getByTestId('offer-hotel-4').getByRole('button', { name: 'Odebrat' }).click();
+  await expect(page.getByTestId('offer-hotel-4')).toHaveCount(0);
+
+  // Reset: after a confirmation, an empty form without the demo or a result.
+  await page.getByRole('button', { name: 'Začít znovu' }).click();
+  await confirm.getByRole('button', { name: 'Ano, vymazat' }).click();
+  await expect(demo).toHaveCount(0);
+  await expect(result).toHaveCount(0);
+  await expect(page.getByLabel('Pokojů 1')).toHaveValue('');
+  await expect(page.getByTestId('offer-hotel-2')).toHaveCount(0);
+  // An untouched demo is reset without a question.
+  await page.getByRole('button', { name: 'Načíst ukázku Stockholm' }).click();
+  await expect(margin).toHaveText(one.margin);
+  await page.getByRole('button', { name: 'Začít znovu' }).click();
+  await expect(confirm).toHaveCount(0);
+  await expect(page.getByLabel('Pokojů 1')).toHaveValue('');
+});
+
+test('a late answer of the demo never wins over the holders chosen after it', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/finance/offer-quote');
+  const margin = page.getByTestId('offer-result').getByTestId('offer-margin');
+  await page.getByRole('button', { name: 'Načíst ukázku Stockholm' }).click();
+  await page.getByLabel('5 držáků', { exact: true }).check();
+  const five = (await margin.textContent())!;
+  await page.getByLabel('1 držák', { exact: true }).check();
+  const one = (await margin.textContent())!;
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(
+    '**/api/admin/finance/offer-quote/preview',
+    async (route) => {
+      await held;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await page.getByLabel('5 držáků', { exact: true }).check();
+  await page.getByLabel('1 držák', { exact: true }).check();
+  await expect(margin).toHaveText(one);
+  const late = page.waitForResponse((r) => r.url().includes('/offer-quote/preview'));
+  release();
+  await late;
+  await page.waitForTimeout(500);
+  await expect(margin).toHaveText(one);
+  await expect(margin).not.toHaveText(five);
+  await expect(page.getByLabel('1 držák', { exact: true })).toBeChecked();
+});
+
+for (const width of [1280, 390, 320])
+  test(`no sideways scrolling at ${width} px: empty, demo result, details and Pokročilé`, async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/finance/offer-quote');
-    for (let i = 0; i < ref.hotels.length; i++) {
-      if (i > 0) await page.getByRole('button', { name: 'Přidat hotel' }).click();
-      await page.getByLabel(`Hotel / skupina ${i + 1}`).fill(ref.hotels[i]!.name);
-      await page.getByLabel(`Město ${i + 1}`).fill('Stockholm');
+    const fits = async (what: string) =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        `${what} at ${width} px`,
+      ).toBeLessThanOrEqual(width);
+    await fits('empty');
+    await page.screenshot({ path: `${OUT}-empty-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}-empty-${width}-viewport.png` });
+    await page.getByRole('button', { name: 'Načíst ukázku Stockholm' }).click();
+    const r = page.getByTestId('offer-result');
+    await expect(r.getByTestId('offer-margin')).toContainText('%');
+    // The main figures are in view right after the computation, also on a phone.
+    await expect(r.getByTestId('offer-price')).toBeInViewport();
+    await expect(r.getByTestId('offer-margin')).toBeInViewport();
+    await fits('demo result');
+    await page.screenshot({ path: `${OUT}-done-${width}-viewport.png` });
+    await page.screenshot({ path: `${OUT}-demo-${width}.png`, fullPage: true });
+    await r.getByTestId('offer-back').click();
+    // Every field of a place's row is fully inside the viewport.
+    for (const l of ['Název (nepovinný) 1', 'Země 1', 'Pokojů 1', 'Závozů měsíčně 1']) {
+      const b = (await page.getByLabel(l, { exact: true }).boundingBox())!;
+      expect(b.x, l).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, l).toBeLessThanOrEqual(width);
     }
-    const table = page.getByTestId('offer-hotels');
-    const last = table.locator('tbody tr').nth(2);
-    const name = page.getByLabel('Hotel / skupina 3');
-    const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
-    // The city is not cut: the whole word fits its field.
-    const city = page.getByLabel('Město 3');
-    expect(await city.evaluate((e: HTMLInputElement) => e.scrollWidth <= e.clientWidth)).toBe(true);
-    // The pinned name keeps a readable width at every viewport.
-    expect((await box(name)).width).toBeGreaterThanOrEqual(width < 640 ? 90 : 170);
-    for (const n of [1, 2, 3])
-      await expect(page.getByTestId(`offer-hotel-row-${n}`)).toHaveText(`${n}.`);
-    // The number sits on the line of its name field, never above it.
-    const num = await box(page.getByTestId('offer-hotel-row-3'));
-    const nb = await box(name);
-    expect(Math.abs(num.y + num.height / 2 - (nb.y + nb.height / 2))).toBeLessThan(6);
-    // Keyboard: from the hotel name through every field of the row to the last one. The focused
-    // field is never under the pinned name, and the name stays in view.
-    await name.focus();
-    const fields = last.locator('input, select');
-    const count = await fields.count();
-    for (let k = 1; k < count; k++) {
-      await page.keyboard.press('Tab');
-      const active = fields.nth(k);
-      await expect(active).toBeFocused();
-      await page.keyboard.type('1');
-      const a = await box(active);
-      const n = await box(name);
-      const sticky = await box(last.locator('td').first());
-      expect(a.x, `field ${k} under the pinned name`).toBeGreaterThanOrEqual(
-        sticky.x + sticky.width - 1,
-      );
-      expect(a.x + a.width).toBeLessThanOrEqual(width);
-      expect(n.x).toBeGreaterThanOrEqual(0);
-      await expect(page.getByTestId('offer-hotel-row-3')).toBeInViewport();
-      expect(n.x + n.width).toBeLessThanOrEqual(a.x);
-    }
-    await expect(page.getByLabel('Historicky ks/rok 3')).toBeFocused();
-    await expect(name).toHaveValue(ref.hotels[2]!.name);
-    await page.screenshot({ path: `test-results/offer-quote-hotels-${width}.png` });
+    for (const n of [1, 2, 3]) await openDetail(page, n);
+    await openGroups(page, ...ALL_GROUPS, 'labour', 'wc', 'import');
+    for (const s of ['offer-hotel-results', 'offer-labour', 'offer-params'])
+      await page.getByTestId(`${s}-section`).locator(':scope > summary').click();
+    await fits('all open');
+    await page.screenshot({ path: `${OUT}-open-${width}.png`, fullPage: true });
   });
+
+test('the demo holders follow the field; a currency change never re-reads the price', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('/finance/offer-quote');
+  const result = page.getByTestId('offer-result');
+  const form = page.getByTestId('offer-form');
+  await page.getByRole('button', { name: 'Načíst ukázku Stockholm' }).click();
+  await expect(result.getByTestId('offer-margin')).toContainText('%');
+
+  // Holders typed in Pokročilé: the choice shows that value, the source no longer the demo's.
+  await openGroups(page, 'equipment');
+  await page.getByLabel('Držáků na pokoj', { exact: true }).fill('3');
+  await expect(page.getByLabel('vlastní: 3', { exact: true })).toBeChecked();
+  await expect(page.getByLabel('1 držák', { exact: true })).not.toBeChecked();
+  await expect(page.getByLabel('5 držáků', { exact: true })).not.toBeChecked();
+  await expect(page.getByLabel('Zdroj Držáků na pokoj')).toHaveValue(
+    'SIMULACE – upraveno v kalkulaci',
+  );
+  let sent = page.waitForRequest((r) => r.url().includes('/offer-quote/preview'));
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  type Sent = {
+    currency: string;
+    pricing: { manualPricePerRoomMonth: string | null };
+    estimates: { holdersPerRoom: { value: string; source: string } };
+  };
+  let body = (await sent).postDataJSON() as Sent;
+  expect(body.estimates.holdersPerRoom).toMatchObject({
+    value: '3',
+    source: 'SIMULACE – upraveno v kalkulaci',
+  });
+  // Back to a demo choice: the field and its source follow.
+  await page.getByLabel('5 držáků', { exact: true }).check();
+  await expect(page.getByLabel('Držáků na pokoj', { exact: true })).toHaveValue('5');
+  await expect(page.getByLabel('vlastní: 3', { exact: true })).toHaveCount(0);
+  await expect(result.getByTestId('offer-margin')).toContainText('%');
+
+  // EUR → CZK: 25 never becomes 25 CZK; a new price is asked for, the EUR one kept for the way back.
+  await page.getByLabel('Měna nabídky', { exact: true }).selectOption('CZK');
+  await expect(result).toHaveCount(0);
+  await expect(page.getByLabel('Vlastní cena za pokoj a měsíc')).toHaveValue('');
+  await expect(page.getByTestId('offer-price-kept')).toContainText('Ceny zadané v EUR');
+  await expect(page.getByTestId('offer-next')).toContainText(/Další krok:\s*Vlastní cena/);
+  // The quick holders action checks like the button: nothing is sent without a price.
+  let count = 0;
+  page.on('request', (r) => {
+    if (r.url().includes('/offer-quote/preview')) count++;
+  });
+  await page.getByLabel('1 držák', { exact: true }).check();
+  await expect(form.getByRole('alert')).toContainText('Před výpočtem doplňte: Vlastní cena');
+  await expect(result).toHaveCount(0);
+  expect(count).toBe(0);
+  // Back to EUR: the typed price returns; the alert goes away by itself.
+  await page.getByLabel('Měna nabídky', { exact: true }).selectOption('EUR');
+  await expect(page.getByLabel('Vlastní cena za pokoj a měsíc')).toHaveValue('25.00');
+  await expect(form.getByRole('alert')).toHaveCount(0);
+  sent = page.waitForRequest((r) => r.url().includes('/offer-quote/preview'));
+  await page.getByLabel('5 držáků', { exact: true }).check();
+  body = (await sent).postDataJSON() as Sent;
+  expect(body.currency).toBe('EUR');
+  expect(body.pricing.manualPricePerRoomMonth).toBe('25.00');
+  expect(body.estimates.holdersPerRoom.value).toBe('5');
+});
