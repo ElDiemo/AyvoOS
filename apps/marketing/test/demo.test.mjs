@@ -98,20 +98,16 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     );
     assert.equal(t.en.flag, 'Example – illustrative data');
     assert.equal(t.cs.flag, 'Ukázková data');
-    assert.match(html, /<p class="pp-count" data-testid="reuse-cycles">3<\/p>/);
+    // The model bottle of the illustrative model (esg_demo_model.mjs): eight cycles (owner 2026-12-22).
+    assert.match(html, /<p class="pp-count" data-testid="reuse-cycles" data-env="cycles">8<\/p>/);
     // An example status and a clearly fictitious hotel, in the same rows as on a real passport.
     assert.match(html, /data-testid="fact-status">[^]*?data-i18n="exampleStatus">In a hotel</);
-    assert.match(
-      html,
-      /data-testid="fact-place">[^]*?data-i18n="exampleHotel">Hotel Aurora \(example\)</,
-    );
+    assert.match(html, /data-testid="fact-place">[^]*?data-i18n="exampleHotel">Demo Hotel Aurora</);
     assert.equal(t.en.exampleStatus, 'In a hotel');
     assert.equal(t.cs.exampleStatus, 'V hotelu');
-    assert.equal(t.en.exampleHotel, 'Hotel Aurora (example)');
-    assert.equal(t.cs.exampleHotel, 'Hotel Aurora (ukázka)');
-    // The fictitious hotel always says it is an example; no real name or brand.
-    assert.match(t.en.exampleHotel, /\(example\)$/);
-    assert.match(t.cs.exampleHotel, /\(ukázka\)$/);
+    // The same fictitious model hotel as the website's preview (owner audit 2026-12-22).
+    assert.equal(t.en.exampleHotel, 'Demo Hotel Aurora');
+    assert.equal(t.cs.exampleHotel, 'Demo Hotel Aurora');
     assert.doesNotMatch(`${html}\n${js}`, /radisson|hilton|marriott|accor|ihg|hyatt|wyndham/i);
     assert.match(html, /<dd class="pp-code" data-testid="bottle-code">AYV-B-DEMO<\/dd>/);
     assert.doesNotMatch(html, /pp-demo-chip|pp-tagline|Fictitious|Refillable/);
@@ -140,11 +136,11 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     assert.doesNotMatch(words, /\d|save|saving|úspor|every stay|each stay|každém pobytu/i);
   });
 
-  it('the approved short story for 3 cycles and the product name from the label', () => {
+  it('the short story of the model bottle (8 cycles) and the product name from the label', () => {
     const t = dictionary();
-    assert.equal(t.en.title, 'Three journeys. One bottle.');
-    assert.equal(t.cs.title, 'Tři oběhy. Pořád stejná lahev.');
-    assert.match(html, /<h1 class="pp-h1" data-i18n="title">Three journeys\. One bottle\.<\/h1>/);
+    assert.equal(t.en.title, 'Eight journeys. One bottle.');
+    assert.equal(t.cs.title, 'Osm oběhů. Pořád stejná lahev.');
+    assert.match(html, /<h1 class="pp-h1" data-i18n="title">Eight journeys\. One bottle\.<\/h1>/);
     assert.match(
       html,
       /<p class="pp-product" data-testid="product-name">AYVO® Hair &amp; Body Wash<\/p>/,
@@ -157,15 +153,13 @@ describe('/demo/ — illustrative digital bottle passport', () => {
     );
   });
 
-  it('CO2e: "to be quantified with pilot data" — never a number; the method opens on request', () => {
+  it('CO2e, plastic and packs of the model bottle (owner 2026-12-22): figures only from the illustrative model, under the example band; the method opens on request', () => {
     const t = dictionary();
-    assert.equal(t.en.co2Pending, 'To be measured in the pilot');
-    assert.equal(t.cs.co2Pending, 'Změříme v pilotu');
-    const value = html.slice(
-      html.indexOf('data-i18n="co2Pending"'),
-      html.indexOf('<dd class="pp-method">'),
-    );
-    assert.doesNotMatch(value.replace(/<[^>]*>/g, '').replace(/^[^>]*>/, ''), /\d/);
+    assert.equal(t.en.co2Pending, 'less than single-use packs');
+    assert.equal(t.cs.co2Pending, 'méně než jednorázová balení');
+    for (const k of ['co2', 'plastic', 'packs'])
+      assert.match(html, new RegExp(`data-env="${k}"`), k);
+    assert.match(t.en.methodPilot, /^Illustrative figures for a model bottle/);
     // A closed <details> (no JavaScript needed) with the method and its sources.
     assert.match(html, /<details class="pp-details" data-testid="impact-method">/);
     assert.doesNotMatch(html, /<details[^>]*\sopen/);
@@ -180,16 +174,12 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       'end of life',
     ])
       assert.ok(t.en.methodText.includes(part), part);
-    assert.ok(
-      html.includes(
-        'href="https://www.wri.org/research/estimating-and-reporting-comparative-emissions-impacts-products"',
-      ),
-    );
-    assert.ok(
-      html.includes('href="https://pub.epsilon.slu.se/25276/1/obersteiner_g_et_al_210908.pdf"'),
-    );
-    assert.match(t.en.methodStudyNote, /values are not transferred to AYVO/);
-    assert.match(t.cs.methodStudyNote, /nepřenášíme/);
+    // One description of the method for the whole site (owner audit 2026-12-22): the passport links to
+    // "How we calculate environmental impact" on Technology, in the visitor's language.
+    assert.match(html, /<a href="\/technology\/" data-i18n="methodWri">/);
+    assert.doesNotMatch(html, /wri\.org|obersteiner|methodStudy/);
+    // A saving, an increase or no change is worded by its sign.
+    for (const l of Object.keys(t)) assert.ok(t[l].co2More && t[l].co2Same, l);
   });
 
   it('one product photo from the site asset in a thin gold frame, 330 ml; no pair, no QR panel', () => {
@@ -226,8 +216,10 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       text,
       /AYV-[BC]-\d|HT-\d|\/q\/|qr\.ayvo\.co|(?<![\w-])[A-Za-z0-9_-]{22}(?![\w-])/,
     );
-    assert.doesNotMatch(text, /carbon|uhlík|waste saved|ušetř|\d+\s?ml\b|partner|radisson/i);
-    assert.doesNotMatch(text, /\d+(?:[.,]\d+)?\s?(?:k?g|t)\s?CO/i);
+    assert.doesNotMatch(text, /carbon|uhlík|waste saved|\d+\s?ml\b|partner|radisson/i);
+    // CO₂e figures only in the model bottle's value fields (data-env), never in a sentence.
+    const outsideValues = html.replace(/data-env="[a-z0-9]+">[^<]*/g, '');
+    assert.doesNotMatch(outsideValues, /\d+(?:[.,]\d+)?\s?(?:k?g|t)\s?CO/i);
   });
 
   it('13 European languages: every one has every text; the select offers all 13', () => {
@@ -240,7 +232,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
       for (const [k, v] of Object.entries(t[l]))
         assert.ok(String(v).trim().length > 0, `${l}.${k}`);
       // The fictitious hotel says it is an example, in every language.
-      assert.match(t[l].exampleHotel, /^Hôtel Aurora \(|^Hotel Aurora \(/, l);
+      assert.equal(t[l].exampleHotel, 'Demo Hotel Aurora', l);
       // No figure and no savings claim in the guest texts and the CO2e row.
       const words = [
         t[l].inviteLead,
@@ -250,7 +242,7 @@ describe('/demo/ — illustrative digital bottle passport', () => {
         t[l].methodPilot,
       ];
       assert.doesNotMatch(words.join(' '), /\d/, l);
-      assert.match(t[l].title, /^3 |^Three |^Tři /, l);
+      assert.match(t[l].title, /^8 |^Eight |^Osm /, l);
     }
     const options = [...html.matchAll(/<option value="([a-z]{2})" lang="\1"/g)].map((m) => m[1]);
     assert.deepEqual(options, langs);
@@ -265,13 +257,22 @@ describe('/demo/ — illustrative digital bottle passport', () => {
   });
 });
 
+describe('/demo/ — the website passes the visitor language (?lang=)', () => {
+  it('a supported ?lang= wins over the browser; an unknown one falls back to the browser', () => {
+    assert.equal(runDemo(['de-DE'], undefined, '?lang=cs').lang, 'cs');
+    assert.equal(runDemo(['de-DE'], undefined, '?lang=no').lang, 'nb');
+    assert.equal(runDemo(['de-DE'], undefined, '?lang=constructor').lang, 'de');
+    assert.equal(runDemo(['xx'], undefined, '?lang=<script>').lang, 'en');
+  });
+});
+
 /**
  * demo.js in a minimal DOM: the browser language → the page language, the selected option, the
  * title and the texts. Review of the language selection (2026-12-09): only an own key of TEXT (one
  * of the 13) or a known alias is a language — never an inherited name such as "constructor" — and
  * anything else falls back to English.
  */
-function runDemo(languages, choose) {
+function runDemo(languages, choose, search = '') {
   const root = { lang: 'en' };
   const headline = { dataset: { i18n: 'title' }, textContent: '' };
   const flag = { dataset: { i18n: 'flag' }, textContent: '' };
@@ -288,7 +289,13 @@ function runDemo(languages, choose) {
     querySelector: (s) => (s === '[data-lang-select]' ? select : null),
     querySelectorAll: (s) => (s === '[data-i18n]' ? [headline, flag] : []),
   };
-  vm.runInNewContext(js, { document, navigator: { languages, language: languages[0] ?? '' } });
+  vm.runInNewContext(js, {
+    document,
+    navigator: { languages, language: languages[0] ?? '' },
+    location: { search },
+    URLSearchParams,
+    window: { self: 1, top: 1 },
+  });
   if (choose !== undefined) {
     select.value = choose;
     listeners.change();

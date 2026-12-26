@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AYVO – Produits d’accueil pour hôtels. Entièrement gérés.</title>
+    <title>AYVO – Hygiène circulaire. Sans compromis.</title>
     <meta
       name="description"
-      content="Produits d’accueil pour hôtels entièrement gérés, dans des bouteilles en verre réutilisables haut de gamme. Un forfait mensuel prévisible par chambre, sans commandes manuelles ni remplissage en chambre. AYVO s’occupe du réapprovisionnement, de la collecte, du nettoyage professionnel et de la réutilisation."
+      content="Service d&#x27;hygiène circulaire : produits en flacons réutilisables, échange sans remplissage, collecte, traitement centralisé et suivi numérique."
     />
     <link rel="canonical" href="https://ayvo.co/fr/" />
     <link rel="alternate" hreflang="en" href="https://ayvo.co/" />
@@ -26,10 +26,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AYVO" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:title" content="AYVO – Produits d’accueil pour hôtels. Entièrement gérés." />
+    <meta property="og:title" content="AYVO – Hygiène circulaire. Sans compromis." />
     <meta
       property="og:description"
-      content="Produits d’accueil pour hôtels entièrement gérés, dans des bouteilles en verre réutilisables haut de gamme. Un forfait mensuel prévisible par chambre, sans commandes manuelles ni remplissage en chambre. AYVO s’occupe du réapprovisionnement, de la collecte, du nettoyage professionnel et de la réutilisation."
+      content="Service d&#x27;hygiène circulaire : produits en flacons réutilisables, échange sans remplissage, collecte, traitement centralisé et suivi numérique."
     />
     <meta property="og:url" content="https://ayvo.co/fr/" />
     <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
@@ -56,22 +56,22 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/consent.js" defer></script>
   </head>
-  <body>
+  <body class="ayvo-x">
     <a class="ayvo-skip" href="#content">Aller au contenu</a>
     <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
       <h2 id="ayvo-consent-title" class="ayvo-consent-title">Statistiques du site</h2>
       <p class="ayvo-consent-text">
         Avec votre accord, nous mesurons les visites avec Google Analytics 4 (fournisseur : Google)
-        pour savoir comment ce site est utilisé – sans publicité. Sans votre accord, rien n’est
-        envoyé à Google.
+        pour savoir comment ce site est utilisé – sans publicité. Sans votre accord, le site ne
+        lance pas Google Analytics.
       </p>
       <details class="ayvo-consent-details">
         <summary>Détails</summary>
         <p class="ayvo-consent-text">
           Google reçoit alors l’adresse et le titre de la page, la page précédente, le navigateur,
           l’appareil et la langue, votre adresse IP et un identifiant aléatoire enregistré dans les
-          cookies _ga. Nous conservons votre choix dans ce navigateur pendant 6 mois ; vous pouvez
-          le modifier en bas de page.
+          cookies _ga. Nous conservons votre choix dans ce navigateur pendant 180 jours ; vous
+          pouvez le modifier en bas de page.
         </p>
       </details>
       <p
@@ -90,39 +90,112 @@
     </section>
     <header class="ayvo-header">
       <div class="ayvo-wrap ayvo-header-row">
-        <a class="ayvo-brand" href="/fr/">
-          <img
+        <a class="ayvo-brand" href="/fr/"
+          ><img
             class="ayvo-wordmark"
             src="/assets/img/ayvo-wordmark.svg"
             alt="AYVO"
             width="3386"
             height="985"
-          />
-        </a>
-        <details class="ayvo-langmenu" data-langmenu>
-          <summary class="ayvo-langmenu-btn" aria-label="Langue: Français">
-            FR<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
-              <path d="M0 0h10L5 6z" />
-            </svg>
-          </summary>
-          <nav class="ayvo-langmenu-list" aria-label="Langue">
-            <a href="/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN · English</a>
-            <a href="/cz/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ · Čeština</a>
-            <a href="/de/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE · Deutsch</a>
-            <a href="/fr/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang aria-current="page"
-              >FR · Français</a
-            >
-            <a href="/es/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES · Español</a>
-            <a href="/it/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT · Italiano</a>
-            <a href="/pl/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL · Polski</a>
-            <a href="/nl/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang>NL · Nederlands</a>
-            <a href="/sv/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV · Svenska</a>
-            <a href="/da/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA · Dansk</a>
-            <a href="/no/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO · Norsk</a>
-            <a href="/pt/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT · Português</a>
-            <a href="/fi/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI · Suomi</a>
-          </nav>
-        </details>
+        /></a>
+        <nav class="ayvo-nav" aria-label="Navigation principale">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Solutions<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/fr/hospitality/"
+                ><strong>AYVO Hospitality</strong
+                ><small>Hôtels, resorts &amp; groupes hôteliers</small
+                ><span class="ayvo-tag ayvo-tag-gold">Spécialisation principale</span></a
+              ><a class="ayvo-sol-item" href="/fr/care/"
+                ><strong>AYVO Care</strong><small>Résidences seniors &amp; action sociale</small></a
+              ><a class="ayvo-sol-item" href="/fr/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Bureaux, espaces commerciaux &amp; publics</small></a
+              ><a class="ayvo-sol-item" href="/fr/active/"
+                ><strong>AYVO Active</strong><small>Fitness, bien-être &amp; spa</small></a
+              ><a class="ayvo-sol-item" href="/fr/education/"
+                ><strong>AYVO Education</strong><small>Écoles &amp; universités</small></a
+              ><a class="ayvo-sol-item" href="/fr/health/"
+                ><strong>AYVO Health</strong><small>Espaces de santé non cliniques</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/fr/how-it-works/">Fonctionnement</a
+          ><a class="ayvo-nav-link" href="/fr/technology/">Technologie</a
+          ><a class="ayvo-nav-link" href="/fr/for-groups/">Pour les groupes</a
+          ><a class="ayvo-nav-link" href="/fr/innovation/">Innovation &amp; partenariats</a>
+          <a class="ayvo-nav-cta" href="/fr/contact/">Contact</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Langue: Français">
+              FR<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Langue">
+              <a href="/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN · English</a
+              ><a href="/cz/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ · Čeština</a
+              ><a href="/de/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE · Deutsch</a
+              ><a
+                href="/fr/"
+                hreflang="fr"
+                lang="fr"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >FR · Français</a
+              ><a href="/es/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES · Español</a
+              ><a href="/it/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT · Italiano</a
+              ><a href="/pl/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL · Polski</a
+              ><a href="/nl/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang>NL · Nederlands</a
+              ><a href="/sv/" hreflang="sv" lang="sv" class="ayvo-lang" data-lang>SV · Svenska</a
+              ><a href="/da/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA · Dansk</a
+              ><a href="/no/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO · Norsk</a
+              ><a href="/pt/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT · Português</a
+              ><a href="/fi/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI · Suomi</a>
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Menu">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Menu</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Navigation principale">
+              <p class="ayvo-mnav-k">Solutions</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/fr/hospitality/"
+                  ><strong>AYVO Hospitality</strong
+                  ><small>Hôtels, resorts &amp; groupes hôteliers</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Spécialisation principale</span></a
+                ><a class="ayvo-sol-item" href="/fr/care/"
+                  ><strong>AYVO Care</strong
+                  ><small>Résidences seniors &amp; action sociale</small></a
+                ><a class="ayvo-sol-item" href="/fr/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Bureaux, espaces commerciaux &amp; publics</small></a
+                ><a class="ayvo-sol-item" href="/fr/active/"
+                  ><strong>AYVO Active</strong><small>Fitness, bien-être &amp; spa</small></a
+                ><a class="ayvo-sol-item" href="/fr/education/"
+                  ><strong>AYVO Education</strong><small>Écoles &amp; universités</small></a
+                ><a class="ayvo-sol-item" href="/fr/health/"
+                  ><strong>AYVO Health</strong><small>Espaces de santé non cliniques</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/fr/how-it-works/">Fonctionnement</a
+                ><a class="ayvo-nav-link" href="/fr/technology/">Technologie</a
+                ><a class="ayvo-nav-link" href="/fr/for-groups/">Pour les groupes</a
+                ><a class="ayvo-nav-link" href="/fr/innovation/">Innovation &amp; partenariats</a
+                ><a class="ayvo-nav-link" href="/fr/contact/">Contact</a>
+              </div>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
     <main id="content">
@@ -136,233 +209,476 @@
               height="612"
               fetchpriority="high"
               decoding="async"
-              alt="Image illustrative des produits AYVO : deux bouteilles blanches, Liquid Hand Soap et Hair &amp; Body Wash"
+              alt="Image illustrative des produits AYVO : deux flacons blancs, Liquid Hand Soap et Hair &amp; Body Wash"
             />
           </div>
         </div>
         <div class="ayvo-hero-content">
           <div class="ayvo-hero-copy">
             <p class="ayvo-hero-slogan">Refill. Redefined.</p>
-
             <h1 class="ayvo-h1">
-              <span class="ayvo-h1-part">Produits d’accueil pour hôtels.</span>
-              <span class="ayvo-h1-part ayvo-h1-gold">Entièrement gérés.</span>
+              <span class="ayvo-h1-part">Hygiène circulaire.</span>
+              <span class="ayvo-h1-part ayvo-h1-gold">Sans compromis.</span>
             </h1>
-
             <p class="ayvo-hero-lead">
-              Nous fournissons des produits d’accueil pour hôtels dans des bouteilles réutilisables
-              et nous occupons du réapprovisionnement, de la collecte et du lavage.
+              Des services d'hygiène entièrement gérés pour les hôtels, les entreprises et les
+              institutions.
             </p>
-
+            <p class="ayvo-hero-hotels">
+              Votre équipe remplace les flacons vides par des pleins. AYVO assure la livraison, la
+              collecte, le lavage et le remplissage. Pour les hôtels, un forfait mensuel par
+              chambre.
+            </p>
             <div class="ayvo-cta">
-              <a href="#pilot" class="ayvo-btn primary"
-                >Demander un pilote<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              <a href="/fr/hospitality/" class="ayvo-btn primary"
+                >Solutions pour les hôtels<span class="ayvo-arrow" aria-hidden="true">→</span></a
               >
+              <a href="#system" class="ayvo-btn ayvo-btn-ghost">Découvrir le système AYVO</a>
             </div>
           </div>
         </div>
       </section>
-      <section class="ayvo-bg-soft ayvo-section" id="value">
+      <section id="system" class="ayvo-section">
         <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Le service</div>
-          <h2 class="ayvo-h1">Tout ce dont vos chambres ont besoin, géré par AYVO</h2>
-
-          <div class="ayvo-grid3">
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Produits prêts à l’emploi</div>
-              <p class="ayvo-p ayvo-muted">
-                Des produits d’accueil de qualité hôtelière, comme le savon pour les mains et le gel
-                douche, livrés pleins dans des bouteilles en verre réutilisables haut de gamme.
-              </p>
+          <div class="ayvo-split">
+            <div>
+              <p class="ayvo-eyebrow">Le système AYVO</p>
+              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+                Votre équipe échange le flacon. AYVO s'occupe du reste.
+              </h2>
             </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Réapprovisionnement planifié</div>
-              <p class="ayvo-p ayvo-muted">
-                Les livraisons suivent un plan de service convenu : rien à recommander.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Vue d’ensemble numérique</div>
-              <p class="ayvo-p ayvo-muted">
-                Chaque bouteille a sa propre identité QR, ce qui rend visibles son cycle de vie et
-                ses rotations.
+            <div>
+              <p class="ayvo-lead ayvo-p ayvo-muted">
+                AYVO réunit produits, emballages réutilisables, logistique, traitement hygiénique et
+                traçabilité numérique en un seul service.
               </p>
             </div>
           </div>
-        </div>
-      </section>
-      <section id="includes" class="ayvo-section">
-        <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Un forfait par chambre</div>
-          <h2 class="ayvo-h1">Un forfait mensuel prévisible par chambre</h2>
-
-          <p class="ayvo-max760 ayvo-p ayvo-muted">
-            Le service géré est couvert par un forfait mensuel convenu par chambre – pas de
-            facturation séparée pour chaque réapprovisionnement courant. Le périmètre exact et le
-            tarif sont convenus avec chaque hôtel.
+          <p class="ayvo-eyebrow ayvo-mt48">Le processus circulaire</p>
+          <ol class="ayvo-loop ayvo-loop-5">
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">01</span>
+              <h3 class="ayvo-loop-h">Livrer</h3>
+              <p class="ayvo-p ayvo-muted">
+                Nous planifions la première livraison selon les besoins de votre établissement. Nous
+                ajustons les suivantes en fonction du nombre de flacons livrés et retournés.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">02</span>
+              <h3 class="ayvo-loop-h">Échanger</h3>
+              <p class="ayvo-p ayvo-muted">
+                Votre équipe remplace un flacon usagé par un flacon plein. Pas de transvasement, pas
+                de pompe à dévisser, pas de remplissage sur place.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">03</span>
+              <h3 class="ayvo-loop-h">Retourner</h3>
+              <p class="ayvo-p ayvo-muted">
+                Les flacons usagés reviennent par la logistique retour dans des caisses
+                réutilisables.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">04</span>
+              <h3 class="ayvo-loop-h">Traiter</h3>
+              <p class="ayvo-p ayvo-muted">
+                AYVO contrôle chaque flacon retourné de manière centralisée ; seuls les flacons
+                conformes après traitement sont remplis à nouveau.
+              </p>
+            </li>
+            <li class="ayvo-loop-step">
+              <span class="ayvo-loop-n">05</span>
+              <h3 class="ayvo-loop-h">Suivre</h3>
+              <p class="ayvo-p ayvo-muted">
+                L'identité QR de chaque flacon relie toutes ses rotations dans AYVO OS.
+              </p>
+            </li>
+          </ol>
+          <p>
+            <a class="ayvo-textlink ayvo-textlink-dark" href="/fr/how-it-works/"
+              >La boucle en détail<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            >
           </p>
-
-          <div class="ayvo-card">
-            <p class="ayvo-p ayvo-muted">
-              • produits prêts à l’emploi dans des bouteilles en verre réutilisables<br />
-              • livraisons selon le plan de service convenu<br />
-              • collecte, nettoyage professionnel et réutilisation des bouteilles<br />
-              • vue d’ensemble du cycle de vie et données utiles pour votre reporting
-              environnemental<br /><br />
-              <strong
-                >Pas de transvasement ni de remplissage en chambre – le personnel d’étage échange
-                simplement les bouteilles.</strong
+        </div>
+      </section>
+      <section id="hospitality" class="ayvo-section ayvo-feature">
+        <div class="ayvo-wrap ayvo-feature-in">
+          <figure class="ayvo-visual ayvo-feature-photo ayvo-visual-art">
+            <picture
+              ><source
+                media="(max-width: 960px)"
+                srcset="/assets/img/v/ayvo-hospitality-home-m.webp"
+                width="960"
+                height="960" />
+              <img
+                src="/assets/img/v/ayvo-hospitality-home.webp"
+                width="1600"
+                height="2000"
+                loading="lazy"
+                decoding="async"
+                alt="Visualisation : trois flacons AYVO de 330 ml dans un support verrouillable dans une niche de douche d&#x27;hôtel"
+            /></picture>
+            <figcaption class="ayvo-visual-label">Visualisation</figcaption>
+          </figure>
+          <div class="ayvo-feature-text">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">
+              AYVO Hospitality · Spécialisation principale
+            </p>
+            <h2 class="ayvo-display ayvo-wordwrap">Conçu d'abord pour les hôtels.</h2>
+            <p class="ayvo-p">
+              L'hôtellerie est le point de départ d'AYVO et le domaine où le service est le plus
+              complet : des produits d'accueil pour chaque chambre, un forfait mensuel prévisible
+              par chambre et un standard premium homogène dans tous vos établissements.
+            </p>
+            <ul class="ayvo-check">
+              <li>Livraisons planifiées et collecte des flacons usagés par AYVO</li>
+              <li>Chaque flacon traçable grâce à sa propre identité QR</li>
+            </ul>
+            <div class="ayvo-fee">
+              <p class="ayvo-fee-h">Un forfait mensuel prévisible par chambre</p>
+              <p class="ayvo-fee-p">
+                Vous payez un forfait mensuel convenu par chambre. Il couvre les produits d'accueil,
+                les livraisons, la collecte et le traitement des flacons. Les échanges ne sont pas
+                facturés à l'unité.
+              </p>
+            </div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light ayvo-mt24">Collections</p>
+            <ul class="ayvo-colls">
+              <li><strong>Essential</strong><span>Savon liquide · Hair &amp; Body Wash</span></li>
+              <li>
+                <strong>Premium</strong
+                ><span>Savon liquide · Gel douche · Shampooing · Après-shampooing</span>
+              </li>
+              <li><strong>Signature</strong><span>Premium + Lait corporel</span></li>
+            </ul>
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/fr/hospitality/"
+                >Solutions pour les hôtels<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              ><a class="ayvo-btn ayvo-btn-ghost" href="/fr/contact/?area=hospitality"
+                >Demander une proposition</a
               >
+            </div>
+            <p class="ayvo-pilot-line">
+              Commencez par un pilote dans un hôtel, puis déployez pas à pas.
             </p>
           </div>
         </div>
       </section>
-      <section class="ayvo-bg-soft ayvo-section" id="how">
+      <section id="solutions" class="ayvo-section ayvo-bg-soft ayvo-compact">
         <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Comment ça marche</div>
-          <h2 class="ayvo-h1">Trois étapes simples</h2>
-
-          <div class="ayvo-grid3">
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Étape 1</div>
-              <h3 class="ayvo-h2">Nous livrons</h3>
-              <p class="ayvo-p ayvo-muted">
-                AYVO fournit des produits d’accueil prêts à l’emploi dans des bouteilles en verre
-                réutilisables, selon un plan de service convenu.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Étape 2</div>
-              <h3 class="ayvo-h2">Vous échangez</h3>
-              <p class="ayvo-p ayvo-muted">
-                Le personnel d’étage remplace simplement les bouteilles vides par des pleines. Ni
-                transvasement, ni remplissage, ni commandes répétées.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Étape 3</div>
-              <h3 class="ayvo-h2">Nous nous occupons du reste</h3>
-              <p class="ayvo-p ayvo-muted">
-                AYVO gère la collecte, le nettoyage professionnel, la réutilisation et le
-                réapprovisionnement continu.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="why" class="ayvo-section">
-        <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Pourquoi AYVO</div>
-
-          <h2 class="ayvo-h1-sm ayvo-mb32 ayvo-h1">
-            Moins à gérer. Une meilleure impression pour chaque client.
+          <p class="ayvo-eyebrow">Solutions</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Cinq autres environnements. Le même système.
           </h2>
 
-          <div class="ayvo-grid2">
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Moins d’administration</h3>
-              <p class="ayvo-p ayvo-muted">
-                Plus de commandes répétées ni de planification manuelle des remplissages. Votre
-                équipe se consacre aux clients, pas à la logistique des produits d’accueil.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Des coûts mensuels prévisibles</h3>
-              <p class="ayvo-p ayvo-muted">
-                Un forfait mensuel convenu par chambre, couvrant le service géré.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Une expérience client haut de gamme</h3>
-              <p class="ayvo-p ayvo-muted">
-                Des bouteilles réutilisables élégantes et homogènes, au service d’un standard
-                hôtelier unifié.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <h3 class="ayvo-h2">Une circularité mesurable</h3>
-              <p class="ayvo-p ayvo-muted">
-                La visibilité du cycle de vie des bouteilles et des données vérifiables pour votre
-                suivi de durabilité et votre documentation ESG.
-              </p>
-            </div>
-          </div>
-
-          <p class="ayvo-note ayvo-muted">
-            Les chiffres environnementaux reposent uniquement sur des données et une méthodologie
-            documentées.
-          </p>
+          <ul class="ayvo-seglist">
+            <li>
+              <a class="ayvo-seg" href="/fr/care/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path
+                    d="M20 31s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 31 17c0 7.5-11 14-11 14z"
+                  /></svg
+                ><strong class="ayvo-seg-name">AYVO Care</strong
+                ><span class="ayvo-seg-sub">Résidences seniors &amp; action sociale</span
+                ><span class="ayvo-seg-p"
+                  >Un service d'hygiène personnelle géré, conçu autour des résidents et des équipes
+                  soignantes.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/fr/workplace/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path
+                    d="M8 33V7h16v26M24 15h8v18M12 12h3M17 12h3M12 18h3M17 18h3M12 24h3M17 24h3M4 33h32"
+                  /></svg
+                ><strong class="ayvo-seg-name">AYVO Workplace</strong
+                ><span class="ayvo-seg-sub">Bureaux, espaces commerciaux &amp; publics</span
+                ><span class="ayvo-seg-p"
+                  >Hygiène circulaire des sanitaires pour bureaux, bâtiments publics, centres
+                  commerciaux, aéroports et sites industriels.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/fr/active/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path
+                    d="M6 24c4-4 8-4 12 0s8 4 12 0M6 30c4-4 8-4 12 0s8 4 12 0M20 6c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"
+                  /></svg
+                ><strong class="ayvo-seg-name">AYVO Active</strong
+                ><span class="ayvo-seg-sub">Fitness, bien-être &amp; spa</span
+                ><span class="ayvo-seg-p"
+                  >Des produits d'hygiène prêts à l'emploi pour vestiaires, douches et espaces
+                  bien-être.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/fr/education/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <path d="M4 15l16-7 16 7-16 7-16-7z" />
+                  <path d="M10 18v8c3 3 17 3 20 0v-8M34 15v9" /></svg
+                ><strong class="ayvo-seg-name">AYVO Education</strong
+                ><span class="ayvo-seg-sub">Écoles &amp; universités</span
+                ><span class="ayvo-seg-p"
+                  >Un service circulaire d'hygiène des mains pour écoles et campus.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a class="ayvo-seg" href="/fr/health/"
+                ><svg class="ayvo-seg-icon" viewBox="0 0 40 40" aria-hidden="true">
+                  <circle cx="20" cy="20" r="13" />
+                  <path d="M14 20h12M20 14v12" stroke-dasharray="2 3" /></svg
+                ><strong class="ayvo-seg-name">AYVO Health</strong
+                ><span class="ayvo-seg-sub">Espaces de santé non cliniques</span
+                ><span class="ayvo-seg-p"
+                  >Un service pour les sanitaires ordinaires et les espaces non cliniques, sous
+                  réserve des exigences d'hygiène locales.</span
+                ><span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </li>
+          </ul>
+          <p class="ayvo-note ayvo-muted">Coopération individuelle &amp; pilote</p>
         </div>
       </section>
-      <section id="collections" class="ayvo-section ayvo-editorial">
-        <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
-            <img
-              src="/assets/img/ayvo-hotel-detail.webp"
-              width="900"
-              height="948"
-              loading="lazy"
-              decoding="async"
-              alt="Photo d’illustration : serviettes pliées dans une salle de bain d’hôtel"
-            />
-          </figure>
-          <div class="ayvo-hotelcol-text">
-            <p class="ayvo-eyebrow">Produits d’accueil</p>
-            <h2 class="ayvo-display ayvo-wordwrap">Des collections pour votre hôtel</h2>
-            <p class="ayvo-p ayvo-muted ayvo-hotelcol-lead">
-              Trois offres de produits d’accueil avec le même service circulaire.
+      <section id="product" class="ayvo-section ayvo-editorial ayvo-compact">
+        <div class="ayvo-wrap">
+          <div class="ayvo-prod">
+            <div class="ayvo-prod-media">
+              <figure class="ayvo-visual ayvo-visual-art">
+                <picture
+                  ><source
+                    media="(max-width: 960px)"
+                    srcset="/assets/img/v/ayvo-exchange-m.webp"
+                    width="960"
+                    height="720" />
+                  <img
+                    src="/assets/img/v/ayvo-exchange.webp"
+                    width="1536"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Visualisation : échange d&#x27;un flacon de savon dans un support mural ouvert, à côté d&#x27;un flacon de lait corporel verrouillé"
+                /></picture>
+                <figcaption class="ayvo-visual-label">Visualisation</figcaption>
+              </figure>
+            </div>
+            <div class="ayvo-prod-text">
+              <p class="ayvo-eyebrow">Produit &amp; design</p>
+              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+                Conçu pour être échangé, pas rempli.
+              </h2>
+
+              <ul class="ayvo-feats ayvo-feats-1">
+                <li>
+                  <h3>Flacons réutilisables</h3>
+                  <p>
+                    Des flacons conçus pour de nombreux cycles, dans des matériaux choisis pour
+                    chaque usage.
+                  </p>
+                </li>
+                <li>
+                  <h3>Supports sécurisés</h3>
+                  <p>
+                    Des supports qui maintiennent les flacons en place et facilitent un échange
+                    ordonné. Le matériel final est confirmé pour chaque projet.
+                  </p>
+                </li>
+                <li>
+                  <h3>Image de marque</h3>
+                  <p>
+                    Étiquettes et présentation alignées sur votre organisation, dans un standard
+                    AYVO cohérent.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="ayvo-os" class="ayvo-section ayvo-bg-soft ayvo-compact">
+        <div class="ayvo-wrap">
+          <div class="ayvo-os">
+            <div class="ayvo-os-text">
+              <p class="ayvo-eyebrow">Technologie AYVO OS</p>
+              <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+                Chaque flacon a son histoire.
+                <span class="ayvo-gold">Vous avez la vue d'ensemble.</span>
+              </h2>
+              <p class="ayvo-p ayvo-muted">
+                AYVO OS réunit les livraisons, les flacons réutilisables et leur cycle de vie dans
+                une seule plateforme numérique. Vous gagnez en visibilité sur le service et disposez
+                de données pour le reporting durable.
+              </p>
+              <ul class="ayvo-check">
+                <li>Suivi des livraisons et des retours</li>
+                <li>Identité numérique de chaque flacon</li>
+                <li>Planification de l'approvisionnement</li>
+                <li>Données pour le reporting environnemental</li>
+              </ul>
+              <div class="ayvo-cta">
+                <a href="/fr/technology/#portal" class="ayvo-btn primary"
+                  >Découvrir l'aperçu interactif<span class="ayvo-arrow" aria-hidden="true"
+                    >→</span
+                  ></a
+                >
+              </div>
+            </div>
+            <figure class="ayvo-os-media">
+              <img
+                src="/assets/img/os/ayvo-os-portal-fr.webp"
+                width="1200"
+                height="877"
+                loading="lazy"
+                decoding="async"
+                alt="Aperçu interactif du portail hôtel AYVO OS avec livraisons, circulation des flacons et graphique mensuel – données illustratives"
+              />
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section id="standard" class="ayvo-section ayvo-standard">
+        <div class="ayvo-wrap">
+          <div class="ayvo-std-head">
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Le standard AYVO</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              <span>Qualité, conformité</span> <span class="ayvo-display-gold">et durabilité.</span>
+            </h2>
+            <p class="ayvo-p">
+              Un seul standard derrière chaque flacon – sa circulation, sa manipulation et ce qui
+              est enregistré à son sujet. Ce sont les principes sur lesquels AYVO s'appuie, chacun
+              fondé sur ce qui peut être documenté.
             </p>
-            <dl class="ayvo-rows">
-              <div class="ayvo-row" data-collection="essential">
-                <dt class="ayvo-row-name">Essential</dt>
-                <dd class="ayvo-row-items">
-                  <ul class="ayvo-dotlist">
-                    <li>Savon liquide</li>
-                    <li>Hair &amp; Body Wash</li>
-                  </ul>
+          </div>
+          <ul class="ayvo-std-grid">
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M30.5 14.5A12 12 0 0 0 9.2 16.8" />
+                <path d="M9.5 25.5a12 12 0 0 0 21.3-2.3" />
+                <path d="M8.6 10.6v6.6h6.6" />
+                <path d="M31.4 29.4v-6.6h-6.6" />
+              </svg>
+              <h3 class="ayvo-std-h">Circulaire dès la conception</h3>
+              <p class="ayvo-std-p">
+                Flacons, pompes et caisses sont conçus pour de nombreuses rotations : échangés
+                entiers, retournés, contrôlés, traités hygiéniquement et remplis à nouveau.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <rect x="8" y="8" width="9" height="9" rx="1" />
+                <rect x="23" y="8" width="9" height="9" rx="1" />
+                <rect x="8" y="23" width="9" height="9" rx="1" />
+                <path d="M23 23h3v3M29.5 23H32M23 29.5V32h3M29 29h3v3" />
+              </svg>
+              <h3 class="ayvo-std-h">Traçabilité numérique des produits</h3>
+              <p class="ayvo-std-p">
+                Chaque flacon porte sa propre identité QR. AYVO OS enregistre son cycle de vie, si
+                bien que chaque rotation est traçable.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M7 33h26" />
+                <path d="M12 33v-7M18 33V22M24 33V19" />
+                <path d="M27 17c0-6 3.6-9.5 8-10 .4 6-3 9.6-8 10zM27 17l5.5-6" />
+              </svg>
+              <h3 class="ayvo-std-h">Reporting de performance environnementale</h3>
+              <p class="ayvo-std-p">
+                Des indicateurs environnementaux uniquement à partir de données documentées et d'une
+                méthodologie précisée – avec un périmètre convenu avec chaque client.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M20 6.5l11 4v8.7c0 7-4.7 12-11 14.8-6.3-2.8-11-7.8-11-14.8v-8.7l11-4z" />
+                <path d="M15 20.2l3.8 3.8 6.8-7.6" />
+              </svg>
+              <h3 class="ayvo-std-h">Sécurité et qualité des produits</h3>
+              <p class="ayvo-std-p">
+                Chaque flacon retourné est contrôlé et traité hygiéniquement avant d'être rempli à
+                nouveau ; chaque remplissage est relié à son lot de produit.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M20 6c5.3 7 9 12.1 9 17a9 9 0 0 1-18 0c0-4.9 3.7-10 9-17z" />
+                <circle cx="16.8" cy="23.6" r="1.8" />
+                <circle cx="23" cy="27.2" r="1.5" />
+                <path d="M18.4 24.5l3.2 1.8" />
+              </svg>
+              <h3 class="ayvo-std-h">Formulations responsables</h3>
+              <p class="ayvo-std-p">
+                Les formulations sont choisies selon l'usage et documentées pour chaque produit.
+              </p>
+            </li>
+            <li class="ayvo-std-pillar">
+              <svg class="ayvo-std-icon" viewBox="0 0 40 40" aria-hidden="true">
+                <circle class="ayvo-std-dot" cx="31.0" cy="20.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="29.5" cy="25.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="25.5" cy="29.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="20.0" cy="31.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="14.5" cy="29.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="10.5" cy="25.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="9.0" cy="20.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="10.5" cy="14.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="14.5" cy="10.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="20.0" cy="9.0" r="1.4" />
+                <circle class="ayvo-std-dot" cx="25.5" cy="10.5" r="1.4" />
+                <circle class="ayvo-std-dot" cx="29.5" cy="14.5" r="1.4" />
+              </svg>
+              <h3 class="ayvo-std-h">Cadre réglementaire européen</h3>
+              <p class="ayvo-std-p">
+                AYVO opère depuis l'Union européenne et conçoit ses produits, emballages et
+                enregistrements autour du cadre européen applicable aux produits cosmétiques et aux
+                emballages.
+              </p>
+            </li>
+          </ul>
+          <p class="ayvo-std-tech">
+            <a class="ayvo-textlink" href="/fr/technology/"
+              >Découvrir la technologie<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            >
+          </p>
+          <details class="ayvo-std-docs">
+            <summary>
+              <span class="ayvo-eyebrow ayvo-eyebrow-light">Documentation</span
+              ><span class="ayvo-std-docs-h">Documentation sur demande</span>
+            </summary>
+            <dl class="ayvo-std-docs-list">
+              <div>
+                <dt>Produits de nos fournisseurs</dt>
+                <dd>
+                  Sur demande, nous fournissons la documentation disponible pour les produits
+                  choisis.
                 </dd>
               </div>
-              <div class="ayvo-row" data-collection="premium">
-                <dt class="ayvo-row-name">Premium</dt>
-                <dd class="ayvo-row-items">
-                  <ul class="ayvo-dotlist">
-                    <li>Savon liquide</li>
-                    <li>Gel douche</li>
-                    <li>Shampooing</li>
-                    <li>Après-shampooing</li>
-                  </ul>
-                </dd>
-              </div>
-              <div class="ayvo-row" data-collection="signature">
-                <dt class="ayvo-row-name">Signature</dt>
-                <dd class="ayvo-row-items">
-                  <ul class="ayvo-dotlist">
-                    <li>Savon liquide</li>
-                    <li>Gel douche</li>
-                    <li>Shampooing</li>
-                    <li>Après-shampooing</li>
-                    <li>Lait corporel <span class="ayvo-avail">(selon disponibilité)</span></li>
-                  </ul>
+              <div>
+                <dt>Certificats</dt>
+                <dd>
+                  Pour chaque certificat documenté, nous indiquons son titulaire, sa validité et son
+                  périmètre.
                 </dd>
               </div>
             </dl>
-          </div>
+            <p class="ayvo-std-docs-note">Nous ne publions un certificat qu'après vérification.</p>
+          </details>
         </div>
       </section>
-      <section id="deliveries" class="ayvo-section ayvo-darkband">
+      <section id="europe" class="ayvo-section ayvo-darkband ayvo-europe">
         <div class="ayvo-wrap ayvo-deliveries">
           <div class="ayvo-deliveries-text">
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>
               Livraisons en Europe
             </h2>
-            <p class="ayvo-p">Le siège d’AYVO est en République tchèque.</p>
+            <p class="ayvo-p">
+              Le siège d’AYVO est en République tchèque. La livraison de chaque site est vérifiée
+              individuellement – itinéraire, fréquence et retours.
+            </p>
             <a
               class="ayvo-textlink"
               href="mailto:hello@ayvo.co?subject=AYVO%20%E2%80%93%20Livraisons%20en%20Europe"
@@ -387,83 +703,28 @@
           </figure>
         </div>
       </section>
-      <section class="ayvo-band">
-        <div class="ayvo-center ayvo-wrap">
-          <img
-            class="ayvo-band-logo"
-            decoding="async"
-            loading="lazy"
-            src="/assets/img/ayvo-logo-light.png"
-            width="500"
-            height="150"
-            alt="AYVO"
-          />
-
-          <div class="ayvo-band-text">Conçu d’abord pour l’hôtellerie.</div>
-        </div>
-      </section>
-      <section class="ayvo-bg-soft ayvo-section" id="pilot">
-        <div class="ayvo-wrap">
-          <div class="ayvo-kicker ayvo-kicker-line">Pilote</div>
-
-          <h2 class="ayvo-h1-sm ayvo-mb12 ayvo-h1">Prêt à simplifier vos produits d’accueil ?</h2>
-
-          <p class="ayvo-lead ayvo-p ayvo-muted">
-            AYVO est prêt pour des partenariats pilotes avec des hôtels sélectionnés. Voyons
-            ensemble comment un service de produits d’accueil entièrement géré pourrait fonctionner
-            dans votre établissement.
+      <section id="contact" class="ayvo-section ayvo-closing-light">
+        <div class="ayvo-wrap ayvo-center ayvo-max760">
+          <p class="ayvo-closing-slogan">Refill. Redefined.</p>
+          <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+            Trouvez la solution AYVO adaptée à votre organisation.
+          </h2>
+          <p class="ayvo-p ayvo-muted">
+            Parlez-nous de votre organisation. Pour les hôtels, le service commence par un pilote
+            dans votre établissement ; les autres secteurs commencent par un échange individuel.
           </p>
-
-          <div class="ayvo-items-start ayvo-grid2">
-            <div>
-              <div class="ayvo-mb16 ayvo-card">
-                <div class="ayvo-kicker">Comment se déroule un pilote</div>
-                <p class="ayvo-mt10 ayvo-p ayvo-muted">
-                  • nous définissons ensemble le périmètre<br />
-                  • AYVO assure le service dans votre établissement<br />
-                  • nous évaluons ensemble les bénéfices
-                </p>
-              </div>
-
-              <div class="ayvo-cta">
-                <a class="ayvo-btn primary" href="mailto:hello@ayvo.co?subject=AYVO%20pilot"
-                  >Parler d’un pilote</a
-                >
-              </div>
-
-              <p class="ayvo-note ayvo-muted">
-                Un pilote vous permet d’essayer le service dans votre propre exploitation hôtelière.
-                Le périmètre, la durée et les conditions sont convenus individuellement.
-              </p>
-            </div>
-
-            <div class="ayvo-card">
-              <div class="ayvo-kicker">Idéal si vous souhaitez</div>
-              <p class="ayvo-mt10 ayvo-p ayvo-muted">
-                • moins d’administration autour des produits d’accueil<br />
-                • des coûts prévisibles par chambre<br />
-                • un standard haut de gamme homogène dans chaque chambre<br />
-                • des données vérifiables sur la circulation des bouteilles
-              </p>
-            </div>
+          <div class="ayvo-cta">
+            <a class="ayvo-btn primary" href="/fr/contact/?area=hospitality"
+              >Demander une proposition<span class="ayvo-arrow" aria-hidden="true">→</span></a
+            ><a class="ayvo-btn secondary" href="/fr/contact/">Discuter de vos besoins</a>
           </div>
         </div>
       </section>
-      <section id="standard" class="ayvo-section">
-        <div class="ayvo-center ayvo-max760 ayvo-wrap">
-          <h2 class="ayvo-h1">Refill. Redefined.</h2>
-          <p class="ayvo-p ayvo-muted">
-            AYVO vous décharge de la gestion quotidienne de vos produits d’accueil – de la livraison
-            à la réutilisation. Vous gardez un standard homogène ; nous nous occupons du reste.
-          </p>
-        </div>
-      </section>
     </main>
-    <footer class="ayvo-footer">
+    <footer class="ayvo-footer ayvo-footer-x">
       <div class="ayvo-wrap">
-        <div class="ayvo-footer-row">
-          <div class="ayvo-muted">
-            © <span data-year>2026</span>
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
             <img
               class="ayvo-wordmark ayvo-wordmark-footer"
               src="/assets/img/ayvo-wordmark.svg"
@@ -471,7 +732,33 @@
               width="3386"
               height="985"
             />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">Un système. Plusieurs secteurs. Un avenir circulaire.</p>
           </div>
+          <nav aria-label="Solutions">
+            <p class="ayvo-footer-k">Solutions</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/fr/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/fr/care/">AYVO Care</a></li>
+              <li><a href="/fr/workplace/">AYVO Workplace</a></li>
+              <li><a href="/fr/active/">AYVO Active</a></li>
+              <li><a href="/fr/education/">AYVO Education</a></li>
+              <li><a href="/fr/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/fr/how-it-works/">Fonctionnement</a></li>
+              <li><a href="/fr/technology/">Technologie</a></li>
+              <li><a href="/fr/for-groups/">Pour les groupes</a></li>
+              <li><a href="/fr/innovation/">Innovation &amp; partenariats</a></li>
+              <li><a href="/fr/contact/">Contact</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
           <nav class="ayvo-langs ayvo-langs-all" aria-label="Langue">
             <a href="/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN</a
             ><span class="ayvo-lang-sep" aria-hidden="true">|</span
@@ -503,7 +790,7 @@
         </div>
         <div class="ayvo-legal">
           Exploité par <strong>REvolaris, s.r.o.</strong>, IČO : 23261781 · Prague, République
-          tchèque
+          tchèque · <a href="/fr/privacy/">Protection des données</a>
         </div>
         <button type="button" class="ayvo-consent-open" data-consent-open hidden>
           Paramètres des statistiques
