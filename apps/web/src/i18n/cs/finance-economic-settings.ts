@@ -67,6 +67,10 @@ export const economicSettingsCs = {
   remove: 'Odebrat',
   recipeCount: (n: number) => `${n} ${n === 1 ? 'receptura' : n < 5 ? 'receptury' : 'receptur'}`,
   positionCount: (n: number) => `${n} ${n === 1 ? 'pozice' : n < 5 ? 'pozice' : 'pozic'}`,
+  templateOf: (day: string, revision: number) => `Upravujete verzi od ${day} (rev. ${revision}).`,
+  templateChanged: (day: string) =>
+    `K ${day} platí jiná verze programu, než ze které upravujete. Rozepsané změny se nepřepsaly ani neuloží – načtěte verzi platnou k tomuto dni (rozepsané změny se zahodí), nebo vraťte původní den.`,
+  templateLoad: (day: string) => `Načíst verzi platnou k ${day}`,
   invalid: 'Zkontrolujte hodnoty:',
   errors: {
     CONCURRENT_CHANGE:

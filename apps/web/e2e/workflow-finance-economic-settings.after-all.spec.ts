@@ -287,6 +287,47 @@ const programBody = (
   expectedRevision,
 });
 
+type StoredProgram = {
+  effectiveFrom: string;
+  revision: number;
+  program: {
+    recipes: { price: { amount: string; source: string; status: string } | null }[];
+    products: {
+      key: string;
+      normsMl: Record<string, string>;
+      normsSource: string;
+      normsStatus: string;
+    }[];
+  };
+};
+type ProgramRow = { code: string; current: StoredProgram | null; history: StoredProgram[] };
+const overview = async (page: Page) => {
+  const res = await page.request.get('/api/admin/finance/economic-settings');
+  expect(res.ok(), await res.text()).toBe(true);
+  return ((await res.json()) as { programs: ProgramRow[] }).programs;
+};
+const fikt = (programs: ProgramRow[]) => programs.find((p) => p.code === 'FIKT')!;
+
+const offerHotel = {
+  name: 'Fiktivní hotel',
+  countryCode: 'SE',
+  count: 1,
+  rooms: 100,
+  occupancyPercent: '70',
+  guestsPerOccupiedRoom: '1.5',
+  operatingDays: 365,
+  deliveriesPerMonth: 1,
+  returnsPerMonth: 1,
+  transportOutboundEstimate: { value: '4000', source: 'fiktivní', status: 'ESTIMATED' },
+  transportReturnEstimate: { value: '2000', source: 'fiktivní', status: 'ESTIMATED' },
+};
+const offerBody = (extra: object) => ({
+  currency: 'EUR',
+  pricing: { mode: 'MANUAL', manualPricePerRoomMonth: '25.00' },
+  hotels: [offerHotel],
+  ...extra,
+});
+
 test('a stale programme editor never overwrites another change; reopening loads the version in force', async ({
   page,
   browser,
@@ -323,26 +364,84 @@ test('a stale programme editor never overwrites another change; reopening loads 
   await expect(editor.getByRole('alert')).toContainText('Mezitím někdo uložil jinou verzi');
   await expect(editor.getByRole('button', { name: 'Uložit novou verzi' })).toBeDisabled();
   await expect(page.getByTestId('program-FIKT')).toContainText('35 EUR / 5 l');
-  // Closing and opening again loads B's version; a later day is then saved without a conflict,
-  // and opening again still shows today's version (the later one waits for its day).
+  // The saved version: only the changed price has the new source and no old confirmation; the
+  // untouched norms keep theirs — in the stored version and in the calculation.
+  let now = fikt(await overview(page));
+  expect(now.current!.program.recipes[0]!.price).toMatchObject({
+    source: 'změna z karty B',
+    status: 'ESTIMATED',
+  });
+  for (const x of now.current!.program.products)
+    expect(x).toMatchObject({ normsSource: 'fiktivní program e2e', normsStatus: 'CONFIRMED' });
+  const preview = await page.request.post('/api/admin/finance/offer-quote/preview', {
+    headers: { Origin: new URL(page.url()).origin },
+    data: offerBody({ programCode: 'FIKT' }),
+  });
+  const calc = await preview.text();
+  expect(preview.ok(), calc).toBe(true);
+  expect(calc).toContain('35 EUR/5 l, změna z karty B');
+  expect(calc).toContain('fiktivní program e2e');
+
+  // Closing and opening again loads B's version (35, norm 8). Tomorrow (no version yet) starts
+  // from it: 40 and norm 12; opening again still shows today's version (the later one waits).
   await editor.getByRole('button', { name: 'Zrušit' }).click();
   await program.getByRole('button', { name: 'Nová verze programu' }).click();
-  await expect(editor.getByLabel('Cena 1', { exact: true })).toHaveValue('35');
+  const price = editor.getByLabel('Cena 1', { exact: true });
+  const plan1 = editor.getByLabel('Plán (ml) pozice 1');
+  await expect(price).toHaveValue('35');
+  await expect(plan1).toHaveValue('8');
   const tomorrow = new Date(`${today()}T12:00:00Z`);
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   const day = tomorrow.toISOString().slice(0, 10);
-  await editor.getByLabel('Cena 1', { exact: true }).fill('40');
   await editor.getByLabel('Platí od').fill(day);
+  await expect(editor.getByTestId('program-template')).toContainText(`od ${today()}`);
+  await price.fill('40');
+  for (const s of ['Nízká', 'Střední', 'Plán', 'Vysoká'])
+    await editor.getByLabel(`${s} (ml) pozice 1`).fill('12');
   await editor.getByLabel('Zdroj programu').fill('budoucí cena');
   await editor.getByRole('button', { name: 'Uložit novou verzi' }).click();
   await expect(program).toContainText('35 EUR / 5 l');
+
+  // Correcting tomorrow's price: typed into today's version first, then the day — nothing is
+  // replaced or sent silently; only loading tomorrow's version (its newest revision) goes on.
   await program.getByRole('button', { name: 'Nová verze programu' }).click();
-  await expect(editor.getByLabel('Cena 1', { exact: true })).toHaveValue('35');
-  await editor.getByLabel('Cena 1', { exact: true }).fill('41');
+  await expect(price).toHaveValue('35');
+  await price.fill('41');
   await editor.getByLabel('Platí od').fill(day);
+  const other = editor.getByTestId('program-template-changed');
+  await expect(other).toBeVisible();
+  await expect(price).toHaveValue('41');
+  await expect(editor.getByRole('button', { name: 'Uložit novou verzi' })).toBeDisabled();
+  await other.getByRole('button', { name: `Načíst verzi platnou k ${day}` }).click();
+  await expect(price).toHaveValue('40');
+  await expect(plan1).toHaveValue('12');
+  await expect(editor.getByTestId('program-template')).toContainText(`od ${day}`);
+  await price.fill('41');
   await editor.getByLabel('Zdroj programu').fill('oprava budoucí ceny');
   await editor.getByRole('button', { name: 'Uložit novou verzi' }).click();
   await expect(page.getByTestId('program-editor')).toHaveCount(0);
+
+  // Stored: tomorrow's correction keeps norm 12 (and its own sources); today and history stay.
+  now = fikt(await overview(page));
+  const later = now.history
+    .filter((v) => v.effectiveFrom === day)
+    .sort((x, y) => y.revision - x.revision);
+  expect(later).toHaveLength(2);
+  const fix = later[0]!.program;
+  expect(Number(fix.recipes[0]!.price!.amount)).toBe(41);
+  expect(fix.recipes[0]!.price!.source).toBe('oprava budoucí ceny');
+  expect(Number(later[1]!.program.recipes[0]!.price!.amount)).toBe(40);
+  const [soap, shower] = fix.products;
+  expect(Number(soap!.normsMl.PLAN)).toBe(12);
+  expect(soap).toMatchObject({ normsSource: 'budoucí cena', normsStatus: 'ESTIMATED' });
+  expect(Number(shower!.normsMl.PLAN)).toBe(10);
+  expect(shower).toMatchObject({ normsSource: 'fiktivní program e2e', normsStatus: 'CONFIRMED' });
+  expect(Number(now.current!.program.recipes[0]!.price!.amount)).toBe(35);
+  expect(Number(now.current!.program.products[0]!.normsMl.PLAN)).toBe(8);
+  const todays = now.history
+    .filter((v) => v.effectiveFrom === today())
+    .map((v) => Number(v.program.recipes[0]!.price!.amount));
+  expect(todays).toEqual(expect.arrayContaining([30, 35]));
   await b.close();
 });
 
@@ -356,26 +455,7 @@ test('an import takes its own settings programme; an unknown one changes nothing
     data: programBody('FIKTB', '90', null),
   });
   expect(res.status(), await res.text()).toBe(201);
-  const hotel = {
-    name: 'Fiktivní hotel',
-    countryCode: 'SE',
-    count: 1,
-    rooms: 100,
-    occupancyPercent: '70',
-    guestsPerOccupiedRoom: '1.5',
-    operatingDays: 365,
-    deliveriesPerMonth: 1,
-    returnsPerMonth: 1,
-    transportOutboundEstimate: { value: '4000', source: 'fiktivní', status: 'ESTIMATED' },
-    transportReturnEstimate: { value: '2000', source: 'fiktivní', status: 'ESTIMATED' },
-  };
-  const json = (extra: object) =>
-    JSON.stringify({
-      currency: 'EUR',
-      pricing: { mode: 'MANUAL', manualPricePerRoomMonth: '25.00' },
-      hotels: [hotel],
-      ...extra,
-    });
+  const json = (extra: object) => JSON.stringify(offerBody(extra));
 
   await page.goto('/finance/offer-quote');
   const select = page.getByLabel('Produktový program', { exact: true });
@@ -418,6 +498,24 @@ test('an import takes its own settings programme; an unknown one changes nothing
     'program NEEXISTUJE v Nastavení ekonomiky k dnešku neplatí',
   );
   await expect(select).toHaveValue('FIKTB');
+
+  // An unknown settings code next to a typed programme: the typed one wins (the contract), the
+  // import is taken and the ignored code is not kept in the choice.
+  await load(
+    json({
+      programCode: 'NEEXISTUJE',
+      estimates: { program: programBody('SIM', '10', null).program },
+    }),
+  );
+  await expect(page.getByText('program NEEXISTUJE v Nastavení ekonomiky')).toHaveCount(0);
+  const sim = await compute();
+  expect(sim.programCode).toBeUndefined();
+  expect(sim.estimates?.program?.code).toBe('SIM');
+  const group = page.getByTestId('offer-group-program');
+  if (!(await group.evaluate((d) => (d as HTMLDetailsElement).open)))
+    await group.locator(':scope > summary').click();
+  await page.getByLabel('Kód programu', { exact: true }).fill('');
+  await expect(select).toHaveValue('');
 
   // No programme in the import: never A or B silently — the step asks for one.
   await load(json({}));

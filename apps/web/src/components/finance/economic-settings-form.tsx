@@ -300,7 +300,10 @@ type Recipe = {
   currency: (typeof OFFER_QUOTE_CURRENCIES)[number];
   perLitres: string;
   status: State;
+  /** The stored item's own source; cleared when its price or status changes (→ the new source). */
   source: string;
+  /** The status was chosen in this edit (else a changed price never keeps an old confirmation). */
+  statusChosen: boolean;
 };
 type Position = {
   key: string;
@@ -312,9 +315,11 @@ type Position = {
   HIGH: string;
   status: State;
   source: string;
+  statusChosen: boolean;
 };
 const SCEN = ['LOW', 'MID', 'PLAN', 'HIGH'] as const;
-type Program = NonNullable<OfferProgramRow['current']>['program'];
+type Version = NonNullable<OfferProgramRow['current']>;
+type Program = Version['program'];
 const recipesOf = (p: Program): Recipe[] =>
   p.recipes.map((r) => ({
     ref: r.ref,
@@ -326,6 +331,7 @@ const recipesOf = (p: Program): Recipe[] =>
     perLitres: r.price?.perLitres ?? '',
     status: r.price?.status ?? 'ESTIMATED',
     source: r.price?.source ?? '',
+    statusChosen: false,
   }));
 const positionsOf = (p: Program): Position[] =>
   p.products.map((x) => ({
@@ -335,7 +341,55 @@ const positionsOf = (p: Program): Position[] =>
     ...x.normsMl,
     status: x.normsStatus,
     source: x.normsSource,
+    statusChosen: false,
   }));
+
+/**
+ * A changed value or status gets the new version's source; an old confirmation is never carried
+ * over to a changed value unless the status is chosen again in this edit. Untouched items keep both.
+ */
+function changed<T extends { status: State; source: string; statusChosen: boolean }>(
+  item: T,
+  patch: Partial<T>,
+  valueKeys: readonly (keyof T)[],
+): T {
+  if ('status' in patch) return { ...item, ...patch, source: '', statusChosen: true };
+  if (valueKeys.some((k) => k in patch))
+    return {
+      ...item,
+      ...patch,
+      source: '',
+      status: item.statusChosen ? item.status : 'ESTIMATED',
+    };
+  return { ...item, ...patch };
+}
+const RECIPE_VALUES = ['linked', 'product', 'amount', 'currency', 'perLitres'] as const;
+
+/**
+ * The version an edit for `day` starts from: the one in force that day (its newest revision), or —
+ * before the first day — the earliest one. A correction of a planned day thus starts from THAT
+ * day's newest revision, never from today's content.
+ */
+function templateFor(history: readonly Version[], day: string): Version | null {
+  const newer = (a: Version, b: Version) =>
+    a.effectiveFrom !== b.effectiveFrom
+      ? a.effectiveFrom > b.effectiveFrom
+      : a.revision > b.revision;
+  const inForce = history
+    .filter((v) => v.effectiveFrom <= day)
+    .reduce<Version | null>((m, v) => (!m || newer(v, m) ? v : m), null);
+  if (inForce) return inForce;
+  const first = history.reduce<string | null>(
+    (m, v) => (m === null || v.effectiveFrom < m ? v.effectiveFrom : m),
+    null,
+  );
+  return history
+    .filter((v) => v.effectiveFrom === first)
+    .reduce<Version | null>((m, v) => (!m || v.revision > m.revision ? v : m), null);
+}
+const sameVersion = (a: Version | null, b: Version | null) =>
+  (a?.effectiveFrom ?? null) === (b?.effectiveFrom ?? null) &&
+  (a?.revision ?? null) === (b?.revision ?? null);
 
 /**
  * A new programme or a new version of one (finance:cost_rates_manage): recipes with ONE fill price
@@ -354,18 +408,23 @@ export function ProgramEditor({
   label: string;
 }) {
   const router = useRouter();
-  const base = row?.current ?? row?.upcoming ?? null;
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<{ effectiveFrom: string; revision: number }[]>(
     row?.history ?? [],
   );
+  /** The stored versions (with content) as they were when the form was opened. */
+  const [versions, setVersions] = useState<Version[]>(row?.history ?? []);
+  /** The version the fields were loaded from; an edit for another day never sends its content. */
+  const [template, setTemplate] = useState<Version | null>(null);
+  /** Nothing typed into the content since it was loaded (a day change may then load another). */
+  const [pristine, setPristine] = useState(true);
   const [stale, setStale] = useState(false);
   const [own, setOwn] = useState<{ effectiveFrom: string; revision: number }[]>([]);
   const [refreshing, startRefresh] = useTransition();
-  const [code, setCode] = useState(base?.program.code ?? '');
-  const [name, setName] = useState(base?.program.label ?? '');
-  const [recipes, setRecipes] = useState<Recipe[]>(base ? recipesOf(base.program) : []);
-  const [positions, setPositions] = useState<Position[]>(base ? positionsOf(base.program) : []);
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [positions, setPositions] = useState<Position[]>([]);
   const [effectiveFrom, setEffectiveFrom] = useState(today);
   const [source, setSource] = useState('');
   const [note, setNote] = useState('');
@@ -376,17 +435,50 @@ export function ProgramEditor({
     requestId.current = crypto.randomUUID();
     setError(null);
   };
-  const setRecipe = (i: number, patch: Partial<Recipe>) => {
-    setRecipes(recipes.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  /** A content edit: from now on a day change never replaces the fields by itself. */
+  const edited = () => {
     touch();
+    setPristine(false);
+  };
+  const setRecipe = (i: number, patch: Partial<Recipe>) => {
+    setRecipes(recipes.map((r, j) => (j === i ? changed(r, patch, RECIPE_VALUES) : r)));
+    edited();
   };
   const setPosition = (i: number, patch: Partial<Position>) => {
-    setPositions(positions.map((p, j) => (j === i ? { ...p, ...patch } : p)));
-    touch();
+    setPositions(positions.map((p, j) => (j === i ? changed(p, patch, SCEN) : p)));
+    edited();
   };
+  function load(v: Version | null) {
+    setTemplate(v);
+    setCode(v?.program.code ?? '');
+    setName(v?.program.label ?? '');
+    setRecipes(v ? recipesOf(v.program) : []);
+    setPositions(v ? positionsOf(v.program) : []);
+    setPristine(true);
+  }
+  /** The version an edit for the chosen day must start from (an existing programme only). */
+  const wanted = row ? templateFor(versions, effectiveFrom) : null;
+  const mismatch = !!row && !sameVersion(wanted, template);
+  function changeDay(day: string) {
+    setEffectiveFrom(day);
+    touch();
+    const next = row ? templateFor(versions, day) : null;
+    if (row && pristine && !sameVersion(next, template)) load(next);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (mismatch) return setError(t.templateChanged(effectiveFrom));
+    const expectedRevision = row ? expectedOf(snapshot, effectiveFrom) : null;
+    // The revision expected for that day must be the very version the fields came from; a
+    // revision known only by number (content not loaded) is never edited blindly.
+    if (
+      expectedRevision !== null &&
+      !(template?.effectiveFrom === effectiveFrom && template.revision === expectedRevision)
+    ) {
+      setStale(true);
+      return setError(t.errors.CONCURRENT_CHANGE!);
+    }
     const program = {
       code: code.trim().toUpperCase(),
       label: name.trim(),
@@ -431,7 +523,7 @@ export function ProgramEditor({
           effectiveFrom,
           source: source.trim(),
           note: note.trim() || null,
-          expectedRevision: row ? expectedOf(snapshot, effectiveFrom) : null,
+          expectedRevision,
         },
       );
       requestId.current = crypto.randomUUID();
@@ -449,13 +541,14 @@ export function ProgramEditor({
     }
   }
 
-  /** Opening loads the programme in force now and the versions it is edited from. */
+  /**
+   * Opening loads the stored versions and, for today, the version in force (its newest revision);
+   * choosing another day before typing loads that day's version instead.
+   */
   function openForm() {
-    const b = row?.current ?? row?.upcoming ?? null;
-    setCode(b?.program.code ?? '');
-    setName(b?.program.label ?? '');
-    setRecipes(b ? recipesOf(b.program) : []);
-    setPositions(b ? positionsOf(b.program) : []);
+    const history = row?.history ?? [];
+    setVersions(history);
+    load(row ? templateFor(history, today) : null);
     setEffectiveFrom(today);
     setSource('');
     setNote('');
@@ -506,7 +599,7 @@ export function ProgramEditor({
             value={name}
             onChange={(e) => {
               setName(e.target.value);
-              touch();
+              edited();
             }}
           />
         </label>
@@ -594,7 +687,7 @@ export function ProgramEditor({
             className="text-xs underline"
             onClick={() => {
               setRecipes(recipes.filter((_, j) => j !== i));
-              touch();
+              edited();
             }}
           >
             {t.remove}
@@ -618,9 +711,10 @@ export function ProgramEditor({
                 perLitres: '',
                 status: 'ESTIMATED',
                 source: '',
+                statusChosen: false,
               },
             ]);
-            touch();
+            edited();
           }}
         >
           {t.addRecipe}
@@ -682,7 +776,7 @@ export function ProgramEditor({
             className="text-xs underline"
             onClick={() => {
               setPositions(positions.filter((_, j) => j !== i));
-              touch();
+              edited();
             }}
           >
             {t.remove}
@@ -706,9 +800,10 @@ export function ProgramEditor({
                 HIGH: '',
                 status: 'ESTIMATED',
                 source: '',
+                statusChosen: false,
               },
             ]);
-            touch();
+            edited();
           }}
         >
           {t.addPosition}
@@ -721,10 +816,7 @@ export function ProgramEditor({
             className={field}
             type="date"
             value={effectiveFrom}
-            onChange={(e) => {
-              setEffectiveFrom(e.target.value);
-              touch();
-            }}
+            onChange={(e) => changeDay(e.target.value)}
           />
         </label>
         <label className={label}>
@@ -753,13 +845,39 @@ export function ProgramEditor({
           />
         </label>
       </div>
+      {row && template && !mismatch && (
+        <p className="text-xs text-stone-600" data-testid="program-template">
+          {t.templateOf(template.effectiveFrom, template.revision)}
+        </p>
+      )}
+      {mismatch && (
+        <div
+          className="flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-sm"
+          role="status"
+          data-testid="program-template-changed"
+        >
+          <p>{t.templateChanged(effectiveFrom)}</p>
+          <div>
+            <button
+              type="button"
+              className={buttonClass.secondary}
+              onClick={() => {
+                load(wanted);
+                touch();
+              }}
+            >
+              {t.templateLoad(effectiveFrom)}
+            </button>
+          </div>
+        </div>
+      )}
       {error && (
         <p className="text-sm text-red-700" role="alert">
           {error}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className={buttonClass.primary} disabled={busy || stale}>
+        <button type="submit" className={buttonClass.primary} disabled={busy || stale || mismatch}>
           {busy ? t.saving : t.save}
         </button>
         <button type="button" className={buttonClass.secondary} onClick={() => setOpen(false)}>

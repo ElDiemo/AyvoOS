@@ -681,12 +681,15 @@ function OfferQuoteFormInner({
       setError(t.importInvalid);
       return;
     }
-    // A programme of the settings that is not in force today: the import is refused as a whole.
-    if (x.programCode && !settings.programs.some((p) => p.code === x.programCode)) {
-      setError(t.importProgramUnknown(x.programCode));
+    // A programme of the settings that is not in force today: the import is refused as a whole —
+    // unless the import types its own programme, which wins (the contract); the ignored code is
+    // then not kept in the choice either.
+    const known = !x.programCode || settings.programs.some((p) => p.code === x.programCode);
+    if (!known && !x.estimates?.program) {
+      setError(t.importProgramUnknown(x.programCode!));
       return;
     }
-    apply(x);
+    apply(known ? x : { ...x, programCode: null });
     setDemo(false);
     setDirty(true);
   }
