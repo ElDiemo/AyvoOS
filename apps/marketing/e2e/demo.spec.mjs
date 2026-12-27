@@ -1,7 +1,7 @@
 // The illustrative digital bottle passport demo (/demo/) in a real browser, served by the real
 // image: 1440 / 390 / 320 px in English and Czech, the language from the browser's preference
 // (Czech → Czech, anything else → English) and the manual switch, no login, no foreign request,
-// no CSP or console error, the demo marking and the 3 synthetic cycles. Screenshots for review.
+// no CSP or console error, the demo marking and the 8 synthetic cycles. Screenshots for review.
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -26,26 +26,24 @@ const LANGS = [
   {
     locale: 'en-GB',
     lang: 'en',
-    title: 'Three journeys. One bottle.',
-    co2: 'To be measured in the pilot',
+    title: 'Eight journeys. One bottle.',
     method: 'How we calculate impact',
     flag: 'Example – illustrative data',
     invite: 'You’re part of this bottle’s reuse journey.',
     status: 'In a hotel',
-    hotel: 'Hotel Aurora (example)',
+    hotel: 'Demo Hotel Aurora',
     statusLabel: 'Last confirmed status',
     unavailable: 'Not available yet',
   },
   {
     locale: 'cs-CZ',
     lang: 'cs',
-    title: 'Tři oběhy. Pořád stejná lahev.',
-    co2: 'Změříme v pilotu',
+    title: 'Osm oběhů. Pořád stejná lahev.',
     method: 'Jak počítáme dopad',
     flag: 'Ukázková data',
     invite: 'I váš pobyt je součástí příběhu téhle lahve.',
     status: 'V hotelu',
-    hotel: 'Hotel Aurora (ukázka)',
+    hotel: 'Demo Hotel Aurora',
     statusLabel: 'Poslední potvrzený stav',
     unavailable: 'Zatím nedostupné',
   },
@@ -64,7 +62,7 @@ for (const width of [1440, 390, 320]) {
         await expect(page.locator('html')).toHaveAttribute('lang', l.lang);
         await expect(page.locator('h1')).toHaveText(l.title);
         await expect(page.getByTestId('demo-flag')).toHaveText(l.flag);
-        await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
+        await expect(page.getByTestId('reuse-cycles')).toHaveText('8');
         await expect(page.locator('.pp-invite-lead')).toHaveText(l.invite);
         await expect(page.locator('.pp-invite-text')).toBeVisible();
         await expect(page.getByTestId('fact-status').locator('dt')).toHaveText(l.statusLabel);
@@ -79,7 +77,7 @@ for (const width of [1440, 390, 320]) {
         expect(await style('.pp-passport', 'borderTopColor')).toBe('rgb(220, 203, 176)');
         expect(await style('.pp-passport', 'backgroundColor')).toBe('rgb(252, 249, 244)');
         expect(await style('.pp-band', 'backgroundColor')).toBe('rgb(205, 182, 142)');
-        await expect(page.getByTestId('fact-co2e').locator('.pp-value')).toHaveText(l.co2);
+        await expect(page.getByTestId('fact-co2e').locator('.pp-value')).toHaveText(/kg CO₂e/);
         // "How we calculate impact": closed at first, opens in place with both sources.
         const method = page.getByTestId('impact-method');
         await expect(method.locator('summary')).toHaveText(l.method);
@@ -125,7 +123,7 @@ for (const width of [1440, 390, 320]) {
           fullPage: true,
         });
         await method.locator('summary').click();
-        await expect(method.getByRole('link')).toHaveCount(2);
+        await expect(method.getByRole('link')).toHaveCount(1); // to Technology (one method)
         await expect(method.getByRole('link').first()).toBeVisible();
         if (width === 390)
           await page.screenshot({
@@ -147,10 +145,8 @@ test.describe('German from the browser', () => {
   test('a supported browser language is chosen: German', async ({ page }) => {
     await open(page);
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(page.locator('h1')).toHaveText('3 Reisen. Eine Flasche.');
-    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText(
-      'Hotel Aurora (Beispiel)',
-    );
+    await expect(page.locator('h1')).toHaveText('8 Reisen. Eine Flasche.');
+    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText('Demo Hotel Aurora');
   });
 });
 
@@ -162,17 +158,17 @@ test.describe('language fallback and select', () => {
     const { res } = await open(page);
     expect(res.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
+    await expect(page.locator('h1')).toHaveText('Eight journeys. One bottle.');
     const select = page.getByTestId('language-switch');
     await expect(select.locator('option')).toHaveCount(13);
     await select.selectOption('cs');
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
-    await expect(page.locator('h1')).toHaveText('Tři oběhy. Pořád stejná lahev.');
+    await expect(page.locator('h1')).toHaveText('Osm oběhů. Pořád stejná lahev.');
     for (const [lang, title] of [
-      ['fr', '3 voyages. Une bouteille.'],
-      ['pl', '3 podróże. Wciąż ta sama butelka.'],
-      ['nb', '3 reiser. Én flaske.'],
-      ['fi', '3 matkaa. Yksi pullo.'],
+      ['fr', '8 voyages. Une bouteille.'],
+      ['pl', '8 podróży. Wciąż ta sama butelka.'],
+      ['nb', '8 reiser. Én flaske.'],
+      ['fi', '8 matkaa. Yksi pullo.'],
     ]) {
       await select.selectOption(lang);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
@@ -182,7 +178,7 @@ test.describe('language fallback and select', () => {
     expect(await page.context().cookies()).toEqual([]);
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
     await select.selectOption('en');
-    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
+    await expect(page.locator('h1')).toHaveText('Eight journeys. One bottle.');
   });
 });
 
@@ -191,10 +187,10 @@ test.describe('without JavaScript', () => {
   test('the page is complete in English, with the demo marking', async ({ page }) => {
     const res = await page.goto('/demo/');
     expect(res.status()).toBe(200);
-    await expect(page.locator('h1')).toHaveText('Three journeys. One bottle.');
+    await expect(page.locator('h1')).toHaveText('Eight journeys. One bottle.');
     await expect(page.getByTestId('demo-flag')).toHaveText('Example – illustrative data');
-    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText('Hotel Aurora (example)');
-    await expect(page.getByTestId('reuse-cycles')).toHaveText('3');
+    await expect(page.getByTestId('fact-place').locator('dd')).toHaveText('Demo Hotel Aurora');
+    await expect(page.getByTestId('reuse-cycles')).toHaveText('8');
   });
 });
 

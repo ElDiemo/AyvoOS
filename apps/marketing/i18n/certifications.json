@@ -1,0 +1,46 @@
+{
+  "_rule": "Shown publicly ONLY with status 'verified' and complete evidence: subject (the product, supplier or AYVO entity it belongs to), holder, certificate_number, scope, valid_until (future), an https verification_url at the scheme's own register, verified_by, verified_at, the logo file in site/assets/img/certifications/ and the written permission to use the mark (logo_permission). Anything else is never rendered; an incomplete or expired 'verified' entry stops the build.",
+  "_kinds": {
+    "product": "a certification of a specific AYVO product (e.g. an ecolabel licence for one formulation)",
+    "supplier": "a certification of a manufacturer or supplier (shown as theirs, never as AYVO's)",
+    "ayvo": "a certification of AYVO's own management system",
+    "legal": "a legal requirement (never presented as a certification or badge)"
+  },
+  "certifications": [
+    {
+      "id": "nordic-swan",
+      "name": "Nordic Swan Ecolabel",
+      "kind": "product",
+      "status": "not_verified",
+      "evidence": null
+    },
+    {
+      "id": "eu-ecolabel",
+      "name": "EU Ecolabel",
+      "kind": "product",
+      "status": "not_verified",
+      "evidence": null
+    },
+    {
+      "id": "iso-22716",
+      "name": "ISO 22716 – Cosmetic GMP",
+      "kind": "supplier",
+      "status": "not_verified",
+      "evidence": null
+    },
+    {
+      "id": "iso-9001",
+      "name": "ISO 9001",
+      "kind": "ayvo",
+      "status": "not_verified",
+      "evidence": null
+    },
+    {
+      "id": "iso-14001",
+      "name": "ISO 14001",
+      "kind": "ayvo",
+      "status": "not_verified",
+      "evidence": null
+    }
+  ]
+}

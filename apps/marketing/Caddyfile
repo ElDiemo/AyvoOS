@@ -8,13 +8,9 @@
 }
 
 # The same headers on pages and on error responses (an error response starts without them).
-(security_headers) {
+(base_headers) {
 	header {
-		# Google Analytics 4 only after the visitor's opt-in (ADR 0040 amendment): exactly the hosts
-		# Google documents for GA4 without Ads features (tag-platform/security/guides/csp).
-		Content-Security-Policy "default-src 'none'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
-		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
 		# DEV preview sets "noindex, nofollow"; production leaves the default.
@@ -23,10 +19,35 @@
 	}
 }
 
+# The same headers on pages and on error responses (an error response starts without them).
+# The enquiry form posts only to this origin (ADR 0054: form-action and connect-src 'self').
+# Google Analytics 4 only after the visitor's opt-in (ADR 0040 amendment): exactly the hosts
+# Google documents for GA4 without Ads features (tag-platform/security/guides/csp).
+# Framing (owner 2026-12-22): pages may frame only this origin (frame-src 'self'), and only the
+# bottle-passport demo /demo/ may itself be framed, by this origin alone (the Technology page's
+# phone); every other page and every error stays unframeable (frame-ancestors 'none', DENY).
+(security_headers) {
+	import base_headers
+	header {
+		Content-Security-Policy "default-src 'none'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'none'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'"
+		X-Frame-Options DENY
+	}
+}
+
 :8080 {
 	root * /srv
 
-	import security_headers
+	import base_headers
+	@framed path /demo/ /demo/index.html
+	header @framed {
+		Content-Security-Policy "default-src 'none'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'none'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'"
+		X-Frame-Options SAMEORIGIN
+	}
+	@unframed not path /demo/ /demo/index.html
+	header @unframed {
+		Content-Security-Policy "default-src 'none'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'none'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'"
+		X-Frame-Options DENY
+	}
 
 	# One route, evaluated in the written order: the method rule comes first, so it holds for
 	# the health check and the redirects too (only GET and HEAD, everything else 405).

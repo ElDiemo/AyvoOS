@@ -1,7 +1,7 @@
-"""Add the two homepage sections of 2026-12-09 (owner) to all 13 homepages.
+"""The two approved sections of 2026-12-09 (owner), rendered by the page templates (web/).
 
-Final direction: AYVO-2-SECTIONS-HOTEL-REVIEW-20261209.png (owner GO 2026-12-09).
-Usage (after generate.py): python3 -I -B sections.py <apps/marketing/site>
+Final direction: AYVO-2-SECTIONS-HOTEL-REVIEW-20261209.png (owner GO 2026-12-09). `sections(lang)`
+returns both blocks; the Hospitality page and the homepage's European band use them:
 - "Collections" (#collections): one illustrative hotel photo (no product) beside the three
   collections in rows — real HTML (dl / ul), no icons, logos, labels or product pictures;
 - below it "European deliveries" (#deliveries), a dark band: a short text with the enquiry link
@@ -9,14 +9,12 @@ Usage (after generate.py): python3 -I -B sections.py <apps/marketing/site>
   inside the map's one figcaption. The number, the
   highlight and the list only from delivery_countries.json — empty: the headquarters only (no
   number, no empty list, never a placeholder).
-Inserted once right after "Why AYVO" (#why), before the existing pilot block, and replaced in
-place on later runs; every other block of the homepages stays as it is. Works without scripts.
+Works without scripts.
 """
 
 import html
 import json
 import os
-import re
 import subprocess
 import sys
 from urllib.parse import quote
@@ -25,9 +23,6 @@ sys.path.insert(0, os.path.dirname(__file__))
 from sections_texts import T  # noqa: E402
 from translations import PATHS  # noqa: E402
 
-SITE = sys.argv[1]
-ORDER = ["en", "cs", "de", "fr", "es", "it", "pl", "nl", "sv", "da", "nb", "pt", "fi"]
-HOME_FILE = {l: ("index.html" if PATHS[l] == "/" else PATHS[l].strip("/") + "/index.html") for l in ORDER}
 
 LIST = json.load(open(os.path.join(os.path.dirname(__file__), "delivery_countries.json"), encoding="utf-8"))
 COUNTRIES = LIST["countries"]
@@ -67,18 +62,22 @@ def deliver_heading(lang: str, n: int) -> str:
     return f'{e(before)}<span class="ayvo-display-gold">{n}{e(after)}</span>'
 
 
-def row(key: str, items: list[str]) -> str:
+def row(key: str, items: list[str], pick: bool = False) -> str:
     lis = "".join(f"<li>{x}</li>" for x in items)
+    # With a picture area (owner 2026-12-22) the name also selects the collection's photo; the names
+    # and products stay plain, visible text without JavaScript.
+    name = f'<button type="button" class="ayvo-row-pick" data-pick="{key.lower()}" aria-pressed="{str(key == "Premium").lower()}">{key}</button>' if pick else key
     return f"""<div class="ayvo-row" data-collection="{key.lower()}">
-                <dt class="ayvo-row-name">{key}</dt>
+                <dt class="ayvo-row-name">{name}</dt>
                 <dd class="ayvo-row-items"><ul class="ayvo-dotlist">{lis}</ul></dd>
               </div>"""
 
 
-def sections(lang: str) -> str:
+def sections(lang: str, media: str = "") -> str:
+    """`media`: the collections' picture area (three photos, one shown); else the hotel photo."""
     t = T[lang]
     soap, gel, shampoo, cond = e(t["soap"]), e(t["gel"]), e(t["shampoo"]), e(t["cond"])
-    lotion = f'{e(t["lotion"])} <span class="ayvo-avail">({e(t["avail"])})</span>'
+    lotion = e(t["lotion"])  # every product of the three collections can be delivered (owner 2026-12-22)
     names = country_names(lang)
     if names:
         heading = deliver_heading(lang, len(names))
@@ -90,17 +89,17 @@ def sections(lang: str) -> str:
     mail = f"mailto:hello@ayvo.co?subject={quote(t['subj'], safe='')}"
     return f"""<section id="collections" class="ayvo-section ayvo-editorial">
         <div class="ayvo-wrap ayvo-hotelcol">
-          <figure class="ayvo-hotelcol-photo">
+          {media or f"""<figure class="ayvo-hotelcol-photo">
             <img src="/assets/img/ayvo-hotel-detail.webp" width="900" height="948" loading="lazy" decoding="async" alt="{a(t['photo_alt'])}" />
-          </figure>
+          </figure>"""}
           <div class="ayvo-hotelcol-text">
             <p class="ayvo-eyebrow">{e(t['col_k'])}</p>
             <h2 class="ayvo-display ayvo-wordwrap">{e(t['col_h'])}</h2>
             <p class="ayvo-p ayvo-muted ayvo-hotelcol-lead">{e(t['col_lead'])}</p>
             <dl class="ayvo-rows">
-              {row('Essential', [soap, 'Hair &amp; Body Wash'])}
-              {row('Premium', [soap, gel, shampoo, cond])}
-              {row('Signature', [soap, gel, shampoo, cond, lotion])}
+              {row('Essential', [soap, 'Hair &amp; Body Wash'], bool(media))}
+              {row('Premium', [soap, gel, shampoo, cond], bool(media))}
+              {row('Signature', [soap, gel, shampoo, cond, lotion], bool(media))}
             </dl>
           </div>
         </div>
@@ -109,7 +108,7 @@ def sections(lang: str) -> str:
         <div class="ayvo-wrap ayvo-deliveries">
           <div class="ayvo-deliveries-text">
             <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap" data-deliveries-heading>{heading}</h2>
-            <p class="ayvo-p">{e(t['hq_sentence'])}</p>
+            <p class="ayvo-p">{e(t['hq_sentence'])} {e(t['route'])}</p>
             <a class="ayvo-textlink" href="{a(mail)}">{e(t['cta'])}<span class="ayvo-arrow" aria-hidden="true">→</span></a>
           </div>
           <figure class="ayvo-map">
@@ -118,19 +117,3 @@ def sections(lang: str) -> str:
           </figure>
         </div>
       </section>"""
-
-
-for lang in ORDER:
-    path = os.path.join(SITE, HOME_FILE[lang])
-    page = open(path, encoding="utf-8").read()
-    block = sections(lang)
-    existing = re.search(r'<section id="collections".*?<section id="deliveries".*?</section>', page, flags=re.S)
-    if existing:
-        page = page[: existing.start()] + block + page[existing.end() :]
-    else:
-        why = re.search(r'<section id="why".*?</section>', page, flags=re.S)
-        assert why, lang
-        page = page[: why.end()] + "\n      " + block + page[why.end() :]
-    open(path, "w", encoding="utf-8").write(page)
-    print("sections on", HOME_FILE[lang])
-print(len(COUNTRIES), "verified delivery countries")

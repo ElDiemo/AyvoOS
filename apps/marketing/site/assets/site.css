@@ -126,7 +126,7 @@ a {
 }
 .ayvo-header .ayvo-wrap {
   max-width: none;
-  padding: 0 clamp(16px, 3.5vw, 56px);
+  padding: 0 clamp(16px, 3.15vw, 50px);
 }
 
 /* The original's outer spacing: 10px below the header and above the footer, 20px between the
@@ -488,16 +488,16 @@ main section[id] {
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 0 clamp(20px, 6.6vw, 110px) 1.2vw;
+  padding: 0 clamp(20px, 5.94vw, 99px) 1.2vw;
   /* Wide screens: the copy keeps its place in the centred scene (6.6 % of 1566 px from its edge). */
-  padding-left: max(clamp(20px, 6.6vw, 110px), calc(50% - 680px));
+  padding-left: max(clamp(20px, 5.94vw, 99px), calc(50% - 680px));
 }
 .ayvo-hero-copy {
   max-width: min(640px, 50vw);
 }
 .ayvo-hero-slogan {
-  margin: 0 0 clamp(10px, 1.25vw, 22px) 0;
-  font-size: clamp(15px, 1.5vw, 24px);
+  margin: 0 0 clamp(10px, 1.12vw, 20px) 0;
+  font-size: clamp(15px, 1.35vw, 22px);
   letter-spacing: 0.02em;
   color: var(--hero-gold);
 }
@@ -506,7 +506,7 @@ main section[id] {
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(34px, 4.2vw, 68px);
+  font-size: clamp(34px, 3.78vw, 61px);
   line-height: 1;
   letter-spacing: 0;
   color: var(--hero-cream);
@@ -519,23 +519,23 @@ main section[id] {
 }
 .ayvo-hero-lead {
   max-width: 23em;
-  margin: clamp(12px, 1.4vw, 22px) 0 0 0;
-  font-size: clamp(15px, 1.3vw, 21px);
+  margin: clamp(12px, 1.26vw, 20px) 0 0 0;
+  font-size: clamp(15px, 1.17vw, 19px);
   line-height: 1.46;
   color: rgba(242, 234, 219, 0.92);
 }
 .ayvo-hero-dark .ayvo-cta {
-  margin-top: clamp(18px, 2vw, 32px);
+  margin-top: clamp(18px, 1.8vw, 29px);
 }
 /* The pilot CTA: a calm rounded gold button with a decorative arrow (hidden from screen readers). */
 .ayvo-hero-dark .ayvo-btn.primary {
   gap: 12px;
-  padding: clamp(12px, 1vw, 16px) clamp(22px, 2.4vw, 38px);
+  padding: clamp(12px, 0.9vw, 14px) clamp(22px, 2.16vw, 34px);
   border: 0;
   border-radius: 999px;
   background: var(--hero-gold);
   color: #17120c;
-  font-size: clamp(15px, 1.2vw, 19px);
+  font-size: clamp(15px, 1.08vw, 17px);
   font-weight: 600;
 }
 .ayvo-hero-dark .ayvo-btn.primary:hover {
@@ -903,19 +903,43 @@ html.ayvo-consent-shown body {
 .ayvo-consent-open[hidden] {
   display: none;
 }
-@media (max-width: 420px) {
+/* Phones (owner 2026-12-22): a compact panel – the same text, details and both equal choices,
+   about a third of the height it had; the two buttons stay side by side and at least 40 px tall. */
+@media (max-width: 600px) {
   .ayvo-consent {
     right: 8px;
     bottom: 8px;
     left: 8px;
-    padding: 14px 14px 12px;
+    padding: 10px 12px 10px;
+    border-radius: 10px;
   }
   .ayvo-consent-title {
-    font-size: 15px;
+    margin-bottom: 2px;
+    font-size: 13px;
   }
   .ayvo-consent-text,
+  .ayvo-consent-details,
+  .ayvo-consent-status {
+    font-size: 12px;
+    line-height: 1.4;
+  }
   .ayvo-consent-details {
-    font-size: 13.5px;
+    margin-top: 0;
+  }
+  .ayvo-consent-details summary {
+    min-height: 24px;
+    padding: 3px 0;
+  }
+  .ayvo-consent-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .ayvo-consent-btn {
+    flex: 1 1 0;
+    min-height: 44px; /* the touch-target minimum, also in the compact phone bar */
+    padding: 6px 10px;
+    font-size: 14px;
   }
 }
 
@@ -941,13 +965,13 @@ html.ayvo-consent-shown body {
   margin: 0 0 16px;
   color: var(--ink-strong);
   font-family: var(--serif);
-  font-size: clamp(34px, 4vw, 54px);
+  font-size: clamp(34px, 3.6vw, 49px);
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.02em;
 }
 .ayvo-display-sm {
-  font-size: clamp(30px, 3.2vw, 44px);
+  font-size: clamp(30px, 2.88vw, 40px);
 }
 .ayvo-display-gold {
   color: #e3c98f;
@@ -990,7 +1014,7 @@ html.ayvo-consent-shown body {
   margin: 0;
   color: var(--ink-strong);
   font-family: var(--serif);
-  font-size: clamp(26px, 2.3vw, 32px);
+  font-size: clamp(26px, 2.07vw, 29px);
   font-weight: 400;
   letter-spacing: -0.01em;
 }
@@ -1140,5 +1164,3230 @@ html.ayvo-consent-shown body {
   }
   .ayvo-map-countries {
     justify-content: flex-start;
+  }
+}
+
+/* =====================================================================================
+   Expanded website — DESIGN PROPOSAL (brief docs/website-handoff, 2026-12-21).
+   The same identity: cream header, serif display headings, gold #b08d57, dark bands.
+   No inline styles (CSP); everything works without scripts (details/summary menus).
+   ===================================================================================== */
+.ayvo-x {
+  --gold-light: #e3c98f;
+  --night: #15110d;
+  --night-2: #2a2621;
+  --cream: #f6f2ec;
+}
+
+/* ---------- header navigation ---------- */
+.ayvo-x .ayvo-header-row {
+  height: 64px;
+}
+.ayvo-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.44vw, 23px);
+  margin-left: auto;
+  font-size: 14px;
+}
+.ayvo-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2a2621;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+}
+.ayvo-nav-link:hover,
+.ayvo-nav-link[aria-current='page'],
+.ayvo-nav-current > .ayvo-nav-link {
+  border-bottom-color: var(--gold);
+}
+.ayvo-nav details > summary {
+  list-style: none;
+}
+.ayvo-nav details > summary::-webkit-details-marker {
+  display: none;
+}
+.ayvo-nav-sol {
+  position: relative;
+}
+.ayvo-solmenu {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: -24px;
+  width: min(640px, 80vw);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #ece6dc;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(21, 17, 13, 0.16);
+  z-index: 20;
+}
+.ayvo-sol-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #1c1814;
+  text-decoration: none;
+}
+.ayvo-sol-item:hover,
+.ayvo-sol-item[aria-current='page'] {
+  background: var(--cream);
+}
+.ayvo-sol-item strong {
+  font-weight: 650;
+}
+.ayvo-sol-item small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ayvo-sol-lead {
+  grid-column: 1 / -1;
+  background: #1c1814;
+  color: #f6f2ec;
+  padding: 18px;
+}
+.ayvo-sol-lead small {
+  color: #c9bba3;
+}
+.ayvo-sol-lead:hover,
+.ayvo-sol-lead[aria-current='page'] {
+  background: #2a2621;
+}
+.ayvo-nav-cta {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #15110d;
+  color: #f6f2ec;
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ayvo-nav-cta:hover,
+.ayvo-nav-cta[aria-current='page'] {
+  background: #000;
+  color: var(--gold-light);
+}
+.ayvo-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 18px;
+}
+.ayvo-lang-note {
+  margin: 8px 6px 2px;
+  max-width: 220px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: normal;
+}
+
+/* ---------- mobile navigation (no script) ---------- */
+.ayvo-mnav {
+  display: none;
+}
+.ayvo-mnav > summary {
+  list-style: none;
+}
+.ayvo-mnav > summary::-webkit-details-marker {
+  display: none;
+}
+.ayvo-mnav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #d9cfbf;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.ayvo-burger,
+.ayvo-burger::before,
+.ayvo-burger::after {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: #1c1814;
+  position: relative;
+}
+.ayvo-burger::before,
+.ayvo-burger::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+.ayvo-burger::before {
+  top: -5px;
+}
+.ayvo-burger::after {
+  top: 5px;
+}
+.ayvo-mnav-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 64px;
+  bottom: 0;
+  overflow-y: auto;
+  padding: 18px clamp(16px, 3.6vw, 29px) 40px;
+  background: #fbf8f3;
+  border-top: 1px solid #ece6dc;
+  z-index: 30;
+}
+.ayvo-mnav-k {
+  margin: 4px 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7d5f30;
+  font-weight: 700;
+}
+.ayvo-mnav-sol {
+  display: grid;
+  gap: 4px;
+}
+.ayvo-mnav-sol .ayvo-sol-item {
+  background: #fff;
+  border: 1px solid #efe8dd;
+}
+.ayvo-mnav-sol .ayvo-sol-lead {
+  background: #1c1814;
+  border-color: #1c1814;
+}
+.ayvo-mnav-links {
+  display: grid;
+  gap: 2px;
+  margin-top: 18px;
+  border-top: 1px solid #ece6dc;
+  padding-top: 10px;
+}
+.ayvo-mnav-links .ayvo-nav-link {
+  font-size: 18px;
+  padding: 12px 2px;
+  border-bottom: 1px solid #efe8dd;
+}
+@media (max-width: 1080px) {
+  .ayvo-nav {
+    display: none;
+  }
+  .ayvo-mnav {
+    display: block;
+  }
+  .ayvo-header-tools {
+    margin-left: auto;
+  }
+}
+@media (max-width: 420px) {
+  .ayvo-mnav-label {
+    display: none;
+  }
+}
+
+/* ---------- tags ---------- */
+.ayvo-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border: 1px solid #d9cfbf;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7d5f30;
+  background: #fff;
+  width: fit-content;
+}
+.ayvo-tag-gold {
+  border-color: rgba(227, 201, 143, 0.5);
+  background: transparent;
+  color: var(--gold-light);
+}
+.ayvo-tag-onDark {
+  margin: 0 0 0 12px;
+  border-color: rgba(227, 201, 143, 0.45);
+  background: transparent;
+  color: var(--gold-light);
+}
+.ayvo-tag-ok {
+  border-color: #b7c9a8;
+  color: #3e5a2c;
+}
+
+/* ---------- sections ---------- */
+.ayvo-x main {
+  gap: 0;
+  padding: 0;
+}
+.ayvo-x main > section {
+  max-width: none;
+}
+.ayvo-x main > section.ayvo-hero {
+  margin: 0;
+}
+.ayvo-x .ayvo-section {
+  padding: clamp(64px, 7.2vw, 101px) 0;
+}
+.ayvo-x .ayvo-wrap {
+  max-width: 1180px;
+}
+.ayvo-x .ayvo-header .ayvo-wrap {
+  max-width: none;
+}
+.ayvo-tight.ayvo-section {
+  padding-bottom: 24px;
+}
+.ayvo-eyebrow-light {
+  color: #c9a96a;
+}
+.ayvo-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4.5vw, 65px);
+  align-items: start;
+  margin-bottom: 40px;
+}
+.ayvo-model {
+  margin: 18px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--gold);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.4;
+  color: #1c1814;
+}
+
+/* ---------- sub-page hero ---------- */
+.ayvo-subhero {
+  position: relative;
+  padding: clamp(72px, 9vw, 126px) 0 clamp(56px, 6.3vw, 86px);
+  background:
+    radial-gradient(ellipse at 85% 30%, rgba(176, 141, 87, 0.22), transparent 55%),
+    linear-gradient(180deg, #15110d 0%, #211a14 100%);
+  color: #ddd6ca;
+  overflow: hidden;
+}
+.ayvo-subhero::after {
+  content: '';
+  position: absolute;
+  right: -120px;
+  bottom: -160px;
+  width: 520px;
+  height: 520px;
+  border: 1px solid rgba(227, 201, 143, 0.18);
+  border-radius: 50%;
+}
+.ayvo-subhero-in {
+  position: relative;
+  z-index: 1;
+}
+.ayvo-subhero-k {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c9a96a;
+}
+.ayvo-subhero-h1 {
+  max-width: 900px;
+  color: #f6f2ec;
+  font-size: clamp(40px, 5.4vw, 68px);
+}
+.ayvo-subhero-lead {
+  max-width: 640px;
+  margin-top: 18px;
+  font-size: clamp(17px, 1.26vw, 18px);
+  line-height: 1.55;
+  color: #ddd6ca;
+}
+
+/* ---------- buttons on dark ---------- */
+.ayvo-btn-gold {
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+  color: #15110d;
+}
+.ayvo-btn-gold:hover {
+  background: #f0dcae;
+}
+.ayvo-btn-ghost {
+  background: transparent;
+  border-color: rgba(246, 242, 236, 0.45);
+  color: #f6f2ec;
+}
+.ayvo-btn-ghost:hover {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+}
+.ayvo-textlink-dark {
+  color: #1c1814;
+}
+
+/* ---------- cards ---------- */
+.ayvo-xgrid {
+  display: grid;
+  gap: 18px;
+}
+.ayvo-xgrid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ayvo-xgrid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ayvo-xgrid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ayvo-xcard {
+  position: relative;
+  padding: 28px 26px 24px;
+  background: #fff;
+  border: 1px solid #ece6dc;
+  border-radius: 18px;
+}
+.ayvo-bg-soft .ayvo-xcard,
+.ayvo-editorial .ayvo-xcard {
+  border-color: transparent;
+}
+.ayvo-xcard::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: 0;
+  width: 32px;
+  height: 2px;
+  background: var(--gold);
+}
+.ayvo-xcard-h {
+  margin: 6px 0 8px;
+  font-size: 18px;
+  font-weight: 650;
+  color: #1c1814;
+}
+.ayvo-num {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--gold);
+}
+
+/* checklist */
+.ayvo-check {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.ayvo-check li {
+  position: relative;
+  padding-left: 28px;
+  line-height: 1.45;
+}
+.ayvo-check li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 14px;
+  height: 7px;
+  border-left: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+  transform: rotate(-45deg);
+}
+
+/* ---------- hospitality feature (dominant) ---------- */
+.ayvo-feature {
+  background: #1c1814;
+  color: #ddd6ca;
+}
+.ayvo-feature-in {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 4.5vw, 72px);
+  align-items: center;
+}
+.ayvo-feature-photo {
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+.ayvo-feature-photo img {
+  display: block;
+  width: 100%;
+}
+.ayvo-feature .ayvo-display {
+  color: #f6f2ec;
+  font-size: clamp(40px, 4.5vw, 61px);
+}
+.ayvo-feature .ayvo-p {
+  color: #ddd6ca;
+  font-size: 18px;
+}
+.ayvo-collections-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-collections-mini li {
+  padding: 8px 16px;
+  border: 1px solid rgba(227, 201, 143, 0.45);
+  border-radius: 999px;
+  font-family: var(--serif);
+  color: var(--gold-light);
+}
+
+/* ---------- sector cards ---------- */
+.ayvo-sectors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.ayvo-sector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 250px;
+  padding: 28px 26px;
+  background: #fff;
+  border: 1px solid #ece6dc;
+  border-radius: 18px;
+  color: #1c1814;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.ayvo-sector:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: 0 18px 40px rgba(21, 17, 13, 0.08);
+}
+.ayvo-sector-k {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7d5f30;
+}
+.ayvo-sector-h {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 400;
+}
+.ayvo-sector-p {
+  margin: 0;
+  color: var(--muted);
+}
+.ayvo-sector-go {
+  margin-top: auto;
+  padding-top: 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* ---------- process loop ---------- */
+.ayvo-loop {
+  counter-reset: none;
+  display: grid;
+  gap: 18px;
+  margin: 36px 0 26px;
+  padding: 0;
+  list-style: none;
+  position: relative;
+}
+.ayvo-loop-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ayvo-loop-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ayvo-loop::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), #e8dcc8 80%, transparent);
+}
+.ayvo-loop-step {
+  position: relative;
+  padding-top: 0;
+}
+.ayvo-loop-n {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--gold);
+  font-family: var(--serif);
+  color: #7d5f30;
+}
+.ayvo-loop-h {
+  margin: 16px 0 6px;
+  font-size: 18px;
+  font-weight: 650;
+  color: #1c1814;
+}
+
+/* ---------- product & editorial ---------- */
+.ayvo-prodfig {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 70%, #544435 0%, #211a14 60%, #15110d 100%);
+}
+.ayvo-prodfig img {
+  max-height: 320px;
+  width: auto;
+}
+
+/* ---------- technology band and record illustration ---------- */
+.ayvo-techband {
+  background: linear-gradient(180deg, #1c1814, #15110d);
+  color: #ddd6ca;
+}
+.ayvo-techband .ayvo-display {
+  color: #f6f2ec;
+}
+.ayvo-techband .ayvo-p {
+  color: #ddd6ca;
+}
+.ayvo-techband .ayvo-split {
+  align-items: center;
+  margin-bottom: 0;
+}
+.ayvo-record {
+  margin: 0;
+  padding: 26px;
+  border: 1px solid rgba(227, 201, 143, 0.28);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.03);
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 22px;
+  align-items: start;
+  color: #ddd6ca;
+}
+.ayvo-section:not(.ayvo-techband) .ayvo-record {
+  background: #1c1814;
+}
+.ayvo-record-qr {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f6f2ec;
+}
+.ayvo-record-qr span {
+  border: 6px solid #15110d;
+  border-radius: 3px;
+}
+.ayvo-record-qr span:nth-child(4) {
+  border: 0;
+  background: repeating-linear-gradient(90deg, #15110d 0 4px, transparent 4px 8px);
+}
+.ayvo-record-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.ayvo-record-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(227, 201, 143, 0.16);
+}
+.ayvo-record-rows li span:first-child {
+  color: #c9a96a;
+}
+.ayvo-record-cap {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: #9e9381;
+}
+
+/* ---------- pilot band and closing ---------- */
+.ayvo-pilotband {
+  background: #2a2621;
+  color: #ddd6ca;
+}
+.ayvo-pilotband .ayvo-display {
+  color: #f6f2ec;
+}
+.ayvo-pilotband .ayvo-p {
+  color: #ddd6ca;
+  max-width: 640px;
+}
+.ayvo-pilot-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+  gap: 32px;
+  align-items: end;
+}
+.ayvo-closing {
+  background: radial-gradient(ellipse at 50% 0%, rgba(176, 141, 87, 0.2), transparent 60%), #15110d;
+  color: #ddd6ca;
+}
+.ayvo-closing .ayvo-display {
+  color: #f6f2ec;
+}
+.ayvo-closing .ayvo-cta {
+  justify-content: center;
+}
+.ayvo-scope {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border-left: 3px solid var(--gold);
+  background: var(--cream);
+  border-radius: 0 14px 14px 0;
+}
+.ayvo-scope .ayvo-p {
+  margin: 4px 0 0;
+}
+
+/* ---------- how it works ---------- */
+.ayvo-flow-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 4.5vw, 65px);
+  align-items: start;
+}
+.ayvo-ring {
+  width: 100%;
+  max-width: 420px;
+  position: sticky;
+  top: 100px;
+}
+.ayvo-ring-track {
+  fill: none;
+  stroke: #d8c39a;
+  stroke-width: 1.5;
+}
+.ayvo-ring-node {
+  fill: #15110d;
+  stroke: #e3c98f;
+  stroke-width: 2;
+}
+.ayvo-ring-label {
+  font: 600 13px var(--sans);
+  fill: #1c1814;
+}
+.ayvo-ring-center {
+  font: 400 34px var(--serif);
+  fill: #1c1814;
+  letter-spacing: 0.06em;
+}
+.ayvo-ring-sub {
+  font: 400 13px var(--sans);
+  fill: #7d5f30;
+}
+.ayvo-flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.ayvo-flow-step {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid #efe8dd;
+}
+.ayvo-flow-n {
+  font-family: var(--serif);
+  font-size: 28px;
+  color: var(--gold);
+}
+.ayvo-flow-h {
+  margin: 4px 0 6px;
+  font-size: 20px;
+  font-weight: 650;
+  color: #1c1814;
+}
+
+/* ---------- contact form ---------- */
+.ayvo-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr);
+  gap: clamp(28px, 4.5vw, 58px);
+  align-items: start;
+}
+.ayvo-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+.ayvo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ayvo-field-wide {
+  grid-column: 1 / -1;
+}
+.ayvo-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1c1814;
+}
+.ayvo-field input,
+.ayvo-field select,
+.ayvo-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d9cfbf;
+  border-radius: 12px;
+  font: inherit;
+  background: #fff;
+  color: #1c1814;
+}
+.ayvo-field input:focus-visible,
+.ayvo-field select:focus-visible,
+.ayvo-field textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.ayvo-field-check {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+}
+.ayvo-field-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.ayvo-field-check label {
+  flex: 1;
+  font-weight: 400;
+}
+.ayvo-field-check .ayvo-err {
+  flex-basis: 100%;
+}
+.ayvo-req {
+  color: #8c6b36;
+}
+.ayvo-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ayvo-err {
+  font-size: 13px;
+  color: #a1281e;
+}
+.ayvo-field[data-invalid] input,
+.ayvo-field[data-invalid] select {
+  border-color: #a1281e;
+}
+.ayvo-form-status {
+  margin-top: 14px;
+  color: #a1281e;
+}
+.ayvo-only-hosp,
+.ayvo-only-other {
+  display: flex;
+}
+.ayvo-form[data-area='hospitality'] .ayvo-only-other,
+.ayvo-form:not([data-area='hospitality']) .ayvo-only-hosp {
+  display: none;
+}
+.ayvo-contact-aside {
+  padding: 26px;
+  border-radius: 18px;
+  background: var(--cream);
+}
+
+/* ---------- footer ---------- */
+.ayvo-footer-x {
+  background: #15110d;
+  color: #c9bba3;
+  padding-top: 64px;
+}
+.ayvo-footer-x .ayvo-muted {
+  color: #9e9381;
+}
+.ayvo-footer-x .ayvo-wordmark-footer {
+  filter: invert(1) sepia(0.3);
+  height: 26px;
+  width: auto;
+}
+.ayvo-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(227, 201, 143, 0.16);
+}
+.ayvo-footer-slogan {
+  margin: 14px 0 6px;
+  font-family: var(--serif);
+  font-size: 22px;
+  color: #e3c98f;
+}
+.ayvo-footer-k {
+  margin: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #c9a96a;
+}
+.ayvo-footer-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.ayvo-footer-list a {
+  color: #ddd6ca;
+  text-decoration: none;
+}
+.ayvo-footer-list a:hover {
+  color: #e3c98f;
+}
+.ayvo-footer-x .ayvo-footer-row {
+  padding-top: 22px;
+}
+.ayvo-footer-x .ayvo-lang {
+  color: #c9bba3;
+}
+.ayvo-footer-x .ayvo-legal {
+  color: #9e9381;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .ayvo-split,
+  .ayvo-feature-in,
+  .ayvo-flow-wrap,
+  .ayvo-contact,
+  .ayvo-pilot-in,
+  .ayvo-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-xgrid-4,
+  .ayvo-sectors,
+  .ayvo-xgrid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ayvo-loop-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ayvo-loop::before {
+    display: none;
+  }
+  .ayvo-ring {
+    position: static;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 620px) {
+  .ayvo-xgrid-2,
+  .ayvo-xgrid-3,
+  .ayvo-xgrid-4,
+  .ayvo-sectors,
+  .ayvo-loop-3,
+  .ayvo-loop-5,
+  .ayvo-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-solmenu {
+    grid-template-columns: 1fr;
+  }
+  .ayvo-x .ayvo-header-row {
+    height: 56px;
+  }
+  .ayvo-mnav-panel {
+    top: 56px;
+  }
+}
+.ayvo-closing .ayvo-p,
+.ayvo-feature .ayvo-check li,
+.ayvo-subhero .ayvo-p {
+  color: #ddd6ca;
+}
+.ayvo-footer-x .ayvo-legal strong {
+  color: #ddd6ca;
+}
+.ayvo-closing .ayvo-band-logo {
+  max-width: 220px;
+  margin: 0 auto 18px;
+}
+.ayvo-mt24 {
+  margin-top: 24px;
+}
+.ayvo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-chips li {
+  padding: 7px 14px;
+  border: 1px solid #e3d8c6;
+  border-radius: 999px;
+  background: #fbf8f3;
+  font-size: 14px;
+  color: #1c1814;
+}
+
+/* ---------- stage 2 (owner 2026-12-21) ---------- */
+/* Contrast (WCAG AA): gold text on light grounds uses the deep gold #7d5f30 (5.9:1);
+   #b08d57 stays for lines and decoration only. */
+.ayvo-num,
+.ayvo-loop-n,
+.ayvo-flow-n,
+.ayvo-req {
+  color: #7d5f30;
+}
+.ayvo-mt24 {
+  margin-top: 24px;
+}
+.ayvo-mt48 {
+  margin-top: 56px;
+}
+.ayvo-loop-in {
+  margin: 8px 0 18px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--cream, #f6f2ec);
+}
+.ayvo-icon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: #c9a96a;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.ayvo-icon-hero {
+  width: 30px;
+  height: 30px;
+}
+.ayvo-icon-lg {
+  width: 64px;
+  height: 64px;
+  stroke: #8c6b36;
+  stroke-width: 1.1;
+}
+/* Reserved photo areas (design proposal): warm, quiet, labelled with the asset ID. */
+.ayvo-imgslot {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 25%, rgba(227, 201, 143, 0.28), transparent 55%),
+    linear-gradient(160deg, #3a2f25 0%, #211a14 70%);
+  border: 1px solid rgba(227, 201, 143, 0.25);
+  color: #ddd6ca;
+}
+.ayvo-imgslot-wide {
+  aspect-ratio: 3 / 2;
+}
+.ayvo-imgslot-tall {
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+}
+.ayvo-imgslot-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, -60%);
+  fill: none;
+  stroke: rgba(227, 201, 143, 0.55);
+  stroke-width: 0.9;
+}
+.ayvo-imgslot figcaption {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ayvo-imgslot-ref {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e3c98f;
+}
+.ayvo-subhero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(28px, 4.5vw, 65px);
+  align-items: center;
+}
+.ayvo-subhero-seg .ayvo-subhero-h1 {
+  font-size: clamp(38px, 4.5vw, 61px);
+}
+.ayvo-scenario {
+  background: var(--cream, #f6f2ec);
+}
+.ayvo-scenario-in {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  max-width: 900px;
+}
+.ayvo-scenario-p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.16vw, 27px);
+  line-height: 1.35;
+  color: #1c1814;
+}
+.ayvo-colls {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.ayvo-colls li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(227, 201, 143, 0.2);
+}
+.ayvo-colls strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 20px;
+  color: #e3c98f;
+}
+.ayvo-colls span {
+  color: #ddd6ca;
+}
+.ayvo-xgrid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ayvo-ondark {
+  margin-top: 40px;
+}
+.ayvo-ondark .ayvo-xcard {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(227, 201, 143, 0.2);
+}
+.ayvo-ondark .ayvo-xcard-h {
+  color: #f6f2ec;
+}
+.ayvo-europe {
+  padding-top: clamp(64px, 7.2vw, 101px);
+}
+.ayvo-europe-head {
+  margin-bottom: 36px;
+}
+.ayvo-europe-head .ayvo-display {
+  color: #f6f2ec;
+}
+.ayvo-europe-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 48px;
+}
+.ayvo-europe-link {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  border: 1px solid rgba(227, 201, 143, 0.3);
+  border-radius: 18px;
+  color: #ddd6ca;
+  text-decoration: none;
+}
+.ayvo-europe-link strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 24px;
+  color: #f6f2ec;
+}
+.ayvo-europe-link:hover {
+  border-color: #e3c98f;
+}
+.ayvo-europe-link .ayvo-sector-go {
+  color: #e3c98f;
+}
+.ayvo-panel {
+  padding: 26px;
+  border-radius: 18px;
+  background: var(--cream, #f6f2ec);
+}
+.ayvo-panel-strong {
+  margin: 16px 0 0;
+  font-weight: 650;
+  color: #1c1814;
+}
+.ayvo-pilot-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 28px 0 8px;
+}
+.ayvo-pilot-cols-one {
+  grid-template-columns: minmax(0, 640px);
+}
+.ayvo-pilot-card {
+  padding: 24px;
+  border: 1px solid rgba(227, 201, 143, 0.25);
+  border-radius: 18px;
+}
+.ayvo-pilot-card .ayvo-check li {
+  color: #ddd6ca;
+}
+.ayvo-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  color: #ddd6ca;
+}
+.ayvo-pilotband .ayvo-note {
+  color: #c9bba3;
+}
+@media (max-width: 960px) {
+  .ayvo-subhero-grid,
+  .ayvo-europe-links,
+  .ayvo-pilot-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-xgrid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ayvo-imgslot-tall {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 620px) {
+  .ayvo-xgrid-5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-scenario-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-colls li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+@media (min-width: 961px) {
+  .ayvo-sectors-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Delivered visualisations: labelled, same radius and depth as the photo areas. */
+.ayvo-visual {
+  position: relative;
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #211a14;
+}
+.ayvo-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ayvo-visual-label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 17, 13, 0.72);
+  color: #f6f2ec;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ayvo-visual-hero {
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+}
+.ayvo-visual-small {
+  max-width: 260px;
+  margin-top: 24px;
+}
+.ayvo-scenario-img {
+  margin-top: 40px;
+}
+.ayvo-scenario-img .ayvo-visual {
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 960px) {
+  .ayvo-visual-hero {
+    aspect-ratio: 16 / 10;
+  }
+}
+.ayvo-xgrid-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ayvo-xgrid-1 .ayvo-visual {
+  max-height: 560px;
+}
+
+/* Enquiry form (ADR 0054): the honeypot is off-screen and out of the tab order; people never see it. */
+.ayvo-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ayvo-form button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- the loop panel (How it works) and the technology page, redesign 2026-12-21 ---------- */
+.ayvo-ringpanel {
+  position: sticky;
+  top: 96px;
+  padding: clamp(18px, 2.7vw, 29px);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(176, 141, 87, 0.22), transparent 62%), #15110d;
+  box-shadow: 0 24px 60px rgba(21, 17, 13, 0.18);
+}
+.ayvo-ringpanel .ayvo-ring {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.ayvo-ringpanel .ayvo-ring-track {
+  stroke: rgba(227, 201, 143, 0.14);
+  stroke-width: 18;
+}
+.ayvo-ring-glow {
+  fill: rgba(246, 242, 236, 0.03);
+  stroke: rgba(227, 201, 143, 0.18);
+  stroke-width: 1;
+}
+.ayvo-ring-arc {
+  fill: none;
+  stroke: #e3c98f;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ayvo-ring-head {
+  fill: #e3c98f;
+}
+.ayvo-ringpanel .ayvo-ring-node {
+  fill: #1c1814;
+  stroke: #e3c98f;
+  stroke-width: 2;
+}
+.ayvo-ring-num {
+  font: 400 20px var(--serif);
+  fill: #e3c98f;
+}
+.ayvo-ringpanel .ayvo-ring-label {
+  font: 600 21px var(--sans);
+  fill: #f6f2ec;
+}
+.ayvo-ringpanel .ayvo-ring-center {
+  font: 400 54px var(--serif);
+  fill: #f6f2ec;
+  letter-spacing: 0.08em;
+}
+.ayvo-ringpanel .ayvo-ring-sub {
+  font: 400 19px var(--serif);
+  fill: #c9a96a;
+}
+
+.ayvo-techgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 65px);
+  align-items: start;
+}
+.ayvo-techaside {
+  position: sticky;
+  top: 110px;
+}
+.ayvo-techaside .ayvo-record {
+  padding: clamp(22px, 2.7vw, 31px);
+  box-shadow: 0 24px 60px rgba(21, 17, 13, 0.18);
+}
+.ayvo-caps {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-cap {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--card-line);
+}
+.ayvo-cap:last-child {
+  border-bottom: 1px solid var(--card-line);
+}
+.ayvo-cap-n {
+  font: 400 26px var(--serif);
+  color: #7d5f30;
+  line-height: 1.1;
+}
+.ayvo-cap-h {
+  margin: 0 0 6px;
+  font-size: 18px;
+  color: var(--ink-strong);
+}
+.ayvo-cap .ayvo-p {
+  margin: 0;
+}
+.ayvo-planned {
+  margin-top: 28px;
+}
+.ayvo-planned .ayvo-xcard {
+  background: transparent;
+  border: 1.5px dashed #cdb488;
+  box-shadow: none;
+}
+@media (max-width: 900px) {
+  .ayvo-techgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-techaside,
+  .ayvo-ringpanel {
+    position: static;
+  }
+  .ayvo-ringpanel {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+
+/* ---------- The AYVO Standard (owner 2026-12-21): black and gold, hairlines, own pictograms ---------- */
+.ayvo-standard {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(176, 141, 87, 0.18), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(176, 141, 87, 0.1), transparent 50%), #0f0c09;
+  color: #ddd6ca;
+}
+.ayvo-standard .ayvo-display {
+  color: #f6f2ec;
+}
+.ayvo-std-head {
+  max-width: 760px;
+}
+.ayvo-std-head .ayvo-p {
+  color: #c9bfae;
+  max-width: 680px;
+}
+.ayvo-std-grid {
+  margin: clamp(36px, 4.5vw, 50px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(227, 201, 143, 0.22);
+}
+.ayvo-std-pillar {
+  padding: 34px 30px 36px 0;
+  border-bottom: 1px solid rgba(227, 201, 143, 0.22);
+}
+.ayvo-std-pillar:not(:nth-child(3n + 1)) {
+  padding-left: 30px;
+  border-left: 1px solid rgba(227, 201, 143, 0.22);
+}
+.ayvo-std-icon {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: #e3c98f;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ayvo-std-dot {
+  fill: #e3c98f;
+  stroke: none;
+}
+.ayvo-std-h {
+  margin: 22px 0 10px;
+  font: 400 clamp(21px, 1.8vw, 22px) / 1.2 var(--serif);
+  color: #f6f2ec;
+}
+.ayvo-std-p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #b9ae9c;
+}
+.ayvo-std-links {
+  margin-top: clamp(36px, 4.5vw, 50px);
+}
+.ayvo-std-link-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ayvo-std-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding: 20px 22px;
+  border: 1px solid rgba(227, 201, 143, 0.3);
+  border-radius: 16px;
+  color: #f6f2ec;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.ayvo-std-link:hover,
+.ayvo-std-link:focus-visible {
+  border-color: #e3c98f;
+  background: rgba(227, 201, 143, 0.06);
+}
+.ayvo-std-link strong {
+  font: 400 19px var(--serif);
+}
+.ayvo-std-link span:not(.ayvo-arrow) {
+  grid-column: 1;
+  font-size: 14px;
+  color: #b9ae9c;
+}
+.ayvo-std-link .ayvo-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: #e3c98f;
+}
+.ayvo-certs {
+  margin-top: clamp(36px, 4.5vw, 50px);
+}
+.ayvo-cert-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.ayvo-cert {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid rgba(227, 201, 143, 0.3);
+  border-radius: 16px;
+  background: #f6f2ec;
+  color: #1c1814;
+}
+.ayvo-cert img {
+  width: 72px;
+  height: auto;
+}
+.ayvo-cert div {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.ayvo-std-note {
+  margin: 28px 0 0;
+  font-size: 13px;
+  color: #9e9381;
+}
+@media (max-width: 900px) {
+  .ayvo-std-grid,
+  .ayvo-std-link-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-std-pillar,
+  .ayvo-std-pillar:not(:nth-child(3n + 1)) {
+    padding: 28px 0;
+    border-left: 0;
+  }
+}
+
+/* ---------- Premium refinement (owner 2026-12-21): hairlines instead of boxes, rhythm, typography ---------- */
+.ayvo-x .ayvo-display {
+  letter-spacing: -0.015em;
+}
+.ayvo-x .ayvo-display-sm {
+  font-size: clamp(32px, 3.24vw, 47px);
+  line-height: 1.08;
+}
+.ayvo-x .ayvo-section {
+  padding-block: clamp(72px, 8.1vw, 122px);
+}
+
+/* Three statements divided by hairlines */
+.ayvo-trio {
+  margin: clamp(32px, 3.6vw, 50px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--card-line);
+}
+.ayvo-trio li {
+  padding: 28px 28px 4px 0;
+}
+.ayvo-trio li + li {
+  padding-left: 28px;
+  border-left: 1px solid var(--card-line);
+}
+.ayvo-trio-h {
+  margin: 0 0 10px;
+  font: 400 clamp(20px, 1.62vw, 22px) / 1.2 var(--serif);
+  color: var(--ink-strong);
+}
+.ayvo-trio-p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* Hospitality: one fee per room, as a gold-ruled statement */
+.ayvo-fee {
+  margin: 28px 0 8px;
+  padding: 18px 0 18px 22px;
+  border-left: 2px solid #c9a96a;
+}
+.ayvo-fee-h {
+  margin: 0 0 6px;
+  font: 400 clamp(20px, 1.8vw, 23px) / 1.25 var(--serif);
+  color: #f6f2ec;
+}
+.ayvo-fee-p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #c9bfae;
+}
+
+/* The segments as one list: the same infrastructure in other environments */
+.ayvo-seglist {
+  margin: clamp(32px, 3.6vw, 47px) 0 18px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #d9d2c6;
+}
+.ayvo-seglist li {
+  border-bottom: 1px solid #d9d2c6;
+}
+.ayvo-seg {
+  display: grid;
+  grid-template-columns: 40px minmax(180px, 0.9fr) minmax(0, 1fr) minmax(0, 1.3fr) 28px;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 4px;
+  color: var(--ink-strong);
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    padding 0.25s;
+}
+.ayvo-seg:hover,
+.ayvo-seg:focus-visible {
+  background: rgba(176, 141, 87, 0.07);
+  padding-inline: 14px;
+}
+.ayvo-seg-icon {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: #9a7a45;
+  stroke-width: 1.4;
+}
+.ayvo-seg-name {
+  font: 400 clamp(22px, 1.89vw, 25px) / 1.15 var(--serif);
+}
+.ayvo-seg-sub {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7d5f30;
+}
+.ayvo-seg-p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ayvo-seg .ayvo-arrow {
+  color: #7d5f30;
+  justify-self: end;
+}
+
+/* Product: one large picture, qualities as a list, the next packaging apart */
+.ayvo-prod {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(32px, 5.4vw, 86px);
+  align-items: start;
+}
+.ayvo-prod-media {
+  position: sticky;
+  top: 96px;
+}
+.ayvo-prod-media .ayvo-visual img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.ayvo-feats {
+  margin: 28px 0 28px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid #d9d2c6;
+}
+.ayvo-feats li {
+  padding: 20px 20px 20px 0;
+  border-bottom: 1px solid #d9d2c6;
+}
+.ayvo-feats li:nth-child(even) {
+  padding-left: 20px;
+  border-left: 1px solid #d9d2c6;
+}
+.ayvo-feats h3 {
+  margin: 0 0 6px;
+  font: 600 16px var(--sans);
+  color: var(--ink-strong);
+}
+.ayvo-feats p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.ayvo-next {
+  margin-top: clamp(40px, 5.4vw, 72px);
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding-top: 32px;
+  border-top: 1px solid #d9d2c6;
+}
+.ayvo-next .ayvo-visual {
+  max-width: 200px;
+}
+.ayvo-next-p {
+  margin: 6px 0 8px;
+  font: 400 clamp(19px, 1.62vw, 21px) / 1.35 var(--serif);
+  color: var(--ink-strong);
+  max-width: 620px;
+}
+
+/* Technology on light: the dark record card as the one dark accent */
+.ayvo-techlight {
+  background: #fbf9f6;
+}
+.ayvo-techlight .ayvo-split {
+  align-items: center;
+}
+.ayvo-techlight .ayvo-record {
+  box-shadow: 0 28px 70px rgba(21, 17, 13, 0.18);
+}
+
+/* The closing chord of the original homepage, light */
+.ayvo-closing-light {
+  background: #f3eee6;
+  text-align: center;
+}
+.ayvo-closing-light .ayvo-cta {
+  justify-content: center;
+}
+.ayvo-closing-slogan {
+  margin: 0 0 22px;
+  font: 400 clamp(44px, 5.85vw, 83px) / 1 var(--serif);
+  letter-spacing: -0.02em;
+  color: #1c1814;
+}
+
+/* Quiet motion: content rises once into view; off with reduced motion, visible without script */
+.ayvo-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ayvo-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ayvo-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ayvo-trio,
+  .ayvo-prod,
+  .ayvo-feats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-trio li,
+  .ayvo-trio li + li {
+    padding: 22px 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--card-line);
+  }
+  .ayvo-feats li,
+  .ayvo-feats li:nth-child(even) {
+    padding: 18px 0;
+    border-left: 0;
+  }
+  .ayvo-prod-media {
+    position: static;
+  }
+  .ayvo-seg {
+    grid-template-columns: 32px minmax(0, 1fr) 20px;
+    gap: 6px 14px;
+  }
+  .ayvo-seg-icon {
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+  .ayvo-seg-name,
+  .ayvo-seg-sub,
+  .ayvo-seg-p {
+    grid-column: 2;
+  }
+  .ayvo-seg .ayvo-arrow {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .ayvo-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Subpages: cards become hairline statements (the same language as the homepage) */
+.ayvo-x .ayvo-xcard {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #d9d2c6;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 22px 6px 6px 0;
+}
+.ayvo-x .ayvo-ondark .ayvo-xcard,
+.ayvo-x .ayvo-darkband .ayvo-xcard {
+  border-top-color: rgba(227, 201, 143, 0.25);
+}
+.ayvo-x .ayvo-xcard-h {
+  font: 400 clamp(19px, 1.53vw, 21px) / 1.2 var(--serif);
+}
+.ayvo-x .ayvo-planned .ayvo-xcard {
+  border: 1.5px dashed #cdb488;
+  border-radius: 18px;
+  padding: 22px;
+}
+
+/* What each team receives */
+.ayvo-aud {
+  margin: clamp(28px, 3.6vw, 43px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid #1c1814;
+}
+.ayvo-aud li {
+  padding: 22px 24px 8px 0;
+}
+.ayvo-aud li + li {
+  padding-left: 24px;
+  border-left: 1px solid #d9d2c6;
+}
+.ayvo-aud-k {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7d5f30;
+}
+.ayvo-aud-p {
+  margin: 0;
+  font: 400 clamp(17px, 1.35vw, 18px) / 1.45 var(--serif);
+  color: var(--ink-strong);
+}
+
+/* An authentic system screen in a quiet browser frame */
+.ayvo-shot {
+  margin: clamp(28px, 3.6vw, 43px) 0 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #ddd5c8;
+  box-shadow: 0 30px 80px rgba(21, 17, 13, 0.14);
+}
+.ayvo-shot-bar {
+  display: flex;
+  gap: 7px;
+  padding: 12px 16px;
+  background: #f1ece4;
+  border-bottom: 1px solid #ddd5c8;
+}
+.ayvo-shot-bar span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cfc5b5;
+}
+.ayvo-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ayvo-shot figcaption {
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid #ece6dc;
+  background: #fbf9f6;
+}
+@media (max-width: 900px) {
+  .ayvo-aud {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-aud li,
+  .ayvo-aud li + li {
+    padding: 20px 0;
+    border-left: 0;
+    border-bottom: 1px solid #d9d2c6;
+  }
+}
+
+/* Visualisations with their own phone crop (owner 2026-12-22): below 960 px the <picture> serves the
+   hand-chosen crop, shown whole — no further cropping by the layout. */
+.ayvo-visual-art picture {
+  display: contents;
+}
+@media (max-width: 960px) {
+  .ayvo-visual.ayvo-visual-art {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .ayvo-visual.ayvo-visual-art img,
+  .ayvo-prod-media .ayvo-visual-art img {
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: initial;
+  }
+}
+/* The full-width exchange band keeps the holder lock (top of the image) in view on desktop. */
+.ayvo-xgrid-1 .ayvo-visual-art {
+  max-height: 680px;
+}
+.ayvo-xgrid-1 .ayvo-visual-art img {
+  object-position: 50% 0;
+}
+/* The exchange visual is landscape: shown whole at 4:3 in the product section (owner 2026-12-22). */
+.ayvo-prod-media .ayvo-visual-art img {
+  aspect-ratio: 4 / 3;
+}
+
+/* Homepage: the hotel offer in one line under the hero lead; the pilot line under the hotel CTAs. */
+.ayvo-hero-hotels {
+  max-width: 30em;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(224, 196, 140, 0.35);
+  font-size: clamp(13px, 0.9vw, 14px);
+  line-height: 1.5;
+  color: #e0c48c;
+}
+.ayvo-pilot-line {
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: #c9bfae;
+}
+
+/* The AYVO Standard: what is documented, and who it applies to (supplier product / AYVO / law). */
+.ayvo-std-docs {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(224, 196, 140, 0.25);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px clamp(24px, 4.5vw, 65px);
+}
+.ayvo-std-docs-h {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, 1.98vw, 27px);
+  line-height: 1.2;
+  color: #f6f2ec;
+}
+.ayvo-std-docs-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ayvo-std-docs-list div {
+  padding: 0 20px;
+  border-left: 1px solid rgba(224, 196, 140, 0.25);
+}
+.ayvo-std-docs-list dt {
+  font-weight: 600;
+  color: #e0c48c;
+  font-size: 15px;
+}
+.ayvo-std-docs-list dd {
+  margin: 8px 0 0;
+  color: #cfc6b6;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ayvo-std-docs-note {
+  grid-column: 2;
+  margin: 0;
+  font-size: 13px;
+  color: #9e9381;
+}
+@media (max-width: 900px) {
+  .ayvo-std-docs,
+  .ayvo-std-docs-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-std-docs-list div {
+    padding: 18px 0;
+    border-left: 0;
+    border-top: 1px solid rgba(224, 196, 140, 0.2);
+  }
+  .ayvo-std-docs-note {
+    grid-column: 1;
+  }
+}
+
+/* Hospitality FAQ: three teams, native disclosure, hairlines only. */
+.ayvo-faq-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3.6vw, 50px);
+  margin-top: 40px;
+}
+.ayvo-faq-gh {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.ayvo-faq {
+  border-bottom: 1px solid #d9d2c6;
+}
+.ayvo-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 18px 28px 18px 0;
+  position: relative;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.ayvo-faq summary::-webkit-details-marker {
+  display: none;
+}
+.ayvo-faq summary::after {
+  content: '+';
+  position: absolute;
+  right: 0;
+  top: 16px;
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--gold);
+}
+.ayvo-faq[open] summary::after {
+  content: '–';
+}
+.ayvo-faq summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.ayvo-faq p {
+  margin: 0 0 20px;
+  color: var(--text);
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .ayvo-faq-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== Technology (owner 2026-12-22, refined): one opening with the passport phone, the portal
+   demo on a quiet stage, ESG figures with the methodology behind a disclosure, one status list. */
+.ayvo-tp-hero {
+  position: relative;
+  padding: clamp(56px, 7.2vw, 108px) 0 clamp(56px, 6.3vw, 94px);
+  background:
+    radial-gradient(ellipse at 78% 45%, rgba(176, 141, 87, 0.26), transparent 58%),
+    linear-gradient(180deg, #15110d 0%, #1d1712 100%);
+  color: #ddd6ca;
+  overflow: hidden;
+}
+.ayvo-tp-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(40px, 6.3vw, 108px);
+  align-items: center;
+}
+.ayvo-tp-h1 {
+  margin: 14px 0 0;
+  color: #f6f2ec;
+  font-size: clamp(42px, 5.04vw, 76px);
+  line-height: 1.02;
+}
+.ayvo-tp-lead {
+  max-width: 28em;
+  margin: 22px 0 0;
+  font-size: clamp(16px, 1.17vw, 17px);
+  line-height: 1.55;
+  color: #ddd6ca;
+}
+.ayvo-tp-pass {
+  max-width: 30em;
+  margin-top: clamp(32px, 3.6vw, 47px);
+  padding-top: 26px;
+  border-top: 1px solid rgba(224, 196, 140, 0.28);
+}
+.ayvo-tp-pass-p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #f2eadb;
+}
+.ayvo-tp-pass-act {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 22px;
+}
+.ayvo-tp-qr {
+  width: 112px;
+  height: 112px;
+  padding: 7px;
+  border-radius: 14px;
+  background: #fff;
+}
+.ayvo-tp-scan {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #e0c48c;
+}
+.ayvo-tp-open {
+  background: #e0c48c;
+  color: #15110d;
+}
+.ayvo-tp-h {
+  margin: 12px 0 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(34px, 3.78vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.ayvo-tp-h-sm {
+  font-size: clamp(28px, 2.7vw, 40px);
+}
+.ayvo-tp-p {
+  max-width: 32em;
+  margin: 18px 0 0;
+  font-size: clamp(16px, 1.12vw, 16px);
+  line-height: 1.55;
+}
+.ayvo-tp-head {
+  max-width: 760px;
+  margin-bottom: clamp(32px, 4.05vw, 50px);
+}
+.ayvo-tp-head-c {
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
+.ayvo-tp-head-c .ayvo-tp-p {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* The phone with the live passport demo. */
+.ayvo-phone {
+  position: relative;
+  width: 360px;
+  height: 740px;
+  padding: 12px;
+  border-radius: 56px;
+  background: linear-gradient(145deg, #2f2822, #0b0907 60%);
+  box-shadow:
+    0 0 0 1px rgba(224, 196, 140, 0.32),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.04),
+    0 50px 110px rgba(0, 0, 0, 0.6);
+}
+.ayvo-phone::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: 98px;
+  height: 28px;
+  margin-left: -49px;
+  border-radius: 20px;
+  background: #050403;
+  z-index: 2;
+}
+.ayvo-phone-screen {
+  width: 100%;
+  height: 100%;
+  padding-top: 50px;
+  border-radius: 45px;
+  overflow: hidden;
+  background: #f6f2ec;
+}
+.ayvo-phone-screen iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* The hotel-portal demo: segmented views above an app window on a warm stage. */
+.ayvo-tp-portal {
+  background: radial-gradient(ellipse at 50% 0%, #fffdf8 0%, #efe9df 70%);
+}
+.ayvo-pd {
+  max-width: 1040px;
+  margin: 0 auto;
+  color: #292524;
+}
+.ayvo-pd-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 28px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(41, 37, 36, 0.06);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ayvo-pd:not(.is-tabs) .ayvo-pd-tabs {
+  display: none;
+}
+.ayvo-pd-tabs button {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #57534e;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.ayvo-pd-tabs button[aria-selected='true'] {
+  background: #fff;
+  color: #1c1917;
+  box-shadow: 0 2px 10px rgba(41, 37, 36, 0.12);
+}
+.ayvo-pd-tabs button:focus-visible,
+.ayvo-pd-panel:focus-visible {
+  outline: 2px solid #065f46;
+  outline-offset: 2px;
+}
+.ayvo-pd-window {
+  border: 1px solid #e7e5e4;
+  border-radius: 22px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 50px 120px rgba(41, 37, 36, 0.18);
+}
+.ayvo-pd-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #f0eeec;
+  background: #fafaf9;
+}
+.ayvo-pd-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.ayvo-pd-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e7e5e4;
+}
+.ayvo-pd-logo {
+  width: auto;
+  height: 18px;
+}
+.ayvo-pd-portal {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+.ayvo-pd-demo {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f5f5f4;
+  color: #57534e;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ayvo-pd-body {
+  padding: clamp(22px, 3.24vw, 40px) clamp(20px, 3.6vw, 47px);
+  min-height: 500px;
+}
+.ayvo-pd:not(.is-tabs) .ayvo-pd-panel + .ayvo-pd-panel {
+  margin-top: 48px;
+}
+.ayvo-pd-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ayvo-pd-status {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.ayvo-pd-status-live {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.ayvo-pd-status-dev {
+  background: #fef3c7;
+  color: #92400e;
+}
+.ayvo-pd-status-prep {
+  background: #f5f5f4;
+  color: #57534e;
+}
+.ayvo-pd-h {
+  margin: 0;
+  font-size: clamp(22px, 1.8vw, 25px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1c1917;
+}
+.ayvo-pd-eyebrow,
+.ayvo-pd-k {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+.ayvo-pd-intro {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: #57534e;
+}
+.ayvo-pd-gap {
+  margin-top: 34px;
+}
+.ayvo-pd-list,
+.ayvo-pd-chips,
+.ayvo-pd-invs {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-pd-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 20px 0;
+  border-top: 1px solid #f0eeec;
+}
+.ayvo-pd-row-quiet {
+  padding: 14px 0;
+}
+.ayvo-pd-right {
+  text-align: right;
+}
+.ayvo-pd-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1c1917;
+}
+.ayvo-pd-v {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #022c22;
+}
+.ayvo-pd-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #57534e;
+}
+.ayvo-pd-badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f5f5f4;
+  color: #44403c;
+}
+.ayvo-pd-badge-in_transit {
+  background: #eff6ff;
+  color: #1e40af;
+}
+.ayvo-pd-badge-prepared,
+.ayvo-pd-badge-unpaid {
+  background: #fffbeb;
+  color: #92400e;
+}
+.ayvo-pd-badge-paid {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.ayvo-pd-badge-plan {
+  margin-left: 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ayvo-pd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ayvo-pd-chips li {
+  padding: 9px 15px;
+  border: 1px dashed #d6d3d1;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #44403c;
+}
+.ayvo-pd-inv {
+  padding: 22px 0;
+  border-top: 1px solid #f0eeec;
+}
+.ayvo-pd-inv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ayvo-pd-inv dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+}
+.ayvo-pd-inv dt {
+  font-size: 12px;
+  color: #78716c;
+}
+.ayvo-pd-inv dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: #1c1917;
+}
+
+/* ESG: five figures, the methodology behind one disclosure. */
+.ayvo-tp-report {
+  background: linear-gradient(180deg, #15110d 0%, #1d1712 100%);
+  color: #ddd6ca;
+}
+.ayvo-tp-report .ayvo-tp-h {
+  color: #f6f2ec;
+}
+.ayvo-tp-report .ayvo-pd-status {
+  margin-left: 10px;
+}
+.ayvo-tr-period {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9e9381;
+}
+.ayvo-tr-figs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(224, 196, 140, 0.28);
+}
+.ayvo-tr-figs li {
+  padding: 28px 20px 28px 0;
+  border-bottom: 1px solid rgba(224, 196, 140, 0.16);
+}
+.ayvo-tr-num {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(34px, 3.06vw, 47px);
+  line-height: 1.05;
+  color: #f6f2ec;
+}
+.ayvo-tr-label {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: #e0c48c;
+}
+.ayvo-tr-more {
+  margin-top: 28px;
+  max-width: 860px;
+}
+.ayvo-tr-more summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 15px;
+  color: #f2eadb;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(224, 196, 140, 0.5);
+}
+.ayvo-tr-more summary:focus-visible {
+  outline: 2px solid #e0c48c;
+  outline-offset: 2px;
+}
+.ayvo-tr-more .ayvo-tr-label {
+  margin-top: 22px;
+}
+.ayvo-tr-notes {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-tr-notes li {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(224, 196, 140, 0.14);
+  font-size: 15px;
+  line-height: 1.55;
+  color: #cfc6b6;
+}
+.ayvo-tr-notes strong {
+  color: #f2eadb;
+  font-weight: 600;
+}
+
+/* Available today / in development: one quiet list. */
+.ayvo-tstat-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4.5vw, 72px);
+  margin-top: 36px;
+}
+.ayvo-tstat {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #d9d2c6;
+}
+.ayvo-tstat li {
+  padding: 16px 0;
+  border-bottom: 1px solid #e4ddd1;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .ayvo-tp-hero-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-phone {
+    justify-self: center;
+    width: min(340px, 100%);
+    height: 660px;
+    border-radius: 48px;
+    padding: 10px;
+  }
+  .ayvo-phone-screen {
+    border-radius: 39px;
+  }
+  .ayvo-tr-figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .ayvo-tp-qr {
+    display: none;
+  }
+  .ayvo-pd-tabs {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .ayvo-pd-tabs button {
+    flex: 1 0 auto;
+    padding: 10px 14px;
+  }
+  .ayvo-pd-bar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .ayvo-pd-dots {
+    display: none;
+  }
+  .ayvo-pd-body {
+    min-height: 0;
+  }
+  .ayvo-pd-head {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  .ayvo-pd-right {
+    text-align: left;
+  }
+  .ayvo-pd-inv dl {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ayvo-tstat-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ayvo-feats-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ayvo-coll-photo {
+  margin-bottom: 14px;
+}
+/* The documentation block of the Standard behind one disclosure (owner 2026-12-22). */
+details.ayvo-std-docs {
+  display: block;
+  margin-top: 48px;
+}
+details.ayvo-std-docs summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  padding-right: 32px;
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+}
+details.ayvo-std-docs summary::-webkit-details-marker {
+  display: none;
+}
+details.ayvo-std-docs summary::after {
+  content: '+';
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 24px;
+  color: #e0c48c;
+}
+details.ayvo-std-docs[open] summary::after {
+  content: '–';
+}
+details.ayvo-std-docs summary:focus-visible {
+  outline: 2px solid #e0c48c;
+  outline-offset: 4px;
+}
+details.ayvo-std-docs .ayvo-std-docs-h {
+  margin: 0;
+}
+details.ayvo-std-docs .ayvo-std-docs-list {
+  margin-top: 28px;
+}
+details.ayvo-std-docs .ayvo-std-docs-note {
+  margin-top: 18px;
+}
+.ayvo-next-in {
+  grid-template-columns: 140px minmax(0, 1fr);
+  margin-top: 32px;
+}
+.ayvo-std-tech {
+  margin: 28px 0 0;
+}
+/* Homepage (owner 2026-12-22, about 30 % shorter): only the two consecutive light sections get a
+   tighter rhythm. */
+.ayvo-x .ayvo-section.ayvo-compact {
+  padding-block: clamp(56px, 5.85vw, 86px);
+}
+.ayvo-feats-1 li,
+.ayvo-feats-1 li:nth-child(even) {
+  padding: 18px 0;
+  border: 0;
+  border-bottom: 1px solid #d9d2c6;
+}
+
+/* Portal preview: figures, comparison, chart, report (owner 2026-12-22). */
+.ayvo-pd-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #f0eeec;
+}
+.ayvo-pd-kpis li {
+  padding: 20px 18px 20px 0;
+  border-bottom: 1px solid #f0eeec;
+}
+.ayvo-pd-num {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 2.16vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1c1917;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-pd-note,
+.ayvo-pd-p {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #57534e;
+}
+.ayvo-pd-vs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+.ayvo-pd-vs > div {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fafaf9;
+}
+.ayvo-pd-big {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(28px, 2.7vw, 36px);
+  line-height: 1.1;
+  color: #1c1917;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-pd-ref {
+  color: #8a5a2b;
+}
+.ayvo-pd-ayvo {
+  color: #0b6f5c;
+}
+.ayvo-pd-pct {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: #0b6f5c;
+}
+.ayvo-pd-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #1c1917;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ayvo-pd-export:focus-visible {
+  outline: 2px solid #065f46;
+  outline-offset: 2px;
+}
+.ayvo-pd-method {
+  margin-top: 26px;
+  border-top: 1px solid #f0eeec;
+}
+.ayvo-pd-method summary,
+.ayvo-ch-table summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #292524;
+}
+.ayvo-pd-method p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #57534e;
+}
+.ayvo-pd-assume {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-pd-assume li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f5f5f4;
+  font-size: 13px;
+  color: #44403c;
+}
+.ayvo-pd-assume li span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-ch {
+  margin: 30px 0 0;
+}
+.ayvo-ch figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+.ayvo-ch-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #44403c;
+}
+.ayvo-ch-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 3px;
+}
+.ayvo-ch-key-ref,
+.ayvo-ch-ref {
+  background: #b7793a;
+  fill: #b7793a;
+}
+.ayvo-ch-key-ayvo,
+.ayvo-ch-ayvo {
+  background: #0d8a72;
+  fill: #0d8a72;
+}
+.ayvo-ch svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ayvo-ch-grid {
+  stroke: #f0eeec;
+  stroke-width: 1;
+}
+.ayvo-ch-ax {
+  fill: #78716c;
+  font-size: 12px;
+  font-family: var(--sans);
+}
+.ayvo-ch-hit {
+  fill: transparent;
+}
+.ayvo-ch-hit:hover {
+  fill: rgba(28, 25, 23, 0.05);
+}
+.ayvo-ch-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-ch-table th,
+.ayvo-ch-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #f5f5f4;
+  text-align: right;
+}
+.ayvo-ch-table th[scope='row'],
+.ayvo-ch-table thead th:first-child {
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .ayvo-pd-vs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-pd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ayvo-ch-ax {
+    font-size: 15px;
+  }
+}
+
+/* Discreet labels for visualisations and the preview (owner 2026-12-22). */
+.ayvo-visual-label {
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  background: rgba(21, 17, 13, 0.45);
+  color: rgba(246, 242, 236, 0.85);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.ayvo-pd-demo {
+  background: none;
+  padding: 0;
+  color: #a8a29e;
+  font-size: 11px;
+  font-weight: 500;
+}
+.ayvo-tstat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4.5vw, 72px);
+  margin-top: 32px;
+}
+@media (max-width: 700px) {
+  .ayvo-tstat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .ayvo-ch-ax {
+    font-size: 22px;
+  }
+  .ayvo-pd-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    border-radius: 20px;
+    overflow: visible;
+  }
+  .ayvo-pd-tabs button {
+    flex: 0 1 auto;
+  }
+}
+
+/* Supply plan: crates per month as quiet horizontal bars (one series, values labelled). */
+.ayvo-sb {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-sb li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+  color: #57534e;
+  font-variant-numeric: tabular-nums;
+}
+.ayvo-sb-track {
+  height: 10px;
+}
+.ayvo-sb-bar {
+  display: block;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: #0d8a72;
+}
+.ayvo-sb-w0 {
+  width: 0%;
+}
+.ayvo-sb-w1 {
+  width: 5%;
+}
+.ayvo-sb-w2 {
+  width: 10%;
+}
+.ayvo-sb-w3 {
+  width: 15%;
+}
+.ayvo-sb-w4 {
+  width: 20%;
+}
+.ayvo-sb-w5 {
+  width: 25%;
+}
+.ayvo-sb-w6 {
+  width: 30%;
+}
+.ayvo-sb-w7 {
+  width: 35%;
+}
+.ayvo-sb-w8 {
+  width: 40%;
+}
+.ayvo-sb-w9 {
+  width: 45%;
+}
+.ayvo-sb-w10 {
+  width: 50%;
+}
+.ayvo-sb-w11 {
+  width: 55%;
+}
+.ayvo-sb-w12 {
+  width: 60%;
+}
+.ayvo-sb-w13 {
+  width: 65%;
+}
+.ayvo-sb-w14 {
+  width: 70%;
+}
+.ayvo-sb-w15 {
+  width: 75%;
+}
+.ayvo-sb-w16 {
+  width: 80%;
+}
+.ayvo-sb-w17 {
+  width: 85%;
+}
+.ayvo-sb-w18 {
+  width: 90%;
+}
+.ayvo-sb-w19 {
+  width: 95%;
+}
+.ayvo-sb-w20 {
+  width: 100%;
+}
+
+/* Hospitality collections: one picture area, the names choose the photo (owner 2026-12-22). */
+.ayvo-collmedia {
+  position: relative;
+  align-self: start;
+}
+.ayvo-collmedia-item:not(.is-active) {
+  display: none;
+}
+.ayvo-collmedia .ayvo-visual img {
+  aspect-ratio: 3 / 2;
+}
+.ayvo-row-pick {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ayvo-row-pick[aria-pressed='true'] {
+  border-bottom-color: var(--gold);
+  color: var(--gold);
+}
+.ayvo-row-pick:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .ayvo-tp-scan {
+    display: none;
+  }
+}
+/* Privacy notice (draft for legal review). */
+.ayvo-pp {
+  max-width: 760px;
+}
+.ayvo-pp-part + .ayvo-pp-part {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid #e4ddd1;
+}
+.ayvo-pp-h {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, 1.8vw, 25px);
+  color: var(--ink);
+}
+
+/* Intelligent supply planning: three phases (owner 2026-12-22). */
+.ayvo-sp-lead {
+  max-width: 38em;
+  margin-top: 8px;
+}
+.ayvo-sp {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 3.6vw, 50px);
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-sp li {
+  padding-top: 22px;
+  border-top: 1px solid #d9d2c6;
+}
+.ayvo-sp-n {
+  display: block;
+  font-family: var(--serif);
+  font-size: 28px;
+  color: var(--gold);
+}
+.ayvo-sp-h {
+  margin: 8px 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ayvo-sp-note {
+  margin: 32px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(19px, 1.62vw, 22px);
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .ayvo-sp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ayvo-sp li + li {
+    margin-top: 24px;
+  }
+}
+
+/* How we calculate environmental impact: one disclosure under the preview. */
+.ayvo-em {
+  max-width: 1040px;
+  margin: 28px auto 0;
+  padding: 0 4px;
+}
+.ayvo-em summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 5px;
+}
+.ayvo-em summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.ayvo-em-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ayvo-em-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #e4ddd1;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.ayvo-em-k {
+  margin: 22px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.ayvo-em-refs,
+.ayvo-em-note {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---------- homepage: AYVO OS (owner 2026-12-22) ---------- */
+.ayvo-os {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 3.6vw, 58px);
+  align-items: center;
+}
+.ayvo-os .ayvo-check {
+  margin: 18px 0 26px;
+}
+.ayvo-os-media {
+  margin: 0;
+}
+.ayvo-os-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(42, 38, 33, 0.12);
+}
+.ayvo-measure {
+  max-width: 68ch;
+  margin-bottom: 28px;
+}
+@media (max-width: 960px) {
+  .ayvo-os {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

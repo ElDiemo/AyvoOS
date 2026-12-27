@@ -119,7 +119,7 @@ test('the hero: one scene from edge to edge, the bottles on the counter, the off
     const stage = await page.locator('#top .ayvo-hero-stage').boundingBox();
     const img = await visual.boundingBox();
     const h1 = await page.locator('#top h1').boundingBox();
-    const cta = await page.locator('#top a[href="#pilot"]').boundingBox();
+    const cta = await page.locator('#top .ayvo-cta a.primary').boundingBox();
     // The background layer reaches both edges of the hero, and the hero the whole viewport width,
     // right under the header.
     expect(Math.abs(stage.x - hero.x)).toBeLessThan(1);
@@ -164,11 +164,10 @@ test('the hero: one scene from edge to edge, the bottles on the counter, the off
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toBe('image/webp');
   }
-  await page.locator('#top a[href="#pilot"]').click();
-  await expect(page).toHaveURL(/#pilot$/);
-  await expect(page.locator('#pilot h2')).toBeInViewport();
-  const mail = page.locator('#pilot a[href^="mailto:"]');
-  await expect(mail).toHaveAttribute('href', /^mailto:hello@ayvo\.co\?subject=/);
+  // The primary CTA leads to the hotel solution (the commercial priority).
+  await page.locator('#top .ayvo-cta a.primary').click();
+  await expect(page).toHaveURL(/\/hospitality\/$/);
+  await expect(page.locator('#top h1')).toBeVisible();
 });
 
 test('a compact desktop hero (about 600 px at 1440 px, at most 650 px wide): both bottles whole, never distorted', async ({
@@ -220,7 +219,9 @@ test('narrow desktops (861 / 900 / 1024 / 1280 px): the copy never reaches the b
             '#top h1 .ayvo-h1-part, #top .ayvo-hero-lead, #top .ayvo-hero-slogan',
           ),
         ];
-        const cta = document.querySelector('#top a[href="#pilot"]').getBoundingClientRect().right;
+        const cta = document
+          .querySelector('#top .ayvo-cta a.primary')
+          .getBoundingClientRect().right;
         return {
           text: Math.max(cta, ...copy.map(right)),
           product: document.querySelector('#top img.ayvo-hero-visual').getBoundingClientRect().left,
@@ -231,7 +232,7 @@ test('narrow desktops (861 / 900 / 1024 / 1280 px): the copy never reaches the b
   }
 });
 
-test('the header: low (46-50 px), one line from 320 px, a larger logo that links home, a 40 px language menu', async ({
+test('the header: low (46-64 px), one line from 320 px, a larger logo that links home, a 40 px language menu', async ({
   page,
 }) => {
   for (const width of [320, 390, 861, 1440]) {
@@ -240,7 +241,8 @@ test('the header: low (46-50 px), one line from 320 px, a larger logo that links
       await page.goto(p.path);
       const header = await page.locator('header.ayvo-header').boundingBox();
       expect(header.height, `${p.path} at ${width}px`).toBeGreaterThanOrEqual(46);
-      expect(header.height, `${p.path} at ${width}px`).toBeLessThanOrEqual(50);
+      // The redesigned header (2026-12-21): 56 px on phones, 64 px on desktops.
+      expect(header.height, `${p.path} at ${width}px`).toBeLessThanOrEqual(64);
       const brand = page.locator('header a.ayvo-brand');
       await expect(brand).toHaveAttribute('href', p.path === '/no-such-page' ? '/' : p.path);
       const logo = await brand.boundingBox();
@@ -303,12 +305,14 @@ test('the header: low (46-50 px), one line from 320 px, a larger logo that links
 test('switching the language keeps the section being read', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '/');
-  await page.evaluate(() => document.querySelector('#how').scrollIntoView({ behavior: 'instant' }));
+  await page.evaluate(() =>
+    document.querySelector('#system').scrollIntoView({ behavior: 'instant' }),
+  );
   await page.locator('header summary.ayvo-langmenu-btn').click();
   await page.locator('header a[href="/de/"]').click();
-  await expect(page).toHaveURL(/\/de\/#how$/);
+  await expect(page).toHaveURL(/\/de\/#system$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await expect(page.locator('#how h2')).toBeInViewport();
+  await expect(page.locator('#system h2')).toBeInViewport();
 
   // At the top of the page the switch goes to the top of the other language.
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -346,22 +350,22 @@ test('an unknown address is a real 404 page with the way back; old addresses red
   expect(img.headers()['content-type']).toBe('image/png');
 });
 
-test('the two sections of 2026-12-09: Collections (photo + rows), then European deliveries — side by side on desktops, one column on phones', async ({
+test('Hospitality: Collections (pictures + three rows), the fee, later European deliveries — side by side on desktops, one column on phones', async ({
   page,
 }) => {
   for (const p of PAGES) {
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, p.path);
-      const why = await page.locator('#why').boundingBox();
+      await open(page, `${p.path}hospitality/`);
+      const includes = await page.locator('#includes').boundingBox();
       const collections = await page.locator('#collections').boundingBox();
       const deliveries = await page.locator('#deliveries').boundingBox();
       const pilot = await page.locator('#pilot').boundingBox();
-      // Right after "Why AYVO", before the existing pilot block.
-      expect(collections.y).toBeGreaterThan(why.y);
-      expect(deliveries.y).toBeGreaterThan(collections.y);
+      // Owner 2026-12-22: the collections first, then the fee; deliveries after the technology.
+      expect(includes.y).toBeGreaterThan(collections.y);
+      expect(deliveries.y).toBeGreaterThan(includes.y);
       expect(pilot.y).toBeGreaterThan(deliveries.y);
-      const photo = await page.locator('#collections .ayvo-hotelcol-photo img').boundingBox();
+      const media = await page.locator('#collections .ayvo-collmedia').boundingBox();
       const copy = await page.locator('#collections .ayvo-hotelcol-text').boundingBox();
       const rows = await page
         .locator('#collections .ayvo-row')
@@ -371,12 +375,10 @@ test('the two sections of 2026-12-09: Collections (photo + rows), then European 
       expect(rows).toHaveLength(3);
       for (let i = 1; i < 3; i++) expect(rows[i].y).toBeGreaterThan(rows[i - 1].y);
       if (width >= 1024) {
-        // The photo left of the collections; the text left of the smaller map.
-        expect(copy.x).toBeGreaterThan(photo.x + photo.width - 1);
+        expect(copy.x).toBeGreaterThan(media.x + media.width - 1);
         expect(map.x).toBeGreaterThan(text.x + text.width - 1);
-        expect(map.width).toBeLessThanOrEqual(461);
       } else {
-        expect(copy.y).toBeGreaterThan(photo.y + photo.height - 1);
+        expect(copy.y).toBeGreaterThan(media.y + media.height - 1);
         expect(map.y).toBeGreaterThan(text.y + text.height - 1);
       }
       expect(map.x + map.width).toBeLessThanOrEqual(width);
@@ -384,7 +386,6 @@ test('the two sections of 2026-12-09: Collections (photo + rows), then European 
       await expect(
         page.locator('#deliveries a[href^="mailto:hello@ayvo.co?subject="]'),
       ).toHaveCount(1);
-      // Until the owner confirms the list: no number and no list.
       await expect(page.locator('#deliveries [data-delivery-countries]')).toHaveCount(0);
       expect(await page.locator('#deliveries h2').innerText()).not.toMatch(/\d/);
     }
