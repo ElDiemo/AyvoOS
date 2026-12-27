@@ -41,6 +41,8 @@ export const offerQuoteCs = {
   importLabel: 'Import celé kalkulace (JSON)',
   importButton: 'Načíst',
   importInvalid: 'JSON nelze načíst.',
+  importProgramUnknown: (code: string) =>
+    `JSON nelze načíst: program ${code} v Nastavení ekonomiky k dnešku neplatí. Nic se nezměnilo.`,
   compute: 'Spočítat',
   computing: 'Počítám…',
   invalid: 'Zkontrolujte vstupy: čísla, procenta a parametry simulace.',
@@ -232,6 +234,14 @@ export const offerQuoteCs = {
   programEdit: 'Upravit produkty',
   programMissing: 'Zatím nemáte připravený program. Načtěte nabídku nebo doplňte produkty.',
   programFill: 'Doplnit produkty',
+  programChoose: 'Vyberte program',
+  programTypedLeft: (n: number, chosen: string | null) =>
+    chosen
+      ? `Rozepsané produkty vlastního programu (${n}) nemají kód programu, proto se nepoužijí – počítá se s programem ${chosen}. Pro vlastní program vyplňte v Pokročilém kód programu.`
+      : `Rozepsané produkty vlastního programu (${n}) nemají kód programu. Vyplňte ho v Pokročilém, nebo vyberte uložený program.`,
+  programInSettings: 'Programy v Nastavení ekonomiky',
+  programSetUp: 'Nastavit ve Financích',
+  fromSettings: (v: string) => `z nastavení: ${v}`,
   programLoad: 'Načíst uloženou kalkulaci',
   next: 'Další krok',
   alsoMissing: (n: number) => `Co ještě chybí (${n})`,

@@ -25,6 +25,7 @@ import { buttonClass, Card } from '@/components/ui';
 import { offerQuoteCs as t } from '@/i18n/cs/finance-offer-quote';
 import { apiSend, ClientApiError } from '@/lib/client-api';
 
+const ECONOMICS = '/finance/settings/economics';
 const field = 'w-full min-w-0 rounded-md border border-stone-300 bg-white px-2 py-1 text-sm';
 const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium';
 /** A plain black-and-white tab-like choice (radio) — the same look everywhere on the page. */
@@ -245,9 +246,29 @@ function requestGeneration() {
  * Finance → Kalkulace nabídky (doc 072). "Začít znovu" starts a fresh form (nothing is stored, so
  * there is nothing else to clear); an answer of the old form never reaches the new one.
  */
-export function OfferQuoteForm({ sites }: { sites: string[] }) {
+/** What Nastavení ekonomiky holds today: programmes in force and the values set (hints only). */
+export type OfferSettings = {
+  programs: { code: string; label: string; positions: number }[];
+  values: Record<string, { value: string; unit: string }>;
+};
+const NO_SETTINGS: OfferSettings = { programs: [], values: {} };
+
+export function OfferQuoteForm({
+  sites,
+  settings = NO_SETTINGS,
+}: {
+  sites: string[];
+  settings?: OfferSettings;
+}) {
   const [run, setRun] = useState(0);
-  return <OfferQuoteFormInner key={run} sites={sites} onReset={() => setRun((r) => r + 1)} />;
+  return (
+    <OfferQuoteFormInner
+      key={run}
+      sites={sites}
+      settings={settings}
+      onReset={() => setRun((r) => r + 1)}
+    />
+  );
 }
 
 /**
@@ -258,7 +279,27 @@ export function OfferQuoteForm({ sites }: { sites: string[] }) {
  * the next one and opens it. The Stockholm demo loads synthetic, labelled estimates through the same
  * contract as an import and computes with the same submit. A change clears the result.
  */
-function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () => void }) {
+function OfferQuoteFormInner({
+  sites,
+  settings,
+  onReset,
+}: {
+  sites: string[];
+  settings: OfferSettings;
+  onReset: () => void;
+}) {
+  /**
+   * The programme of Nastavení ekonomiky the offer uses (a programme typed here — the demo, an
+   * import, Pokročilé — wins for this preview). Only one in force: it is the offer's programme.
+   */
+  const [settingsProgram, setSettingsProgram] = useState(
+    settings.programs.length === 1 ? settings.programs[0]!.code : '',
+  );
+  /** "z nastavení: 1 ks/pokoj" — what an empty field of Pokročilé means. */
+  const fromSettings = (key: string) => {
+    const v = settings.values[key];
+    return v ? t.fromSettings(`${v.value.replace('.', ',')} ${v.unit}`) : undefined;
+  };
   const [hotels, setHotels] = useState<HotelRow[]>([emptyHotel()]);
   const [openHotels, setOpenHotels] = useState<number[]>([]);
   const [currency, setCurrency] = useState<Currency>('EUR');
@@ -376,12 +417,20 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
   });
   if (mode === 'MANUAL' && !manual.trim())
     required.push({ key: 'manual', text: t.missingLabels.manual!, go: () => goTo('offer-manual') });
-  if (mode === 'TARGET' && !margin.value.trim())
+  if (mode === 'TARGET' && !margin.value.trim() && !settings.values.targetMarginPercent)
     required.push({ key: 'margin', text: t.missingLabels.margin!, go: () => goTo('offer-margin') });
+  /**
+   * The typed programme is the one sent when it has a code — or, without one, when no saved
+   * programme is chosen (then the request is refused as incomplete, never sent half-made). Without
+   * a code and with a saved programme chosen explicitly, the typed rows stay in the fields, shown
+   * as unused, and only the chosen programme is computed (the screen shows the select then).
+   */
+  const usedPositions = positions.filter((p) => p.key.trim());
+  const typedActive = !!programCode.trim() || (usedPositions.length > 0 && !settingsProgram);
   // Without a programme the API still answers, but only "neúplná" — named after the contract's needs.
   const steps = [
     ...required,
-    ...(programCode.trim()
+    ...(programCode.trim() || settingsProgram
       ? []
       : [
           {
@@ -400,38 +449,36 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
     est.stressExchangesPerRoomMonth = stress
       ? toEstimate({ value: stressValue, source: t.stress, status: 'ESTIMATED' })
       : null;
-    const usedPositions = positions.filter((p) => p.key.trim());
-    est.program =
-      programCode.trim() || usedPositions.length
-        ? {
-            code: programCode.trim().toUpperCase(),
-            label: programLabel.trim() || programCode.trim(),
-            recipes: recipes
-              .filter((r) => r.ref.trim())
-              .map((r) => ({
-                ref: r.ref.trim(),
-                label: r.label.trim() || r.ref.trim(),
-                catalogProductCode: r.catalogProductCode.trim() || null,
-                price: r.amount.trim()
-                  ? {
-                      amount: num(r.amount),
-                      currency: r.currency,
-                      perLitres: num(r.perLitres),
-                      source: r.source.trim() || t.defaultSource,
-                      status: r.status,
-                    }
-                  : null,
-              })),
-            products: usedPositions.map((p) => ({
-              key: p.key.trim().toUpperCase(),
-              label: p.label.trim() || p.key.trim(),
-              recipeRef: p.recipeRef.trim(),
-              normsMl: { LOW: num(p.LOW), MID: num(p.MID), PLAN: num(p.PLAN), HIGH: num(p.HIGH) },
-              normsSource: p.source.trim() || t.defaultSource,
-              normsStatus: p.status,
+    est.program = typedActive
+      ? {
+          code: programCode.trim().toUpperCase(),
+          label: programLabel.trim() || programCode.trim(),
+          recipes: recipes
+            .filter((r) => r.ref.trim())
+            .map((r) => ({
+              ref: r.ref.trim(),
+              label: r.label.trim() || r.ref.trim(),
+              catalogProductCode: r.catalogProductCode.trim() || null,
+              price: r.amount.trim()
+                ? {
+                    amount: num(r.amount),
+                    currency: r.currency,
+                    perLitres: num(r.perLitres),
+                    source: r.source.trim() || t.defaultSource,
+                    status: r.status,
+                  }
+                : null,
             })),
-          }
-        : null;
+          products: usedPositions.map((p) => ({
+            key: p.key.trim().toUpperCase(),
+            label: p.label.trim() || p.key.trim(),
+            recipeRef: p.recipeRef.trim(),
+            normsMl: { LOW: num(p.LOW), MID: num(p.MID), PLAN: num(p.PLAN), HIGH: num(p.HIGH) },
+            normsSource: p.source.trim() || t.defaultSource,
+            normsStatus: p.status,
+          })),
+        }
+      : null;
     return {
       currency,
       scenario: s,
@@ -445,6 +492,9 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
           .map(num)
           .filter(Boolean),
       },
+      // A programme typed here (estimates.program) wins; else the chosen one of the settings —
+      // sent only when chosen, so a Finance unit without the settings still accepts the request.
+      ...(!est.program && settingsProgram ? { programCode: settingsProgram } : {}),
       hotels: hotels.map((h, i) => ({
         // The name is optional on the screen; the contract names every place.
         name: h.name.trim() || `${t.placeDefault} ${i + 1}`,
@@ -566,6 +616,9 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
     setMargin(e(x.estimates?.targetMarginPercent));
     setCompare((x.pricing.comparePrices ?? []).join(' '));
     const prog = x.estimates?.program;
+    // The settings' programme comes only from the request itself: never kept from the previous
+    // offer (a typed programme still wins; none = the step asks for one, never a silent A).
+    setSettingsProgram(x.programCode ?? '');
     setProgramCode(prog?.code ?? '');
     setProgramLabel(prog?.label ?? '');
     setRecipes(
@@ -634,7 +687,15 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
       setError(t.importInvalid);
       return;
     }
-    apply(x);
+    // A programme of the settings that is not in force today: the import is refused as a whole —
+    // unless the import types its own programme, which wins (the contract); the ignored code is
+    // then not kept in the choice either.
+    const known = !x.programCode || settings.programs.some((p) => p.code === x.programCode);
+    if (!known && !x.estimates?.program) {
+      setError(t.importProgramUnknown(x.programCode!));
+      return;
+    }
+    apply(known ? x : { ...x, programCode: null });
     setDemo(false);
     setDirty(true);
   }
@@ -848,6 +909,7 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
                       className={`${field} flex-1`}
                       inputMode="decimal"
                       aria-label={t.targetMargin}
+                      placeholder={fromSettings('targetMarginPercent')}
                       value={margin.value}
                       onChange={(e) => edit(setMargin, { ...margin, value: e.target.value })}
                     />
@@ -882,9 +944,43 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
                   {t.programEdit}
                 </button>
               </p>
+            ) : settings.programs.length > 0 ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <select
+                  id="offer-program-select"
+                  className={`${field} w-auto max-w-full`}
+                  aria-label={t.program}
+                  value={settingsProgram}
+                  onChange={(e) => edit(setSettingsProgram, e.target.value)}
+                >
+                  {!settingsProgram && <option value="">{t.programChoose}</option>}
+                  {settings.programs.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {t.programReady(p.label, p.positions)}
+                    </option>
+                  ))}
+                </select>
+                <Link className="text-xs underline" href={ECONOMICS}>
+                  {t.programInSettings}
+                </Link>
+                {usedPositions.length > 0 && (
+                  <span
+                    className="basis-full text-xs text-amber-800"
+                    data-testid="offer-program-typed-left"
+                  >
+                    {t.programTypedLeft(
+                      usedPositions.length,
+                      settings.programs.find((p) => p.code === settingsProgram)?.label ?? null,
+                    )}
+                  </span>
+                )}
+              </span>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
                 <span>{t.programMissing}</span>
+                <Link className={buttonClass.secondary} href={ECONOMICS}>
+                  {t.programSetUp}
+                </Link>
                 <button
                   type="button"
                   className={buttonClass.secondary}
@@ -1149,7 +1245,12 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
                       className={field}
                       aria-label={t.programCode}
                       value={programCode}
-                      onChange={(e) => edit(setProgramCode, e.target.value)}
+                      onChange={(e) => {
+                        // Clearing the code shows the select again: never with a saved programme
+                        // chosen before the typed one silently back in use — it is chosen anew.
+                        if (programCode.trim() && !e.target.value.trim()) setSettingsProgram('');
+                        edit(setProgramCode, e.target.value);
+                      }}
                     />
                   </label>
                   <label className={label}>
@@ -1321,6 +1422,7 @@ function OfferQuoteFormInner({ sites, onReset }: { sites: string[]; onReset: () 
                       </span>
                       <input
                         id={`offer-est-${k}`}
+                        placeholder={fromSettings(k)}
                         className={field}
                         aria-label={t.estimateLabels[k]}
                         value={estimates[k]!.value}
@@ -1805,13 +1907,14 @@ function QuoteResult({
                       >
                         {t.fill}
                       </button>
-                      {params
-                        .filter((p) => p.settingsHref)
-                        .map((p) => (
-                          <Link key={p.key} className="underline" href={p.settingsHref!}>
-                            {t.toSettings}
-                          </Link>
-                        ))}
+                      {params.find((p) => p.settingsHref) && (
+                        <Link
+                          className="underline"
+                          href={params.find((p) => p.settingsHref)!.settingsHref!}
+                        >
+                          {t.toSettings}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

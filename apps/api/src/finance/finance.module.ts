@@ -18,6 +18,8 @@ import { TransportRoutesController } from './transport-routes.controller.js';
 import { TransportRoutesService } from './transport-routes.service.js';
 import { CostRatesController } from './cost-rates.controller.js';
 import { CostRatesService } from './cost-rates.service.js';
+import { EconomicSettingsController } from './economic-settings.controller.js';
+import { EconomicSettingsService } from './economic-settings.service.js';
 import { BillingSettingsController } from './billing-settings.controller.js';
 import { CommissionClosingService } from './commission-closing.service.js';
 import { CommissionsController } from './commissions.controller.js';
@@ -63,6 +65,7 @@ import { FinancePrismaService } from './finance-prisma.service.js';
     FinanceController,
     BillingSettingsController,
     CostRatesController,
+    EconomicSettingsController,
     TransportRatesController,
     AcquisitionController,
     OfferQuoteController,
@@ -87,6 +90,7 @@ import { FinancePrismaService } from './finance-prisma.service.js';
     AccountingExportsService,
     BillingSettingsService,
     CostRatesService,
+    EconomicSettingsService,
     TransportRatesService,
     AcquisitionService,
     OfferQuoteService,

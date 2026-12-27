@@ -9,6 +9,8 @@ import {
   type OfferParam,
   type OfferQuote,
   type OfferQuoteRequest,
+  ECONOMIC_SETTINGS,
+  type EconomicSettingKey,
 } from '@ayvo/types';
 import { ADMIN_PREFIX } from '../common/routes.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
@@ -29,6 +31,7 @@ import {
 } from './offer-economics.js';
 import type { PricedRate } from './offer-quote.js';
 import { rateInclude, toVersion } from './transport-rates.service.js';
+import { ECONOMICS_HREF, EconomicSettingsService } from './economic-settings.service.js';
 
 const D = (v: string | number | Prisma.Decimal) => new Prisma.Decimal(v);
 const dayDate = (d: string) => new Date(`${d}T00:00:00.000Z`);
@@ -79,13 +82,16 @@ const PARAMS: Record<OfferEstimateKey, { label: string; unit: string; href?: str
  */
 @Injectable()
 export class OfferQuoteService {
-  constructor(private readonly prisma: FinancePrismaService) {}
+  constructor(
+    private readonly prisma: FinancePrismaService,
+    private readonly economics: EconomicSettingsService,
+  ) {}
 
   async preview(req: OfferQuoteRequest): Promise<OfferQuote> {
     const asOf = new Date();
     const today = pragueDay(asOf);
     const countries = [...new Set(req.hotels.map((h) => h.countryCode))];
-    const [costRates, routes, rates] = await Promise.all([
+    const [costRates, routes, rates, settings, settingsProgram] = await Promise.all([
       this.prisma.costRateVersion.findMany({
         where: { kind: { in: ['OVERHEAD_MONTH', 'FILL_LITRE', 'PROCESSING_PIECE'] } },
       }),
@@ -97,6 +103,12 @@ export class OfferQuoteService {
         where: { countryCode: { in: countries } },
         include: rateInclude,
       }),
+      // Finance → Nastavení → Ekonomika (ADR 0052 rev. 3): the values in force today; a value of
+      // the request itself (simulation) overrides one for this preview only.
+      this.economics.resolve(today, asOf),
+      req.programCode && !req.estimates.program
+        ? this.economics.program(req.programCode, today, asOf)
+        : Promise.resolve(null),
     ]);
     const overheads = costRates.filter((r) => r.kind === 'OVERHEAD_MONTH');
     const rateOf = (kind: string, key: string) =>
@@ -112,9 +124,17 @@ export class OfferQuoteService {
     const out: OfferParam[] = [];
     const take = (
       key: OfferEstimateKey,
-      system: { value: Prisma.Decimal; source: string } | null,
+      system: {
+        value: Prisma.Decimal | null;
+        source: string;
+        status?: 'CONFIRMED' | 'ESTIMATED' | 'MEASURED';
+      } | null,
     ) => {
-      const meta = PARAMS[key];
+      // A value Finance owns in Nastavení ekonomiky links there; the overhead to Nákladové sazby.
+      const meta = {
+        ...PARAMS[key],
+        href: PARAMS[key].href ?? (key in ECONOMIC_SETTINGS ? ECONOMICS_HREF : undefined),
+      };
       const s = e[key] as OfferEstimate | null;
       const k = key as keyof Params;
       if (s) {
@@ -133,10 +153,11 @@ export class OfferQuoteService {
           source: s.source,
           settingsHref: meta.href ?? null,
         });
-      } else if (system) {
+      } else if (system?.value) {
+        // Finance's own setting (or a system rate): an estimated one keeps the result orientační.
         params[k] = {
           value: system.value,
-          estimated: false,
+          estimated: system.status === 'ESTIMATED',
           label: `${meta.label}: ${system.source}`,
         };
         out.push({
@@ -145,11 +166,12 @@ export class OfferQuoteService {
           value: system.value.toFixed(),
           unit: meta.unit,
           origin: 'SYSTEM',
-          status: 'CONFIRMED',
+          status: system.status ?? 'CONFIRMED',
           source: system.source,
           settingsHref: meta.href ?? null,
         });
       } else {
+        // Missing is never 0: also a setting linked to a missing rate.
         params[k] = { value: null, estimated: false, label: meta.label };
         out.push({
           key,
@@ -158,7 +180,7 @@ export class OfferQuoteService {
           unit: meta.unit,
           origin: 'MISSING',
           status: 'MISSING',
-          source: 'Ve Financích zatím není nastavení (ADR 0052).',
+          source: system?.source ?? 'Zatím není v Nastavení ekonomiky.',
           settingsHref: meta.href ?? null,
         });
       }
@@ -183,7 +205,17 @@ export class OfferQuoteService {
     // Inputs not needed by this calculation (e.g. the target margin of a manual price) stay null.
     for (const key of Object.keys(PARAMS) as OfferEstimateKey[])
       params[key as keyof Params] = { value: null, estimated: false, label: PARAMS[key].label };
-    const priceCurrencies = new Set(e.program?.recipes.map((r) => r.price?.currency) ?? []);
+    // The programme: the request's own (simulation) wins; else the chosen one of the settings.
+    const program = e.program ?? settingsProgram?.program ?? null;
+    if (req.programCode && !e.program && !settingsProgram)
+      warnings.push(
+        `Program ${req.programCode} v Nastavení ekonomiky k dnešku neplatí: kalkulace je bez programu.`,
+      );
+    if (req.programCode && e.program && e.program.code !== req.programCode)
+      notes.push(
+        `Program ${e.program.code} zadaný v této kalkulaci nahrazuje program ${req.programCode} z Nastavení ekonomiky (jen pro tento náhled).`,
+      );
+    const priceCurrencies = new Set(program?.recipes.map((r) => r.price?.currency) ?? []);
     for (const key of Object.keys(PARAMS) as OfferEstimateKey[]) {
       if (key === 'stressExchangesPerRoomMonth' && !req.stress) continue;
       // Labour by capacity (method B) replaces the summary rate — never both.
@@ -192,7 +224,12 @@ export class OfferQuoteService {
         continue;
       if (key === 'fxCzkPerSek' && req.currency !== 'SEK' && !priceCurrencies.has('SEK')) continue;
       if (key === 'fxCzkPerEur' && req.currency !== 'EUR' && !priceCurrencies.has('EUR')) continue;
-      take(key, key === 'centralOverheadMonthCzk' ? overheadSystem : null);
+      take(
+        key,
+        key === 'centralOverheadMonthCzk'
+          ? overheadSystem
+          : (settings.get(key as EconomicSettingKey) ?? null),
+      );
     }
     const fxOf = (cur: string): Prisma.Decimal | null =>
       cur === 'CZK'
@@ -208,9 +245,9 @@ export class OfferQuoteService {
 
     // One price per recipe: every position filled from the same recipe uses it (one change
     // reprices them all; never a duplicate rate).
-    const recipeOf = (ref: string) => e.program?.recipes.find((r) => r.ref === ref) ?? null;
-    const products: ProgramProduct[] | null = e.program
-      ? e.program.products.map((x) => {
+    const recipeOf = (ref: string) => program?.recipes.find((r) => r.ref === ref) ?? null;
+    const products: ProgramProduct[] | null = program
+      ? program.products.map((x) => {
           const recipe = recipeOf(x.recipeRef)!;
           const price = recipe.price;
           const f = price ? fxOf(price.currency) : null;
@@ -260,18 +297,21 @@ export class OfferQuoteService {
     out.unshift({
       key: 'program',
       label: 'Produktový program a normy spotřeby',
-      value: e.program ? `${e.program.label}: ${e.program.products.length} produktů` : null,
+      value: program ? `${program.label}: ${program.products.length} produktů` : null,
       unit: 'ml/hostonoc',
-      origin: e.program ? 'SIMULATION' : 'MISSING',
-      status: e.program
-        ? e.program.products.some((x) => x.normsStatus === 'ESTIMATED')
+      origin: e.program ? 'SIMULATION' : program ? 'SYSTEM' : 'MISSING',
+      status: program
+        ? program.products.some((x) => x.normsStatus === 'ESTIMATED')
           ? 'ESTIMATED'
           : 'CONFIRMED'
         : 'MISSING',
-      source: e.program
-        ? [...new Set(e.program.products.map((x) => x.normsSource))].join('; ')
-        : 'Normy služby zatím nejsou ve Financích (ADR 0052).',
-      settingsHref: null,
+      source: program
+        ? [
+            ...(settingsProgram && !e.program ? [settingsProgram.source] : []),
+            ...new Set(program.products.map((x) => x.normsSource)),
+          ].join('; ')
+        : 'Program zatím není vybraný ani v Nastavení ekonomiky.',
+      settingsHref: ECONOMICS_HREF,
     });
 
     // Transport per hotel row: ONE serving site (chosen, or the only one with routes for the

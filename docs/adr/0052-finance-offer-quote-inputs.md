@@ -154,3 +154,29 @@ The cash flow then shows the maximum cash need before the first payments. Until 
    - **P0b:** the settings registry and the Nastavení ekonomiky page; the calculation reads from it instead of the simulation;
    - **P0c:** the core → Finance contract for crate capacity, BOM and W1 empty weight;
    - **P1:** snapshots and revisions, working capital, labour capacity.
+
+## Revision 3 (2026-12-21): P0b implemented — Finance → Nastavení → Ekonomika
+
+The owner approved the next step on 2026-12-21: "ano ať si to bere z nastavení … dáme přesně kolik stojí co cca a pak se to bere odsud". This revision records the scope actually implemented (draft PR, DEV only after approval). Scopes other than global, frozen offer snapshots and working capital stay out (R2.4–R2.6 not implemented).
+
+### Implemented
+
+- **Two append-only Finance tables** (one additive Finance migration, `20261221100000_economic_settings`; no core change, no new permission):
+  - `finance.economic_setting_versions`: key (a code catalogue, `ECONOMIC_SETTINGS`), value or a link (see below), unit, currency, state (CONFIRMED, ESTIMATED, MEASURED), effective from, source, optional note, revision, recorded at / by. UPDATE, DELETE and TRUNCATE are refused by trigger.
+  - `finance.offer_program_versions`: a programme (code, label, recipes, positions with norms in ml per guest night per scenario) as one versioned whole, checked by the same contract as the calculation's simulation programme.
+- **The value of a day** is the version with the latest `effective_from` ≤ day, then the highest revision, among versions recorded by `asOf` (as ADR 0050). A version for an earlier day never overrides a later day's one; a later day waits for its day (shown as upcoming).
+- **Concurrency and idempotency** as the cost rates: the newest revision of key × day the user saw is sent as expected (CONCURRENT_CHANGE otherwise); a request id replays its stored result.
+- **Access:** read `finance:cost_rates_read`, write `finance:cost_rates_manage` — the existing ADMIN-only permissions of the cost rates the calculation already reads.
+- **No second price for one thing:**
+  - the central overhead stays in Nákladové sazby (shown with a link, never a setting);
+  - transport stays in Dopravní sazby / trasy (or typed per offer);
+  - a bottle, pump or label is either a value of its own or an explicit link to a catalogue component's COMPONENT_PIECE rate (never both, DB CHECK; never guessed);
+  - a recipe has ONE fill price — its own or the link to its product's FILL_LITRE rate (not both); two positions filled from one recipe share it;
+  - processing rates (PROCESSING_PIECE) stay unused, as before (their labour content is undocumented).
+- **The calculation** (`POST offer-quote/preview`, additive `programCode`): a value typed in the request (simulation) wins for that preview only; else the setting in force; else missing (never 0). A setting's state is carried into the result (an ESTIMATED one keeps it "orientační"); a typed value is never "verified".
+- **UI:** Finance → Nastavení → Ekonomika (values per group with unit, state, day, author, source, note, history and upcoming; programme editor) and, in Kalkulace nabídky, the selector of programmes in force (preselected when only one) and "z nastavení: …" hints in Pokročilé.
+
+### Not in this step
+
+- Scopes (customer, programme × market, country, site), frozen snapshots of saved offers, working capital, labour method B (time norms and FTE) and default hotel conditions as settings.
+- The return profile, service norms per room, the core's recipe composition and W1 weights (R2 table above).
