@@ -419,6 +419,14 @@ function OfferQuoteFormInner({
     required.push({ key: 'manual', text: t.missingLabels.manual!, go: () => goTo('offer-manual') });
   if (mode === 'TARGET' && !margin.value.trim() && !settings.values.targetMarginPercent)
     required.push({ key: 'margin', text: t.missingLabels.margin!, go: () => goTo('offer-margin') });
+  /**
+   * The typed programme is the one sent when it has a code — or, without one, when no saved
+   * programme is chosen (then the request is refused as incomplete, never sent half-made). Without
+   * a code and with a saved programme chosen explicitly, the typed rows stay in the fields, shown
+   * as unused, and only the chosen programme is computed (the screen shows the select then).
+   */
+  const usedPositions = positions.filter((p) => p.key.trim());
+  const typedActive = !!programCode.trim() || (usedPositions.length > 0 && !settingsProgram);
   // Without a programme the API still answers, but only "neúplná" — named after the contract's needs.
   const steps = [
     ...required,
@@ -441,38 +449,36 @@ function OfferQuoteFormInner({
     est.stressExchangesPerRoomMonth = stress
       ? toEstimate({ value: stressValue, source: t.stress, status: 'ESTIMATED' })
       : null;
-    const usedPositions = positions.filter((p) => p.key.trim());
-    est.program =
-      programCode.trim() || usedPositions.length
-        ? {
-            code: programCode.trim().toUpperCase(),
-            label: programLabel.trim() || programCode.trim(),
-            recipes: recipes
-              .filter((r) => r.ref.trim())
-              .map((r) => ({
-                ref: r.ref.trim(),
-                label: r.label.trim() || r.ref.trim(),
-                catalogProductCode: r.catalogProductCode.trim() || null,
-                price: r.amount.trim()
-                  ? {
-                      amount: num(r.amount),
-                      currency: r.currency,
-                      perLitres: num(r.perLitres),
-                      source: r.source.trim() || t.defaultSource,
-                      status: r.status,
-                    }
-                  : null,
-              })),
-            products: usedPositions.map((p) => ({
-              key: p.key.trim().toUpperCase(),
-              label: p.label.trim() || p.key.trim(),
-              recipeRef: p.recipeRef.trim(),
-              normsMl: { LOW: num(p.LOW), MID: num(p.MID), PLAN: num(p.PLAN), HIGH: num(p.HIGH) },
-              normsSource: p.source.trim() || t.defaultSource,
-              normsStatus: p.status,
+    est.program = typedActive
+      ? {
+          code: programCode.trim().toUpperCase(),
+          label: programLabel.trim() || programCode.trim(),
+          recipes: recipes
+            .filter((r) => r.ref.trim())
+            .map((r) => ({
+              ref: r.ref.trim(),
+              label: r.label.trim() || r.ref.trim(),
+              catalogProductCode: r.catalogProductCode.trim() || null,
+              price: r.amount.trim()
+                ? {
+                    amount: num(r.amount),
+                    currency: r.currency,
+                    perLitres: num(r.perLitres),
+                    source: r.source.trim() || t.defaultSource,
+                    status: r.status,
+                  }
+                : null,
             })),
-          }
-        : null;
+          products: usedPositions.map((p) => ({
+            key: p.key.trim().toUpperCase(),
+            label: p.label.trim() || p.key.trim(),
+            recipeRef: p.recipeRef.trim(),
+            normsMl: { LOW: num(p.LOW), MID: num(p.MID), PLAN: num(p.PLAN), HIGH: num(p.HIGH) },
+            normsSource: p.source.trim() || t.defaultSource,
+            normsStatus: p.status,
+          })),
+        }
+      : null;
     return {
       currency,
       scenario: s,
@@ -957,6 +963,17 @@ function OfferQuoteFormInner({
                 <Link className="text-xs underline" href={ECONOMICS}>
                   {t.programInSettings}
                 </Link>
+                {usedPositions.length > 0 && (
+                  <span
+                    className="basis-full text-xs text-amber-800"
+                    data-testid="offer-program-typed-left"
+                  >
+                    {t.programTypedLeft(
+                      usedPositions.length,
+                      settings.programs.find((p) => p.code === settingsProgram)?.label ?? null,
+                    )}
+                  </span>
+                )}
               </span>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
@@ -1228,7 +1245,12 @@ function OfferQuoteFormInner({
                       className={field}
                       aria-label={t.programCode}
                       value={programCode}
-                      onChange={(e) => edit(setProgramCode, e.target.value)}
+                      onChange={(e) => {
+                        // Clearing the code shows the select again: never with a saved programme
+                        // chosen before the typed one silently back in use — it is chosen anew.
+                        if (programCode.trim() && !e.target.value.trim()) setSettingsProgram('');
+                        edit(setProgramCode, e.target.value);
+                      }}
                     />
                   </label>
                   <label className={label}>

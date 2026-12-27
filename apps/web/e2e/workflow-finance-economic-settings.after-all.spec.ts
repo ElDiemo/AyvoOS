@@ -519,7 +519,23 @@ test('an import takes its own settings programme; an unknown one changes nothing
 
   // Right after, with SIM's positions still typed: choosing B explicitly computes exactly B —
   // nothing of SIM sent, the price the same as B's from a clean import of the same inputs.
+  const left = page.getByTestId('offer-program-typed-left');
+  await expect(left).toContainText('nemají kód programu. Vyplňte ho');
+  // Nothing chosen yet: the typed rows without a code are still an incomplete programme, refused
+  // before anything is sent.
+  let posted = 0;
+  const count = (r: { url: () => string }) => {
+    if (r.url().includes('/offer-quote/preview')) posted++;
+  };
+  page.on('request', count);
+  await page.getByRole('button', { name: 'Spočítat' }).click();
+  await expect(page.getByTestId('offer-form').getByRole('alert').first()).toContainText(
+    'Zkontrolujte vstupy',
+  );
+  page.off('request', count);
+  expect(posted).toBe(0);
   await select.selectOption('FIKTB');
+  await expect(left).toContainText('nepoužijí – počítá se s programem');
   const quoted = page.waitForResponse((r) => r.url().includes('/offer-quote/preview'));
   const chosen = await compute();
   expect(chosen.programCode).toBe('FIKTB');

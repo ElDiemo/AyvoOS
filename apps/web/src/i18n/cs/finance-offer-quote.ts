@@ -235,6 +235,10 @@ export const offerQuoteCs = {
   programMissing: 'Zatím nemáte připravený program. Načtěte nabídku nebo doplňte produkty.',
   programFill: 'Doplnit produkty',
   programChoose: 'Vyberte program',
+  programTypedLeft: (n: number, chosen: string | null) =>
+    chosen
+      ? `Rozepsané produkty vlastního programu (${n}) nemají kód programu, proto se nepoužijí – počítá se s programem ${chosen}. Pro vlastní program vyplňte v Pokročilém kód programu.`
+      : `Rozepsané produkty vlastního programu (${n}) nemají kód programu. Vyplňte ho v Pokročilém, nebo vyberte uložený program.`,
   programInSettings: 'Programy v Nastavení ekonomiky',
   programSetUp: 'Nastavit ve Financích',
   fromSettings: (v: string) => `z nastavení: ${v}`,
