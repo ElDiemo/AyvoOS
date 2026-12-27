@@ -517,6 +517,24 @@ test('an import takes its own settings programme; an unknown one changes nothing
   await page.getByLabel('Kód programu', { exact: true }).fill('');
   await expect(select).toHaveValue('');
 
+  // Right after, with SIM's positions still typed: choosing B explicitly computes exactly B —
+  // nothing of SIM sent, the price the same as B's from a clean import of the same inputs.
+  await select.selectOption('FIKTB');
+  const quoted = page.waitForResponse((r) => r.url().includes('/offer-quote/preview'));
+  const chosen = await compute();
+  expect(chosen.programCode).toBe('FIKTB');
+  expect(chosen.estimates?.program ?? null).toBeNull();
+  const uiQuote = (await (await quoted).json()) as Record<string, unknown>;
+  const clean = await page.request.post('/api/admin/finance/offer-quote/preview', {
+    headers: { Origin: new URL(page.url()).origin },
+    data: bBody,
+  });
+  expect(clean.status(), await clean.text()).toBe(200);
+  const cleanQuote = (await clean.json()) as Record<string, unknown>;
+  expect(cleanQuote.economics).toBeTruthy();
+  for (const k of ['economics', 'breakEvenPricePerRoomMonth', 'totals', 'comparison'])
+    expect(uiQuote[k], k).toEqual(cleanQuote[k]);
+
   // No programme in the import: never A or B silently — the step asks for one.
   await load(json({}));
   await expect(select).toHaveValue('');
