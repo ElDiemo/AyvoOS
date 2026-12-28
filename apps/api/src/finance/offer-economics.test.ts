@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Prisma } from '../generated/finance-prisma/client.js';
-import { economicsAt, roundUpToStep, simulateStock } from './offer-economics.js';
+import { economicsAt, roundUpToStep, simulateGroup, simulateStock } from './offer-economics.js';
+import { planVisits } from './offer-quote.js';
 
 const D = (v: number | string) => new Prisma.Decimal(v);
 
@@ -19,6 +20,32 @@ describe('the hotel stock carries over: whole crates, never a repeated over-stoc
     const delivered = s.reduce((t, m) => t.plus(m.delivered), D(0));
     expect(delivered.toFixed()).toBe('312'); // 13 crates for 300 consumed
     expect(s[11]!.stockEnd.toFixed()).toBe('12');
+  });
+});
+
+describe('crates of 40 (ADR 0021): two products of 73 from zero, one delivery', () => {
+  const products = [
+    { key: 'SOAP', exchanges: D(73) },
+    { key: 'SHOWER', exchanges: D(73) },
+  ];
+  it('ships 2 + 2 whole crates, never mixed: 4 crates', () => {
+    const plan = planVisits(
+      products.map((p) => ({ productCode: p.key, unitsPerMonth: p.exchanges, capacity: 40 })),
+      1,
+    );
+    expect(plan[0]!.crates).toEqual([
+      { productCode: 'SOAP', crates: 2 },
+      { productCode: 'SHOWER', crates: 2 },
+    ]);
+    expect(plan[0]!.total).toBe(4);
+  });
+  it('the stock from zero: 160 bottles delivered, 146 used, 14 left', () => {
+    const [m1] = simulateGroup([{ count: 1, perProduct: products, known: true }], D(40), 1);
+    expect(m1).toMatchObject({
+      deliveredBottles: 160,
+      consumedBottles: '146',
+      stockEndBottles: '14',
+    });
   });
 });
 

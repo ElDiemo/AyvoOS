@@ -25,6 +25,18 @@ describe('the Stockholm demo of Kalkulace nabídky', () => {
     expect(x.labour.method).toBe('CAPACITY');
   });
 
+  it('uses the crate in use: 40 bottles (ADR 0021), as a labelled input of the demo', () => {
+    const x = offerQuoteRequestSchema.parse(stockholmDemo('1'));
+    expect(x.estimates.crateCapacity).toEqual({
+      value: '40',
+      source: 'SIMULACE – syntetická ukázka: přepravka po 40 lahvích (ADR 0021)',
+      status: 'ESTIMATED',
+    });
+    // The other inputs stay as they were: payback horizon 24 months, rate 24.50.
+    expect(x.estimates.paybackMonths?.value).toBe('24');
+    expect(x.estimates.fxCzkPerEur?.value).toBe('24.50');
+  });
+
   it('is only labelled estimates, never a confirmed or measured value', () => {
     const { sources, states } = walk(stockholmDemo('1'), { sources: [], states: [] });
     expect(states.length).toBeGreaterThan(40);

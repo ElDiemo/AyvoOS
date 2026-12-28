@@ -153,7 +153,7 @@ The historical 19 000, 16 000 and 6 000 units per year are shown only and never 
 
 The complete variant uses labelled test estimates:
 
-- crate of 24;
+- crate of 24 (a synthetic test variant only, not a real crate: the crates in use hold 40 bottles, ADR 0021);
 - 2 crate rounds;
 - 1 holder per room;
 - branding and installation 0;
@@ -185,7 +185,7 @@ Every line in the result names its calculation, so the comparison can be made li
 | --------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Transport out and back per hotel (SE)                                 | missing (variant: synthetic 5 000 + 3 000 Kč)                   | Finance → transport routes and rates for SE (zone, site, postal code of each hotel); otherwise a labelled estimate per hotel row |
 | Postal codes and serving site of the 3 hotels                         | null                                                            | the hotel row (`postalCode`, `siteCode`); needed to pick a route                                                                 |
-| Crate capacity and crate rounds                                       | missing (variant: 24 and 2)                                     | request estimates `crateCapacity`, `crateRoundsInCirculation`, until the crate type is linked                                    |
+| Crate capacity and crate rounds                                       | missing (test variant: 24 and 2; real crates hold 40, ADR 0021) | request estimates `crateCapacity`, `crateRoundsInCirculation`, until the crate type is linked                                    |
 | Holders per room                                                      | missing (variant: 1, sensitivity 5)                             | estimate `holdersPerRoom`: an owner question                                                                                     |
 | Branding and installation                                             | missing (variant: 0)                                            | estimates `brandingPerHotelCzk`, `installationPerRoomCzk`                                                                        |
 | Product programme: recipes, consumption norms, price per litre        | from the request                                                | recipe prices in the request, or FILL_LITRE in Finance → cost rates via the linked catalogue product                             |

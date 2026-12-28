@@ -119,7 +119,8 @@ export function stockholmDemo(holders: DemoHolders) {
       holderCzk: S('500', 'držák'),
       setsInCirculation: S('2', 'sad lahví v oběhu'),
       paybackMonths: S('24', 'horizont rozpočítání vybavení'),
-      crateCapacity: S('24', 'lahví v přepravce'),
+      // The crates in use hold 40 bottles (ADR 0021); still an input of the demo, never a constant.
+      crateCapacity: S('40', 'přepravka po 40 lahvích (ADR 0021)'),
       crateRoundsInCirculation: S('2', 'přepravek v oběhu'),
       holdersPerRoom: demoHoldersEstimate(holders),
       brandingPerHotelCzk: S('0', 'bez brandingu'),

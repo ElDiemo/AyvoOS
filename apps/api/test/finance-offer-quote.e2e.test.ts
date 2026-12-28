@@ -30,7 +30,8 @@ const complete = (o: Partial<OfferQuoteInput> = {}): OfferQuoteInput => ({
   })),
   estimates: {
     ...reference.estimates,
-    crateCapacity: T('24', 'příklad ze zadání: přepravka po 24 lahvích'),
+    // A synthetic variant of doc 072's worked example, not a real crate (those hold 40, ADR 0021).
+    crateCapacity: T('24', 'syntetická varianta testu, ne skutečná přepravka'),
     crateRoundsInCirculation: T('2', 'předpoklad: přepravky u hotelu a v oběhu (mytí, cesta)'),
     holdersPerRoom: T('1', 'předpoklad: jeden držák na koupelnu (otevřená otázka)'),
     brandingPerHotelCzk: T('0', 'nezadáno v referenci – vědomá nula pro test'),
