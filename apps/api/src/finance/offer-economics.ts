@@ -66,10 +66,71 @@ export interface ProgramProduct {
   priceEstimated: boolean;
 }
 
+/**
+ * Why the real route selection of Kalkulace nabídky found no rate line for a direction (shown in
+ * the breakdown; the directions are independent).
+ */
+export type RouteGap =
+  | { reason: 'NO_SITE'; countryCode: string }
+  | { reason: 'SITE_CHOICE'; sites: readonly string[] }
+  | { reason: 'NO_ROUTE'; site: string; countryCode: string; postalCode: string | null }
+  | { reason: 'POSTAL_NEEDED'; site: string; countryCode: string }
+  | { reason: 'AMBIGUOUS'; site: string; routes: readonly string[] }
+  | { reason: 'RATE_NOT_FOUND'; site: string; rateCode: string };
+
 export interface HotelTransport {
   outbound: PricedRate | null;
   ret: PricedRate | null;
   source: string;
+  /** Per direction without a rate line: why (from the route selection). */
+  gaps?: Partial<Record<'OUTBOUND' | 'RETURN', RouteGap>>;
+}
+
+type Dir = 'OUTBOUND' | 'RETURN';
+const DIR_WORD: Record<Dir, string> = { OUTBOUND: 'tam', RETURN: 'zpět' };
+
+/** The breakdown's reason for a route gap (never a price). */
+function gapText(g: RouteGap, dir: Dir): string {
+  switch (g.reason) {
+    case 'NO_SITE':
+      return `Žádná provozovna nemá trasu do ${g.countryCode}`;
+    case 'SITE_CHOICE':
+      return `Trasy do této země mají provozovny ${g.sites.join(', ')} – vyberte obsluhující provozovnu`;
+    case 'NO_ROUTE':
+      return `Provozovna ${g.site}: chybí trasa ${DIR_WORD[dir]} do ${g.countryCode}${g.postalCode ? ` pro PSČ ${g.postalCode}` : ''}`;
+    case 'POSTAL_NEEDED':
+      return `Provozovna ${g.site}: trasy ${DIR_WORD[dir]} do ${g.countryCode} jsou jen pro rozsahy PSČ – zadejte PSČ hotelu`;
+    case 'AMBIGUOUS':
+      return `Provozovna ${g.site}: trasa ${DIR_WORD[dir]} není jednoznačná (${g.routes.join(', ')}) – upravte trasy v Nastavení dopravy`;
+    case 'RATE_NOT_FOUND':
+      return `Provozovna ${g.site}: trasa ${DIR_WORD[dir]} odkazuje na sazbu ${g.rateCode}, která chybí`;
+  }
+}
+
+/** The breakdown's reason why a selected rate line does not price the plan (never a price). */
+function rateText(
+  p: PricedRate,
+  r: { status: string; total: string | null; test: boolean },
+  dir: Dir,
+): string {
+  const code = p.rate.code;
+  if (!p.version) return `sazba ${code} nemá verzi platnou k dnešku`;
+  const why =
+    r.status === 'OK'
+      ? null
+      : r.status === 'MISSING_WEIGHT'
+        ? dir === 'OUTBOUND'
+          ? `paletová sazba ${code} potřebuje hmotnost plné bedny (závoz); kalkulace hmotnosti z katalogu zatím nepřebírá`
+          : `paletová sazba ${code} potřebuje hmotnost vratky (bedna s lahvemi); kalkulace hmotnosti z katalogu zatím nepřebírá`
+        : r.status === 'NO_BAND'
+          ? `hmotnost je mimo pásma sazby ${code}`
+          : `sazba ${code} je neúplná (chybí cena za bednu, pásma nebo údaje palety)`;
+  // A TEST tariff stays visible also when it does not price; a figure only when one was computed.
+  if (r.test)
+    return why
+      ? `sazba ${code} je TEST tarif – do kalkulace se nepočítá; navíc ${why}`
+      : `sazba ${code} je TEST tarif (orientačně ${m2(D(r.total!).div(12))} Kč/měsíc) – do kalkulace se nepočítá`;
+  return why ?? `sazba ${code} nelze ocenit`;
 }
 
 /**
@@ -299,6 +360,9 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
   let cratesPerDelivery: number | null = null;
   const t = input.transport[i];
   const routed: Record<'OUTBOUND' | 'RETURN', Dec | null> = { OUTBOUND: null, RETURN: null };
+  /** Why a selected rate line did not price (per direction), for the breakdown. */
+  const unpriced: Record<Dir, string | null> = { OUTBOUND: null, RETURN: null };
+  let planned = false;
   if (cap && perProduct.length === products.length && products.length > 0) {
     const yearly = (visits: number) =>
       planVisits(
@@ -311,6 +375,7 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
       );
     const out = yearly(12 * h.deliveriesPerMonth);
     cratesPerDelivery = Math.max(...out.map((x) => x.total));
+    planned = true;
     if (t?.outbound) {
       const r = priceTransportPlan({
         plan: out,
@@ -322,6 +387,7 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
       });
       if (r.outbound.status === 'OK' && !r.outbound.test && r.outbound.total)
         routed.OUTBOUND = D(r.outbound.total).div(12);
+      else unpriced.OUTBOUND = rateText(t.outbound, r.outbound, 'OUTBOUND');
     }
     if (t?.ret) {
       const back = yearly(12 * h.returnsPerMonth);
@@ -335,9 +401,20 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
       });
       if (r.ret.status === 'OK' && !r.ret.test && r.ret.total)
         routed.RETURN = D(r.ret.total).div(12);
+      else unpriced.RETURN = rateText(t.ret, r.ret, 'RETURN');
     }
   }
   const assumption = 'plánovací předpoklad: vratky = výměny, hmotnosti W1 zatím nejsou v kontraktu';
+  /** Why a direction has no route price: the route selection, then the rate line, then the plan. */
+  const unpricedWhy = (dir: Dir): string => {
+    const gap = t?.gaps?.[dir];
+    if (gap) return gapText(gap, dir);
+    const rate = dir === 'OUTBOUND' ? t?.outbound : t?.ret;
+    if (!t || !rate) return `Bez trasy ${DIR_WORD[dir]} pro zemi a provozovnu`;
+    if (!planned)
+      return `${t.source} – bedny nelze naplánovat (chybí kapacita přepravky nebo spotřeba programu)`;
+    return `${t.source} – ${unpriced[dir] ?? 'nelze ocenit'}`;
+  };
   if (h.transportJointEstimate) {
     // One written price for the whole trip: counted once, the directions are not added.
     lines.push(
@@ -363,7 +440,9 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
             key,
             'TRANSPORT',
             `${name} – odhad pro simulaci`,
-            `${e.source}${routed[dir] ? ` (nahrazuje trasu: ${t!.source})` : ''}`,
+            // Only when the route really prices this direction: the estimate replaces that
+            // tariff in this simulation only (never the tariff itself).
+            `${e.source}${routed[dir] ? ` (nahrazuje trasu – sazbu ${(dir === 'OUTBOUND' ? t!.outbound : t!.ret)!.rate.code} – jen v této simulaci)` : ''}`,
             D(e.value),
             true,
           ),
@@ -385,9 +464,7 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
             key,
             'TRANSPORT',
             name,
-            t
-              ? `${t.source} – nelze ocenit (kapacita, hmotnost nebo sazba chybí); lze zadat doložený odhad`
-              : 'Bez trasy pro zemi a provozovnu; lze zadat doložený odhad.',
+            `${unpricedWhy(dir)}; lze zadat doložený odhad.`,
             null,
             false,
           ),

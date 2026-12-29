@@ -26,6 +26,7 @@ import {
   simulateGroup,
   type LabourCapacity,
   type HotelTransport,
+  type RouteGap,
   type Params,
   type ProgramProduct,
 } from './offer-economics.js';
@@ -338,20 +339,42 @@ export class OfferQuoteService {
       ].sort();
       const site = h.siteCode ?? (sites.length === 1 ? sites[0]! : null);
       hotelSites.push(site);
-      if (!h.siteCode && sites.length > 1)
+      // A direction with a documented estimate (or one price for the whole trip) does not use its
+      // route: neither a site nor a postal code is asked for because of it.
+      const needed = (['OUTBOUND', 'RETURN'] as const).filter(
+        (d) =>
+          !h.transportJointEstimate &&
+          !(d === 'OUTBOUND' ? h.transportOutboundEstimate : h.transportReturnEstimate),
+      );
+      const dirsWord = (ds: readonly ('OUTBOUND' | 'RETURN')[]) =>
+        ds.length === 2 ? 'tam i zpět' : ds[0] === 'OUTBOUND' ? 'tam' : 'zpět';
+      if (!h.siteCode && sites.length > 1 && needed.length > 0)
         warnings.push(
-          `Hotel „${h.name}“: trasy do ${h.countryCode} má více provozoven (${sites.join(', ')}) – vyberte obsluhující provozovnu.`,
+          `Hotel „${h.name}“: trasy do ${h.countryCode} má více provozoven (${sites.join(', ')}) – vyberte obsluhující provozovnu${needed.length === 1 ? ` (směr ${dirsWord(needed)})` : ''}.`,
         );
-      if (!site) return null;
-      const priced = (direction: 'OUTBOUND' | 'RETURN'): PricedRate | null => {
-        const fit = here.filter(
-          (x) => x.r.siteCode === site && x.r.direction === direction && covers(x.r, h.postalCode),
-        );
+      if (!site) {
+        // No rate line for either direction: say why (no route to the country, or a site to choose).
+        const why: RouteGap =
+          sites.length > 1
+            ? { reason: 'SITE_CHOICE', sites }
+            : { reason: 'NO_SITE', countryCode: h.countryCode };
+        return { outbound: null, ret: null, source: '', gaps: { OUTBOUND: why, RETURN: why } };
+      }
+      const priced = (direction: 'OUTBOUND' | 'RETURN'): PricedRate | RouteGap => {
+        const atSite = here.filter((x) => x.r.siteCode === site && x.r.direction === direction);
+        const fit = atSite.filter((x) => covers(x.r, h.postalCode));
         const ranged = fit.filter((x) => x.r.postalFrom !== null);
         const best = ranged.length ? ranged : fit;
-        if (best.length !== 1) return null;
+        if (best.length === 0)
+          // The postal code is asked for only when it would decide: no route without it, and the
+          // site has routes of this direction for postal ranges only.
+          return !h.postalCode && atSite.some((x) => x.r.postalFrom !== null)
+            ? { reason: 'POSTAL_NEEDED', site, countryCode: h.countryCode }
+            : { reason: 'NO_ROUTE', site, countryCode: h.countryCode, postalCode: h.postalCode };
+        if (best.length > 1)
+          return { reason: 'AMBIGUOUS', site, routes: best.map((x) => x.r.code).sort() };
         const row = rateByCode.get(best[0]!.v!.rate.code);
-        if (!row) return null;
+        if (!row) return { reason: 'RATE_NOT_FOUND', site, rateCode: best[0]!.v!.rate.code };
         const v = effectiveAt(row.versions, dayDate(today), asOf);
         return {
           rate: {
@@ -363,23 +386,29 @@ export class OfferQuoteService {
           version: v ? toVersion(v) : null,
         };
       };
-      const o = priced('OUTBOUND');
-      const r = priced('RETURN');
-      if (
-        !h.postalCode &&
-        here.some((x) => x.r.siteCode === site && x.r.postalFrom !== null) &&
-        (!o || !r)
-      )
+      const isGap = (x: PricedRate | RouteGap): x is RouteGap => 'reason' in x;
+      const po = priced('OUTBOUND');
+      const pr = priced('RETURN');
+      const o = isGap(po) ? null : po;
+      const r = isGap(pr) ? null : pr;
+      // Only the directions in use whose route needs the postal code are named.
+      const postal = needed.filter((d) => {
+        const g = d === 'OUTBOUND' ? po : pr;
+        return isGap(g) && g.reason === 'POSTAL_NEEDED';
+      });
+      if (postal.length > 0)
         warnings.push(
-          `Hotel „${h.name}“: pro ${site} existují jen regionální tarify – zadejte PSČ.`,
+          `Hotel „${h.name}“: pro ${site} (směr ${dirsWord(postal)}) existují jen regionální tarify – zadejte PSČ.`,
         );
-      return o || r
-        ? {
-            outbound: o,
-            ret: r,
-            source: `Provozovna ${site}; trasy: tam ${o?.rate.code ?? '–'}, zpět ${r?.rate.code ?? '–'}`,
-          }
-        : null;
+      const gaps: HotelTransport['gaps'] = {};
+      if (isGap(po)) gaps.OUTBOUND = po;
+      if (isGap(pr)) gaps.RETURN = pr;
+      return {
+        outbound: o,
+        ret: r,
+        source: `Provozovna ${site}; trasy: tam ${o?.rate.code ?? '–'}, zpět ${r?.rate.code ?? '–'}`,
+        gaps,
+      };
     });
 
     // Labour, method B: time norms × hourly costs weighted by who does the work.
