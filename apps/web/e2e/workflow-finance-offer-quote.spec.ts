@@ -146,7 +146,8 @@ async function completeWithTestEstimates(page: Page) {
     await page.getByLabel(label, { exact: true }).fill(value);
     await page.getByLabel(`Zdroj ${label}`).fill(source);
   };
-  await set('Kapacita přepravky (lahví)', '24', 'příklad ze zadání: přepravka po 24');
+  // A synthetic test variant of doc 072's worked example, not a real crate (those hold 40, ADR 0021).
+  await set('Kapacita přepravky (lahví)', '24', 'syntetická varianta testu, ne skutečná přepravka');
   await set('Přepravek v oběhu na expedici (×)', '2', 'předpoklad: u hotelu a v oběhu');
   await set('Držáků na pokoj', '1', 'předpoklad: jeden držák na koupelnu');
   await set('Branding na hotel (Kč)', '0', 'nezadáno – vědomá nula pro test');
@@ -640,6 +641,14 @@ test('the Stockholm demo: one click, SIMULACE, 1 or 5 holders, edit, replace, re
   await expect(page.getByLabel('1 držák', { exact: true })).toBeChecked();
   await expect(page.getByTestId('offer-program')).toContainText('Ukázkový program · 5 produktů');
   const one = { margin: (await margin.textContent())!, investment: await czkOf(investment) };
+  // Crates of 40 (ADR 0021): the crates of one delivery per hotel, as the calculation gives them.
+  const crates = async () => {
+    for (const n of [49, 44, 36])
+      await expect(result.getByTestId('offer-hotel-results-section')).toContainText(
+        `Beden na expedici: ${n}`,
+      );
+  };
+  await crates();
   // The summary in view at once; details stay closed; no unavailable recommended price.
   await expect(result.getByTestId('offer-margin')).toBeInViewport();
   await expect(result.getByTestId('offer-investment')).toBeInViewport();
@@ -664,6 +673,9 @@ test('the Stockholm demo: one click, SIMULACE, 1 or 5 holders, edit, replace, re
   expect(Math.round((five.investment - one.investment) * 100)).toBe(2_430_000_00);
   await openGroups(page, 'equipment');
   await expect(page.getByLabel('Držáků na pokoj', { exact: true })).toHaveValue('5');
+  await openGroups(page, 'bottles');
+  await expect(page.getByLabel('Kapacita přepravky (lahví)', { exact: true })).toHaveValue('40');
+  await crates();
   await page.screenshot({ path: `${OUT}-demo-5-1280.png`, fullPage: true });
   test.info().annotations.push({
     type: 'demo',
@@ -671,6 +683,9 @@ test('the Stockholm demo: one click, SIMULACE, 1 or 5 holders, edit, replace, re
   });
   await page.getByLabel('1 držák', { exact: true }).check();
   await expect(margin).toHaveText(one.margin);
+  // 1 → 5 → 1: the capacity and the crates are the demo's, unchanged by the holders.
+  await expect(page.getByLabel('Kapacita přepravky (lahví)', { exact: true })).toHaveValue('40');
+  await crates();
 
   // A target margin instead of the trial price: the recommended price is computed.
   await page.getByLabel('Cílová marže', { exact: true }).check();
