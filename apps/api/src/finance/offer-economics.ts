@@ -87,6 +87,13 @@ export interface HotelTransport {
 }
 
 type Dir = 'OUTBOUND' | 'RETURN';
+
+export interface CrateWeights {
+  grossG: ReadonlyMap<string, string | null>;
+  emptyG: ReadonlyMap<string, string | null>;
+  /** Why a direction lacks a weight for some product (null = every product known). */
+  why: Record<Dir, string | null>;
+}
 const DIR_WORD: Record<Dir, string> = { OUTBOUND: 'tam', RETURN: 'zpět' };
 
 /** The breakdown's reason for a route gap (never a price). */
@@ -112,6 +119,7 @@ function rateText(
   p: PricedRate,
   r: { status: string; total: string | null; test: boolean },
   dir: Dir,
+  weightWhy: string | null,
 ): string {
   const code = p.rate.code;
   if (!p.version) return `sazba ${code} nemá verzi platnou k dnešku`;
@@ -120,8 +128,8 @@ function rateText(
       ? null
       : r.status === 'MISSING_WEIGHT'
         ? dir === 'OUTBOUND'
-          ? `paletová sazba ${code} potřebuje hmotnost plné bedny (závoz); kalkulace hmotnosti z katalogu zatím nepřebírá`
-          : `paletová sazba ${code} potřebuje hmotnost vratky (bedna s lahvemi); kalkulace hmotnosti z katalogu zatím nepřebírá`
+          ? `paletová sazba ${code} potřebuje hmotnost plné bedny (závoz); ${weightWhy ?? 'hmotnosti beden jsou známé, chybí tára palety'}`
+          : `paletová sazba ${code} potřebuje hmotnost vratky (bedna s lahvemi); ${weightWhy ?? 'hmotnosti beden jsou známé, chybí tára palety'}`
         : r.status === 'NO_BAND'
           ? `hmotnost je mimo pásma sazby ${code}`
           : `sazba ${code} je neúplná (chybí cena za bednu, pásma nebo údaje palety)`;
@@ -164,6 +172,12 @@ export interface EconomicsInput {
   params: Params;
   /** Per hotel row: the route rates, or null. */
   transport: readonly (HotelTransport | null)[];
+  /**
+   * Crate weights from the catalogue (W1 via the core contract), per programme product key: the
+   * full crate out, the derived returned crate back (owner 2026-12-29). Absent = none taken;
+   * an unknown weight is null (never 0) and `why` says why per direction.
+   */
+  crateWeights?: CrateWeights;
   /** CZK per unit of the offer currency (1 for CZK); null = missing. */
   fx: Dec | null;
   fxEstimated: boolean;
@@ -363,6 +377,13 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
   /** Why a selected rate line did not price (per direction), for the breakdown. */
   const unpriced: Record<Dir, string | null> = { OUTBOUND: null, RETURN: null };
   let planned = false;
+  const noLink =
+    'kalkulace nemá z katalogu hmotnost (receptury programu bez vazby na katalogový produkt)';
+  const weights: CrateWeights = input.crateWeights ?? {
+    grossG: new Map(),
+    emptyG: new Map(),
+    why: { OUTBOUND: noLink, RETURN: noLink },
+  };
   if (cap && perProduct.length === products.length && products.length > 0) {
     const yearly = (visits: number) =>
       planVisits(
@@ -382,12 +403,12 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
         outbound: t.outbound,
         ret: null,
         joint: null,
-        grossG: new Map(),
-        emptyG: new Map(),
+        grossG: weights.grossG,
+        emptyG: weights.emptyG,
       });
       if (r.outbound.status === 'OK' && !r.outbound.test && r.outbound.total)
         routed.OUTBOUND = D(r.outbound.total).div(12);
-      else unpriced.OUTBOUND = rateText(t.outbound, r.outbound, 'OUTBOUND');
+      else unpriced.OUTBOUND = rateText(t.outbound, r.outbound, 'OUTBOUND', weights.why.OUTBOUND);
     }
     if (t?.ret) {
       const back = yearly(12 * h.returnsPerMonth);
@@ -396,15 +417,17 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
         outbound: null,
         ret: t.ret,
         joint: null,
-        grossG: new Map(),
-        emptyG: new Map(),
+        grossG: weights.grossG,
+        emptyG: weights.emptyG,
       });
       if (r.ret.status === 'OK' && !r.ret.test && r.ret.total)
         routed.RETURN = D(r.ret.total).div(12);
-      else unpriced.RETURN = rateText(t.ret, r.ret, 'RETURN');
+      else unpriced.RETURN = rateText(t.ret, r.ret, 'RETURN', weights.why.RETURN);
     }
   }
-  const assumption = 'plánovací předpoklad: vratky = výměny, hmotnosti W1 zatím nejsou v kontraktu';
+  const assumption = input.crateWeights
+    ? 'plánovací předpoklad: vratky = výměny; hmotnosti z katalogu W1 (plná bedna tam, vratka = tára + prázdné lahve s pumpičkou a etiketou)'
+    : 'plánovací předpoklad: vratky = výměny, hmotnosti W1 zatím nejsou v kontraktu';
   /** Why a direction has no route price: the route selection, then the rate line, then the plan. */
   const unpricedWhy = (dir: Dir): string => {
     const gap = t?.gaps?.[dir];

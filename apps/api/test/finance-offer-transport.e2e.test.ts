@@ -3,11 +3,13 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { EconomicSettingsOverview, OfferQuote } from '@ayvo/types';
+import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { pragueDay } from '../src/finance/cost-rates.service.js';
 import { setupFinanceDatabase } from '../src/finance/db-setup.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { createFinanceTestApp, type FinanceTestApp } from './support/finance-app.js';
+import { labelingKit, type LabelingKit } from './support/labeling-fixtures.js';
 import { adminDatabaseUrl, hasDatabase } from './support/test-app.js';
 
 /**
@@ -101,6 +103,7 @@ interface RateOpts {
   pallet?: boolean;
   postal?: [string, string] | null;
   effectiveFrom?: string;
+  bands?: { fromKg: string; toKg: string; price: string }[];
 }
 
 describe.skipIf(!hasDatabase)(
@@ -177,7 +180,7 @@ describe.skipIf(!hasDatabase)(
           volumetricKgPerM3: null,
           minChargeableKg: null,
           chargeableStepKg: null,
-          bands: o.pallet ? [{ fromKg: '0', toKg: '1000', price }] : [],
+          bands: o.bands ?? (o.pallet ? [{ fromKg: '0', toKg: '1000', price }] : []),
           surcharges: [],
           reason: 'fiktivní sazba testu',
         },
@@ -432,6 +435,125 @@ describe.skipIf(!hasDatabase)(
       // Whole-country routes need no postal code: never asked for.
       const plain = await quote(offer());
       expect(plain.warnings.join(' ')).not.toContain('PSČ');
+    });
+
+    it('weights from the catalogue (owner 2026-12-29): W1 full crate out, the derived return back — pallet tariffs priced; an unknown part named, never 0', async () => {
+      // Core catalogue by its official routes: two products of crates of 40, finished bottle 380 g,
+      // tare 1 200 g, no extra packaging; empty bottle = body 28.4 + label 0.6 + pump 12 g.
+      // Full crate = 40 × 380 + 1 200 = 16 400 g; returned crate = 1 200 + 40 × 41 = 2 840 g.
+      const core = () => request(f.core.app.getHttpServer());
+      const measured = {
+        requestId: '',
+        measuredOn: today,
+        method: 'váha (test)',
+        correctionOf: null,
+        correctionReason: null,
+      };
+      const weigh = async (path: string, body: object) =>
+        core()
+          .post(`/api/admin/catalog/${path}`)
+          .send({ ...measured, requestId: randomUUID(), ...body })
+          .expect(201);
+      const catalogue = async (capacity: number, pump: boolean) => {
+        const kit: LabelingKit = await labelingKit(f.core, { capacity });
+        await weigh(`products/${kit.productCode}/weights`, {
+          recipeVersion: 1,
+          massG: '380',
+          bottlesWeighed: 10,
+        });
+        await weigh(`crate-types/${kit.crateTypeCode}/tare`, {
+          massG: '1200',
+          configuration: 'prázdná bedna',
+        });
+        await weigh(`crate-types/${kit.crateTypeCode}/dimensions`, {
+          subject: 'SHIPPING_PACKAGE',
+          lengthMm: 600,
+          widthMm: 400,
+          heightMm: 300,
+          extraPackaging: 'NONE',
+          extraDescription: null,
+          extraMassG: null,
+          extraItemCode: null,
+          extraInTare: null,
+        });
+        await weigh('components/NEW_BOTTLE/weights', { massG: '28.4', sampleVolume: null });
+        await weigh(`components/${kit.labelItemCode}/weights`, {
+          massG: '0.6',
+          sampleVolume: null,
+        });
+        const pumpCode = (await f.core.prisma.inventoryItem.findUniqueOrThrow({
+          where: { id: kit.pumpItemId },
+        }))!.code;
+        if (pump)
+          await weigh(`components/${pumpCode}/weights`, { massG: '12', sampleVolume: null });
+        return { kit, pumpCode };
+      };
+      const a = await catalogue(40, true);
+      const b = await catalogue(40, false); // its pump not weighed yet
+      const linked = (code: string, ...links: string[]) => ({
+        ...PROGRAM,
+        code,
+        // A linked recipe takes its fill price from the catalogue product's rate (never both).
+        recipes: PROGRAM.recipes.map((r, i) =>
+          links[i] ? { ...r, catalogProductCode: links[i], price: null } : r,
+        ),
+      });
+      const save = (program: object) =>
+        f
+          .post(`${S}/programs`)
+          .send({
+            requestId: randomUUID(),
+            program,
+            effectiveFrom: today,
+            source: 'fiktivní program testu',
+            note: null,
+            expectedRevision: null,
+          })
+          .expect(201);
+      await save(linked('STKW', a.kit.productCode, b.kit.productCode));
+      // Pallets of 20 crates (tare 25 kg), two bands each way that tell the weights apart: a visit
+      // carries 2–4 crates per position pair, so out 2–4 × 16.4 + 25 = 57.8–90.6 kg (> 50) and
+      // back 2–4 × 2.84 + 25 = 30.68–36.36 kg (≤ 50). A full crate taken for a return would cost 9 999.
+      const bands = (low: string, high: string) => [
+        { fromKg: '0', toKg: '50', price: low },
+        { fromKg: '50.001', toKg: '1000', price: high },
+      ];
+      await rateAndRoute(site('K'), 'NL', 'OUTBOUND', '', {
+        pallet: true,
+        bands: bands('999', '2000'),
+      });
+      await rateAndRoute(site('K'), 'NL', 'RETURN', '', {
+        pallet: true,
+        bands: bands('1500', '9999'),
+      });
+      const nl = (programCode: string) => ({
+        ...offer({ countryCode: 'NL', siteCode: site('K') }),
+        programCode,
+      });
+      // Without links (STK73) nothing is taken from the catalogue: named, not priced.
+      const unlinked = await quote(nl(PROGRAM.code));
+      expect(out(unlinked).amount).toBeNull();
+      expect(out(unlinked).source).toContain('receptury programu bez vazby na katalogový produkt');
+      // Out priced by W1's full crate; back named: B's pump is not weighed.
+      const partly = await quote(nl('STKW'));
+      expect(out(partly).amount).toBe('2000.00'); // 12 visits × 1 pallet × 2 000 ÷ 12
+      expect(out(partly).source).toContain('hmotnosti z katalogu W1');
+      expect(back(partly).amount).toBeNull();
+      expect(back(partly).source).toContain(
+        `${b.kit.productCode}: chybí vážení komponenty ${b.pumpCode}`,
+      );
+      // The pump weighed: the return is priced from the derived returned crate.
+      await weigh(`components/${b.pumpCode}/weights`, { massG: '12', sampleVolume: null });
+      const whole = await quote(nl('STKW'));
+      expect(back(whole).amount).toBe('1500.00');
+      // A weight of another crate size is never rescaled: named, not priced.
+      const c = await catalogue(24, true);
+      await save(linked('STKW24', c.kit.productCode, a.kit.productCode));
+      const other = await quote(nl('STKW24'));
+      expect(out(other).amount).toBeNull();
+      expect(out(other).source).toContain(
+        `${c.kit.productCode}: hmotnost z katalogu je pro bednu po 24, kalkulace plánuje po 40`,
+      );
     });
 
     it('a TEST pallet tariff without weights stays visible as TEST with why it is not available, no number', async () => {

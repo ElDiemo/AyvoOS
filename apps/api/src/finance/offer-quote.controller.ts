@@ -11,6 +11,8 @@ import {
   type OfferQuoteRequest,
   ECONOMIC_SETTINGS,
   type EconomicSettingKey,
+  type FinanceShippingReferences,
+  type OfferProgram,
 } from '@ayvo/types';
 import { ADMIN_PREFIX } from '../common/routes.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
@@ -25,12 +27,15 @@ import {
   computeGroup,
   simulateGroup,
   type LabourCapacity,
+  type CrateWeights,
   type HotelTransport,
   type RouteGap,
   type Params,
   type ProgramProduct,
 } from './offer-economics.js';
 import type { PricedRate } from './offer-quote.js';
+import { CoreClient } from './core-client.js';
+import { Caller, type FinanceCaller } from './finance-access.guard.js';
 import { rateInclude, toVersion } from './transport-rates.service.js';
 import { ECONOMICS_HREF, EconomicSettingsService } from './economic-settings.service.js';
 
@@ -86,9 +91,10 @@ export class OfferQuoteService {
   constructor(
     private readonly prisma: FinancePrismaService,
     private readonly economics: EconomicSettingsService,
+    private readonly core: CoreClient,
   ) {}
 
-  async preview(req: OfferQuoteRequest): Promise<OfferQuote> {
+  async preview(req: OfferQuoteRequest, caller: FinanceCaller): Promise<OfferQuote> {
     const asOf = new Date();
     const today = pragueDay(asOf);
     const countries = [...new Set(req.hotels.map((h) => h.countryCode))];
@@ -286,6 +292,12 @@ export class OfferQuoteService {
           };
         })
       : null;
+    // Crate weights from the catalogue (owner 2026-12-29): the recipe's linked catalogue product
+    // (the same explicit link that prices its fill) gives W1's full crate out and the derived
+    // returned crate back, only for the crate capacity this calculation plans with.
+    const crateWeights = program
+      ? await this.crateWeights(program, caller, params.crateCapacity?.value ?? null)
+      : undefined;
     // System processing rates: their content (labour vs. technology) is not documented, so they
     // never replace the per-exchange labour and washing technology (no double labour).
     for (const step of ['FILLING', 'WASHING', 'LABELLING']) {
@@ -542,6 +554,7 @@ export class OfferQuoteService {
       products,
       params,
       transport,
+      crateWeights,
       fx,
       fxEstimated,
       method: req.pricing.method,
@@ -809,12 +822,94 @@ export class OfferQuoteService {
       notes,
     };
   }
+
+  /**
+   * Per programme product: W1's full crate (out) and the derived returned crate (back) of its
+   * recipe's linked catalogue product, read from the core contract. Only for the crate capacity
+   * planned here (a weight of another crate size is never rescaled); unknown stays null, never 0.
+   */
+  private async crateWeights(
+    program: OfferProgram,
+    caller: FinanceCaller,
+    capacity: Prisma.Decimal | null,
+  ): Promise<CrateWeights | undefined> {
+    const link = new Map(
+      program.products.map((x) => [
+        x.key,
+        program.recipes.find((r) => r.ref === x.recipeRef)?.catalogProductCode ?? null,
+      ]),
+    );
+    const codes = [...new Set([...link.values()].filter((c): c is string => c !== null))];
+    // No recipe links a catalogue product: nothing is asked of the core (as before).
+    if (codes.length === 0) return undefined;
+    const refs = new Map<string, FinanceShippingReferences[number]>(
+      (await this.core.shippingReferences(caller.sessionToken, codes)).map((r) => [
+        r.productCode,
+        r,
+      ]),
+    );
+    const grossG = new Map<string, string | null>();
+    const emptyG = new Map<string, string | null>();
+    const why: Record<'OUTBOUND' | 'RETURN', string[]> = { OUTBOUND: [], RETURN: [] };
+    for (const x of program.products) {
+      const code = link.get(x.key) ?? null;
+      const ref = code ? refs.get(code) : undefined;
+      if (!code || !ref) {
+        const text = `${x.label}: receptura ${x.recipeRef} nemá vazbu na katalogový produkt`;
+        why.OUTBOUND.push(text);
+        why.RETURN.push(text);
+        grossG.set(x.key, null);
+        emptyG.set(x.key, null);
+        continue;
+      }
+      const cap = ref.crateCapacity ?? null;
+      if (cap !== null && capacity !== null && !capacity.equals(cap)) {
+        const text = `${code}: hmotnost z katalogu je pro bednu po ${cap}, kalkulace plánuje po ${capacity.toFixed()}`;
+        why.OUTBOUND.push(text);
+        why.RETURN.push(text);
+        grossG.set(x.key, null);
+        emptyG.set(x.key, null);
+        continue;
+      }
+      grossG.set(x.key, ref.expectedPackageG);
+      if (ref.expectedPackageG === null) why.OUTBOUND.push(`${code}: ${missingWords(ref.missing)}`);
+      const back = ref.expectedReturnG ?? null;
+      emptyG.set(x.key, back);
+      if (back === null)
+        why.RETURN.push(
+          ref.returnMissing
+            ? `${code}: ${missingWords(ref.returnMissing)}`
+            : `${code}: jádro hmotnost vratky zatím neposílá`,
+        );
+    }
+    const join = (xs: string[]) =>
+      xs.length ? `hmotnost z katalogu chybí – ${xs.join('; ')}` : null;
+    return { grossG, emptyG, why: { OUTBOUND: join(why.OUTBOUND), RETURN: join(why.RETURN) } };
+  }
 }
 
 /**
  * Finance → Kalkulace nabídky: one calculation for one or more hotels — no prospect, hotel,
  * contract or invoice; nothing stored. The existing finance:cost_rates_read (ADMIN).
  */
+const MISSING_WORDS: Record<string, string> = {
+  PRODUCT: 'produkt není v katalogu',
+  RECIPE: 'produkt nemá aktivní recepturu s typem bedny',
+  BOTTLE: 'chybí vážení hotové lahve',
+  TARE: 'chybí tára bedny',
+  PACKAGE: 'chybí rozměry přepravního balení',
+  PACKAGE_MASS: 'chybí hmotnost přídavného balení',
+  BOTTLE_BODY: 'receptura nemá tělo lahve',
+};
+const missingWords = (codes: readonly string[]) =>
+  codes
+    .map((c) =>
+      c.startsWith('COMPONENT:')
+        ? `chybí vážení komponenty ${c.slice(10)}`
+        : (MISSING_WORDS[c] ?? c),
+    )
+    .join(', ');
+
 @Controller(`${ADMIN_PREFIX}/finance/offer-quote`)
 export class OfferQuoteController {
   constructor(private readonly quotes: OfferQuoteService) {}
@@ -824,7 +919,8 @@ export class OfferQuoteController {
   @HttpCode(200)
   preview(
     @Body(new ZodValidationPipe(offerQuoteRequestSchema)) body: OfferQuoteRequest,
+    @Caller() caller: FinanceCaller,
   ): Promise<OfferQuote> {
-    return this.quotes.preview(body);
+    return this.quotes.preview(body, caller);
   }
 }
