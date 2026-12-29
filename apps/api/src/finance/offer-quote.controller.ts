@@ -339,9 +339,18 @@ export class OfferQuoteService {
       ].sort();
       const site = h.siteCode ?? (sites.length === 1 ? sites[0]! : null);
       hotelSites.push(site);
-      if (!h.siteCode && sites.length > 1)
+      // A direction with a documented estimate (or one price for the whole trip) does not use its
+      // route: neither a site nor a postal code is asked for because of it.
+      const needed = (['OUTBOUND', 'RETURN'] as const).filter(
+        (d) =>
+          !h.transportJointEstimate &&
+          !(d === 'OUTBOUND' ? h.transportOutboundEstimate : h.transportReturnEstimate),
+      );
+      const dirsWord = (ds: readonly ('OUTBOUND' | 'RETURN')[]) =>
+        ds.length === 2 ? 'tam i zpět' : ds[0] === 'OUTBOUND' ? 'tam' : 'zpět';
+      if (!h.siteCode && sites.length > 1 && needed.length > 0)
         warnings.push(
-          `Hotel „${h.name}“: trasy do ${h.countryCode} má více provozoven (${sites.join(', ')}) – vyberte obsluhující provozovnu.`,
+          `Hotel „${h.name}“: trasy do ${h.countryCode} má více provozoven (${sites.join(', ')}) – vyberte obsluhující provozovnu${needed.length === 1 ? ` (směr ${dirsWord(needed)})` : ''}.`,
         );
       if (!site) {
         // No rate line for either direction: say why (no route to the country, or a site to choose).
@@ -382,12 +391,14 @@ export class OfferQuoteService {
       const pr = priced('RETURN');
       const o = isGap(po) ? null : po;
       const r = isGap(pr) ? null : pr;
-      if (
-        (isGap(po) && po.reason === 'POSTAL_NEEDED') ||
-        (isGap(pr) && pr.reason === 'POSTAL_NEEDED')
-      )
+      // Only the directions in use whose route needs the postal code are named.
+      const postal = needed.filter((d) => {
+        const g = d === 'OUTBOUND' ? po : pr;
+        return isGap(g) && g.reason === 'POSTAL_NEEDED';
+      });
+      if (postal.length > 0)
         warnings.push(
-          `Hotel „${h.name}“: pro ${site} existují jen regionální tarify – zadejte PSČ.`,
+          `Hotel „${h.name}“: pro ${site} (směr ${dirsWord(postal)}) existují jen regionální tarify – zadejte PSČ.`,
         );
       const gaps: HotelTransport['gaps'] = {};
       if (isGap(po)) gaps.OUTBOUND = po;

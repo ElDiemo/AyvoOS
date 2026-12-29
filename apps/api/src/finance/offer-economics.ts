@@ -115,14 +115,22 @@ function rateText(
 ): string {
   const code = p.rate.code;
   if (!p.version) return `sazba ${code} nemá verzi platnou k dnešku`;
-  if (r.status === 'OK' && r.test)
-    return `sazba ${code} je TEST tarif (orientačně ${m2(D(r.total!).div(12))} Kč/měsíc) – do kalkulace se nepočítá`;
-  if (r.status === 'MISSING_WEIGHT')
-    return dir === 'OUTBOUND'
-      ? `paletová sazba ${code} potřebuje hmotnost plné bedny (závoz); kalkulace hmotnosti z katalogu zatím nepřebírá`
-      : `paletová sazba ${code} potřebuje hmotnost vratky (bedna s lahvemi); kalkulace hmotnosti z katalogu zatím nepřebírá`;
-  if (r.status === 'NO_BAND') return `hmotnost je mimo pásma sazby ${code}`;
-  return `sazba ${code} je neúplná (chybí cena za bednu, pásma nebo údaje palety)`;
+  const why =
+    r.status === 'OK'
+      ? null
+      : r.status === 'MISSING_WEIGHT'
+        ? dir === 'OUTBOUND'
+          ? `paletová sazba ${code} potřebuje hmotnost plné bedny (závoz); kalkulace hmotnosti z katalogu zatím nepřebírá`
+          : `paletová sazba ${code} potřebuje hmotnost vratky (bedna s lahvemi); kalkulace hmotnosti z katalogu zatím nepřebírá`
+        : r.status === 'NO_BAND'
+          ? `hmotnost je mimo pásma sazby ${code}`
+          : `sazba ${code} je neúplná (chybí cena za bednu, pásma nebo údaje palety)`;
+  // A TEST tariff stays visible also when it does not price; a figure only when one was computed.
+  if (r.test)
+    return why
+      ? `sazba ${code} je TEST tarif – do kalkulace se nepočítá; navíc ${why}`
+      : `sazba ${code} je TEST tarif (orientačně ${m2(D(r.total!).div(12))} Kč/měsíc) – do kalkulace se nepočítá`;
+  return why ?? `sazba ${code} nelze ocenit`;
 }
 
 /**

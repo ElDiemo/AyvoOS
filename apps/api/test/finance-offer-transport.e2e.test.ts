@@ -433,5 +433,68 @@ describe.skipIf(!hasDatabase)(
       const plain = await quote(offer());
       expect(plain.warnings.join(' ')).not.toContain('PSČ');
     });
+
+    it('a TEST pallet tariff without weights stays visible as TEST with why it is not available, no number', async () => {
+      const o = await rateAndRoute(site('G'), 'LV', 'OUTBOUND', '2000', {
+        pallet: true,
+        source: 'TEST',
+      });
+      const r = await rateAndRoute(site('G'), 'LV', 'RETURN', '1500', {
+        pallet: true,
+        source: 'TEST',
+      });
+      const q = await quote(offer({ countryCode: 'LV', siteCode: site('G') }));
+      expect(out(q).amount).toBeNull();
+      expect(back(q).amount).toBeNull();
+      expect(out(q).source).toContain(`sazba ${o} je TEST tarif`);
+      expect(out(q).source).toContain('potřebuje hmotnost plné bedny (závoz)');
+      expect(back(q).source).toContain(`sazba ${r} je TEST tarif`);
+      expect(back(q).source).toContain('potřebuje hmotnost vratky (bedna s lahvemi)');
+      // Nothing was computed: no orientation figure.
+      expect(out(q).source).not.toContain('orientačně');
+      expect(back(q).source).not.toContain('orientačně');
+    });
+
+    it('an estimated or jointly priced direction asks for no postal code or site; only the direction that needs one is named', async () => {
+      const est = { value: '300', source: 'doložený odhad testu', status: 'ESTIMATED' };
+      const psc = (q: OfferQuote) => q.warnings.filter((w) => w.includes('PSČ')).join(' ');
+      // LT: outbound for postal ranges only, return for the whole country.
+      await rateAndRoute(site('H'), 'LT', 'OUTBOUND', '100', { postal: ['10000', '19999'] });
+      await rateAndRoute(site('H'), 'LT', 'RETURN', '40');
+      const lt = { countryCode: 'LT', siteCode: site('H') };
+      const lt0 = await quote(offer(lt));
+      expect(psc(lt0)).toContain('(směr tam)');
+      expect(psc(lt0)).not.toContain('zpět');
+      expect(psc(await quote(offer({ ...lt, transportOutboundEstimate: est })))).toBe('');
+      expect(psc(await quote(offer({ ...lt, transportJointEstimate: est })))).toBe('');
+      // PL: both directions for postal ranges only; an estimated return leaves only "tam".
+      await rateAndRoute(site('H'), 'PL', 'OUTBOUND', '100', { postal: ['10000', '19999'] });
+      await rateAndRoute(site('H'), 'PL', 'RETURN', '40', { postal: ['10000', '19999'] });
+      const pl = { countryCode: 'PL', siteCode: site('H') };
+      expect(psc(await quote(offer(pl)))).toContain('(směr tam i zpět)');
+      const plBack = await quote(offer({ ...pl, transportReturnEstimate: est }));
+      expect(psc(plBack)).toContain('(směr tam)');
+      expect(psc(plBack)).not.toContain('zpět');
+      expect(back(plBack).amount).toBe('300.00');
+      expect(out(plBack).source).toContain('zadejte PSČ hotelu');
+      // CH: two sites with routes and none chosen — a site is asked for only for a direction in use.
+      await rateAndRoute(site('I'), 'CH', 'OUTBOUND', '100');
+      await rateAndRoute(site('J'), 'CH', 'RETURN', '40');
+      const ch = { countryCode: 'CH', siteCode: null };
+      const pick = (q: OfferQuote) =>
+        q.warnings.filter((w) => w.includes('vyberte obsluhující provozovnu')).join(' ');
+      expect(pick(await quote(offer(ch)))).not.toBe('');
+      expect(pick(await quote(offer({ ...ch, transportJointEstimate: est })))).toBe('');
+      expect(
+        pick(
+          await quote(
+            offer({ ...ch, transportOutboundEstimate: est, transportReturnEstimate: est }),
+          ),
+        ),
+      ).toBe('');
+      const chOut = await quote(offer({ ...ch, transportOutboundEstimate: est }));
+      expect(pick(chOut)).toContain('(směr zpět)');
+      expect(back(chOut).source).toContain('vyberte obsluhující provozovnu');
+    });
   },
 );
