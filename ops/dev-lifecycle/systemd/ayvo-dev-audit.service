@@ -1,0 +1,9 @@
+[Unit]
+Description=AYVO DEV lifecycle: wt audit (doc 075)
+
+[Service]
+Type=oneshot
+Environment=AYVO_DEV_ACTOR=systemd
+ExecStart=/opt/ayvo/bin/ayvo-dev wt audit
+Nice=10
+IOSchedulingClass=idle

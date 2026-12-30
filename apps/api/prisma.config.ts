@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'prisma/config';
 
 // Load the repository-level .env for local development (no-op when absent, e.g. in CI).
-const envFile = resolve(import.meta.dirname, '../../.env');
+const envFile = process.env.AYVO_ENV_FILE ?? resolve(import.meta.dirname, '../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({

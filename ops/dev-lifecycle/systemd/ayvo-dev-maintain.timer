@@ -1,0 +1,10 @@
+[Unit]
+Description=AYVO DEV lifecycle timer: maintain (doc 075)
+
+[Timer]
+OnCalendar=*:0/30
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
  */
 async function connect() {
   const apiRoot = resolve(import.meta.dirname, '../../api');
-  const envFile = resolve(apiRoot, '../../.env');
+  const envFile = process.env.AYVO_ENV_FILE ?? resolve(apiRoot, '../../.env');
   if (!process.env.AYVO_TEST_DATABASE_URL && !process.env.DATABASE_URL && existsSync(envFile)) {
     process.loadEnvFile(envFile);
   }

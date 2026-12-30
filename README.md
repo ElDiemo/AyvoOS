@@ -90,7 +90,7 @@ docs/           Architecture docs and ADRs
 ```bash
 corepack enable pnpm
 pnpm install
-cp .env.example .env          # dev-only values; never commit .env
+cp .env.example .env          # dev-only values; never commit .env. On the DEV server do NOT: the code reads AYVO_ENV_FILE (doc 075)
 pnpm infra:up                 # start PostgreSQL + Redis (Docker)
 pnpm --filter @ayvo/api db:migrate:deploy   # apply the committed migrations
 pnpm dev                      # API on :4000, web on :3000

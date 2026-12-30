@@ -54,7 +54,7 @@ From a clean checkout of the approved commit (§2 row 2), in this order, with th
 (doc 052, doc 013; each takes its own pg_dump / edge backup first and refuses on a wrong state):
 
 ```bash
-cd /opt/ayvo/repos/AyvoOS-deploy-<commit12>        # a fresh worktree of the approved commit
+cd "$(scripts/ayvo-dev wt create deploy-<commit12> --owner deploy --purpose 'DEV release' --detach --base <commit>)"   # doc 075
 scripts/deploy-dev.sh --check && scripts/deploy-finance-dev.sh --check
 export DEV_TAILNET_IPV4="$(tailscale ip -4)"
 export PORTAL_IMAGE_TAG="$(git rev-parse --short=12 HEAD)-$(date -u +%Y%m%dT%H%M%SZ)"
@@ -74,7 +74,8 @@ rows — fail-closed — until the new one runs), then Finance (an older Finance
 once migrated: changes of payer wait for the new image), then portal-web.
 
 Keep the previous images and the deploy worktree that Caddy runs from (doc 052; memory of the
-3978206 incident) until the new release is accepted.
+3978206 incident) until the new release is accepted — the deployment scripts record it with
+`ayvo-dev wt deployed` and keep the newest three per unit (doc 075 §2.7).
 
 ## 5. Synthetic data on DEV [approval]
 

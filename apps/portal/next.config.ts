@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import type { NextConfig } from 'next';
 
 // Local development reads the repository-level .env; deployed environments inject real env vars.
-const envFile = resolve(import.meta.dirname, '../../.env');
+const envFile = process.env.AYVO_ENV_FILE ?? resolve(import.meta.dirname, '../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 /**
