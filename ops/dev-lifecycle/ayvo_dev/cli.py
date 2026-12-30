@@ -57,7 +57,7 @@ def build() -> argparse.ArgumentParser:
     x.add_argument("--owner")
     x.add_argument("--purpose")
     x.add_argument("--pr", type=int)
-    x.add_argument("--state", choices=["ACTIVE", "DONE"])
+    x.add_argument("--state", choices=["ACTIVE", "RECORDED", "DONE"])
     x = wt.add_parser("deployed", help="(deploy scripts) keep this deployment worktree for rollback")
     x.add_argument("--unit", required=True, choices=["core", "finance", "marketing", "enquiry", "portal"])
     x.add_argument("target", nargs="?", default=".")

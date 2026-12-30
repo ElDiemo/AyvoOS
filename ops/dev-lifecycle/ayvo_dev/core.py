@@ -172,7 +172,7 @@ class Registry:
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9.-]{1,60}$")
 OWNERS = ("claude", "codex", "deploy", "night-shift", "owner", "unknown")
-STATES = ("ACTIVE", "DONE", "DEPLOY_KEEP", "UNMANAGED")
+STATES = ("ACTIVE", "RECORDED", "DONE", "DEPLOY_KEEP", "UNMANAGED", "REMOVED")
 
 
 def gib(n_bytes: float) -> str:

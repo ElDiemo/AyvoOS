@@ -54,7 +54,7 @@ def collect(cfg: Config, run: Callable[..., Any] = default_runner, slow: bool = 
     m["worktrees"] = len(wl.stdout.splitlines())
     reg = cfg.state_dir / "registry.json"
     recs = json.loads(reg.read_text()).get("worktrees", {}) if reg.is_file() else {}
-    live = [r for r in recs.values() if r.get("state") != "REMOVED"]
+    live = [r for k, r in recs.items() if not k.startswith("removed:") and r.get("state") != "REMOVED"]
     m["worktrees_unmanaged"] = sum(1 for r in live if r.get("state") == "UNMANAGED")
     m["worktrees_decide"] = sum(1 for r in live if r.get("class") == "DECIDE")
     edge = cfg.extra.get("edge_url")

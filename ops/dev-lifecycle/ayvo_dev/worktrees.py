@@ -224,11 +224,19 @@ def audit(cfg: Config, host: Host, register: bool = True) -> list[dict[str, Any]
         f["why"] = blockers(cfg, f, rec)
         rows.append(f)
     if register:
+        live = {f["path"] for f in rows}
         with reg.edit() as data:
             for f in rows:
                 if f["exists"]:
                     data[f["path"]] = {**data.get(f["path"], {}), **f["record"],
                                        "audited_at": iso(), "class": f["class"]}
+            # A record whose worktree is gone (removed outside ayvo-dev) is closed, never left open.
+            for path, rec in list(data.items()):
+                if path.startswith("removed:") or path in live or rec.get("state") == "REMOVED":
+                    continue
+                data.pop(path)
+                data[f"removed:{path}:{iso()}"] = {**rec, "state": "REMOVED", "removed_at": iso(),
+                                                    "removed_by": "outside ayvo-dev (found by audit)"}
     return rows
 
 
@@ -308,7 +316,9 @@ def set_fields(cfg: Config, host: Host, target: str, **fields: Any) -> dict[str,
         for k, v in fields.items():
             if v is not None:
                 rec[k] = v
-        rec["last_activity"] = iso()
+        # Owner and purpose known: no longer unmanaged (RECORDED is not ACTIVE — a clean may take it).
+        if rec.get("state") == "UNMANAGED" and rec.get("owner") not in (None, "unknown") and rec.get("purpose"):
+            rec["state"] = "RECORDED"
         Audit(cfg, "wt set", False).write("set", wt["worktree"], "done",
                                           **{k: v for k, v in fields.items() if v is not None})
         return dict(rec)

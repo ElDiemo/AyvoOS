@@ -155,6 +155,17 @@ class CreateAndRecord(GitCase):
         W.audit(self.cfg, self.host)
         self.assertEqual(Registry(self.cfg).read()[str(p)]["state"], "UNMANAGED")
 
+    def test_set_owner_and_purpose_records_it_and_a_vanished_worktree_is_closed(self):
+        p = self.worktree("recorded")
+        W.audit(self.cfg, self.host)
+        W.set_fields(self.cfg, self.host, str(p), owner="claude", purpose="review", pr=None, state=None)
+        self.assertEqual(Registry(self.cfg).read()[str(p)]["state"], "RECORDED")
+        sh("git", "worktree", "remove", str(p), cwd=self.repo)
+        W.audit(self.cfg, self.host)
+        recs = Registry(self.cfg).read()
+        self.assertNotIn(str(p), recs)
+        self.assertTrue(any(v["state"] == "REMOVED" and v["path"] == str(p) for v in recs.values()))
+
     def test_only_the_newest_three_deployments_per_unit_stay_kept(self):
         ps = [self.worktree(f"d{i}") for i in range(4)]
         for p in ps:
