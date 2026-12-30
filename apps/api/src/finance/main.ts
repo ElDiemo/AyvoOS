@@ -8,7 +8,7 @@ import { FINANCE_ENV, type FinanceEnv } from './finance-env.js';
 
 // The Finance unit's entry point (ADR 0039): `node dist/finance/main.js`. Local development reads
 // the repository-level .env; deployed environments inject the Finance env only.
-const envFile = resolve(process.cwd(), '../../.env');
+const envFile = process.env.AYVO_ENV_FILE ?? resolve(process.cwd(), '../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const app = configureApp(await NestFactory.create(FinanceAppModule));

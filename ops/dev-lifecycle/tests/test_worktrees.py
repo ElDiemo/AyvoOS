@@ -339,3 +339,22 @@ class ReviewFindings(GitCase):
         ok, why = W.done(self.cfg, self.host, str(a), apply=True)
         self.assertTrue(ok, why)
         self.assertTrue(b.exists())
+
+
+class ReReviewFindings(GitCase):
+    def test_a_failing_reflog_read_refuses_removal(self):
+        p = self.worktree("reflog-broken")
+        real = self.host.run
+        def failing(args, cwd=None, check=False, timeout=600):
+            if "-g" in args and "log" in args:
+                return subprocess.CompletedProcess(args, 128, "", "fatal")
+            return real(args, cwd=cwd, check=check, timeout=timeout)
+        self.host.run = failing
+        ok, why = W.done(self.cfg, self.host, str(p), apply=True)
+        self.assertFalse(ok)
+        self.assertTrue(any("reflog check failed" in w for w in why), why)
+
+    def test_a_current_base_gets_no_env_file_at_all(self):
+        self.cfg.env_file.write_text("X=1\n")
+        p = W.create(self.cfg, self.host, "no-env", "claude", "x", branch=None, base="origin/main", pr=None, need_gib=0)
+        self.assertFalse(os.path.lexists(p / ".env"))  # the test base has no loaders: nothing to link

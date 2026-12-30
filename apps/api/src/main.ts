@@ -7,7 +7,7 @@ import { configureApp } from './app.setup.js';
 import { ENV, type Env } from './config/env.js';
 
 // Local development reads the repository-level .env; deployed environments inject real env vars.
-const envFile = resolve(process.cwd(), '../../.env');
+const envFile = process.env.AYVO_ENV_FILE ?? resolve(process.cwd(), '../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 async function bootstrap(): Promise<void> {

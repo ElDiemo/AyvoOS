@@ -39,7 +39,7 @@ disk to 36 %. This standard keeps it there.
 5. **Secrets are never copied into a worktree.**
    - The DEV values live in `/opt/ayvo/secrets/dev-local.env` (local Postgres/Redis, mode 0600) and `/opt/ayvo/secrets/dev-preview.env` (the preview, read only by the deployment scripts).
    - `AYVO_ENV_FILE` (exported in the profile of user `ayvo`) points the code to the first one: Prisma configs, the API test setup, the e2e server and `pnpm infra:up`.
-   - `ayvo-dev wt create` gives every new worktree a symlink `.env` → the central file (never a copy), so every tool of the checkout finds it. A regular `.env` file in a worktree blocks its removal and is reported.
+   - Every loader (Prisma configs, API and Finance entry points, web and portal Next configs, test setups, the e2e server, `infra:up/down`) reads `AYVO_ENV_FILE` first, so a new worktree needs no `.env`; only a worktree of an older base gets a symlink (never a copy). The central file is read-only (0400), so a stray `cp .env.example .env` through an old link fails instead of overwriting it. A regular `.env` file in a worktree blocks its removal and is reported.
    - **PROD secrets never exist on DEV.**
 6. **Heavy work checks space first.**
    - `ayvo-dev space check --need-gib N` is called by every DEV deployment script before a build and by `wt create`.

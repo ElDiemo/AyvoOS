@@ -143,7 +143,7 @@ def inspect(host: Host, wt: dict[str, Any]) -> dict[str, Any]:
     f["merged"] = mb.returncode == 0
     # Commits only in this worktree's HEAD reflog (e.g. a detached HEAD moved away) die with it.
     log = host.git(["log", "-g", "--format=%H", "HEAD"], cwd=path)
-    orphans = 0
+    orphans = 0 if log.returncode == 0 else -1  # a failing reflog read is "unknown", never "none"
     if log.returncode == 0 and log.stdout.strip():
         commits = sorted(set(log.stdout.split()))
         rl = host.git(["rev-list", "--count", *commits, "--not", "--branches", "--remotes", "--tags",
@@ -290,8 +290,9 @@ def space_ok(cfg: Config, need_gib: float) -> None:
 
 def env_link_needed(base_tree: Path) -> bool:
     """Bases before doc 075 read only <worktree>/.env: give them a link (never a copy)."""
-    gs = base_tree / "apps/api/test/support/global-setup.ts"
-    return gs.is_file() and "AYVO_ENV_FILE" not in gs.read_text()
+    loaders = ["apps/api/test/support/global-setup.ts", "apps/api/src/main.ts", "apps/web/next.config.ts"]
+    return any((base_tree / f).is_file() and "AYVO_ENV_FILE" not in (base_tree / f).read_text()
+               for f in loaders)
 
 
 def create(cfg: Config, host: Host, slug: str, owner: str, purpose: str, *, branch: str | None,
@@ -314,7 +315,9 @@ def create(cfg: Config, host: Host, slug: str, owner: str, purpose: str, *, bran
         a.write("create", str(path), "failed", error=env_run.stderr.strip()[:300])
         raise LifecycleError(f"git worktree add failed: {env_run.stderr.strip()}")
     linked = False
-    if cfg.env_file.is_file():  # a link, never a copy: every tool of the checkout finds the central file
+    # Current bases read AYVO_ENV_FILE everywhere: no .env in the worktree at all. Only an older
+    # base (before doc 075) gets a link, never a copy; the central file is read-only (0400).
+    if env_link_needed(path) and cfg.env_file.is_file():
         os.symlink(cfg.env_file, path / ".env")
         linked = True
     with Registry(cfg).edit() as data:
