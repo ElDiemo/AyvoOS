@@ -218,12 +218,12 @@ history, transactions, invariants in the database, approved domain models); they
 - **One owner per fact:** every domain has one authoritative source; other domains read it through
   its exported service or contract (`packages/types`), never its tables. Business rules,
   calculations and validations live once (shared in `packages/types` or the owning module), not
-  copied per app. No circular or undeclared cross-domain access; Finance's boundary is enforced by
-  ESLint (`apps/api/eslint.config.js`, ADR 0039).
+  copied per app. No circular or undeclared cross-domain access; Finance's import boundary is enforced by
+  ESLint (`apps/api/eslint.config.js`, ADR 0039), with one known runtime exception named there.
 - **Reproducible history:** a change of catalogue, price, recipe, rate, exchange rate or
   methodology never changes an approved or realised result. Store the versions of inputs (or a
   snapshot) of real offers, contracts, orders, invoices and ESG reports. Keep simulation, draft,
-  approved and realised apart (labels and data). Audit history follows retention and GDPR rules.
+  approved and realised apart (labels and data). Audit history follows the retention and GDPR rules once defined (doc 002).
 - **Expansion-ready, not pre-built:** design so that more countries, languages, currencies, tax
   regimes, customer segments and groups, facilities, sites and warehouses, suppliers, carriers,
   catalogues, tariffs and billing units can be added later — without building them now. No new

@@ -91,8 +91,8 @@ Agents do every technical part that does not wait for anyone; an external depend
 | Contract                  | draft flow, signed originals | in tests                                                                        | —                                                                                            | lawyer              | approve the template                          |
 | Live invoicing            | TEST invoicing               | in tests (TEST only)                                                            | —                                                                                            | accountant          | invoicing rules (doc 040 §5)                  |
 | Carrier                   | PPL integration              | against the test provider; PPL TEST answers 404                                 | —                                                                                            | PPL account         | manual transport if PPL is late               |
-| PROD backups and restore  | `ops/prod-backup`            | not on PROD                                                                     | runbook, independent review                                                                  | —                   | install and run on PROD; second copy of files |
-| PROD alerting             | `ayvo-dev health` on DEV     | on DEV only                                                                     | PROD variant, review                                                                         | —                   | install on PROD                               |
+| PROD backups and restore  | `ops/prod-backup`            | pending installation                                                            | runbook, independent review                                                                  | —                   | install and run on PROD; second copy of files |
+| PROD alerting             | `ayvo-dev health` on DEV     | pending installation                                                            | PROD variant, review                                                                         | —                   | install on PROD                               |
 | Legal texts and GDPR      | —                            | —                                                                               | list of personal data; export and erasure of a person's data are missing (security pass, P1) | lawyer              | approve                                       |
 | Secrets rotation          | —                            | —                                                                               | write the procedure, rehearse on DEV                                                         | —                   | approve                                       |
 | Secondary bottle identity | —                            | —                                                                               | —                                                                                            | physical test       | choose the marking                            |
@@ -128,7 +128,7 @@ PROD steps: Codex is not available (owner 2026-12-30). Claude prepares them and 
 
 ## Closed on 2026-12-30 (verified on GitHub)
 
-- #174 (runbook: keep the running Caddy checkout): replaced by doc 075 §2.7 after #274.
+- #174 (runbook: keep the running Caddy checkout) was closed as replaced by doc 075 §2.7 after #274. The parked and superseded PRs below were closed by the owner.
 
 The owner closed these through the GitHub CLI. Each PR carries a comment with its reason. Closing does not delete a branch: the work stays on GitHub (`origin/<branch>`).
 
