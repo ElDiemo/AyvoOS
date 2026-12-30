@@ -1,4 +1,5 @@
 import 'server-only';
+import { getT } from '@/i18n/server';
 import { contractOpen, PortalUnavailable } from './backend';
 import { portalEnv } from './env';
 import { readCookie, SESSION_COOKIE } from './session';
@@ -84,8 +85,9 @@ export async function passFile(
     acquire?: () => ((bytes: number) => void) | null;
   },
 ): Promise<Response> {
+  const files = (await getT()).files;
   const session = await readCookie(SESSION_COOKIE);
-  if (!session) return plain(401, 'Přihlaste se prosím znovu.');
+  if (!session) return plain(401, files.signInAgain);
   slots ??= new SlotLimit(portalEnv().PORTAL_PDF_MAX_IN_FLIGHT);
   const releasePdf: ((bytes: number) => void) | null = options.acquire
     ? options.acquire()
@@ -143,8 +145,8 @@ export async function passFile(
     if (options.refused && res.status !== 503 && [400, 404, 409, 422].includes(res.status))
       return options.refused(res.status, code);
     if (options.refused && res.status === 503 && code) return options.refused(503, code);
-    if (res.status === 404) return plain(404, 'Nenalezeno');
-    if (res.status === 401) return plain(401, 'Přihlaste se prosím znovu.');
+    if (res.status === 404) return plain(404, files.notFound);
+    if (res.status === 401) return plain(401, files.signInAgain);
     return options.refused?.(503, null) ?? plain(503, options.unavailable);
   }
   const body = boundedPassThrough(res.body!, {

@@ -37,7 +37,14 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   timeout: 60_000,
   // No traces or videos: the pages show an MFA seed and recovery codes (synthetic here).
-  use: { baseURL: 'http://localhost:3300', trace: 'off', video: 'off', screenshot: 'off' },
+  use: {
+    baseURL: 'http://localhost:3300',
+    // The stub specs read Czech: the portal follows the browser's language (no cookie yet).
+    locale: 'cs-CZ',
+    trace: 'off',
+    video: 'off',
+    screenshot: 'off',
+  },
   projects: [
     {
       name: 'mobile-390',

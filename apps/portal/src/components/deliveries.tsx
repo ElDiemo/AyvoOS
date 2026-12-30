@@ -1,13 +1,16 @@
 import type { PortalDeliveries } from '@ayvo/types';
 import Link from 'next/link';
-import { cs } from '@/i18n/cs';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { getFormat, getT } from '@/i18n/server';
 import { StatePill as State } from './delivery-summary';
 
-const t = cs.deliveries;
-
 /** Products of one dispatch: whole crates (and bottles for a real order). */
-function Items({ lines }: { lines: { product: string; crates: number; bottles?: number }[] }) {
+async function Items({
+  lines,
+}: {
+  lines: { product: string; crates: number; bottles?: number }[];
+}) {
+  const L = await getT();
+  const t = L.deliveries;
   return (
     <ul className="flex flex-wrap gap-2" data-testid="next-items">
       {lines.map((l) => (
@@ -31,7 +34,7 @@ function Items({ lines }: { lines: { product: string; crates: number; bottles?: 
  * reported, never otherwise) or the last delivery with the carrier's moment. Planned ship days are
  * never presented as deliveries, and no arrival estimate is given.
  */
-export function NextDeliveryCard({
+export async function NextDeliveryCard({
   hotelId,
   deliveries,
   today,
@@ -41,11 +44,14 @@ export function NextDeliveryCard({
   /** Today in the hotel's zone (YYYY-MM-DD), for a ship day that has passed. */
   today: string;
 }) {
+  const L = await getT();
+  const F = await getFormat();
+  const t = L.deliveries;
   const planned = deliveries?.planned[0] ?? null;
   const byPlan = deliveries && !planned ? (deliveries.upcoming[0] ?? null) : null;
   const onTheWay = deliveries?.inProgress[0] ?? null;
   const lastDelivered = deliveries?.delivered[0] ?? null;
-  const h = cs.home;
+  const h = L.home;
   return (
     <section
       aria-labelledby="next-delivery-title"
@@ -73,7 +79,7 @@ export function NextDeliveryCard({
               <>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-stone-800">
                   <State state={planned.state} />
-                  {planned.shipDate < today ? h.asap : formatDate(planned.shipDate)}
+                  {planned.shipDate < today ? h.asap : F.date(planned.shipDate)}
                 </p>
                 <Items lines={planned.lines} />
               </>
@@ -83,7 +89,7 @@ export function NextDeliveryCard({
                   <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700">
                     {t.byPlan}
                   </span>
-                  {formatDate(byPlan.shipDate)}
+                  {F.date(byPlan.shipDate)}
                 </p>
                 <Items lines={byPlan.lines} />
               </>
@@ -98,8 +104,8 @@ export function NextDeliveryCard({
                 <p className="flex flex-wrap items-center gap-2 text-sm text-stone-800">
                   <State state={onTheWay.state} />
                   {onTheWay.handedOverAt
-                    ? h.handedOver(formatDateTime(onTheWay.handedOverAt))
-                    : h.planned(formatDate(onTheWay.shipDate))}
+                    ? h.handedOver(F.dateTime(onTheWay.handedOverAt))
+                    : h.planned(F.date(onTheWay.shipDate))}
                 </p>
                 <Items lines={onTheWay.lines} />
               </>
@@ -107,7 +113,7 @@ export function NextDeliveryCard({
               <>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-stone-800">
                   <State state="DELIVERED" />
-                  {formatDateTime(lastDelivered.deliveredAt)}
+                  {F.dateTime(lastDelivered.deliveredAt)}
                 </p>
                 <Items lines={lastDelivered.lines} />
               </>

@@ -555,12 +555,26 @@ export class BottlesService {
     return { eventId: event.id };
   }
 
-  /** The liquid lot recorded for a filled bottle (its FILLED event), or null. */
+  /** The liquid lot of the bottle's current circulation's filling (its latest FILLED). */
   filledLot(db: Prisma.TransactionClient, bottleId: string) {
     return db.bottleEvent.findFirst({
       where: { bottleId, type: 'FILLED' },
+      orderBy: { id: 'desc' },
       select: { liquidLot: { select: { id: true, code: true } } },
     });
+  }
+
+  /**
+   * The crate cycle of the bottle's current circulation's filling (its latest FILLED), or null:
+   * a refilled bottle ("Po mytí", R3-b) carries the recipe of that cycle, not of its labelling.
+   */
+  async latestFillingCycleId(db: Prisma.TransactionClient, bottleId: string) {
+    const filled = await db.bottleEvent.findFirst({
+      where: { bottleId, type: 'FILLED' },
+      orderBy: { id: 'desc' },
+      select: { crateCycleId: true },
+    });
+    return filled?.crateCycleId ?? null;
   }
 
   /** The permanent product binding of a freshly labelled bottle (owner B1). */
@@ -725,6 +739,9 @@ export class BottlesService {
               orderBy: [{ occurredAt: 'asc' }, { recordedAt: 'asc' }],
               select: { type: true },
             },
+            // The bottle's own, permanent product binding (its first applied label, doc 025) —
+            // and of that product only its name (owner 2026-12-08).
+            binding: { select: { product: { select: { name: true } } } },
           },
         })
       : null;
@@ -732,6 +749,7 @@ export class BottlesService {
     return {
       bottleCode: bottle.code,
       reuseCycles: countCompletedReuseCycles(bottle.events.map((e) => e.type)),
+      productName: bottle.binding?.product.name ?? null,
     };
   }
 

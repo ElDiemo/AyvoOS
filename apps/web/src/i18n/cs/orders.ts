@@ -16,6 +16,14 @@ export const ordersCs = {
     overdue: 'Žádná objednávka po termínu.',
     closed: 'Zatím žádná předaná, doručená ani stornovaná objednávka.',
   } as Record<string, string>,
+  /** "Dnes" is empty while orders from past days still wait: say so and lead to "Po termínu". */
+  overdueWaiting: (n: number) =>
+    n === 1
+      ? 'Na dnešek nic nečeká, ale 1 objednávka je po termínu.'
+      : n >= 2 && n <= 4
+        ? `Na dnešek nic nečeká, ale ${n} objednávky jsou po termínu.`
+        : `Na dnešek nic nečeká, ale ${n} objednávek je po termínu.`,
+  overdueOpen: 'Zobrazit po termínu',
   page: (page: number, pages: number) => `Strana ${page} z ${pages}`,
   previous: 'Předchozí',
   next: 'Další',
@@ -78,6 +86,8 @@ export const ordersCs = {
     pinnedHelp: 'Položka nemíchá verze: první bedna určila recepturu a design etikety.',
     loadedBy: (by: string) => `načetl(a) ${by}`,
     history: 'Historie',
+    otherEvent: 'Jiná událost',
+    carrierAnswer: 'Odpověď dopravce',
     events: {
       RESCHEDULED: 'Změněn den odeslání',
       CREATED: 'Objednávka založena',
@@ -89,7 +99,7 @@ export const ordersCs = {
       LABELS_REQUESTED: 'Požadavek na štítky odeslán dopravci',
       LABELS_CREATED: 'Dopravce vytvořil štítky',
       LABELS_REJECTED: 'Dopravce požadavek odmítl',
-      LABELS_UNCERTAIN: 'Odpověď dopravce nedorazila – nic se znovu neodeslalo',
+      LABELS_UNCERTAIN: 'Dopravce zatím nepotvrdil – nic se znovu neodeslalo',
       LABELS_NOT_CREATED: 'Dopravce potvrdil, že nic nevytvořil',
       PARCEL_WEIGHED: 'Balík skutečně zvážen',
       READY_FOR_PICKUP: 'Potvrzeno: připraveno k vyzvednutí',
@@ -98,8 +108,8 @@ export const ordersCs = {
       SHIPMENT_CANCEL_REQUESTED: 'Zrušení u dopravce zahájeno',
       SHIPMENT_CANCEL_REFUSED: 'Dopravce zrušení odmítl',
       CARRIER_LATE_ANSWER: 'Pozdní odpověď dopravce – zkontrolujte u dopravce',
-      LABEL_VARIANT_STORED: 'Štítky pro tiskárnu (ZPL) uloženy – stejná čísla balíků',
-      LABEL_VARIANT_FAILED: 'ZPL pro tiskárnu se nepodařilo získat',
+      LABEL_VARIANT_STORED: 'Štítky pro tiskárnu uloženy – stejná čísla balíků',
+      LABEL_VARIANT_FAILED: 'Štítky pro tiskárnu se nepodařilo získat',
       PRINT_REQUESTED: 'Tisk štítků zadán',
       REPRINT_REQUESTED: 'Opakovaný tisk štítku zadán',
       PRINT_JOBS_CANCELLED: 'Čekající tiskové úlohy zrušeny',

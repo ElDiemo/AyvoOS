@@ -10,7 +10,7 @@ import { payerNames } from './payers';
 
 export const dynamic = 'force-dynamic';
 
-/** Hotely → Uživatelé: the hotel portal accounts and their grants (never internal users). */
+/** Hotely → Účty portálu: the hotel portal accounts and their grants (never internal users). */
 export default async function HotelUsersPage() {
   const me = await requirePermission('identity:portal_grants_manage');
   const [accounts, payers] = await Promise.all([

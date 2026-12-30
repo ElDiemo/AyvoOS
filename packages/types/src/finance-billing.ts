@@ -348,6 +348,11 @@ export const financeContractHotelSchema = z.object({
   postalCode: z.string(),
   city: z.string(),
   countryCode: z.string(),
+  /**
+   * The site that serves the hotel (its code) — for Finance's transport routes (ADR 0051).
+   * Optional: an older core does not send it.
+   */
+  fulfillmentSiteCode: z.string().optional(),
 });
 export type FinanceContractHotel = z.infer<typeof financeContractHotelSchema>;
 

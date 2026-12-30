@@ -10,7 +10,9 @@
 #                                                         builds and migrates nothing)
 #   scripts/deploy-prod.sh --release <commit>             export, build, back up, migrate, start, verify
 #   scripts/deploy-prod.sh --rollback <release>           start the images of an earlier release again
-#                                                         (no build, no migration; doc 036 §7)
+#                                                         (no build, no migration; doc 036 §7); over
+#                                                         the bottle-cycle chain only before its first
+#                                                         write (api/web paused while it is read)
 #   scripts/deploy-prod.sh --bootstrap-admin --email <e-mail> --name "<name>"
 #                                                         the one-time first administrator (doc 021 §8)
 #   scripts/deploy-prod.sh --activate-bootstrap --email <e-mail> [--resend]
@@ -40,6 +42,19 @@
 #                                                         <release> = <revision12>-<image12> (portal.log)
 #   scripts/deploy-prod.sh --portal-stop                  stop and remove only `portal-web` (the fast
 #                                                         stop; the complete disable is doc 064 §3)
+#   scripts/deploy-prod.sh --enquiry --image-archive <file> --expect-image <sha256:id>
+#                          --expect-archive <sha256:hex>
+#                                                         the website's enquiry intake alone (ADR 0054):
+#                                                         load EXACTLY the image accepted on DEV (archive
+#                                                         from deploy-enquiry-dev.sh), replace only
+#                                                         `enquiry` (previous one restored, else stopped),
+#                                                         verify it over valid HTTPS; sends no e-mail
+#   scripts/deploy-prod.sh --enquiry-rollback <release>   start an earlier enquiry image again;
+#                                                         <release> = <revision12>-<image12> (enquiry.log)
+#   scripts/deploy-prod.sh --enquiry-stop                 stop and remove only `enquiry` (the form then
+#                                                         offers e-mail); its spool volume stays
+#   scripts/deploy-prod.sh --enquiry-status               the intake's health and its last records;
+#                                                         changes nothing
 #   scripts/deploy-prod.sh --finance --release <commit>   the Finance unit alone (ADR 0039): the SAME
 #                                                         commit the OS runs, its api image (never
 #                                                         built again); back up, set up the Finance
@@ -107,12 +122,22 @@ readonly FINANCE_KEYS="FINANCE_DB_PASSWORD FINANCE_DB_OWNER_PASSWORD FINANCE_SER
 # tokens (one per receiver) and their SHA-256s (the only form the core and Finance get).
 # PORTAL_PUBLIC=on adds the public site on the public edge; unset = the portal stays private.
 readonly PORTAL_KEYS="PORTAL_DOMAIN PORTAL_CORE_TOKEN PORTAL_FINANCE_TOKEN PORTAL_SERVICE_TOKEN_SHA256 PORTAL_FINANCE_TOKEN_SHA256"
-readonly ALLOW_PROD="$KEYS_PROD $QR_LABEL_KEYS CARRIER_CREDENTIALS_KEY ID_DOMAIN MARKETING_DOMAIN $FINANCE_KEYS FINANCE_INVOICE_MAIL FINANCE_MAIL_TEST_RECIPIENTS $PORTAL_KEYS PORTAL_PUBLIC RB_PREMIUM_ACCOUNTS"
+readonly ALLOW_PROD="$KEYS_PROD $QR_LABEL_KEYS CARRIER_CREDENTIALS_KEY ID_DOMAIN MARKETING_DOMAIN ENQUIRY_MAIL_FROM $FINANCE_KEYS FINANCE_INVOICE_MAIL FINANCE_MAIL_TEST_RECIPIENTS $PORTAL_KEYS PORTAL_PUBLIC RB_PREMIUM_ACCOUNTS"
 readonly KEYS_AUTH="AUTH_ENCRYPTION_KEY AUTH_MAIL_DRIVER AUTH_MAIL_FROM"
 readonly ALLOW_AUTH="$KEYS_AUTH AUTH_SMTP_HOST AUTH_SMTP_PORT AUTH_SMTP_USER AUTH_SMTP_PASSWORD"
 readonly KEYS_S3="AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY"
 # Region, bucket and owner may be in the file too; compose.yml's fixed values take precedence.
 readonly ALLOW_S3="$KEYS_S3 AWS_REGION S3_BUCKET S3_EXPECTED_BUCKET_OWNER"
+
+# The bottle-cycle chain (R3-a, R3-b, R1.1; doc 058, doc 070 §5): a release older than these
+# migrations runs on their schema only until the first write of the chain. Whether a rollback must
+# check that comes from the migration history (rollback_first_write_guard), never from a file.
+readonly FIRST_WRITE_MIGRATIONS="20261119090000_bottle_fill_circulations 20261119090100_reuse_placement_enum_values 20261119090200_reuse_placement_filling 20261119090300_returns_r1_1_enum_values 20261119090400_returns_r1_1 20261119090500_returns_r1_issue_freed_crate"
+# The read-only detector exactly as reviewed and run on DEV (#207 f3109820, 2026-11-23): any other
+# content is a stop. Its header still names the DEV base of that trial; the queries are the point.
+readonly FIRST_WRITE_DETECTOR=scripts/sql/bottle-cycle-first-write-detector.sql
+readonly FIRST_WRITE_DETECTOR_SHA256=c246e06698a969b621dc9102490e903a62c8b8b398484b554773adaff5d9d601
+readonly FIRST_WRITE_NONE='0|0|0|0|0|0|0|'
 
 MODE=deploy
 RELEASE=""
@@ -129,6 +154,12 @@ EXPECT_IMAGE=""
 EXPECT_ARCHIVE=""
 PORTAL_ARCHIVE_TAG=""
 PORTAL_ARCHIVE_COPY=""
+ENQUIRY_ARCHIVE_TAG=""
+ENQUIRY_ARCHIVE_COPY=""
+ENQUIRY_RELEASE=""
+ENQUIRY_ROLLBACK=""
+ENQUIRY_MAIL_FROM=""
+ENQUIRY_PREVIOUS_IMAGE=""
 IMAGE_ARCHIVE=""
 MARKETING_ROLLBACK=""
 MARKETING_RELEASE=""
@@ -150,6 +181,9 @@ FINANCE_ENABLED=false
 RB_PREMIUM_ACCOUNTS=""
 FINANCE_INVOICE_MAIL=""
 FINANCE_MAIL_TEST_RECIPIENTS=""
+GUARD_PAUSED="" # rollback_first_write_guard: "" | reading | allowed (api/web of $PREVIOUS stopped)
+declare -A GUARD_IDS=()  # the image IDs of the api/web containers the guard paused (approved images)
+declare -A GUARD_CTRS=() # their container IDs: the same container, never one recreated from that image
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 ok() { printf '\033[1;32m ok\033[0m %s\n' "$*"; }
@@ -158,12 +192,13 @@ die() {
   printf '\033[1;31mFAILED\033[0m at "%s": %s\n' "$STEP" "$*" >&2
   exit 1
 }
-usage() { sed -n '2,63p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,78p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 on_exit() {
   local code=$?
   trap - ERR
   [[ -z ${PORTAL_ARCHIVE_COPY:-} ]] || rm -f -- "$PORTAL_ARCHIVE_COPY"
+  [[ -z ${ENQUIRY_ARCHIVE_COPY:-} ]] || rm -f -- "$ENQUIRY_ARCHIVE_COPY"
   ((code == 0)) && return
   {
     echo
@@ -174,6 +209,7 @@ on_exit() {
       echo "with the new schema (doc 036 §7); otherwise restore deliberately (doc 035 §4) — never"
       echo "automatically."
     fi
+    [[ -z $GUARD_PAUSED ]] || guard_exit_note
     if [[ $MODE == finance || $MODE == finance-rollback ]]; then
       echo "Only the Finance unit was touched; the OS (api, web) keeps running $PREVIOUS."
       [[ -n ${FINANCE_PREVIOUS:-} ]] && echo "Previous Finance: scripts/deploy-prod.sh --finance-rollback $FINANCE_PREVIOUS"
@@ -643,6 +679,7 @@ compose() {
     PROD_PUBLIC_IPV4=$PROD_PUBLIC_IPV4 QR_DOMAIN=$QR_DOMAIN ID_DOMAIN=${ID_DOMAIN:-} \
     MARKETING_DOMAIN=${MARKETING_DOMAIN:-} MARKETING_RELEASE=${MARKETING_RELEASE:-none} \
     PORTAL_DOMAIN=${PORTAL_DOMAIN:-} PORTAL_RELEASE=${PORTAL_RELEASE:-none} \
+    ENQUIRY_RELEASE=${ENQUIRY_RELEASE:-none} ENQUIRY_MAIL_FROM=${ENQUIRY_MAIL_FROM:-} \
     FINANCE_IMAGE=${FINANCE_IMAGE:-$IMAGE_PREFIX/api:none} \
     FINANCE_MIGRATE_IMAGE=${FINANCE_MIGRATE_IMAGE:-$IMAGE_PREFIX/api-migrate:none} \
     AYVO_RELEASE_DIR=$dir AYVO_PROD_SECRETS_DIR=$SECRETS \
@@ -766,6 +803,176 @@ start_marketing() {
     die "the marketing release did not start AND the previous image $previous_image did not come back: the site is unavailable"
   fi
   die "the marketing release did not start (no other previous image to restore): the site is unavailable"
+}
+
+# --- the website's enquiry intake (ADR 0054) ---------------------------------------------------
+#
+# The `enquiry` container (compose.marketing.yml, profile "enquiry") is started ONLY here: an OS or
+# marketing deployment never builds, starts or stops it. Its image is the one accepted on DEV (a
+# `docker save` archive of exactly one DEV tag from scripts/deploy-enquiry-dev.sh), checked before
+# it is loaded exactly like the portal's (review 5858165597 P2). Its spool volume is never removed.
+readonly ENQUIRY_ARCHIVE_REPO=ayvo-dev-preview/enquiry
+current_enquiry() { docker inspect --format '{{.Config.Image}}' "$PROJECT-enquiry-1" 2>/dev/null | sed -n "s|^$IMAGE_PREFIX/enquiry:||p"; }
+
+check_enquiry_archive() {
+  local file=$1 expected=$2 digest=$3 entries manifest index tag repos ids existing
+  [[ $(sha256sum "$file" | cut -d' ' -f1) == "${digest#sha256:}" ]] ||
+    die "the archive is not the approved one (SHA-256 differs from $digest): refused, nothing loaded"
+  entries="$(tar -tf "$file")" || die "the archive is not a readable tar: refused, nothing loaded"
+  [[ $(grep -cx 'manifest.json' <<<"$entries") == 1 && $(grep -cx 'index.json' <<<"$entries") -le 1 &&
+    $(grep -cx 'repositories' <<<"$entries") -le 1 ]] ||
+    die "the archive must hold exactly one manifest.json (and at most one index.json / repositories): refused"
+  manifest="$(tar -xOf "$file" manifest.json)" || die "cannot read the archive's manifest.json"
+  jq -e 'type == "array" and length == 1 and (.[0].RepoTags | type == "array" and length == 1)' <<<"$manifest" >/dev/null ||
+    die "the archive must hold exactly one image with exactly one tag: refused, nothing loaded"
+  tag="$(jq -r '.[0].RepoTags[0]' <<<"$manifest")"
+  [[ $tag =~ ^${ENQUIRY_ARCHIVE_REPO//./\.}:[0-9a-f]{12}-[0-9]{8}T[0-9]{6}Z$ ]] ||
+    die "the archive's tag '$tag' is not a DEV enquiry tag ($ENQUIRY_ARCHIVE_REPO:<revision12>-<time>): refused"
+  ids="sha256:$(jq -r '.[0].Config | sub("^blobs/sha256/"; "") | sub("\\.json$"; "")' <<<"$manifest")"
+  if grep -qx 'index.json' <<<"$entries"; then
+    index="$(tar -xOf "$file" index.json)" || die "cannot read the archive's index.json"
+    jq -e --arg t "$tag" '(.manifests | type == "array" and length == 1) and
+      ((.manifests[0].annotations // {}) as $a
+        | ($a["io.containerd.image.name"] // $t) as $n | ($n == $t or $n == "docker.io/" + $t)
+        and (($a["org.opencontainers.image.ref.name"] // ($t | split(":") | last)) == ($t | split(":") | last)))' \
+      <<<"$index" >/dev/null || die "the archive's index.json names another or a second image: refused, nothing loaded"
+    ids="$ids $(jq -r '.manifests[0].digest' <<<"$index")"
+  fi
+  if grep -qx 'repositories' <<<"$entries"; then
+    repos="$(tar -xOf "$file" repositories)" || die "cannot read the archive's repositories"
+    jq -e --arg r "${tag%:*}" --arg t "${tag##*:}" 'keys == [$r] and (.[$r] | keys == [$t])' <<<"$repos" >/dev/null ||
+      die "the archive's repositories file names another tag: refused, nothing loaded"
+  fi
+  [[ " $ids " == *" $expected "* ]] || die "the archive holds image $ids, not the accepted $expected: refused, nothing loaded"
+  existing="$(docker image inspect --format '{{.Id}}' "$tag" 2>/dev/null || true)"
+  [[ -z $existing || $existing == "$expected" ]] ||
+    die "$tag already names image $existing here: refused, nothing loaded"
+  ENQUIRY_ARCHIVE_TAG=$tag
+}
+
+load_enquiry_image() {
+  local archive=$1 expected=$2 digest=$3 copy loaded id revision existing mode
+  STEP="load the accepted enquiry image"
+  [[ -f $archive && ! -L $archive ]] || die "--image-archive: $archive is not a regular file"
+  mode="$(stat -c '%a' "$archive")"
+  (((8#$mode & 8#022) == 0)) || die "--image-archive: $archive must not be writable by group or others"
+  mkdir -p "$PROD_DIR/state"
+  copy="$(umask 077 && mktemp "$PROD_DIR/state/enquiry-archive.XXXXXX")" || die "cannot make a private copy of the archive"
+  ENQUIRY_ARCHIVE_COPY=$copy # removed by on_exit on any failure
+  cp -- "$archive" "$copy" || die "cannot copy $archive"
+  check_enquiry_archive "$copy" "$expected" "$digest"
+  loaded="$(docker load -i "$copy" | sed -n 's/^Loaded image: //p')" || die "docker load of $archive failed"
+  rm -f -- "$copy"
+  ENQUIRY_ARCHIVE_COPY=""
+  [[ $loaded == "$ENQUIRY_ARCHIVE_TAG" ]] || die "docker load reported '$loaded', not exactly $ENQUIRY_ARCHIVE_TAG"
+  id="$(docker image inspect --format '{{.Id}}' "$loaded")" || die "cannot inspect $loaded"
+  [[ $id == "$expected" ]] || die "the archive holds image $id, not the accepted $expected: refused"
+  revision="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$loaded")"
+  [[ $revision =~ ^[0-9a-f]{40}$ ]] || die "the image carries no source revision label"
+  ENQUIRY_IMAGE_REVISION=$revision
+  ENQUIRY_RELEASE="${revision:0:12}-${id:7:12}"
+  existing="$(docker image inspect --format '{{.Id}}' "$IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE" 2>/dev/null || true)"
+  [[ -z $existing || $existing == "$id" ]] ||
+    die "$IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE already names image $existing: refused"
+  docker tag "$id" "$IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE" || die "cannot tag the accepted image"
+  ok "image $id (revision $revision) loaded as $IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE"
+}
+
+record_enquiry() {
+  mkdir -p "$PROD_DIR/state"
+  printf '%s %s %s image=%s\n' "$ENQUIRY_RELEASE" "$(date -u +%FT%TZ)" "$1" "$2" >>"$PROD_DIR/state/enquiry.log"
+}
+recorded_enquiry() {
+  # The image of the last SUCCESS of that release.
+  [[ -f $PROD_DIR/state/enquiry.log ]] || return 0
+  awk -v t="$1" '$1 == t && $3 == "SUCCESS" { for (i = 4; i <= NF; i++) if ($i ~ /^image=/) m = substr($i, 7) } END { if (m) print m }' \
+    "$PROD_DIR/state/enquiry.log"
+}
+
+# The sender of enquiry mails: ENQUIRY_MAIL_FROM in prod.env when set, else the approved sender of
+# the OS mails (AUTH_MAIL_FROM, prod-auth.env) — the Google Workspace relay admits only registered
+# users of AYVO's domains from PROD's IPv4 (doc 038 §3). Recipient: hello@ayvo.co (compose).
+enquiry_sender() {
+  local from
+  from="$(env_value "$SECRETS/prod.env" ENQUIRY_MAIL_FROM || true)"
+  [[ -n $from ]] || from="$(env_value "$SECRETS/prod-auth.env" AUTH_MAIL_FROM || true)"
+  [[ $from =~ ^[^[:space:]@\<\>]+@[a-z0-9.-]+\.[a-z]{2,}$ ]] ||
+    die "no valid enquiry sender: set ENQUIRY_MAIL_FROM in prod.env or AUTH_MAIL_FROM in prod-auth.env"
+  ENQUIRY_MAIL_FROM=$from
+}
+
+# The intake's own health (internal only; the edge never routes /healthz to it).
+enquiry_health() { docker exec "$PROJECT-enquiry-1" wget -q -O - http://127.0.0.1:8081/healthz 2>/dev/null; }
+
+enquiry_running_ok() {
+  local image=$1 i state env
+  for ((i = 0; i < 60; i++)); do
+    state="$(docker inspect --format '{{.State.Health.Status}}' "$PROJECT-enquiry-1" 2>/dev/null || true)"
+    [[ $state == healthy ]] && break
+    sleep 2
+  done
+  [[ $state == healthy ]] || return 1
+  [[ $(docker inspect --format '{{.Image}}' "$PROJECT-enquiry-1" 2>/dev/null) == "$image" ]] || return 1
+  env="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$PROJECT-enquiry-1" 2>/dev/null)" || return 1
+  grep -qx 'ENQUIRY_ENV=production' <<<"$env" && grep -qx 'ENQUIRY_MAIL=google-relay' <<<"$env" &&
+    grep -qx "ENQUIRY_ORIGIN=https://$MARKETING_DOMAIN" <<<"$env" || return 1
+  [[ $(enquiry_health) == *'"status":"ok"'* ]]
+}
+
+# Replace only the enquiry container. A new container that does not become healthy with the
+# production settings is replaced by the previous image (by its ID); without one it is stopped, so
+# the form falls back to e-mail (the edge answers 503 JSON) instead of a broken intake.
+start_enquiry() {
+  local image=$1 previous_image=${ENQUIRY_PREVIOUS_IMAGE:-} restore
+  STEP="start only the enquiry container ($ENQUIRY_RELEASE)"
+  log "$STEP"
+  if compose --profile enquiry up -d --no-build --no-deps enquiry && enquiry_running_ok "$image"; then
+    ok "enquiry $ENQUIRY_RELEASE running: image $image, production settings, healthy"
+    return 0
+  fi
+  if [[ -n $previous_image && $previous_image != "$image" ]]; then
+    restore="restore-${previous_image:7:12}"
+    docker tag "$previous_image" "$IMAGE_PREFIX/enquiry:$restore" ||
+      die "the enquiry release did not start AND the previous image $previous_image is gone"
+    warn "the new enquiry container failed: restoring image $previous_image"
+    ENQUIRY_RELEASE=$restore
+    if compose --profile enquiry up -d --no-build --no-deps enquiry && enquiry_running_ok "$previous_image"; then
+      die "the enquiry release did not start; the previous image $previous_image runs again"
+    fi
+  fi
+  stop_enquiry
+  die "the enquiry release did not start: the intake is stopped, the form offers e-mail (503 JSON at the edge)"
+}
+
+stop_enquiry() {
+  if [[ -n $(docker ps -aq --filter "name=^$PROJECT-enquiry-1\$") ]]; then
+    docker stop "$PROJECT-enquiry-1" >/dev/null || die "the enquiry container could not be stopped"
+    docker rm "$PROJECT-enquiry-1" >/dev/null || die "the enquiry container could not be removed"
+  fi
+}
+
+# The intake through the public edge over valid HTTPS (certificate verified, never -k). Nothing is
+# submitted that could be stored: only a token request and refused posts — no e-mail is sent.
+verify_enquiry_release() {
+  local pub4=$1 apex=$MARKETING_DOMAIN out body
+  STEP="verify the enquiry intake over valid HTTPS"
+  log "$STEP"
+  eq() { curl -sS --max-time 10 --resolve "$apex:443:$pub4" --resolve "www.$apex:443:$pub4" "$@"; }
+  body="$(eq -H "Origin: https://$apex" "https://$apex/enquiry/token")" || die "https://$apex/enquiry/token: no valid HTTPS"
+  [[ $body =~ ^\{\"token\":\"[A-Za-z0-9._-]+\"\}$ ]] || die "GET /enquiry/token did not issue a token"
+  out="$(eq -o /dev/null -w '%{http_code}' -X POST -H "Origin: https://$apex" -H 'Accept: application/json' \
+    -H 'Content-Type: application/x-www-form-urlencoded' --data 'lang=en' "https://$apex/enquiry")" || die "POST /enquiry: no valid HTTPS"
+  [[ $out == 400 ]] || die "an incomplete enquiry must be refused with 400 (got '$out')"
+  out="$(eq -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://example.invalid' -H 'Accept: application/json' \
+    --data 'lang=en' "https://$apex/enquiry")" || die "POST /enquiry: no valid HTTPS"
+  [[ $out == 403 ]] || die "an enquiry from another origin must be refused with 403 (got '$out')"
+  out="$(eq -o /dev/null -w '%{http_code}' -X PUT "https://$apex/enquiry")" || die "PUT /enquiry: no valid HTTPS"
+  [[ $out == 405 ]] || die "PUT /enquiry must be refused (405), got '$out'"
+  out="$(eq -o /dev/null -w '%{http_code}' -X POST --data 'lang=en' "https://www.$apex/enquiry")" || die "www: no valid HTTPS"
+  [[ $out == 405 ]] || die "the intake must be reachable on the apex only (POST www → 405), got '$out'"
+  body="$(eq "https://$apex/healthz" || true)"
+  [[ $body != *'"pending"'* ]] || die "the intake's /healthz must not be reachable from the internet"
+  ok "https://$apex/enquiry: token issued, incomplete / foreign / other methods refused, health not exposed"
 }
 
 # --- the hotel portal unit (doc 064 option A1) -------------------------------------------------
@@ -1135,6 +1342,182 @@ preflight_rollback_images() {
       die "$IMAGE_PREFIX/$image:$ROLLBACK names $tagged, not the recorded ${recorded:-nothing}: stop before any change (doc 036 §7)"
   done
   ok "images of $ROLLBACK are tagged as recorded"
+}
+
+# Read-only SQL in the postgres container as its own (privileged) user, as the backup reads it: the
+# SQL on stdin runs inside BEGIN READ ONLY … ROLLBACK and any error ends psql with a failure.
+read_only_sql() {
+  { echo 'BEGIN READ ONLY;' && cat && echo 'ROLLBACK;'; } |
+    compose exec -T postgres sh -c 'psql -X -q -At -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+}
+
+# How far the bottle-cycle chain is applied, from the migration history: "old" = none of its
+# migrations was ever started, "applied" = all finished (none only rolled back), "partial (…)" =
+# anything between (a failed or interrupted migrate). Fails when the history cannot be read.
+first_write_schema() {
+  local names out all
+  # shellcheck disable=SC2086 # the migrations are a list of names
+  names="$(printf "'%s'," $FIRST_WRITE_MIGRATIONS)"
+  all="$(wc -w <<<"$FIRST_WRITE_MIGRATIONS")"
+  out="$(read_only_sql <<<"SELECT count(DISTINCT migration_name) FILTER (WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL) || '|' || count(DISTINCT migration_name) || '|' || count(*) FILTER (WHERE finished_at IS NULL AND rolled_back_at IS NULL) FROM _prisma_migrations WHERE migration_name IN (${names%,});")" ||
+    return 1
+  [[ $out =~ ^[0-9]+\|[0-9]+\|[0-9]+$ ]] || return 1
+  case $out in
+    '0|0|0') echo old ;;
+    "$all|$all|0") echo applied ;;
+    *) echo "partial (finished|started|unfinished: $out of $all)" ;;
+  esac
+}
+
+# The reviewed detector of this checkout (the script's own commit); fails unless it is exactly it.
+first_write_detector() {
+  local file=$REPO_ROOT/$FIRST_WRITE_DETECTOR sum
+  [[ -f $file ]] || return 1
+  sum="$(sha256sum <"$file")" || return 1
+  [[ ${sum%% *} == "$FIRST_WRITE_DETECTOR_SHA256" ]] || return 1
+  printf '%s\n' "$file"
+}
+
+# --rollback over the bottle-cycle chain (doc 070 §5): after its first write the older code cannot
+# read the data (a BOTTLES receipt answers 500) — fix forward only, there is no override. Decided
+# by the migration history first, for every target, never by a file being there:
+#   unreadable or partly applied        → stop before any change (whatever the target);
+#   never started                       → only a target without the chain (it was made for it);
+#   all finished, target with the chain → it reads that data (no detector);
+#   all finished, target without it     → the detector, api/web paused while it is read.
+# The running release is checked before it is paused (the deploy lock is held); every doubt stops.
+rollback_first_write_guard() {
+  local AYVO_RELEASE=$PREVIOUS name missing=0 schema detector service container running recorded out
+  STEP="first-write guard: may $ROLLBACK run on this database (doc 070 §5)"
+  log "$STEP"
+  [[ -n $PREVIOUS ]] || die "production is not running: there is nothing to roll back from"
+  for name in $FIRST_WRITE_MIGRATIONS; do
+    [[ -f $(release_dir "$ROLLBACK")/apps/api/prisma/migrations/$name/migration.sql ]] || missing=$((missing + 1))
+  done
+  schema="$(first_write_schema)" ||
+    die "the migration history (_prisma_migrations) is not readable: stop before any change"
+  case $schema in
+    old)
+      ((missing > 0)) ||
+        die "the bottle-cycle migrations never ran here, but $ROLLBACK was made for them: no verified state; stop before any change"
+      ok "the bottle-cycle migrations never ran here: no first-write limit (as before the chain)"
+      return 0
+      ;;
+    applied)
+      if ((missing == 0)); then
+        ok "the bottle-cycle chain is applied and $ROLLBACK has its migrations (reads their data): no first-write limit"
+        return 0
+      fi
+      ;;
+    *) die "the bottle-cycle chain is $schema: no verified state for $ROLLBACK; stop before any change, the owner decides (doc 036 §7)" ;;
+  esac
+  detector="$(first_write_detector)" ||
+    die "$FIRST_WRITE_DETECTOR is missing or not the reviewed one (sha256 $FIRST_WRITE_DETECTOR_SHA256): stop before any change"
+  # What a stop starts again: the release recorded as current, running exactly its recorded IDs.
+  [[ $(cut -c1-12 "$PROD_DIR/state/current-release" 2>/dev/null) == "$PREVIOUS" ]] ||
+    die "state/current-release is not the running $PREVIOUS: stop before any change"
+  [[ -f $PROD_DIR/state/images/$PREVIOUS ]] ||
+    die "no image IDs are recorded for the running $PREVIOUS (state/images): stop before any change"
+  for service in api web; do
+    read -r container running <<<"$(docker inspect --format '{{.Id}} {{.Image}}' "$PROJECT-$service-1" 2>/dev/null || true)" || true
+    recorded="$(awk -v s="$service" '$1 == s { print $2 }' "$PROD_DIR/state/images/$PREVIOUS")"
+    [[ -n ${running:-} && $running == "$recorded" ]] ||
+      die "$service runs ${running:-nothing}, not the recorded ${recorded:-nothing} of $PREVIOUS: stop before any change"
+    [[ $container =~ ^[0-9a-f]{64}$ ]] || die "$service has no container ID: stop before any change"
+    GUARD_IDS[$service]=$running
+    GUARD_CTRS[$service]=$container
+  done
+  compose config --quiet || die "the Compose configuration of the running $PREVIOUS does not validate: stop before any change"
+
+  STEP="first-write guard: pause api and web of $PREVIOUS while the data is read"
+  log "$STEP"
+  GUARD_PAUSED=reading
+  # From here a signal (a lost session, Ctrl-C) must end as a failure, so on_exit reports the pause.
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  compose stop api web || resume_after_guard "api/web of $PREVIOUS did not stop"
+  STEP="first-write guard: read the data (read only, $FIRST_WRITE_DETECTOR)"
+  out="$(read_only_sql <"$detector")" || resume_after_guard "the detector failed (SQL error or no database)"
+  [[ $out == "$FIRST_WRITE_NONE" ]] ||
+    resume_after_guard "first write of the bottle-cycle chain found (${out:-no answer}): rollback to $ROLLBACK refused — fix forward (doc 070 §5)"
+  GUARD_PAUSED=allowed
+  ok "no first write ($out): $ROLLBACK may run; api/web stay stopped until it starts"
+}
+
+# A stop of the guard after the pause: the very containers just stopped start again (the same
+# container and image IDs, nothing recreated, no state recorded, the portal and Finance untouched),
+# then it stops.
+resume_after_guard() {
+  local reason=$1 service container running
+  STEP="first-write guard: start the paused api and web of $PREVIOUS again"
+  log "$STEP"
+  compose start api web || die "$reason; and api/web of $PREVIOUS did not start again"
+  wait_healthy api || die "$reason; and api of $PREVIOUS did not become healthy again"
+  wait_healthy web || die "$reason; and web of $PREVIOUS did not become healthy again"
+  for service in api web; do
+    read -r container running <<<"$(docker inspect --format '{{.Id}} {{.Image}}' "$PROJECT-$service-1" 2>/dev/null || true)" || true
+    [[ ${container:-} == "${GUARD_CTRS[$service]}" && ${running:-} == "${GUARD_IDS[$service]}" ]] ||
+      die "$reason; and $service is container ${container:-none} (${running:-no image}), not the paused ${GUARD_CTRS[$service]:0:12} (${GUARD_IDS[$service]})"
+  done
+  GUARD_PAUSED=""
+  die "$reason. $PREVIOUS runs again unchanged (same containers); nothing was rolled back"
+}
+
+# on_exit while the guard's pause lasts (from the stop until the rollback's start is verified): what
+# each container is now. Only when both are still the very containers paused, stopped, is the
+# documented restore their start; anything else (replaced by the rollback's start, missing, unclear)
+# is named, never answered with a blind start.
+guard_exit_note() {
+  local service container image running same=0 stopped=0
+  echo "The first-write guard had paused api and web of $PREVIOUS ($GUARD_PAUSED). Now:"
+  for service in api web; do
+    container="" image="" running=""
+    read -r container image running <<<"$(docker inspect --format '{{.Id}} {{.Image}} {{.State.Running}}' "$PROJECT-$service-1" 2>/dev/null || true)" || true
+    # The same container only by its own ID: one Compose recreated from the same image is not it.
+    if [[ -n $container && $container == "${GUARD_CTRS[$service]:-}" ]]; then
+      same=$((same + 1))
+      [[ $running == false ]] && stopped=$((stopped + 1))
+      echo "  $service: the paused container ${container:0:12} of $PREVIOUS ($image, running: $running)"
+    else
+      echo "  $service: ${container:+container ${container:0:12} }(${image:-no container}, running: ${running:-unknown}), not the paused ${GUARD_CTRS[$service]:0:12} (${GUARD_IDS[$service]:-unknown})"
+    fi
+  done
+  if ((same == 2 && stopped == 2)); then
+    echo "Both are the paused containers, stopped: nothing was rolled back. Start the same ones again:"
+    echo "  docker start $PROJECT-api-1 $PROJECT-web-1"
+  elif ((same == 2)); then
+    echo "Both are the paused containers of $PREVIOUS; start any that is not running: docker start $PROJECT-api-1 $PROJECT-web-1"
+  else
+    echo "Not both are the paused containers (the start of $ROLLBACK replaced at least one, or the state is unclear):"
+    echo "do NOT start anything by hand. Inspect them (docker ps -a --filter name=$PROJECT-), then either finish the"
+    echo "rollback (scripts/deploy-prod.sh --rollback $ROLLBACK) or return to the recorded images of $PREVIOUS"
+    echo "(scripts/deploy-prod.sh --rollback $PREVIOUS)."
+  fi
+}
+
+# --check: the guard's state now, read only and nothing paused (writes go on: a hint, never a stop).
+first_write_report() {
+  local schema detector out
+  if ! schema="$(first_write_schema 2>/dev/null)"; then
+    warn "first-write guard: the migration history is not readable now (no running database?)"
+    return 0
+  fi
+  if [[ $schema != applied ]]; then
+    ok "first-write guard: the bottle-cycle chain is $schema here"
+    return 0
+  fi
+  if ! detector="$(first_write_detector)"; then
+    warn "first-write guard: $FIRST_WRITE_DETECTOR is missing or not the reviewed one"
+    return 0
+  fi
+  if ! out="$(read_only_sql <"$detector" 2>/dev/null)"; then
+    warn "first-write guard: the detector failed"
+  elif [[ $out == "$FIRST_WRITE_NONE" ]]; then
+    ok "first-write guard: no first write yet ($out): a rollback to a release before the chain is still allowed"
+  else
+    warn "first-write guard: first write found ($out): a rollback to a release before the chain is refused"
+  fi
 }
 
 build_images() {
@@ -1657,6 +2040,14 @@ while (($#)); do
       shift
       ;;
     --portal-stop) MODE=portal-stop ;;
+    --enquiry) MODE=enquiry ;;
+    --enquiry-rollback)
+      MODE=enquiry-rollback
+      ENQUIRY_ROLLBACK=${2:-}
+      shift
+      ;;
+    --enquiry-stop) MODE=enquiry-stop ;;
+    --enquiry-status) MODE=enquiry-status ;;
     --expect-digest)
       EXPECT_DIGEST=${2:-}
       shift
@@ -1711,7 +2102,7 @@ not_dev_preview
 check_runner
 if [[ $MODE == deploy || $MODE == rollback || $MODE == marketing || $MODE == marketing-rollback ||
   $MODE == finance || $MODE == finance-rollback || $MODE == portal || $MODE == portal-rollback ||
-  $MODE == portal-stop ]]; then
+  $MODE == portal-stop || $MODE == enquiry || $MODE == enquiry-rollback || $MODE == enquiry-stop ]]; then
   mkdir -p "$PROD_DIR"
   exec > >(tee -a "$PROD_DIR/deploy.log") 2>&1
 fi
@@ -1731,6 +2122,8 @@ PREVIOUS="$(current_release || true)"
 MARKETING_RELEASE="$(current_marketing || true)"
 # Likewise the portal unit: an OS deployment keeps whatever portal-web image runs (never starts it).
 PORTAL_RELEASE="$(current_portal || true)"
+# Likewise the enquiry intake (profile "enquiry"): only --enquiry* starts, replaces or stops it.
+ENQUIRY_RELEASE="$(current_enquiry || true)"
 # Likewise for the Finance unit: an OS deployment keeps whatever Finance image runs.
 FINANCE_RELEASE="$(current_finance || true)"
 
@@ -1747,6 +2140,7 @@ case $MODE in
     preflight_images
     validate_compose
     backup_status
+    first_write_report
     ok "ready to deploy $RELEASE (running now: ${PREVIOUS:-nothing}; images: $IMAGES_ACTION)"
     ;;
   deploy)
@@ -1788,8 +2182,10 @@ case $MODE in
     RELEASE=$(<"$(release_dir "$ROLLBACK")/.ayvo-release")
     AYVO_RELEASE=$ROLLBACK
     validate_compose
+    rollback_first_write_guard
     hold_unverified_portal
     start_services
+    GUARD_PAUSED="" # the rollback's api/web run, verified: the pause is over
     verify
     record_release
     ok "production runs $RELEASE again"
@@ -1903,6 +2299,67 @@ case $MODE in
     PORTAL_RELEASE=${PORTAL_RELEASE:-none}
     record_portal STOPPED none
     ok "portal-web stopped; the OS, Finance and the edges were not touched (complete disable: doc 064 §3)"
+    ;;
+  enquiry | enquiry-rollback)
+    [[ -n ${MARKETING_DOMAIN:-} ]] || die "MARKETING_DOMAIN is not set in prod.env: the intake serves the marketing site"
+    [[ -n $PREVIOUS ]] || die "production is not running: deploy the OS release first"
+    AYVO_RELEASE=$PREVIOUS
+    grep -q '^  enquiry:$' "$(release_dir "$AYVO_RELEASE")/deploy/prod/compose.marketing.yml" 2>/dev/null ||
+      die "the running OS release $AYVO_RELEASE has no enquiry service: deploy an OS release with it first (its edge routes /enquiry)"
+    enquiry_sender
+    # The running image's ID before anything is loaded or tagged (the restore point).
+    ENQUIRY_PREVIOUS_IMAGE="$(docker inspect --format '{{.Image}}' "$PROJECT-enquiry-1" 2>/dev/null || true)"
+    if [[ $MODE == enquiry ]]; then
+      [[ $EXPECT_IMAGE =~ ^sha256:[0-9a-f]{64}$ ]] ||
+        die "--enquiry needs --expect-image sha256:<id> (the enquiry image accepted on DEV)"
+      [[ -n $IMAGE_ARCHIVE ]] || die "--enquiry needs --image-archive <file> (from deploy-enquiry-dev.sh)"
+      [[ $EXPECT_ARCHIVE =~ ^sha256:[0-9a-f]{64}$ ]] ||
+        die "--enquiry needs --expect-archive sha256:<SHA-256 of the archive> (the approved archive)"
+      log "enquiry image $EXPECT_IMAGE at $(date -u +%FT%TZ) (OS stays $AYVO_RELEASE; enquiry now: ${ENQUIRY_RELEASE:-nothing})"
+      load_enquiry_image "$IMAGE_ARCHIVE" "$EXPECT_IMAGE" "$EXPECT_ARCHIVE"
+      # Only merged (approved) source: the image's revision must be on origin/main.
+      RELEASE=$ENQUIRY_IMAGE_REVISION
+      check_release
+      image=$EXPECT_IMAGE
+    else
+      [[ $ENQUIRY_ROLLBACK =~ ^[0-9a-f]{12}-[0-9a-f]{12}$ ]] ||
+        die "--enquiry-rollback needs the release <revision12>-<image12> of an earlier enquiry deployment"
+      image="$(recorded_enquiry "$ENQUIRY_ROLLBACK")"
+      [[ -n $image ]] || die "no successful enquiry release $ENQUIRY_ROLLBACK is recorded"
+      [[ $(docker image inspect --format '{{.Id}}' "$IMAGE_PREFIX/enquiry:$ENQUIRY_ROLLBACK" 2>/dev/null) == "$image" ]] ||
+        die "image $IMAGE_PREFIX/enquiry:$ENQUIRY_ROLLBACK is gone or is not the recorded $image"
+      ENQUIRY_RELEASE=$ENQUIRY_ROLLBACK
+      log "enquiry rollback to $ENQUIRY_ROLLBACK (OS stays $AYVO_RELEASE)"
+    fi
+    validate_compose
+    start_enquiry "$image"
+    if ! (verify_enquiry_release "$PROD_PUBLIC_IPV4"); then
+      record_enquiry UNVERIFIED "$image"
+      stop_enquiry
+      die "enquiry $ENQUIRY_RELEASE failed the HTTPS check: recorded UNVERIFIED and stopped (the form offers e-mail)"
+    fi
+    record_enquiry SUCCESS "$image"
+    ok "the enquiry intake runs $ENQUIRY_RELEASE ($image); sender and recipient from the configuration; no e-mail was sent"
+    echo "Monitoring (once): sudo bash deploy/prod/host/enquiry-check/install.sh — failures in systemctl --failed"
+    ;;
+  enquiry-stop)
+    [[ -n $PREVIOUS ]] || die "production is not running"
+    AYVO_RELEASE=$PREVIOUS
+    STEP="stop and remove only the enquiry intake"
+    log "$STEP"
+    stop_enquiry
+    ENQUIRY_RELEASE=${ENQUIRY_RELEASE:-none}
+    record_enquiry STOPPED none
+    ok "enquiry stopped; its spool volume stays (waiting enquiries are delivered when it runs again); the form offers e-mail"
+    ;;
+  enquiry-status)
+    STEP="report the enquiry intake"
+    if [[ -z $(docker ps -q --filter "name=^$PROJECT-enquiry-1\$") ]]; then
+      warn "the enquiry intake is not running (the form offers e-mail)"
+    else
+      printf 'release %s, health %s\n' "${ENQUIRY_RELEASE:-unknown}" "$(enquiry_health || echo unreachable)"
+    fi
+    [[ -f $PROD_DIR/state/enquiry.log ]] && tail -n 5 "$PROD_DIR/state/enquiry.log"
     ;;
   finance)
     [[ -n $RELEASE ]] || die "--finance needs --release <commit> (the commit the OS runs)"

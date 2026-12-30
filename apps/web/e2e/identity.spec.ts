@@ -74,7 +74,7 @@ test('administration: create a user, grant and revoke, deactivate — with reaso
     'Finance',
     'Sklad',
     'Výroba',
-    'Hotely',
+    'Zákazníci',
     'Expedice',
     'Správa systému',
   ]);

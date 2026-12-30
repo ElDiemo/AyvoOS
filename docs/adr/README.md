@@ -62,6 +62,8 @@ Core runtime DB role for review: [0041 — The running core connects as its own 
 
 PPL production for review: [0042 — PPL production connection, chosen explicitly per site](0042-ppl-production-connection.md).
 
+Website enquiries (accepted for DEV 2026-12-21): [0054 — Server-side delivery of website enquiries](0054-public-enquiry-intake.md).
+
 ADRs 0003 (Next.js + NestJS stack) and 0009 (Prisma) were confirmed by the
 owner on 2026-10-10 as part of the foundation review. ADRs 0004,
 0005, 0006 and 0008 were updated on 2026-10-10 to reflect the owner's

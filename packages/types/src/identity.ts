@@ -108,6 +108,9 @@ export const PERMISSION_CODES = [
   'finance:payments_manage',
   'finance:bank_read',
   'finance:bank_sync',
+  'finance:commissions_manage',
+  'finance:cost_rates_read',
+  'finance:cost_rates_manage',
 ] as const;
 export const permissionCodeSchema = z.enum(PERMISSION_CODES);
 export type PermissionCode = z.infer<typeof permissionCodeSchema>;
@@ -128,6 +131,11 @@ export const SECURITY_ADMIN_PERMISSIONS: readonly PermissionCode[] = [
   'printing:manage',
   // ADMIN only, never a custom role (doc 068 §8.1): a salesperson must never edit their own terms.
   'sales:commission_terms_manage',
+  // ADMIN only (doc 069 O8): approving commission statements is never delegated to a custom role.
+  'finance:commissions_manage',
+  // ADMIN only in the first version (owner 2026-12-12, ADR 0050): AYVO's cost rates.
+  'finance:cost_rates_read',
+  'finance:cost_rates_manage',
 ];
 
 /** Module of a permission (its code prefix) — the checkbox groups of the role editor. */

@@ -1,6 +1,6 @@
-/** Hotely → Uživatelé: hotel portal accounts (never internal users) and their grants. */
+/** Hotely → Účty portálu: hotel portal accounts (never internal users) and their grants. */
 export const hotelUsersCs = {
-  title: 'Uživatelé',
+  title: 'Účty portálu',
   subtitle:
     'Účty hotelového portálu a k čemu mají přístup. Nejsou to interní uživatelé AYVO OS a ve Správě systému se nezobrazují.',
   empty: 'Zatím nemá přístup do portálu žádný hotelový účet.',
@@ -38,7 +38,7 @@ export const hotelUsersCs = {
   grantedAt: 'Vydáno',
   revokedAt: 'Odvoláno',
   detail: 'Detail účtu',
-  back: 'Uživatelé',
+  back: 'Účty portálu',
   deactivated: 'Deaktivováno',
   actions: {
     title: 'Účet',
