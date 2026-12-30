@@ -127,6 +127,12 @@ The branch itself stays: removing a worktree never deletes work.
 
 **At 90 %** builds and deployments are refused (§2.6).
 
+**The tool's own data is bounded:**
+
+- `cron.log` and `alerts.log` rotate at 5 MB, `audit.jsonl` at 20 MB (three older files kept);
+- the size of `/opt/ayvo/backups` (WARN ≥ 10 GiB) and of the lifecycle state is monitored;
+- a failed scheduled maintenance raises a HIGH alert at the next check.
+
 ## 8. Installation and files
 
 `ops/dev-lifecycle/install.sh --commit <sha on origin/main>` (as `ayvo`, no sudo) installs:
