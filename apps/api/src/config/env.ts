@@ -20,6 +20,30 @@ export function labelQrSettings(
   };
 }
 
+const DEFAULT_APP_PUBLIC_ORIGIN = 'http://localhost:3000';
+
+/**
+ * Why a hotel portal origin is not acceptable, or null (ADR 0045 §7). It must be exactly a
+ * canonical HTTPS origin — scheme and host only, no user info, path, query or fragment, written
+ * as the browser writes the origin — on **another host** than the internal app: cookies are
+ * scoped to a host, not to a port, so the same host on another port would share them.
+ */
+export function portalOriginProblem(portal: string, app: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(portal);
+  } catch {
+    return 'PORTAL_PUBLIC_ORIGIN must be an https origin';
+  }
+  if (url.protocol !== 'https:') return 'PORTAL_PUBLIC_ORIGIN must use https';
+  if (url.username || url.password) return 'PORTAL_PUBLIC_ORIGIN must not contain user info';
+  if (url.pathname !== '/' || url.search || url.hash || portal !== url.origin)
+    return 'PORTAL_PUBLIC_ORIGIN must be a canonical origin (scheme and host only)';
+  if (url.hostname === new URL(app).hostname)
+    return 'PORTAL_PUBLIC_ORIGIN must be another host than APP_PUBLIC_ORIGIN (a port does not isolate cookies)';
+  return null;
+}
+
 /** An empty or whitespace-only variable counts as not set. */
 const blankAsUnset = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
@@ -132,6 +156,31 @@ export const envSchema = z
         .optional(),
     ),
 
+    // --- Hotel portal contract (ADR 0045 §3, §6, §8) ----------------------------------------
+    // SHA-256 (hex) of the token portal-web presents on /api/internal/v1/portal (never accepted on
+    // Finance's routes, nor Finance's token here). Unset: the portal contract refuses every call.
+    PORTAL_SERVICE_TOKEN_SHA256: z.preprocess(
+      blankAsUnset,
+      z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional(),
+    ),
+    // The portal's reserved database connections (its own pool; staff work never shares it) and
+    // how many portal requests one process serves at once (the rest 503 at once).
+    PORTAL_DB_POOL_MAX: z.coerce.number().int().min(1).max(10).default(2),
+    PORTAL_MAX_IN_FLIGHT: z.coerce.number().int().min(1).max(64).default(8),
+    // Bounded database work of a portal request: waiting for one of its connections, and one
+    // statement (lock waits included). Then 503, no data; the slot and connection are free again.
+    PORTAL_DB_ACQUIRE_TIMEOUT_MS: z.coerce.number().int().min(50).max(10_000).default(1000),
+    PORTAL_DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(50).max(10_000).default(2000),
+    // One deadline for a signed contract's PDF in the core: reading it from storage and sending it.
+    // Below portal-web's own 20 s, so the core has stopped its work before the portal gives up.
+    PORTAL_CONTRACT_PDF_TIMEOUT_MS: z.coerce.number().int().min(100).max(15_000).default(10_000),
+    // Argon2 computations the portal may run at once — its own capacity, beside the internal OS's
+    // (2), which the portal never takes. Peak Argon2 memory: (2 + this) × 64 MiB.
+    PORTAL_PASSWORD_CONCURRENCY: z.coerce.number().int().min(1).max(2).default(1),
+
     // --- Identity and access (ADR 0022, doc 021) ---------------------------------------------
     // Origin of the web application as the browser sees it (redirect URIs, Origin checks of
     // state-changing requests). DEV preview: https://dev.ayvo.co. Required in production.
@@ -139,6 +188,10 @@ export const envSchema = z
       .url({ protocol: /^https?$/ })
       .refine((url) => new URL(url).pathname === '/' && !url.endsWith('/'), 'origin without path')
       .optional(),
+    // The hotel portal's own origin (ADR 0045 §7): links of PORTAL accounts point there, never to
+    // the internal app. Unset = no portal link is ever issued (fail closed). Checked against
+    // APP_PUBLIC_ORIGIN below (`portalOriginProblem`).
+    PORTAL_PUBLIC_ORIGIN: z.preprocess(blankAsUnset, z.string().optional()),
     // Local authentication everywhere; the legacy fixture provider exists only in tests.
     AUTH_PROVIDER: z.enum(['local', 'test']).optional(),
     AUTH_ENCRYPTION_KEY: z.preprocess(
@@ -331,6 +384,13 @@ export const envSchema = z
     if (production && !env.APP_PUBLIC_ORIGIN) {
       return fail('APP_PUBLIC_ORIGIN', 'APP_PUBLIC_ORIGIN is required in production');
     }
+    if (env.PORTAL_PUBLIC_ORIGIN !== undefined) {
+      const problem = portalOriginProblem(
+        env.PORTAL_PUBLIC_ORIGIN,
+        env.APP_PUBLIC_ORIGIN ?? DEFAULT_APP_PUBLIC_ORIGIN,
+      );
+      if (problem) return fail('PORTAL_PUBLIC_ORIGIN', problem);
+    }
     if (env.SESSION_IDLE_MINUTES > env.SESSION_ABSOLUTE_HOURS * 60) {
       return fail(
         'SESSION_IDLE_MINUTES',
@@ -383,7 +443,7 @@ export const envSchema = z
       AUTH_ENCRYPTION_KEY: env.AUTH_ENCRYPTION_KEY ?? '11'.repeat(32), // APP_ENV=test only above.
       AUTH_MAIL_DRIVER: mailDriver,
       AUTH_MAIL_FROM: env.AUTH_MAIL_FROM ?? 'noreply@ayvo.test',
-      APP_PUBLIC_ORIGIN: env.APP_PUBLIC_ORIGIN ?? 'http://localhost:3000',
+      APP_PUBLIC_ORIGIN: env.APP_PUBLIC_ORIGIN ?? DEFAULT_APP_PUBLIC_ORIGIN,
       PUBLIC_QR_BASE_URL: publicQrBaseUrl,
       ...labelQrSettings(env.APP_ENV, env.LABEL_QR_MIN_SIZE_MM, env.LABEL_QR_ERROR_CORRECTION),
     };

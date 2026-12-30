@@ -5,12 +5,43 @@ export const hotelsCs = {
     'Hotely s doručovací adresou, kontaktem a obsluhující provozovnou. Provozovnu určuje AYVO, ne země hotelu.',
   newHotel: 'Nový hotel',
   empty: 'Zatím není založen žádný hotel.',
+  /** Zákazníci (owner 2026-12-19, revize-3): the one filterable list; today only type Hotel. */
+  customers: {
+    title: 'Zákazníci',
+    subtitle:
+      'Zákazníci AYVO a jejich doručovací místa. Obsluhující provozovnu určuje AYVO – není to lokalita zákazníka.',
+    filters: 'Filtry seznamu zákazníků',
+    search: 'Hledat název nebo kód',
+    searchPlaceholder: 'Název nebo kód…',
+    type: 'Typ zařízení',
+    country: 'Země',
+    city: 'Město',
+    site: 'Obsluhující provozovna AYVO',
+    allTypes: 'Všechny typy',
+    allCountries: 'Všechny země',
+    allCities: 'Všechna města',
+    allSites: 'Všechny provozovny',
+    typeHotel: 'Hotel',
+    shown: (shown: number, total: number) => `Zobrazeno ${shown} z ${total}`,
+    reset: 'Zrušit filtry',
+    noMatch: 'Žádný zákazník neodpovídá zvoleným filtrům.',
+  },
   columns: {
     code: 'Kód',
     name: 'Hotel',
     city: 'Město',
     country: 'Země',
     site: 'Obsluhující provozovna',
+  },
+  /** "Přidat akci" on a hotel's row: only what the detail itself offers (doc 028, doc 022). */
+  rowActions: {
+    newOrder: 'Nová objednávka',
+    plan: 'Plán zásobování',
+    orders: 'Objednávky hotelu',
+    detail: 'Otevřít detail',
+    otherSite: (site: string) =>
+      `Hotel obsluhuje provozovna ${site}. Objednávky a plán uvidíte po přepnutí na ni.`,
+    noOrders: 'K objednávkám a plánu zásobování nemáte oprávnění.',
   },
   detail: {
     address: 'Doručovací adresa',
@@ -29,6 +60,7 @@ export const hotelsCs = {
     sectionOrders: 'Objednávky',
     sectionDeliveries: 'Dodávky',
     sectionBilling: 'Fakturace',
+    sectionPortal: 'Přístup do portálu',
     billing: {
       title: 'Fakturace',
       unavailable: 'Fakturace dočasně nedostupná. Hotel a logistika fungují dál.',
@@ -93,7 +125,7 @@ export const hotelsCs = {
   form: {
     title: 'Nový hotel',
     subtitle:
-      'Jedna doručovací adresa a kontakt. Hotel se zakládá jen tady; fakturační podmínky a fakturaci k němu vede Finance. Přihlašování hotelu zatím není.',
+      'Jedna doručovací adresa a kontakt. Hotel se zakládá jen tady; fakturační podmínky a fakturaci k němu vede Finance. Po založení hotelu najdete přístup v detailu v části Přístup do portálu. Pozvánky spravujete u plátce ve Financích.',
     name: 'Název hotelu',
     addressLine1: 'Ulice a číslo',
     addressLine2: 'Doplněk adresy (nepovinné)',

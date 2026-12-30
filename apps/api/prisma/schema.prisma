@@ -152,6 +152,16 @@ enum BottleStatus {
   LABELED_EMPTY
   /// Filled and pump installed (doc 025 A4); never set back to empty.
   FILLED
+  /// "Vrácená, čeká na mytí": identified at a return intake (SORTED, doc 047 §4).
+  RETURNED
+  /// "Ke skartaci": operationally terminal; reversed only by a CORRECTION of a retirement
+  /// documented at the return (ADR 0011, doc 047 §4.7).
+  RETIRED
+  /// Shredded. Irreversible: no later event (DB).
+  DISPOSED
+  /// "Připravená k plnění · Po mytí": washed and inspected after a return (REUSE_READY, doc 048
+  /// §2). In R2 it enters no crate (DB).
+  READY_FOR_REUSE
 }
 
 /// Lifecycle event types. FILLED, ASSIGNED_TO_CRATE, … are added in later phases.
@@ -163,6 +173,16 @@ enum BottleEventType {
   ASSIGNED_TO_CRATE
   FILLED
   REMOVED_FROM_CRATE
+  /// The individual identification at a return (ADR 0011): once per (bottle, delivered cycle),
+  /// with the receipt line it was found in (doc 047 §4.6).
+  SORTED
+  RETIRED
+  DISPOSED
+  /// RETIRED → RETURNED, only for a retirement documented at the return (doc 047 §4.7).
+  CORRECTION
+  /// "Po mytí" (doc 048 §2): RETURNED → READY_FOR_REUSE, once per return; it closes the open pump
+  /// attachment (CLEANING_REQUIRED) and opens the bottle's next circulation. Consumes nothing.
+  REUSE_READY
 }
 
 /// A group of physical bottle identities registered in one operation (NOT a fill batch).
@@ -207,6 +227,7 @@ model Bottle {
   orderAllocations OrderAllocationBottle[]
   assignments      CrateAssignment[]
   binding          BottleProductBinding?
+  returnIssues     ReturnReceiptIssue[]
   id               String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
   serial           BigInt                  @unique
   /// Human-readable, sequential: "AYV-B-000001". Not a security token.
@@ -244,6 +265,14 @@ model BottleEvent {
   operation            OperationRequest?     @relation("BottleEventOperation", fields: [operationRequestId], references: [requestId], onDelete: Restrict)
   assignment           CrateAssignment?      @relation("AssignmentEvent")
   binding              BottleProductBinding?
+  /// SORTED: the return receipt line the bottle was found in (doc 047 §4.2).
+  returnLineId         String?               @map("return_line_id") @db.Uuid
+  returnLine           ReturnReceiptLine?    @relation(fields: [returnLineId], references: [id], onDelete: Restrict)
+  /// SORTED: the piece issue of that same line it identifies (doc 047 §4.8a).
+  resolvesIssueId      String?               @unique @map("resolves_issue_id") @db.Uuid
+  resolvesIssue        ReturnReceiptIssue?   @relation("SortedResolvesIssue", fields: [resolvesIssueId], references: [id], onDelete: Restrict)
+  resolvedIssue        ReturnReceiptIssue?   @relation("IssueResolvingEvent")
+  releasedAssignment   CrateAssignment?      @relation("AssignmentReleaseEvent")
   id                   String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
   bottleId             String                @map("bottle_id") @db.Uuid
   type                 BottleEventType
@@ -257,14 +286,30 @@ model BottleEvent {
   /// Small event-specific data, validated by Zod in the assets module.
   payload              Json                  @default("{}")
 
-  bottle        Bottle                      @relation(fields: [bottleId], references: [id], onDelete: Restrict)
-  creationBatch BottleCreationBatch?        @relation(fields: [creationBatchId], references: [id], onDelete: Restrict)
-  movements     InventoryMovement[]
-  installations BottleComponentAttachment[] @relation("ComponentInstalledBy")
-  removals      BottleComponentAttachment[] @relation("ComponentRemovedBy")
+  bottle          Bottle                      @relation(fields: [bottleId], references: [id], onDelete: Restrict)
+  creationBatch   BottleCreationBatch?        @relation(fields: [creationBatchId], references: [id], onDelete: Restrict)
+  movements       InventoryMovement[]
+  installations   BottleComponentAttachment[] @relation("ComponentInstalledBy")
+  removals        BottleComponentAttachment[] @relation("ComponentRemovedBy")
+  /// R3-a (doc 048 §3.3b): a FILLED's circulation, and the FILLED of a circulation event.
+  fillCirculation BottleFillCirculation?      @relation("FillCirculationFilled")
+  circulationFill BottleFillCirculation?      @relation("FillCirculationAnchor")
 
   @@index([bottleId, occurredAt])
   @@map("bottle_events")
+}
+
+/// One filling per circulation (doc 048 §3.3b, owner 2026-11-09): each FILLED anchored to the event
+/// that made its bottle fillable — its LABEL_APPLIED or a later REUSE_READY. Written only by the
+/// database (the FILLED insert trigger); insert-only; the circulation is unique.
+model BottleFillCirculation {
+  filledEventId      String @id @map("filled_event_id") @db.Uuid
+  circulationEventId String @unique(map: "bottle_fill_circulations_circulation_key") @map("circulation_event_id") @db.Uuid
+
+  filled      BottleEvent @relation("FillCirculationFilled", fields: [filledEventId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "bottle_fill_circulations_filled_fkey")
+  circulation BottleEvent @relation("FillCirculationAnchor", fields: [circulationEventId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "bottle_fill_circulations_circulation_fkey")
+
+  @@map("bottle_fill_circulations")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -981,32 +1026,60 @@ enum OperationKind {
   CONTRACT_DRAFT_RESTORE
   CONTRACT_DRAFT_HOTEL
   CONTRACT_SIGNED_UPLOAD
+  RETURN_RECEIPT_OPEN
+  RETURN_CRATE_SCAN
+  RETURN_CONTAINER_ADD
+  RETURN_BOTTLE_SCAN
+  RETURN_UNREADABLE
+  RETURN_PUMP_COUNT
+  RETURN_LINE_EMPTY
+  RETURN_RECEIPT_CLOSE
+  RETURN_ISSUE_RESOLVE
+  REUSE_READY_SCAN
+  PORTAL_GRANT_ISSUE
+  PORTAL_GRANT_REPLACE
+  PORTAL_FENCE_WRITE
+  PORTAL_FENCE_RESOLVE
+  PORTAL_FENCE_SETTLE
+  CARRIER_PICKUP_ORDER
+  CARRIER_PICKUP_RESOLVE
+  CARRIER_PICKUP_CANCEL
+  CARRIER_PICKUP_CANCEL_RESOLVE
+  SALES_COMMISSION_TERMS_RECORD
+  SALES_HOTEL_ATTRIBUTION_RECORD
 }
 
 /// One row per successful mutating request. Same request id + same payload → stored result;
 /// different payload → conflict. DB: insert-only except setting `result` once (NULL → value).
 model OperationRequest {
-  itemWeights        ItemReferenceWeight[]
-  productWeights     ProductReferenceWeight[]
-  tareWeights        CrateTypeTareWeight[]
-  crateDimensions    CrateTypeDimension[]
-  hotels             Hotel[]
-  orders             Order[]
-  allocations        OrderCrateAllocation[]   @relation("AllocateOperation")
-  allocationReleases OrderCrateAllocation[]   @relation("AllocationReleaseOperation")
-  orderEvents        OrderEvent[]
-  bottleEvents       BottleEvent[]            @relation("BottleEventOperation")
-  labelApprovals     ProductLabelApproval[]   @relation("ApproveOperation")
-  labelRevocations   ProductLabelApproval[]   @relation("RevokeOperation")
-  cyclesOpened       CrateCycle[]             @relation("CycleOpenOperation")
-  assignments        CrateAssignment[]        @relation("AssignOperation")
-  releases           CrateAssignment[]        @relation("ReleaseOperation")
-  bindings           BottleProductBinding[]
-  requestId          String                   @id @map("request_id") @db.Uuid
-  kind               OperationKind
-  payloadSha256      String                   @map("payload_sha256") @db.Char(64)
-  result             Json?
-  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  returnReceiptsOpened ReturnReceipt[]          @relation("ReturnReceiptOpenOperation")
+  returnReceiptsClosed ReturnReceipt[]          @relation("ReturnReceiptCloseOperation")
+  returnLinesScanned   ReturnReceiptLine[]      @relation("ReturnLineScanOperation")
+  returnLinesEmptied   ReturnReceiptLine[]      @relation("ReturnLineEmptyOperation")
+  returnIssuesRecorded ReturnReceiptIssue[]     @relation("ReturnIssueRecordOperation")
+  returnIssuesResolved ReturnReceiptIssue[]     @relation("ReturnIssueResolveOperation")
+  returnPumpCounts     ReturnPumpCount[]
+  itemWeights          ItemReferenceWeight[]
+  productWeights       ProductReferenceWeight[]
+  tareWeights          CrateTypeTareWeight[]
+  crateDimensions      CrateTypeDimension[]
+  hotels               Hotel[]
+  orders               Order[]
+  allocations          OrderCrateAllocation[]   @relation("AllocateOperation")
+  allocationReleases   OrderCrateAllocation[]   @relation("AllocationReleaseOperation")
+  orderEvents          OrderEvent[]
+  bottleEvents         BottleEvent[]            @relation("BottleEventOperation")
+  labelApprovals       ProductLabelApproval[]   @relation("ApproveOperation")
+  labelRevocations     ProductLabelApproval[]   @relation("RevokeOperation")
+  cyclesOpened         CrateCycle[]             @relation("CycleOpenOperation")
+  assignments          CrateAssignment[]        @relation("AssignOperation")
+  releases             CrateAssignment[]        @relation("ReleaseOperation")
+  bindings             BottleProductBinding[]
+  requestId            String                   @id @map("request_id") @db.Uuid
+  kind                 OperationKind
+  payloadSha256        String                   @map("payload_sha256") @db.Char(64)
+  result               Json?
+  createdAt            DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
 
   catalogComponents        CatalogComponent[]
   crateTypes               CrateType[]
@@ -1020,10 +1093,12 @@ model OperationRequest {
   workstationEvents        WorkstationEvent[]
   workstationSessionEvents WorkstationSessionEvent[]
 
-  shipments       Shipment[]               @relation("ShipmentOperation")
-  parcelWeighings ShipmentParcelWeighing[] @relation("ParcelWeighOperation")
-  carrierRequests ShipmentCarrierRequest[] @relation("CarrierRequestOperation")
-  printRequests   PrintRequest[]           @relation("PrintRequestOperation")
+  shipments       Shipment[]                  @relation("ShipmentOperation")
+  parcelWeighings ShipmentParcelWeighing[]    @relation("ParcelWeighOperation")
+  carrierRequests ShipmentCarrierRequest[]    @relation("CarrierRequestOperation")
+  printRequests   PrintRequest[]              @relation("PrintRequestOperation")
+  carrierPickups  CarrierPickup[]             @relation("CarrierPickupOperation")
+  pickupCancels   CarrierPickupCancellation[] @relation("CarrierPickupCancelOperation")
 
   @@map("operation_requests")
 }
@@ -1042,6 +1117,14 @@ enum UserStatus {
 /// An AYVO user. Never deleted; deactivation revokes access immediately.
 /// DB: email lower-case and unique; deactivation fields all-or-none; DELETE rejected.
 model User {
+  returnReceiptsOpened ReturnReceipt[]          @relation("ReturnReceiptOpenedBy")
+  returnReceiptsClosed ReturnReceipt[]          @relation("ReturnReceiptClosedBy")
+  returnLinesScanned   ReturnReceiptLine[]      @relation("ReturnLineScannedBy")
+  returnLinesEmptied   ReturnReceiptLine[]      @relation("ReturnLineEmptiedBy")
+  returnIssuesRecorded ReturnReceiptIssue[]     @relation("ReturnIssueRecordedBy")
+  returnIssuesResolved ReturnReceiptIssue[]     @relation("ReturnIssueResolvedBy")
+  returnPumpCounts     ReturnPumpCount[]
+  allocationsCompleted OrderCrateAllocation[]   @relation("AllocationCompletedBy")
   stockIssues          StockIssue[]
   nativeCredential     NativeCredential?
   nativeTokens         NativeAuthToken[]
@@ -1080,6 +1163,8 @@ model User {
   deactivatedBy        String?                  @map("deactivated_by") @db.Uuid
   deactivationReason   String?                  @map("deactivation_reason")
   lastLoginAt          DateTime?                @map("last_login_at") @db.Timestamptz(3)
+  /// STAFF (the internal OS) or PORTAL (the hotel portal); set at creation, never changed (DB).
+  audience             AccountAudience          @default(STAFF)
 
   createdByUser             User?                     @relation("UserCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
   createdUsers              User[]                    @relation("UserCreatedBy")
@@ -1092,6 +1177,9 @@ model User {
   scopes                    UserScope[]               @relation("UserScopes")
   scopesGranted             UserScope[]               @relation("ScopeGrantedBy")
   scopesRevoked             UserScope[]               @relation("ScopeRevokedBy")
+  portalGrants              PortalGrant[]             @relation("PortalGrantUser")
+  portalGrantsGranted       PortalGrant[]             @relation("PortalGrantGrantedBy")
+  portalGrantsRevoked       PortalGrant[]             @relation("PortalGrantRevokedBy")
   sessions                  UserSession[]
   bootstrap                 IdentityBootstrap?
   rolesCreated              Role[]                    @relation("RoleCreatedBy")
@@ -1134,27 +1222,36 @@ model User {
   printRequests             PrintRequest[]       @relation("PrintRequestedBy")
   printJobEvents            PrintJobEvent[]      @relation("PrintJobEventBy")
 
-  salesProspectsOwned    SalesProspect[] @relation("SalesProspectOwner")
-  salesProspectsCreated  SalesProspect[] @relation("SalesProspectCreatedBy")
-  salesProspectsUpdated  SalesProspect[] @relation("SalesProspectUpdatedBy")
-  salesProspectsArchived SalesProspect[] @relation("SalesProspectArchivedBy")
-  salesImportsOwned      SalesImport[]   @relation("SalesImportOwner")
-  salesImportsCreated    SalesImport[]   @relation("SalesImportCreatedBy")
-  salesContactsCreated   SalesContact[]  @relation("SalesContactCreatedBy")
-  salesContactsUpdated   SalesContact[]  @relation("SalesContactUpdatedBy")
-  salesContactsRetired   SalesContact[]  @relation("SalesContactRetiredBy")
-  salesActivities        SalesActivity[] @relation("SalesActivityAuthor")
-  salesTasksAssigned     SalesTask[]     @relation("SalesTaskAssignee")
-  salesTasksCreated      SalesTask[]     @relation("SalesTaskCreatedBy")
-  salesTasksUpdated      SalesTask[]     @relation("SalesTaskUpdatedBy")
-  salesTasksClosed       SalesTask[]     @relation("SalesTaskClosedBy")
-  salesEvents            SalesEvent[]    @relation("SalesEventActor")
-  contractDraftsCreated  ContractDraft[]         @relation("ContractDraftCreatedBy")
-  contractDraftsUpdated  ContractDraft[]         @relation("ContractDraftUpdatedBy")
-  contractDraftsRemoved  ContractDraft[]         @relation("ContractDraftRemovedBy")
-  contractRevisions      ContractDraftRevision[] @relation("ContractDraftRevisionCreatedBy")
-  contractDraftEvents    ContractDraftEvent[]    @relation("ContractDraftEventActor")
-  contractSignedUploads  ContractSignedDocument[] @relation("ContractSignedDocumentUploadedBy")
+  salesProspectsOwned          SalesProspect[]             @relation("SalesProspectOwner")
+  salesProspectsCreated        SalesProspect[]             @relation("SalesProspectCreatedBy")
+  salesProspectsUpdated        SalesProspect[]             @relation("SalesProspectUpdatedBy")
+  salesProspectsArchived       SalesProspect[]             @relation("SalesProspectArchivedBy")
+  salesImportsOwned            SalesImport[]               @relation("SalesImportOwner")
+  salesImportsCreated          SalesImport[]               @relation("SalesImportCreatedBy")
+  salesContactsCreated         SalesContact[]              @relation("SalesContactCreatedBy")
+  salesContactsUpdated         SalesContact[]              @relation("SalesContactUpdatedBy")
+  salesContactsRetired         SalesContact[]              @relation("SalesContactRetiredBy")
+  salesActivities              SalesActivity[]             @relation("SalesActivityAuthor")
+  salesTasksAssigned           SalesTask[]                 @relation("SalesTaskAssignee")
+  salesTasksCreated            SalesTask[]                 @relation("SalesTaskCreatedBy")
+  salesTasksUpdated            SalesTask[]                 @relation("SalesTaskUpdatedBy")
+  salesTasksClosed             SalesTask[]                 @relation("SalesTaskClosedBy")
+  salesEvents                  SalesEvent[]                @relation("SalesEventActor")
+  contractDraftsCreated        ContractDraft[]             @relation("ContractDraftCreatedBy")
+  contractDraftsUpdated        ContractDraft[]             @relation("ContractDraftUpdatedBy")
+  contractDraftsRemoved        ContractDraft[]             @relation("ContractDraftRemovedBy")
+  contractRevisions            ContractDraftRevision[]     @relation("ContractDraftRevisionCreatedBy")
+  commissionTerms              SalesCommissionTerms[]      @relation("SalesCommissionTermsSalesperson")
+  commissionTermsBy            SalesCommissionTerms[]      @relation("SalesCommissionTermsRecordedBy")
+  hotelAttributions            SalesHotelAttribution[]     @relation("SalesHotelAttributionSalesperson")
+  hotelAttributionOffers       SalesHotelAttribution[]     @relation("SalesHotelAttributionPrefilled")
+  hotelAttributionsBy          SalesHotelAttribution[]     @relation("SalesHotelAttributionRecordedBy")
+  contractDraftEvents          ContractDraftEvent[]        @relation("ContractDraftEventActor")
+  contractSignedUploads        ContractSignedDocument[]    @relation("ContractSignedDocumentUploadedBy")
+  carrierPickups               CarrierPickup[]             @relation("CarrierPickupBy")
+  carrierPickupsResolved       CarrierPickup[]             @relation("CarrierPickupResolvedBy")
+  carrierPickupCancels         CarrierPickupCancellation[] @relation("CarrierPickupCancelBy")
+  carrierPickupCancelsResolved CarrierPickupCancellation[] @relation("CarrierPickupCancelResolvedBy")
 
   @@map("users")
 }
@@ -1238,6 +1335,8 @@ model NativeAuthToken {
   deliveryAttempts   Int                   @default(0) @map("delivery_attempts")
   nextDeliveryAt     DateTime              @default(now()) @map("next_delivery_at") @db.Timestamptz(3)
   deliveryLeaseUntil DateTime?             @map("delivery_lease_until") @db.Timestamptz(3)
+  /// The user's audience (DB); the link's origin follows it.
+  audience           AccountAudience       @default(STAFF)
   user               User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
   challenges         NativeAuthChallenge[]
 
@@ -1262,6 +1361,8 @@ model NativeAuthChallenge {
   expiresAt          DateTime         @map("expires_at") @db.Timestamptz(3)
   attempts           Int              @default(0)
   usedAt             DateTime?        @map("used_at") @db.Timestamptz(3)
+  /// The user's audience (DB): a pre-session step is completed only on its own side.
+  audience           AccountAudience  @default(STAFF)
   user               User             @relation(fields: [userId], references: [id], onDelete: Restrict)
   action             NativeAuthToken? @relation(fields: [actionId], references: [id], onDelete: Restrict)
 
@@ -1286,20 +1387,29 @@ model NativeRecoveryCode {
 /// Roles. System roles (is_system) are seeded and change only by migration; custom roles are
 /// created by ADMIN (doc 021 §7a). DB: never deleted; code, id and is_system immutable; a role
 /// with open grants cannot be deactivated; an inactive role cannot be granted.
+/// Who an account, role, session or sign-in step is for (ADR 0045 §2): the internal OS or the hotel
+/// portal. Never mixed, never changed (DB).
+enum AccountAudience {
+  STAFF
+  PORTAL
+}
+
 model Role {
-  code          String    @id
+  code          String          @id
   /// Stable identifier (the code is the human-readable key).
-  id            String    @unique @default(dbgenerated("uuidv7()")) @db.Uuid
+  id            String          @unique @default(dbgenerated("uuidv7()")) @db.Uuid
   /// Czech display name.
   name          String
   description   String
-  isSystem      Boolean   @default(false) @map("is_system")
-  active        Boolean   @default(true)
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  createdBy     String?   @map("created_by") @db.Uuid
-  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
-  updatedBy     String?   @map("updated_by") @db.Uuid
-  deactivatedAt DateTime? @map("deactivated_at") @db.Timestamptz(3)
+  isSystem      Boolean         @default(false) @map("is_system")
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy     String?         @map("created_by") @db.Uuid
+  updatedAt     DateTime        @default(now()) @map("updated_at") @db.Timestamptz(3)
+  updatedBy     String?         @map("updated_by") @db.Uuid
+  deactivatedAt DateTime?       @map("deactivated_at") @db.Timestamptz(3)
+  /// HOTEL_USER is PORTAL; every other system role and every custom role is STAFF (DB).
+  audience      AccountAudience @default(STAFF)
 
   permissions   RolePermission[]
   grants        UserRole[]
@@ -1399,20 +1509,22 @@ model UserScope {
 /// An AYVO application session. Only the SHA-256 of the random cookie token is stored.
 /// DB: token hash unique; revocation closes once.
 model UserSession {
-  id                String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tokenSha256       String    @unique @map("token_sha256") @db.Char(64)
-  userId            String    @map("user_id") @db.Uuid
-  identityId        String    @map("identity_id") @db.Uuid
+  id                String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tokenSha256       String          @unique @map("token_sha256") @db.Char(64)
+  userId            String          @map("user_id") @db.Uuid
+  identityId        String          @map("identity_id") @db.Uuid
   /// The provider's session id (for provider logout); never a credential.
-  providerSessionId String?   @map("provider_session_id")
-  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  lastSeenAt        DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
-  idleExpiresAt     DateTime  @map("idle_expires_at") @db.Timestamptz(3)
-  absoluteExpiresAt DateTime  @map("absolute_expires_at") @db.Timestamptz(3)
-  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(3)
-  revokeReason      String?   @map("revoke_reason")
+  providerSessionId String?         @map("provider_session_id")
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt        DateTime        @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  idleExpiresAt     DateTime        @map("idle_expires_at") @db.Timestamptz(3)
+  absoluteExpiresAt DateTime        @map("absolute_expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  revokeReason      String?         @map("revoke_reason")
   /// The site the user works at in this session (validated against the scopes on every request).
-  activeSiteId      String?   @map("active_site_id") @db.Uuid
+  activeSiteId      String?         @map("active_site_id") @db.Uuid
+  /// The user's audience (DB): a STAFF session never works on the portal, a PORTAL one never here.
+  audience          AccountAudience @default(STAFF)
 
   user       User         @relation(fields: [userId], references: [id], onDelete: Restrict)
   identity   UserIdentity @relation(fields: [identityId], references: [id], onDelete: Restrict)
@@ -1483,6 +1595,7 @@ enum SiteCapability {
 /// country and not a legal entity. DB: code unique and immutable; never deleted; a valid IANA
 /// time zone; deactivation keeps history and blocks new operational changes.
 model Site {
+  returnReceipts  ReturnReceipt[]
   hotels          Hotel[]
   orders          Order[]
   crateCycles     CrateCycle[]
@@ -1536,6 +1649,8 @@ model Site {
   dispatchPrintJobs PrintJob[]
 
   supplyPlans SupplyPlan[]
+
+  carrierPickups CarrierPickup[]
 
   @@map("sites")
 }
@@ -1880,6 +1995,7 @@ model CrateRegistration {
 /// circulations are crate cycles (later PR). site_id = the site it belongs to (doc 022).
 /// DB: identity columns immutable; DELETE rejected; token registered as kind CRATE.
 model Crate {
+  returnLines      ReturnReceiptLine[]
   orderAllocations OrderCrateAllocation[]
   cycles           CrateCycle[]
   sessions         WorkstationSession[]
@@ -1982,6 +2098,10 @@ enum CrateEventType {
   DISPATCHED
   /// Its parcel was delivered, per the carrier (doc 031).
   DELIVERED
+  /// Scanned back in at a return intake (doc 047 §4.5).
+  RETURNED
+  /// Emptied ("Vyprázdněno") at the intake: the cycle is CLOSED.
+  EMPTIED
 }
 
 /// Append-only crate history (ADR 0006). location_id = last recorded physical location, NULL when
@@ -2210,9 +2330,14 @@ enum CrateCycleStatus {
   ALLOCATED
   /// Its parcel is with the carrier (doc 029, doc 031). Not at the hotel.
   DISPATCHED
-  /// Its parcel was delivered, per the carrier (doc 031). Terminal until returns exist; the
-  /// bottles' reuse cycle is not completed by it (ADR 0011).
+  /// Its parcel was delivered, per the carrier (doc 031). The bottles' reuse cycle is not
+  /// completed by it (ADR 0011).
   DELIVERED
+  /// Scanned back in at a return intake; its order allocation is completed (doc 047 §4.3).
+  RETURNED
+  /// Emptied by "Vyprázdněno" of its receipt line. Never changes again; the crate's next
+  /// circulation is a new cycle (doc 047 §4.4).
+  CLOSED
 }
 
 /// One circulation of one crate (ADR 0021, ADR 0025): an immutable snapshot (crate type,
@@ -2221,6 +2346,7 @@ enum CrateCycleStatus {
 /// (A3 uses OPEN_ASSEMBLY → READY_TO_FILL); member_count = active assignments; OPEN_ASSEMBLY ⇒
 /// fewer than capacity, READY_TO_FILL ⇒ exactly capacity (commit-time).
 model CrateCycle {
+  returnLine             ReturnReceiptLine?
   weightSnapshots        CrateCycleWeightSnapshot[]
   orderAllocations       OrderCrateAllocation[]
   id                     String                     @id @default(dbgenerated("uuidv7()")) @db.Uuid
@@ -2271,6 +2397,8 @@ enum CrateAssignmentSource {
   LABELING
   REPACKED
   REPLACEMENT
+  /// R3-b (doc 048 §3.0): a washed bottle (READY_FOR_REUSE) placed into an assembling crate.
+  REUSE
 }
 
 /// A bottle's membership in a crate cycle, with an ordinal (1…capacity; not a physical slot).
@@ -2293,17 +2421,25 @@ model CrateAssignment {
   releasedBy         String?                 @map("released_by") @db.Uuid
   releaseReason      String?                 @map("release_reason")
   releaseOperationId String?                 @map("release_operation_id") @db.Uuid
+  /// RETURN_IDENTIFIED: the bottle's SORTED of this cycle (doc 047 §4.3).
+  releasedEventId    String?                 @unique @map("released_event_id") @db.Uuid
+  /// CRATE_RETURNED: the CRATE line of the same cycle whose scan freed the crate (doc 047 §6.3 3,
+  /// R1.1). Not unique: one line releases every remaining member; the DB checks the same cycle.
+  releasedByLineId   String?                 @map("released_by_line_id") @db.Uuid
 
-  cycle            CrateCycle        @relation(fields: [cycleId, cycleCapacity], references: [id, capacity], onDelete: Restrict)
-  bottle           Bottle            @relation(fields: [bottleId], references: [id], onDelete: Restrict)
-  assigner         User              @relation("AssignedBy", fields: [assignedBy], references: [id], onDelete: Restrict)
-  releaser         User?             @relation("ReleasedBy", fields: [releasedBy], references: [id], onDelete: Restrict)
-  operation        OperationRequest  @relation("AssignOperation", fields: [operationRequestId], references: [requestId], onDelete: Restrict)
-  releaseOperation OperationRequest? @relation("ReleaseOperation", fields: [releaseOperationId], references: [requestId], onDelete: Restrict)
-  assignedEvent    BottleEvent       @relation("AssignmentEvent", fields: [assignedEventId], references: [id], onDelete: Restrict)
+  cycle            CrateCycle         @relation(fields: [cycleId, cycleCapacity], references: [id, capacity], onDelete: Restrict)
+  releasedEvent    BottleEvent?       @relation("AssignmentReleaseEvent", fields: [releasedEventId], references: [id], onDelete: Restrict)
+  releasedByLine   ReturnReceiptLine? @relation("AssignmentReleasedByLine", fields: [releasedByLineId], references: [id], onDelete: Restrict)
+  bottle           Bottle             @relation(fields: [bottleId], references: [id], onDelete: Restrict)
+  assigner         User               @relation("AssignedBy", fields: [assignedBy], references: [id], onDelete: Restrict)
+  releaser         User?              @relation("ReleasedBy", fields: [releasedBy], references: [id], onDelete: Restrict)
+  operation        OperationRequest   @relation("AssignOperation", fields: [operationRequestId], references: [requestId], onDelete: Restrict)
+  releaseOperation OperationRequest?  @relation("ReleaseOperation", fields: [releaseOperationId], references: [requestId], onDelete: Restrict)
+  assignedEvent    BottleEvent        @relation("AssignmentEvent", fields: [assignedEventId], references: [id], onDelete: Restrict)
 
   @@index([cycleId])
   @@index([bottleId])
+  @@index([releasedByLineId])
   @@map("crate_assignments")
 }
 
@@ -2339,34 +2475,38 @@ model BottleProductBinding {
 /// explicitly, never derived from the country (doc 022 §7). DB: code and site immutable; never
 /// deleted.
 model Hotel {
-  id                    String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  serial                BigInt   @unique
-  code                  String   @unique
+  returnReceipts        ReturnReceipt[]
+  id                    String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial                BigInt          @unique
+  code                  String          @unique
   name                  String
-  addressLine1          String   @map("address_line1")
-  addressLine2          String?  @map("address_line2")
-  postalCode            String   @map("postal_code")
+  addressLine1          String          @map("address_line1")
+  addressLine2          String?         @map("address_line2")
+  postalCode            String          @map("postal_code")
   city                  String
-  countryCode           String   @map("country_code") @db.Char(2)
-  contactName           String   @map("contact_name")
-  contactPhone          String   @map("contact_phone")
-  contactEmail          String   @map("contact_email")
-  fulfillmentSiteId     String   @map("fulfillment_site_id") @db.Uuid
-  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  createdBy             String   @map("created_by") @db.Uuid
-  operationRequestId    String   @unique @map("operation_request_id") @db.Uuid
+  countryCode           String          @map("country_code") @db.Char(2)
+  contactName           String          @map("contact_name")
+  contactPhone          String          @map("contact_phone")
+  contactEmail          String          @map("contact_email")
+  fulfillmentSiteId     String          @map("fulfillment_site_id") @db.Uuid
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy             String          @map("created_by") @db.Uuid
+  operationRequestId    String          @unique @map("operation_request_id") @db.Uuid
   /// Optional practical details (doc 032): goods receipt hours, entrance, …; a receiving contact.
-  deliveryNote          String?  @map("delivery_note")
-  receivingContactName  String?  @map("receiving_contact_name")
-  receivingContactPhone String?  @map("receiving_contact_phone")
-  receivingContactEmail String?  @map("receiving_contact_email")
+  deliveryNote          String?         @map("delivery_note")
+  receivingContactName  String?         @map("receiving_contact_name")
+  receivingContactPhone String?         @map("receiving_contact_phone")
+  receivingContactEmail String?         @map("receiving_contact_email")
 
-  fulfillmentSite Site             @relation(fields: [fulfillmentSiteId], references: [id], onDelete: Restrict)
-  creator         User             @relation("HotelCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
-  operation       OperationRequest @relation(fields: [operationRequestId], references: [requestId], onDelete: Restrict)
+  fulfillmentSite Site                     @relation(fields: [fulfillmentSiteId], references: [id], onDelete: Restrict)
+  creator         User                     @relation("HotelCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  operation       OperationRequest         @relation(fields: [operationRequestId], references: [requestId], onDelete: Restrict)
   orders          Order[]
   supplyPlan      SupplyPlan?
   contractDrafts  ContractDraft[]
+  portalGrants    PortalGrantHotel[]
+  portalFences    PortalOperationalFence[]
+  attributions    SalesHotelAttribution[]
 
   @@index([fulfillmentSiteId])
   @@map("hotels")
@@ -2435,6 +2575,7 @@ model Order {
   shipments        Shipment[]
   printRequests    PrintRequest[]
   printJobs        PrintJob[]
+  pickupPlans      CarrierPickupParcel[]
 
   @@index([siteId, requestedShipDate])
   @@index([hotelId])
@@ -2486,8 +2627,17 @@ model OrderCrateAllocation {
   releasedBy         String?   @map("released_by") @db.Uuid
   releaseReason      String?   @map("release_reason")
   releaseOperationId String?   @map("release_operation_id") @db.Uuid
+  /// Set once when its delivered crate is scanned back (doc 047 §4.3): the allocation stays the
+  /// order's history but no longer holds the crate.
+  completedAt        DateTime? @map("completed_at") @db.Timestamptz(3)
+  completedBy        String?   @map("completed_by") @db.Uuid
+  completedLineId    String?   @unique @map("completed_line_id") @db.Uuid
 
   order            Order                   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  completer        User?                   @relation("AllocationCompletedBy", fields: [completedBy], references: [id], onDelete: Restrict)
+  completedLine    ReturnReceiptLine?      @relation("AllocationCompletedLine", fields: [completedLineId], references: [id], onDelete: Restrict)
+  anchoredIssues   ReturnReceiptIssue[]    @relation("IssueAnchorAllocation")
+  returnLine       ReturnReceiptLine?      @relation("ReturnLineAllocation")
   line             OrderLine               @relation(fields: [lineId], references: [id], onDelete: Restrict)
   cycle            CrateCycle              @relation(fields: [cycleId], references: [id], onDelete: Restrict)
   crate            Crate                   @relation(fields: [crateId], references: [id], onDelete: Restrict)
@@ -2498,6 +2648,7 @@ model OrderCrateAllocation {
   bottles          OrderAllocationBottle[]
   parcels          ShipmentParcel[]
 
+  @@unique([id, cycleId])
   @@index([orderId])
   @@index([cycleId])
   @@index([crateId])
@@ -2820,9 +2971,159 @@ model Shipment {
   tracking        ShipmentTracking?
   trackingEvents  ShipmentTrackingEvent[]
   parcelProgress  ShipmentParcelProgress[]
+  pickupPlans     CarrierPickupParcel[]
 
   @@index([orderId])
   @@map("shipments")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pickup orders at the carrier ("svoz", doc 029 §11, owner 2026-11-14): the carrier is asked to
+// collect a number of parcels at the site's registered sender address on a day. The planned
+// orders say what the operator means to hand over; a pickup never changes an order or a shipment
+// and never proves a hand-over (only the carrier's tracking or the manual hand-over does).
+// ---------------------------------------------------------------------------------------------
+
+enum CarrierPickupStatus {
+  /// Written; not yet handed to the carrier (safe to send).
+  PREPARED
+  /// Claimed for sending: the carrier may or may not have it — only a lookup resolves it.
+  SENT
+  /// The carrier acknowledged it (PPL batch id) and is still processing: looked up, never re-sent.
+  ACCEPTED
+  /// The carrier confirmed the pickup order (its import is complete / it is found by reference).
+  CONFIRMED
+  /// The carrier refused it (nothing ordered).
+  REJECTED
+  /// An uncertain pickup closed by a person after checking with the carrier (who, why) — an
+  /// audited, supervised resolution; never by the passing of time.
+  NOT_CREATED
+  /// Written but never sent: before sending (also after a restart) its day had passed or its plan
+  /// no longer held (a parcel with the carrier, an order or shipment changed).
+  NOT_SENT
+}
+
+enum CarrierPickupCancelStatus {
+  /// Written (the person's request); not yet handed to the carrier.
+  PREPARED
+  /// Claimed for sending: the carrier may or may not have it — only a lookup resolves it.
+  SENT
+  /// The carrier accepted the cancellation request; confirmed only when it shows the pickup cancelled.
+  ACCEPTED
+  /// The carrier shows the pickup order cancelled.
+  CONFIRMED
+  /// The carrier refused the cancellation (the pickup stands).
+  REJECTED
+  /// An uncertain attempt a person closed as not carried out, after checking with the carrier
+  /// (who, why). The pickup stands; a new request may follow — this attempt is never re-sent.
+  NOT_CREATED
+}
+
+/// One pickup order of one site, sent once. DB: what was ordered (site, carrier snapshot,
+/// reference, day, window, parcel count, payload) never changes; status only forward; at most one
+/// PREPARED / SENT / ACCEPTED per site; the parcel count = the sum of the planned orders; never
+/// deleted.
+model CarrierPickup {
+  id                 String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial             BigInt              @unique
+  code               String              @unique
+  siteId             String              @map("site_id") @db.Uuid
+  carrierCode        String              @map("carrier_code")
+  carrierConnection  String              @map("carrier_connection")
+  carrierEnvironment String              @map("carrier_environment")
+  carrierAccount     String              @map("carrier_account")
+  /// Unique at the carrier (PPL referenceId): the pickup is looked up by it after a lost answer.
+  clientReference    String              @unique @map("client_reference")
+  /// The pickup day in the site's time zone.
+  pickupDate         DateTime            @map("pickup_date") @db.Date
+  /// The wished window (HH:MM, site time) — both or none; recorded, sent only as a note.
+  windowFrom         String?             @map("window_from")
+  windowTo           String?             @map("window_to")
+  parcelCount        Int                 @map("parcel_count")
+  /// Exactly what was sent (no secrets).
+  payload            Json
+  status             CarrierPickupStatus @default(PREPARED)
+  carrierRef         String?             @map("carrier_ref")
+  carrierOrderNumber String?             @map("carrier_order_number")
+  carrierState       String?             @map("carrier_state")
+  /// When AYVO learnt that the carrier shows this confirmed pickup cancelled (documented state, e.g.
+  /// PPL `Canceled`) — by whichever attempt or lookup; never cleared. Releases its parcels.
+  carrierCancelledAt DateTime?           @map("carrier_cancelled_at") @db.Timestamptz(3)
+  errorCode          String?             @map("error_code")
+  errorMessage       String?             @map("error_message")
+  createdAt          DateTime            @map("created_at") @db.Timestamptz(3)
+  createdBy          String              @map("created_by") @db.Uuid
+  operationRequestId String              @unique @map("operation_request_id") @db.Uuid
+  /// The transaction that wrote the pickup: its plan can be written only by it (database rule).
+  createdTxid        BigInt              @default(dbgenerated("((pg_current_xact_id())::text)::bigint")) @map("created_txid")
+  sentAt             DateTime?           @map("sent_at") @db.Timestamptz(3)
+  resolvedAt         DateTime?           @map("resolved_at") @db.Timestamptz(3)
+  resolvedBy         String?             @map("resolved_by") @db.Uuid
+  resolutionReason   String?             @map("resolution_reason")
+  /// Bounded background lookups of an accepted pickup.
+  nextPollAt         DateTime?           @map("next_poll_at") @db.Timestamptz(3)
+  pollCount          Int                 @default(0) @map("poll_count")
+
+  site          Site                        @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  creator       User                        @relation("CarrierPickupBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  resolver      User?                       @relation("CarrierPickupResolvedBy", fields: [resolvedBy], references: [id], onDelete: Restrict)
+  operation     OperationRequest            @relation("CarrierPickupOperation", fields: [operationRequestId], references: [requestId], onDelete: Restrict)
+  parcels       CarrierPickupParcel[]
+  cancellations CarrierPickupCancellation[]
+
+  @@index([siteId, pickupDate])
+  @@map("carrier_pickups")
+}
+
+/// A planned parcel of a pickup (written only by the pickup's own transaction, never changed): the
+/// parcel, its shipment, order and carrier number. A plan for the operator, not a hand-over.
+model CarrierPickupParcel {
+  pickupId            String @map("pickup_id") @db.Uuid
+  parcelId            String @map("parcel_id") @db.Uuid
+  shipmentId          String @map("shipment_id") @db.Uuid
+  orderId             String @map("order_id") @db.Uuid
+  carrierParcelNumber String @map("carrier_parcel_number")
+
+  pickup   CarrierPickup  @relation(fields: [pickupId], references: [id], onDelete: Restrict)
+  parcel   ShipmentParcel @relation(fields: [parcelId], references: [id], onDelete: Restrict)
+  shipment Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  order    Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@id([pickupId, parcelId])
+  @@index([parcelId])
+  @@index([orderId])
+  @@map("carrier_pickup_parcels")
+}
+
+/// A cancellation of a confirmed pickup at the carrier (doc 029 §11; one live per pickup — a refused
+/// one may be followed by a new request): recorded before the
+/// carrier is called, forward only, confirmed only by the carrier; never deleted. While it is not
+/// resolved, the pickup's parcels stay blocked for another pickup.
+model CarrierPickupCancellation {
+  id                 String                    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  pickupId           String                    @map("pickup_id") @db.Uuid
+  status             CarrierPickupCancelStatus @default(PREPARED)
+  reason             String
+  createdAt          DateTime                  @map("created_at") @db.Timestamptz(3)
+  createdBy          String                    @map("created_by") @db.Uuid
+  operationRequestId String                    @unique @map("operation_request_id") @db.Uuid
+  sentAt             DateTime?                 @map("sent_at") @db.Timestamptz(3)
+  resolvedAt         DateTime?                 @map("resolved_at") @db.Timestamptz(3)
+  resolvedBy         String?                   @map("resolved_by") @db.Uuid
+  resolutionReason   String?                   @map("resolution_reason")
+  carrierState       String?                   @map("carrier_state")
+  errorCode          String?                   @map("error_code")
+  errorMessage       String?                   @map("error_message")
+  nextPollAt         DateTime?                 @map("next_poll_at") @db.Timestamptz(3)
+  pollCount          Int                       @default(0) @map("poll_count")
+
+  pickup    CarrierPickup    @relation(fields: [pickupId], references: [id], onDelete: Restrict)
+  creator   User             @relation("CarrierPickupCancelBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  resolver  User?            @relation("CarrierPickupCancelResolvedBy", fields: [resolvedBy], references: [id], onDelete: Restrict)
+  operation OperationRequest @relation("CarrierPickupCancelOperation", fields: [operationRequestId], references: [requestId], onDelete: Restrict)
+
+  @@index([pickupId])
+  @@map("carrier_pickup_cancellations")
 }
 
 /// Tracking schedule of one labelled shipment (doc 031; current state): the next look, the last
@@ -2936,6 +3237,7 @@ model ShipmentParcel {
   printRequests    PrintRequest[]
   printJobs        PrintJob[]
   trackingEvents   ShipmentTrackingEvent[]
+  pickupPlans      CarrierPickupParcel[]
   progress         ShipmentParcelProgress?
 
   @@unique([shipmentId, parcelNo])
@@ -3434,15 +3736,15 @@ model SalesProspect {
   importId          String?   @map("import_id") @db.Uuid
   importRow         Int?      @map("import_row")
 
-  owner      User            @relation("SalesProspectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
-  archiver   User?           @relation("SalesProspectArchivedBy", fields: [archivedBy], references: [id], onDelete: Restrict)
-  import     SalesImport?    @relation(fields: [importId], references: [id], onDelete: Restrict)
-  creator    User            @relation("SalesProspectCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
-  updater    User            @relation("SalesProspectUpdatedBy", fields: [updatedBy], references: [id], onDelete: Restrict)
-  contacts   SalesContact[]
-  activities SalesActivity[]
-  tasks      SalesTask[]
-  events     SalesEvent[]
+  owner          User            @relation("SalesProspectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  archiver       User?           @relation("SalesProspectArchivedBy", fields: [archivedBy], references: [id], onDelete: Restrict)
+  import         SalesImport?    @relation(fields: [importId], references: [id], onDelete: Restrict)
+  creator        User            @relation("SalesProspectCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater        User            @relation("SalesProspectUpdatedBy", fields: [updatedBy], references: [id], onDelete: Restrict)
+  contacts       SalesContact[]
+  activities     SalesActivity[]
+  tasks          SalesTask[]
+  events         SalesEvent[]
   contractDrafts ContractDraft[]
 
   @@unique([importId, importRow])
@@ -3704,9 +4006,348 @@ model ContractSignedDocument {
   uploadedBy       String   @map("uploaded_by") @db.Uuid
   requestId        String   @unique @map("request_id") @db.Uuid
 
-  revisionRow ContractDraftRevision @relation(fields: [draftId, revision], references: [draftId, revision], onDelete: Restrict)
-  uploader    User                  @relation("ContractSignedDocumentUploadedBy", fields: [uploadedBy], references: [id], onDelete: Restrict)
+  revisionRow  ContractDraftRevision   @relation(fields: [draftId, revision], references: [draftId, revision], onDelete: Restrict)
+  uploader     User                    @relation("ContractSignedDocumentUploadedBy", fields: [uploadedBy], references: [id], onDelete: Restrict)
+  attributions SalesHotelAttribution[]
 
   @@unique([draftId, revision])
   @@map("contract_signed_documents")
+}
+
+// ---------------------------------------------------------------------------------------------
+// returns module — the return intake R1 (doc 047 §4, owner 2026-11-06)
+// ---------------------------------------------------------------------------------------------
+
+enum ReturnReceiptState {
+  OPEN
+  CLOSED
+}
+
+enum ReturnLineKind {
+  /// A returned crate scanned by its QR: completes its delivered cycle's allocation.
+  CRATE
+  /// A box without a crate QR ("krabice bez kódu"). R1 history: R1.1 makes no new ones.
+  CONTAINER
+  /// R1.1 (doc 047 §6.3 2): the receipt's one line of individually scanned bottles, made with its
+  /// first bottle scan; never emptied, no physical count.
+  BOTTLES
+}
+
+enum ReturnIssueKind {
+  UNREADABLE
+  NOT_DELIVERED
+  NOT_IN_CIRCULATION
+  /// A bottle of another site: recorded without a link to it (doc 047 §4.6).
+  OTHER_SITE
+  COUNT_MISMATCH
+}
+
+enum ReturnIssueResolution {
+  IDENTIFIED
+  NOT_AYVO
+  WRITTEN_OFF
+}
+
+/// One return intake at a site (RR-000001). The receipt's hotel is chosen, never inferred from
+/// bottles. DB: OPEN → CLOSED once, only with every line emptied; never deleted.
+model ReturnReceipt {
+  id               String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial           BigInt             @unique
+  code             String             @unique
+  siteId           String             @map("site_id") @db.Uuid
+  hotelId          String?            @map("hotel_id") @db.Uuid
+  state            ReturnReceiptState @default(OPEN)
+  openedAt         DateTime           @default(now()) @map("opened_at") @db.Timestamptz(3)
+  openedBy         String             @map("opened_by") @db.Uuid
+  openOperationId  String             @map("open_operation_id") @db.Uuid
+  closedAt         DateTime?          @map("closed_at") @db.Timestamptz(3)
+  closedBy         String?            @map("closed_by") @db.Uuid
+  closeOperationId String?            @map("close_operation_id") @db.Uuid
+
+  site           Site                 @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  hotel          Hotel?               @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  opener         User                 @relation("ReturnReceiptOpenedBy", fields: [openedBy], references: [id], onDelete: Restrict)
+  closer         User?                @relation("ReturnReceiptClosedBy", fields: [closedBy], references: [id], onDelete: Restrict)
+  openOperation  OperationRequest     @relation("ReturnReceiptOpenOperation", fields: [openOperationId], references: [requestId], onDelete: Restrict)
+  closeOperation OperationRequest?    @relation("ReturnReceiptCloseOperation", fields: [closeOperationId], references: [requestId], onDelete: Restrict)
+  lines          ReturnReceiptLine[]
+  issues         ReturnReceiptIssue[]
+  pumpCounts     ReturnPumpCount[]
+
+  @@index([siteId, serial])
+  @@map("return_receipts")
+}
+
+/// One physical container of a receipt. scanned_at is the line's time anchor (doc 047 §4.6).
+/// DB: a cycle is returned once; only emptied_at/by/operation + physical_count change, once; a
+/// CRATE line ⇔ its cycle RETURNED or CLOSED, emptied ⇔ CLOSED (commit-time).
+model ReturnReceiptLine {
+  id               String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  receiptId        String         @map("receipt_id") @db.Uuid
+  kind             ReturnLineKind
+  crateId          String?        @map("crate_id") @db.Uuid
+  returnedCycleId  String?        @unique @map("returned_cycle_id") @db.Uuid
+  allocationId     String?        @unique @map("allocation_id") @db.Uuid
+  scannedAt        DateTime       @default(now()) @map("scanned_at") @db.Timestamptz(3)
+  scannedBy        String         @map("scanned_by") @db.Uuid
+  scanOperationId  String         @map("scan_operation_id") @db.Uuid
+  emptiedAt        DateTime?      @map("emptied_at") @db.Timestamptz(3)
+  emptiedBy        String?        @map("emptied_by") @db.Uuid
+  emptyOperationId String?        @map("empty_operation_id") @db.Uuid
+  /// Pieces actually taken out of THIS container, entered when it is emptied (doc 047 §4.8).
+  physicalCount    Int?           @map("physical_count")
+
+  receipt             ReturnReceipt         @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  crate               Crate?                @relation(fields: [crateId], references: [id], onDelete: Restrict)
+  returnedCycle       CrateCycle?           @relation(fields: [returnedCycleId], references: [id], onDelete: Restrict)
+  allocation          OrderCrateAllocation? @relation("ReturnLineAllocation", fields: [allocationId], references: [id], onDelete: Restrict)
+  completedAllocation OrderCrateAllocation? @relation("AllocationCompletedLine")
+  scanner             User                  @relation("ReturnLineScannedBy", fields: [scannedBy], references: [id], onDelete: Restrict)
+  emptier             User?                 @relation("ReturnLineEmptiedBy", fields: [emptiedBy], references: [id], onDelete: Restrict)
+  scanOperation       OperationRequest      @relation("ReturnLineScanOperation", fields: [scanOperationId], references: [requestId], onDelete: Restrict)
+  emptyOperation      OperationRequest?     @relation("ReturnLineEmptyOperation", fields: [emptyOperationId], references: [requestId], onDelete: Restrict)
+  sortedEvents        BottleEvent[]
+  issues              ReturnReceiptIssue[]
+  releasedMembers     CrateAssignment[]     @relation("AssignmentReleasedByLine")
+
+  @@index([receiptId])
+  @@index([crateId])
+  @@map("return_receipt_lines")
+}
+
+/// A discrepancy of one line (RI-000001). Piece issues count as pieces of their line, resolved or
+/// not (doc 047 §4.8). DB: at most one open issue per bottle; only the resolution changes, once.
+model ReturnReceiptIssue {
+  id                 String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial             BigInt                 @unique
+  code               String                 @unique
+  receiptId          String                 @map("receipt_id") @db.Uuid
+  lineId             String                 @map("line_id") @db.Uuid
+  kind               ReturnIssueKind
+  bottleId           String?                @map("bottle_id") @db.Uuid
+  details            Json                   @default("{}")
+  recordedAt         DateTime               @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy         String                 @map("recorded_by") @db.Uuid
+  recordOperationId  String                 @map("record_operation_id") @db.Uuid
+  resolvedAt         DateTime?              @map("resolved_at") @db.Timestamptz(3)
+  resolvedBy         String?                @map("resolved_by") @db.Uuid
+  resolution         ReturnIssueResolution?
+  resolutionReason   String?                @map("resolution_reason")
+  resolveOperationId String?                @map("resolve_operation_id") @db.Uuid
+  resolvingEventId   String?                @unique @map("resolving_event_id") @db.Uuid
+  /// NOT_DELIVERED (R1.1, doc 047 §6.3 2): the circulation known at the first scan — the cycle and
+  /// its not yet delivered allocation; both or neither.
+  anchorCycleId      String?                @map("anchor_cycle_id") @db.Uuid
+  anchorAllocationId String?                @map("anchor_allocation_id") @db.Uuid
+
+  receipt          ReturnReceipt         @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  line             ReturnReceiptLine     @relation(fields: [lineId], references: [id], onDelete: Restrict)
+  bottle           Bottle?               @relation(fields: [bottleId], references: [id], onDelete: Restrict)
+  recorder         User                  @relation("ReturnIssueRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict)
+  resolver         User?                 @relation("ReturnIssueResolvedBy", fields: [resolvedBy], references: [id], onDelete: Restrict)
+  recordOperation  OperationRequest      @relation("ReturnIssueRecordOperation", fields: [recordOperationId], references: [requestId], onDelete: Restrict)
+  resolveOperation OperationRequest?     @relation("ReturnIssueResolveOperation", fields: [resolveOperationId], references: [requestId], onDelete: Restrict)
+  resolvingEvent   BottleEvent?          @relation("IssueResolvingEvent", fields: [resolvingEventId], references: [id], onDelete: Restrict)
+  resolvingSorted  BottleEvent?          @relation("SortedResolvesIssue")
+  anchorAllocation OrderCrateAllocation? @relation("IssueAnchorAllocation", fields: [anchorAllocationId, anchorCycleId], references: [id, cycleId], onDelete: Restrict)
+
+  @@index([receiptId])
+  @@index([lineId])
+  @@index([bottleId])
+  @@index([anchorAllocationId, anchorCycleId])
+  @@map("return_receipt_issues")
+}
+
+/// Defective pumps counted at the intake, without identity (signed; a correction is a new row
+/// with a reason). Never an inventory movement (doc 047 §4.5). DB: insert-only.
+model ReturnPumpCount {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  receiptId   String   @map("receipt_id") @db.Uuid
+  defective   Int
+  reason      String?
+  recordedAt  DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy  String   @map("recorded_by") @db.Uuid
+  operationId String   @map("operation_id") @db.Uuid
+
+  receipt   ReturnReceipt    @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  recorder  User             @relation(fields: [recordedBy], references: [id], onDelete: Restrict)
+  operation OperationRequest @relation(fields: [operationId], references: [requestId], onDelete: Restrict)
+
+  @@index([receiptId])
+  @@map("return_pump_counts")
+}
+
+/// A hotel portal grant (ADR 0045 §4): which payer and which of its hotels one PORTAL account may
+/// see. Issued and replaced only through Finance (which checked the pair), revoked in the core;
+/// never edited, never revived. At most one active grant per (user, payer). A change of scope is a
+/// new grant that `replaces` the old one, revoked in the same transaction.
+model PortalGrant {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  /// Finance's customer id — opaque to the core, no FK across units.
+  payerCustomerId String    @map("payer_customer_id") @db.Uuid
+  grantedAt       DateTime  @default(now()) @map("granted_at") @db.Timestamptz(3)
+  grantedBy       String    @map("granted_by") @db.Uuid
+  reason          String
+  /// What Finance confirmed: the payer version and the hotels (as sent).
+  financeCheck    Json      @map("finance_check")
+  replacesId      String?   @unique @map("replaces_id") @db.Uuid
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedBy       String?   @map("revoked_by") @db.Uuid
+  revokeReason    String?   @map("revoke_reason")
+
+  user          User               @relation("PortalGrantUser", fields: [userId], references: [id], onDelete: Restrict)
+  grantedByUser User               @relation("PortalGrantGrantedBy", fields: [grantedBy], references: [id], onDelete: Restrict)
+  revokedByUser User?              @relation("PortalGrantRevokedBy", fields: [revokedBy], references: [id], onDelete: Restrict)
+  replaces      PortalGrant?       @relation("PortalGrantReplaces", fields: [replacesId], references: [id], onDelete: Restrict)
+  replacedBy    PortalGrant?       @relation("PortalGrantReplaces")
+  hotels        PortalGrantHotel[]
+
+  @@index([payerCustomerId])
+  @@map("portal_grants")
+}
+
+/// The hotels of one grant; written with the grant, never changed.
+/// What a grant opens on this hotel (v6, #148): INVOICES — the payer's invoices only; OPERATIONS —
+/// also the hotel's detail, profile, contracts and deliveries. Decided by Finance's check, never by
+/// the core.
+enum PortalGrantAccess {
+  INVOICES
+  OPERATIONS
+}
+
+model PortalGrantHotel {
+  grantId         String            @map("grant_id") @db.Uuid
+  hotelId         String            @map("hotel_id") @db.Uuid
+  access          PortalGrantAccess
+  /// The committed terms revision Finance checked (OPERATIONS only; NULL exactly for INVOICES).
+  checkedRevision Int?              @map("checked_revision")
+  /// The last day of operational access by the terms checked (NULL: no end known).
+  operationsUntil DateTime?         @map("operations_until") @db.Date
+
+  grant PortalGrant @relation(fields: [grantId], references: [id], onDelete: Restrict)
+  hotel Hotel       @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+
+  @@id([grantId, hotelId])
+  @@index([hotelId])
+  @@map("portal_grant_hotels")
+}
+
+/// A restriction of operational access (v6, #148), written by Finance BEFORE it commits a change of
+/// payer: from the day after `endsOn` this payer's grants have no operations on this hotel, whatever
+/// they were checked on — until the fence has a resolution and the grant was checked again after
+/// it. Append-only (DB).
+model PortalOperationalFence {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  payerCustomerId String   @map("payer_customer_id") @db.Uuid
+  hotelId         String   @map("hotel_id") @db.Uuid
+  endsOn          DateTime @map("ends_on") @db.Date
+  termsRevision   Int      @map("terms_revision")
+  requestId       String   @unique @map("request_id") @db.Uuid
+  reason          String
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  hotel      Hotel                             @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  resolution PortalOperationalFenceResolution?
+
+  @@index([payerCustomerId, hotelId])
+  @@map("portal_operational_fences")
+}
+
+/// The resolution of one fence by Finance's committed explicit restore (v6 §2). At most one per
+/// fence; append-only (DB).
+model PortalOperationalFenceResolution {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  fenceId          String   @unique @map("fence_id") @db.Uuid
+  restoreRevision  Int      @map("restore_revision")
+  restoreRequestId String   @map("restore_request_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  fence PortalOperationalFence @relation(fields: [fenceId], references: [id], onDelete: Restrict)
+
+  @@index([restoreRequestId])
+  @@map("portal_operational_fence_resolutions")
+}
+
+/// Sales commissions PR 1a (doc 068 §3.1, ADR 0046 §2a): one version of a salesperson's
+/// commission terms. Append-only (DB); versions 1, 2, … without gaps per salesperson; the newest is
+/// the valid version. Rates exact 0–100 with at most 2 decimals; N whole ≥ 1 (DB CHECK).
+model SalesCommissionTerms {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  salespersonId   String   @map("salesperson_id") @db.Uuid
+  version         Int
+  /// Percent, exact (numeric without typmod, scale <= 2: never rounded).
+  initialRate     Decimal  @map("initial_rate") @db.Decimal
+  initialMonths   Int      @map("initial_months")
+  maintenanceRate Decimal  @map("maintenance_rate") @db.Decimal
+  reason          String
+  recordedAt      DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy      String   @map("recorded_by") @db.Uuid
+  requestId       String   @unique @map("request_id") @db.Uuid
+
+  salesperson   User                        @relation("SalesCommissionTermsSalesperson", fields: [salespersonId], references: [id], onDelete: Restrict)
+  recorder      User                        @relation("SalesCommissionTermsRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict)
+  hotelBindings SalesHotelCommissionTerms[]
+
+  @@unique([salespersonId, version], map: "sales_commission_terms_salesperson_version_key")
+  @@map("sales_commission_terms")
+}
+
+/// Who gets the commission for a hotel (doc 068 §3.2, PR 1b): append-only revisions per hotel. For
+/// month M the latest effective_from <= M decides; the same month: the largest revision. salesperson NULL =
+/// explicitly nobody (a house account). The commission start is the first revision's for good (DB).
+model SalesHotelAttribution {
+  id                     String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  hotelId                String    @map("hotel_id") @db.Uuid
+  revision               Int
+  effectiveFrom          DateTime  @map("effective_from") @db.Date
+  salespersonId          String?   @map("salesperson_id") @db.Uuid
+  /// CONTRACT | MANUAL
+  source                 String
+  contractDraftId        String?   @map("contract_draft_id") @db.Uuid
+  contractRevision       Int?      @map("contract_revision")
+  /// The draft's prospect (kept equal to the draft's by the insert trigger; no FK of its own).
+  prospectId             String?   @map("prospect_id") @db.Uuid
+  prefilledSalespersonId String?   @map("prefilled_salesperson_id") @db.Uuid
+  commissionStart        DateTime  @map("commission_start") @db.Date
+  contractStartOn        DateTime? @map("contract_start_on") @db.Date
+  reason                 String
+  recordedAt             DateTime  @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy             String    @map("recorded_by") @db.Uuid
+  requestId              String    @unique @map("request_id") @db.Uuid
+
+  hotel       Hotel                       @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  salesperson User?                       @relation("SalesHotelAttributionSalesperson", fields: [salespersonId], references: [id], onDelete: Restrict)
+  prefilled   User?                       @relation("SalesHotelAttributionPrefilled", fields: [prefilledSalespersonId], references: [id], onDelete: Restrict, map: "sales_hotel_attributions_prefilled_fkey")
+  recorder    User                        @relation("SalesHotelAttributionRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict)
+  signed      ContractSignedDocument?     @relation(fields: [contractDraftId, contractRevision], references: [draftId, revision], onDelete: Restrict, map: "sales_hotel_attributions_contract_fkey")
+  bindings    SalesHotelCommissionTerms[]
+
+  @@unique([hotelId, revision], map: "sales_hotel_attributions_hotel_revision_key")
+  @@index([salespersonId], map: "sales_hotel_attributions_salesperson_idx")
+  @@map("sales_hotel_attributions")
+}
+
+/// The terms applied to an attributed hotel (doc 068 §3.3, PR 1b): the snapshot of the
+/// salesperson's valid version, written with the attribution (ON_ATTRIBUTION only, binding 1).
+model SalesHotelCommissionTerms {
+  id                  String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  hotelId             String   @map("hotel_id") @db.Uuid
+  attributionRevision Int      @map("attribution_revision")
+  bindingNo           Int      @map("binding_no")
+  /// ON_ATTRIBUTION
+  kind                String
+  effectiveFrom       DateTime @map("effective_from") @db.Date
+  termsId             String   @map("terms_id") @db.Uuid
+  initialRate         Decimal  @map("initial_rate") @db.Decimal
+  initialMonths       Int      @map("initial_months")
+  maintenanceRate     Decimal  @map("maintenance_rate") @db.Decimal
+  recordedAt          DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+
+  attribution SalesHotelAttribution @relation(fields: [hotelId, attributionRevision], references: [hotelId, revision], onDelete: Restrict, map: "sales_hotel_commission_terms_attribution_fkey")
+  terms       SalesCommissionTerms  @relation(fields: [termsId], references: [id], onDelete: Restrict)
+
+  @@unique([hotelId, attributionRevision, bindingNo], map: "sales_hotel_commission_terms_binding_key")
+  @@index([termsId])
+  @@map("sales_hotel_commission_terms")
 }

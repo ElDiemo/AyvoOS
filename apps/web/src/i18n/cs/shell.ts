@@ -33,6 +33,8 @@ export const shellCs = {
         documents: 'Přijaté doklady',
         bank: 'Banka a platby',
         exports: 'Pro účetní',
+        result: 'Výsledek AYVO',
+        offerQuote: 'Kalkulace nabídky',
         settings: 'Nastavení Financí',
       },
       scope: 'Finance platí pro celou firmu, nezávisle na zvolené provozovně.',
@@ -42,6 +44,10 @@ export const shellCs = {
         customers: 'Plátci',
         company: 'Naše firma a účty',
         prices: 'Výchozí ceník',
+        costRates: 'Nákladové sazby',
+        economics: 'Ekonomika',
+        transportRates: 'Dopravní sazby',
+        transportRoutes: 'Dopravní trasy',
         bank: 'Pohyby z banky',
         payments: 'Platby a přiřazení',
       },
@@ -50,17 +56,22 @@ export const shellCs = {
     sales: {
       label: 'Obchod',
       description: 'Akvizice hotelů: zájemci, kontakty, co proběhlo a co je potřeba udělat dál.',
-      pages: { overview: 'Přehled obchodu', prospects: 'Akvizice', tasks: 'Úkoly' },
+      pages: {
+        overview: 'Přehled obchodu',
+        prospects: 'Akvizice',
+        tasks: 'Úkoly',
+        calendar: 'Kalendář',
+        results: 'Výsledky',
+        commissions: 'Provize',
+      },
     },
     warehouse: {
       label: 'Sklad',
       description: 'Fyzické zásoby: příjem zboží, šarže, stav skladu, pohyby a dodavatelé.',
       pages: {
-        overview: 'Přehled skladu',
+        overview: 'Zásoby',
         newReceipt: 'Příjem zboží',
         receipts: 'Příjmy',
-        stock: 'Stav skladu',
-        availability: 'Dostupnost',
         movements: 'Pohyby',
         suppliers: 'Dodavatelé',
       },
@@ -68,13 +79,14 @@ export const shellCs = {
     production: {
       label: 'Výroba',
       description:
-        'Práce na pracovištích (lepení a plnění), evidence beden a lahví a nastavení výroby.',
+        'Práce na pracovištích (lepení a plnění), oběh lahví (vratky a mytí), evidence beden a lahví a nastavení výroby.',
       pages: {
         overview: 'Přehled výroby',
         bottles: 'Lahve',
         templates: 'Šablony etiket',
         labelActivation: 'Nalepení etiket',
         station: 'Pracovat na pracovišti',
+        cycle: 'Oběh lahví',
         crates: 'Bedny',
         workstations: 'Pracoviště a QR',
         catalog: 'Produkty a receptury',
@@ -90,21 +102,24 @@ export const shellCs = {
         setup: 'Nastavení výroby',
       },
       sectionHelp: {
-        work: 'Lepení a plnění na pracovišti',
+        work: 'Pracoviště, vratky a mytí',
         records: 'Záznamy a jejich historie',
         setup: 'Příprava, pracoviště, produkty',
       },
       readOnly: 'jen pro čtení',
     },
+    // Zákazníci (owner 2026-12-19, revize-3): today's Hotely moved under one group; the group
+    // opens the hotel list directly, every hotel page, URL and permission stays as it was.
     hotels: {
-      label: 'Hotely',
-      description: 'Hotely, jejich doručovací adresa, kontakt a obsluhující provozovna.',
-      pages: { list: 'Hotely', new: 'Nový hotel' },
+      label: 'Zákazníci',
+      description:
+        'Zákazníci AYVO – hotely, jejich doručovací adresa, kontakt, obsluhující provozovna a účty portálu.',
+      pages: { list: 'Hotely', new: 'Nový hotel', users: 'Účty portálu' },
     },
     dispatch: {
       label: 'Expedice',
       description: 'Ruční objednávky hotelů a kompletace hotových beden k expedici.',
-      pages: { orders: 'Objednávky', new: 'Nová objednávka' },
+      pages: { orders: 'Objednávky', new: 'Nová objednávka', pickups: 'Svoz' },
     },
   },
   home: {
@@ -115,7 +130,7 @@ export const shellCs = {
     salesOverdue: 'Úkoly po termínu',
     salesToday: 'Úkoly na dnes',
     salesInProgress: 'Rozpracovaní zájemci',
-    openAvailability: 'Otevřít dostupnost',
+    openAvailability: 'Otevřít zásoby',
     availabilityDescription: 'Dostupnost zásob pro plánování (pouze pro čtení).',
     allAvailable: 'Všechny položky jsou nad minimální zásobou.',
     openProduction: 'Otevřít výrobu',
@@ -132,6 +147,7 @@ export const shellCs = {
     noSuppliers: 'Zatím není založen žádný dodavatel.',
     noBottles: 'Zatím nejsou vytvořeny žádné identity lahví.',
     lowStockWarning: (items: string) => `Pod minimální zásobou: ${items}.`,
+    noneAvailableWarning: (items: string) => `Nic k dispozici: ${items}.`,
     pendingInvoiceWarning: (n: number) =>
       n === 1 ? '1 příjem čeká na fakturu.' : `${n} příjmů čeká na fakturu.`,
     system: 'Stav systému',

@@ -251,14 +251,59 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
         .map((r) => `${r.method} ${r.route}`)
         .sort(),
     ).toEqual([
+      'GET /api/internal/v1/finance/catalog/cost-subjects',
       'GET /api/internal/v1/finance/hotels',
+      'GET /api/internal/v1/finance/portal-grants',
+      'GET /api/internal/v1/finance/portal-grants/:id',
       'GET /api/internal/v1/finance/supplier-documents',
       'GET /api/internal/v1/finance/supplier-documents/:id',
       'GET /api/internal/v1/finance/supplier-documents/:id/content',
       'GET /api/internal/v1/finance/suppliers',
+      'POST /api/internal/v1/finance/catalog/shipping-references',
+      'POST /api/internal/v1/finance/commissions/attributions',
       'POST /api/internal/v1/finance/hotels/lookup',
+      // Hotel portal grants (ADR 0045 §4): issued and replaced only through Finance, which also
+      // creates the account and invites it after the grant.
+      'POST /api/internal/v1/finance/operations/quantities',
+      'POST /api/internal/v1/finance/portal-accounts',
+      'POST /api/internal/v1/finance/portal-accounts/:id/invitation',
+      // The operational boundary (v6, #148): Finance's fence before a change of payer and the
+      // resolution by its committed explicit restore.
+      'POST /api/internal/v1/finance/portal-fence-resolutions',
+      'POST /api/internal/v1/finance/portal-fences',
+      'POST /api/internal/v1/finance/portal-fences/settle',
+      'POST /api/internal/v1/finance/portal-grants',
+      'POST /api/internal/v1/finance/portal-grants/:id/replace',
+      'POST /api/internal/v1/finance/portal-grants/requests/lookup',
       'POST /api/internal/v1/finance/principal',
       'POST /api/internal/v1/finance/suppliers/lookup',
+    ]);
+    // Finance introspecting a hotel portal session (ADR 0045 §5): Finance's token, no staff session.
+    expect(
+      routes.filter((r) => r.rule!.kind === 'finance-portal').map((r) => `${r.method} ${r.route}`),
+    ).toEqual(['POST /api/internal/v1/finance/introspect-portal']);
+    // The hotel portal contract (ADR 0045 §3): only portal-web's token, only under its prefix.
+    expect(
+      routes
+        .filter((r) => r.rule!.kind === 'portal-service')
+        .map((r) => `${r.method} ${r.route}`)
+        .sort(),
+    ).toEqual([
+      'GET /api/internal/v1/portal/contracts/:id/pdf',
+      'GET /api/internal/v1/portal/esg',
+      'GET /api/internal/v1/portal/hotels',
+      'GET /api/internal/v1/portal/hotels/:id',
+      'GET /api/internal/v1/portal/hotels/:id/contracts',
+      'GET /api/internal/v1/portal/hotels/:id/deliveries',
+      'GET /api/internal/v1/portal/hotels/:id/profile',
+      'GET /api/internal/v1/portal/session',
+      'POST /api/internal/v1/portal/auth/activate',
+      'POST /api/internal/v1/portal/auth/forgot-password',
+      'POST /api/internal/v1/portal/auth/logout',
+      'POST /api/internal/v1/portal/auth/mfa',
+      'POST /api/internal/v1/portal/auth/password',
+      'POST /api/internal/v1/portal/auth/reset-password',
+      'POST /api/internal/v1/portal/hotels/:id/profile',
     ]);
     // Without a session every other route answers 401 — guards run before any parameter parsing;
     // an agent route without the agent's token too (a session never counts there).
@@ -269,7 +314,9 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
       expect(res.body.code, `${r.method} ${r.route}`).toBe(
         r.rule!.kind === 'agent'
           ? 'AGENT_UNAUTHORIZED'
-          : r.rule!.kind === 'service'
+          : r.rule!.kind === 'service' ||
+              r.rule!.kind === 'portal-service' ||
+              r.rule!.kind === 'finance-portal'
             ? 'SERVICE_UNAUTHENTICATED'
             : 'UNAUTHENTICATED',
       );
@@ -377,18 +424,17 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
     expect(refused.status).toBe(403);
     expect(refused.body.code).toBe('SITE_REQUIRED');
 
-    // The hotel role grants nothing internal.
-    const hotel = await createUser(['HOTEL_USER']);
-    const hotelCookie = await session(hotel.email);
-    for (const path of [
-      '/api/admin/inventory/stock',
-      '/api/admin/inventory/stock-summary',
-      '/api/admin/goods-receipts',
-      '/api/admin/bottles',
-      '/api/admin/identity/users',
-    ]) {
-      expect((await http().get(path).set('Cookie', hotelCookie)).status, path).toBe(403);
-    }
+    // The hotel role grants nothing internal: it belongs only to a hotel portal (PORTAL) account
+    // (ADR 0045 §2), which never signs in to the internal OS at all — not even for a 403.
+    const hotel = await t.prisma.user.create({
+      data: { email: unique('hotel'), displayName: 'Hotel Test', audience: 'PORTAL' },
+    });
+    await t.prisma.userRole.create({
+      data: { userId: hotel.id, roleCode: 'HOTEL_USER', grantReason: 'hotel account (test)' },
+    });
+    const hotelSignIn = await signIn(hotel.email);
+    expect(String(hotelSignIn.headers['set-cookie'] ?? '')).not.toMatch(/ayvo_session=[^;]/);
+    expect(await t.prisma.userSession.count({ where: { userId: hotel.id } })).toBe(0);
   });
 
   it('the role catalogue in the database is exactly the approved matrix; ADMIN holds every permission', async () => {

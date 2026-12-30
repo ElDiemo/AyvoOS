@@ -96,12 +96,35 @@ describe.skipIf(!hasDocker)('the marketing DEV preview in the rendered DEV Compo
       .filter(([, s]) => Object.keys(s.networks ?? {}).includes('marketing'))
       .map(([n]) => n)
       .sort();
-    expect(members).toEqual(['caddy', 'marketing']);
+    expect(members).toEqual(['caddy', 'enquiry', 'marketing']);
     expect(m.read_only).toBe(true);
     expect(m.cap_drop).toEqual(['ALL']);
     expect(m.ports ?? []).toEqual([]);
     expect(m.volumes ?? []).toEqual([]);
     expect(m.environment?.AYVO_MARKETING_ROBOTS).toBe('noindex, nofollow');
+  });
+
+  it('the enquiry intake (ADR 0054): Caddy-only internal network plus its own egress; read-only; only its spool', () => {
+    const e = r.services.enquiry!;
+    expect(Object.keys(e.networks!).sort()).toEqual(['enquiry-egress', 'marketing']);
+    expect(r.networks['enquiry-egress']?.internal).toBeFalsy();
+    const egress = Object.entries(r.services)
+      .filter(([, s]) => Object.keys(s.networks ?? {}).includes('enquiry-egress'))
+      .map(([n]) => n);
+    expect(egress).toEqual(['enquiry']);
+    expect(e.read_only).toBe(true);
+    expect(e.cap_drop).toEqual(['ALL']);
+    expect(e.ports ?? []).toEqual([]);
+    expect((e.volumes ?? []).map((v) => `${v.source}:${v.target}`)).toEqual([
+      'enquiry-spool:/spool',
+    ]);
+    expect(e.environment).toMatchObject({
+      ENQUIRY_ENV: 'development',
+      ENQUIRY_MAIL: 'google-relay',
+      ENQUIRY_MAIL_TO: 'hello@ayvo.co',
+      ENQUIRY_MAIL_FROM: 'noreply@example.test',
+      ENQUIRY_ORIGIN: 'https://dev.example.test:8443',
+    });
   });
 
   it('every pre-existing volume keeps its physical name', () => {
@@ -112,6 +135,7 @@ describe.skipIf(!hasDocker)('the marketing DEV preview in the rendered DEV Compo
       'caddy-config': 'ayvo-dev-preview-caddy-config',
       'acme-webroot': 'ayvo-dev-preview-acme-webroot',
       'files-data': 'ayvo-dev-preview-files-data',
+      'enquiry-spool': 'ayvo-dev-preview-enquiry-spool',
     });
   });
 
