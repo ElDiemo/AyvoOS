@@ -8,6 +8,7 @@ import {
 } from '@ayvo/types';
 import { cn } from '@ayvo/ui';
 import { financeAmount, financeDate } from '@/components/finance/finance-format';
+import { invoiceFilterHref } from '@/components/finance/invoice-filter';
 import { FinanceHeader } from '@/components/finance/finance-header';
 import { Card, CardLink, Notice, Stat } from '@/components/ui';
 import { financeCs } from '@/i18n/cs/finance';
@@ -176,7 +177,7 @@ export default async function FinanceOverviewPage() {
                               </Remaining>
                             </>
                           }
-                          href="/finance/invoices"
+                          href={invoiceFilterHref({ state: 'open', currency: c.currency })}
                           testId={`overview-open-${c.currency}`}
                         />,
                         <Stat
@@ -193,7 +194,7 @@ export default async function FinanceOverviewPage() {
                             </>
                           }
                           tone={c.overdue.count > 0 ? 'warning' : 'neutral'}
-                          href="/finance/invoices"
+                          href={invoiceFilterHref({ state: 'overdue', currency: c.currency })}
                           testId={`overview-overdue-${c.currency}`}
                         />,
                       ])

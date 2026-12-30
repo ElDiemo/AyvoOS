@@ -1,8 +1,123 @@
-/** Czech texts of the hotel portal (P1). Other languages are an open owner question (ADR 0045). */
+/** Czech texts of the hotel portal (P1): the source of every other language (i18n/index.ts). */
 export const cs = {
   brand: 'AYVO – hotelový portál',
   portalName: 'Hotelový portál',
-  nav: { label: 'Hlavní navigace', hotels: 'Moje hotely', invoices: 'Faktury', logout: 'Odhlásit' },
+  language: 'Jazyk',
+  languageFailed: 'Jazyk se nepodařilo změnit. Zkuste to znovu.',
+  testBanner: 'Testovací prostředí: faktury jsou TESTOVACÍ, ne daňové doklady.',
+  nav: {
+    label: 'Hlavní navigace',
+    hotels: 'Moje hotely',
+    deliveries: 'Dodávky',
+    contracts: 'Smlouvy',
+    invoices: 'Faktury',
+    esg: 'ESG',
+    logout: 'Odhlásit',
+  },
+  esg: {
+    ui: {
+      intro: 'Doložené údaje o dodávkách a obězích lahví.',
+      demo: 'DEMO · Syntetická data',
+      hotelsInView: (n: number) => `Hotely v přehledu: ${n}`,
+      summary: 'Souhrn za období',
+      reused: 'Dodání v opakovaně použitých lahvích',
+      reusedOf: (d: number) => `z celkem ${d} dodaných lahví`,
+      reusedLitres: 'Doložený objem v opakovaně použitých lahvích',
+      reusedNA: 'Nedostupné – u dodaných lahví chybí doložené plnění.',
+      bottles: 'Dodané lahve',
+      crates: (n: number) => `Doručené bedny: ${n}`,
+      litres: 'Doložený objem',
+      litresHint: (n: number, of: number) => `Plnění doloženo u ${n} z ${of}`,
+      completed: 'Dokončené oběhy',
+      returned: 'Vráceno dosud',
+      returnedHint: 'Z lahví dodaných v období',
+      overview: 'Přehled hotelů',
+      colHotel: 'Hotel',
+      colBottles: 'Lahve / bedny',
+      colReused: 'Opakovaně použité',
+      colLitres: 'Doložený objem',
+      colCompleted: 'Oběhy',
+      colReturned: 'Vráceno dosud',
+      rowSummary: (b: number, r: string) =>
+        `${b} ${b === 1 ? 'lahev' : b >= 2 && b <= 4 ? 'lahve' : 'lahví'} · z toho ${r} opakovaně`,
+      methodology: 'Metodika a dostupnost údajů',
+      terms: 'Význam údajů a zdroje',
+      reusedNote:
+        'Stejná fyzická lahev, po vrácení umytá a znovu naplněná (plnění navázané na „Po mytí“), doručená v období. Plnění nové lahve se počítá jen do dodaných lahví; vrácení není další dodání.',
+      coverage: 'Pokrytí',
+      firstFill: 'Lahve s prvním plněním',
+      undocumented: 'Lahve bez doloženého plnění (nezapočteno, neodhaduje se)',
+      unavailableTitle: 'Zatím nedostupné ukazatele',
+    },
+    title: 'ESG přehled',
+    intro:
+      'Doložené údaje o oběhu lahví za jeden vybraný přístup a období. Jen hotely, u kterých přístup zahrnuje provoz; faktury sem nepatří.',
+    draft: 'Pracovní verze (DEV) – údaje a texty jsou k review.',
+    grant: 'Přístup',
+    grantOption: (n: number, hotels: string) => `Přístup ${n}: ${hotels}`,
+    chooseGrant: 'Vyberte přístup',
+    from: 'Od měsíce',
+    to: 'Do měsíce',
+    show: 'Zobrazit',
+    noGrants: 'Váš účet nemá žádný přístup k provozu hotelu.',
+    pickGrant: 'Máte více přístupů – vyberte jeden. Údaje různých přístupů se nikdy nesčítají.',
+    invalidPeriod: 'Období musí mít nejvýše 12 měsíců a „od“ nesmí být po „do“.',
+    notFound: 'Tento přístup už není aktivní.',
+    unavailableReport: 'ESG přehled se teď nepodařilo načíst.',
+    period: (from: string, to: string) => (from === to ? from : `${from} – ${to}`),
+    asOf: 'Stav k',
+    total: 'Součet přístupu',
+    totalHotels: (n: number, off: number) =>
+      `${n} ${n === 1 ? 'hotel' : n >= 2 && n <= 4 ? 'hotely' : 'hotelů'} v součtu${off ? `, ${off} bez provozu (nezapočteno)` : ''}`,
+    hotels: 'Po hotelech',
+    hotel: 'Hotel',
+    windowFrom: (d: string) =>
+      `Zobrazeno od ${d}, kdy začal přístup tohoto účtu k hotelu; dřívější aktivita se nezobrazuje.`,
+    notOperational: 'Bez provozu – údaje nedostupné',
+    na: 'Nedostupné',
+    metrics: {
+      completed: 'Dokončené cykly v období',
+      completedNote: 'Lahve vrácené a jednotlivě identifikované v tomto období.',
+      delivered: 'Doručené lahve / bedny',
+      deliveredNote: 'Doručení potvrzené dopravcem v tomto období.',
+      litres: 'Doložené dodané litry',
+      litresCoverage: (n: number, of: number) => `doloženo u ${n} z ${of} lahví`,
+      litresNote: 'Ze záznamu plnění; lahve bez dokladu se nepočítají, nikdy se neodhadují.',
+      returned: 'Vráceno dosud',
+      returnedValue: (r: number, d: number) => `${r} z ${d}`,
+      returnedNote: 'Z lahví doručených v období vrácené dosud. Nejde o míru návratnosti.',
+    },
+    excluded: 'Nezapočteno',
+    reasons: {
+      AMBIGUOUS: 'nejednoznačné přiřazení',
+    } as Record<string, string>,
+    unconverted: 'Bez převodu na litry',
+    notShown: 'Co zatím neuvádíme',
+    notShownReasons: {
+      consumption: 'Spotřeba – měříme dodávky, ne skutečnou spotřebu.',
+      plasticSaved: 'Ušetřený plast – zatím bez schválené metodiky.',
+      co2e: 'CO₂e – zatím bez schválené metodiky a emisních faktorů.',
+      returnRate: 'Míra návratnosti – uzávěrka kohorty zatím není rozhodnutá.',
+    } as Record<string, string>,
+  },
+  allDeliveries: {
+    title: 'Dodávky',
+    intro: 'Skutečné objednávky a orientační plán zásobování každého hotelu.',
+    unavailable: 'Dodávky tohoto hotelu se teď nepodařilo načíst.',
+    hotel: 'Profil hotelu',
+    columns: { hotel: 'Hotel', order: 'Nejbližší objednávka', plan: 'Orientačně podle plánu' },
+    order: 'Objednávka',
+    plan: 'Podle plánu',
+    noOrder: 'Žádná aktuální objednávka',
+    noPlan: 'Bez plánovaného termínu',
+    nothing: 'Žádná objednávka ani plán zásobování.',
+    planNote: 'zatím bez objednávky',
+    open: 'Zobrazit dodávky',
+  },
+  allContracts: {
+    title: 'Smlouvy',
+    intro: 'Podepsané smlouvy vašich hotelů. Rozpracované návrhy se tu neukazují.',
+  },
   login: {
     title: 'Přihlášení',
     email: 'E-mail',
@@ -18,6 +133,7 @@ export const cs = {
     password: 'Nové heslo (aspoň 12 znaků)',
     submit: 'Nastavit heslo',
     scan: 'Naskenujte kód do ověřovací aplikace, nebo zadejte klíč ručně:',
+    qrAlt: 'QR kód pro ověřovací aplikaci',
     code: 'Kód z ověřovací aplikace',
     confirm: 'Dokončit aktivaci',
     noToken: 'Odkaz neobsahuje aktivační údaj. Otevřete odkaz z pozvánky znovu.',
@@ -34,6 +150,7 @@ export const cs = {
     help: 'Uložte si je na bezpečné místo. Každý kód lze použít jednou místo kódu z aplikace. Znovu je neuvidíte.',
     continue: 'Uloženo, pokračovat',
   },
+  backToLogin: 'Zpět na přihlášení',
   forgot: {
     title: 'Zapomenuté heslo',
     email: 'E-mail',
@@ -46,6 +163,32 @@ export const cs = {
     code: 'Kód z ověřovací aplikace',
     confirm: 'Změnit heslo',
     noToken: 'Odkaz neobsahuje údaj pro obnovu. Otevřete odkaz z e-mailu znovu.',
+  },
+  /** The summary above the cards for an account with several hotels (only its granted ones). */
+  summary: {
+    title: 'Přehled hotelů',
+    count: (n: number) => (n === 1 ? '1 hotel' : n < 5 ? `${n} hotely` : `${n} hotelů`),
+    orders: 'Nejbližší objednávky',
+    ordersNote: 'Plánované odeslání podle skutečných objednávek, ne příjezd.',
+    noOrders: 'Žádný z hotelů teď nemá aktuální objednávku.',
+    /** Some hotels' deliveries could not be read: the sentence covers only the read ones. */
+    noOrdersOfRead: (n: number) =>
+      n === 1
+        ? 'Hotel s načtenými dodávkami teď nemá aktuální objednávku.'
+        : `Žádný z ${n} hotelů s načtenými dodávkami teď nemá aktuální objednávku.`,
+    withoutOrder: (n: number) =>
+      n === 1
+        ? '1 hotel bez aktuální objednávky'
+        : `${n} ${n < 5 ? 'hotely' : 'hotelů'} bez aktuální objednávky`,
+    moreHotels: (n: number) =>
+      n === 1
+        ? 'a 1 další hotel s objednávkou níže'
+        : `a ${n} ${n < 5 ? 'další hotely' : 'dalších hotelů'} s objednávkou níže`,
+    unavailable: (n: number) =>
+      n === 1
+        ? 'U 1 hotelu se dodávky teď nepodařilo načíst:'
+        : `U ${n} hotelů se dodávky teď nepodařilo načíst:`,
+    open: 'Zobrazit dodávky',
   },
   hotels: {
     title: 'Moje hotely',
@@ -106,9 +249,115 @@ export const cs = {
       other: 'Zkontrolujte tento údaj.',
     },
   },
+  hotelTabs: { label: 'Hotel', profile: 'Profil', deliveries: 'Dodávky' },
+  switcher: { label: 'Vaše hotely' },
+  home: {
+    nextDispatch: 'Nejbližší expedice (plánované odeslání)',
+    asap: 'Odešleme co nejdřív',
+    noDispatch: 'Žádná expedice zatím není naplánovaná.',
+    latest: 'Poslední zásilky',
+    lastShipment: 'Poslední zásilka',
+    handedOver: (at: string) => `předáno dopravci ${at}`,
+    planned: (day: string) => `plánované odeslání ${day}`,
+    more: (n: number) => (n === 1 ? 'a 1 další na cestě' : `a ${n} další na cestě`),
+    lastDelivered: (at: string) => `Poslední doručení ${at}`,
+    noShipments: 'Zatím žádná zásilka.',
+    unavailable: 'Stav dodávek se teď nepodařilo načíst.',
+  },
+  deliveries: {
+    title: 'Dodávky',
+    intro:
+      'Dodávky hotelu podle skutečných objednávek. Stav se mění, jak dodávku připravujeme a jak ji dopravce převezme a doručí.',
+    planned: 'Plánované',
+    inProgress: 'Probíhající',
+    delivered: 'Doručené',
+    noPlanned: 'Žádná naplánovaná dodávka.',
+    noInProgress: 'Žádná dodávka právě není na cestě.',
+    noDelivered: 'Zatím žádná doručená dodávka.',
+    deliveredHelp: (n: number) => `Posledních nejvýše ${n} doručených dodávek.`,
+    unavailable: 'Dodávky se teď nepodařilo načíst. Zkuste to prosím později.',
+    states: {
+      PLANNED: 'Naplánováno',
+      PREPARED: 'Připravujeme k odeslání',
+      READY_FOR_PICKUP: 'Čeká na převzetí dopravcem',
+      IN_TRANSIT: 'Na cestě',
+      DELIVERED: 'Doručeno',
+    } as Record<string, string>,
+    shipDate: 'Plánované odeslání',
+    handedOver: 'Předáno dopravci',
+    deliveredAt: 'Doručeno',
+    fromPlan: 'Pravidelná dodávka',
+    order: 'Objednávka',
+    crates: (n: number) => (n === 1 ? '1 bedna' : n < 5 ? `${n} bedny` : `${n} beden`),
+    bottles: (n: number) => `${n} lahví`,
+    upcoming: 'Další podle plánu zásobování',
+    upcomingHelp:
+      'Orientační dny odeslání podle vašeho plánu zásobování na příštích 60 dní. Objednávku z nich vytvoříme s předstihem.',
+    noUpcoming: 'Žádný další den podle plánu zásobování.',
+    byPlan: 'Podle plánu',
+    next: 'Nejbližší dodávka',
+    asap: 'Odešleme co nejdřív',
+    shipOn: (d: string) => `plánované odeslání ${d}`,
+    handedOverOn: (dt: string) => `předáno dopravci ${dt}`,
+    deliveredOn: (dt: string) => `doručeno ${dt}`,
+    moreProducts: (n: number) => `+ ${n} další`,
+    moreOrders: (n: number) =>
+      n === 1
+        ? '+ 1 další objednávka'
+        : n < 5
+          ? `+ ${n} další objednávky`
+          : `+ ${n} dalších objednávek`,
+    back: 'Všechny hotely',
+    eyebrow: 'Dodávky hotelu',
+    current: 'Aktuální objednávky',
+    currentHelp: 'Skutečné objednávky a jejich stav. Datum je plánované odeslání, ne doručení.',
+    noCurrent: 'Žádná aktuální objednávka.',
+    planTitle: 'Plán zásobování · příštích 60 dní',
+    planHelp:
+      'Orientační termíny odeslání podle vašeho aktivního plánu. Nejsou to objednávky ani termíny doručení; objednávku z nich vytvoříme s předstihem.',
+    planBadge: 'Orientačně',
+    noPlanDays: 'Plán zásobování teď na příštích 60 dní žádný termín nemá.',
+    history: 'Historie doručení',
+    noHistory: 'Zatím žádná doručená zásilka.',
+    details: 'Podrobnosti',
+    nextOrder: 'Nejbližší objednávka',
+    nextPlan: 'Další termín podle plánu',
+    none: 'Žádná dodávka není naplánovaná ani na cestě.',
+    open: 'Zobrazit dodávky',
+  },
+  contracts: {
+    title: 'Smlouvy',
+    help: 'Podepsané smlouvy, které AYVO k hotelu nahrálo. Rozpracované návrhy se tu neukazují.',
+    none: 'Zatím tu není žádná podepsaná smlouva.',
+    unavailable: 'Smlouvy se teď nepodařilo načíst. Zkuste to prosím později.',
+    signed: (date: string) => `Smlouva podepsaná ${date}`,
+    startOn: (date: string) => `Služba od ${date}`,
+    download: 'Stáhnout PDF',
+  },
   invoices: {
+    package: {
+      title: 'Balíček za období',
+      open: 'Stáhnout faktury za období (ZIP)',
+      help: 'Stáhněte PDF všech faktur za zvolené měsíce najednou jako ZIP s přehledem (manifest.csv). Nejvýše 12 měsíců.',
+      from: 'Od měsíce',
+      to: 'Do měsíce',
+      submit: 'Stáhnout balíček (ZIP)',
+      reasons: {
+        INVALID_PERIOD: 'Zvolte platné období: začátek nejpozději v konci, nejvýše 12 měsíců.',
+        NO_INVOICES: 'V tomto období nejsou žádné faktury, které můžete vidět.',
+        PACKAGE_TOO_LARGE: 'Balíček by byl příliš velký. Zvolte kratší období.',
+        PACKAGE_BUSY: 'Balíček se právě připravuje. Zkuste to za chvíli.',
+        PACKAGE_RATE: 'Balíček jste před chvílí stahovali. Další je možný nejdříve za 10 minut.',
+        PACKAGE_DAILY:
+          'Denní počet balíčků je vyčerpaný. Zkuste to zítra; jednotlivá PDF stáhnete hned.',
+        UNAVAILABLE: 'Balíček se teď nepodařilo připravit. Zkuste to prosím později.',
+      } as Record<string, string>,
+    },
     title: 'Faktury',
-    none: 'Žádné faktury.',
+    none: 'Zatím tu nejsou žádné faktury.',
+    noneHelp:
+      'Faktury, které AYVO vystaví plátci vašeho hotelu, se tu objeví hned po vystavení. S dotazem k fakturaci napište na',
+    billingEmail: 'invoice@ayvo.co',
     unavailable: 'Faktury nejsou dostupné. Zkuste to prosím později.',
     test: 'TESTOVACÍ',
     number: 'Číslo',
@@ -148,5 +397,16 @@ export const cs = {
     LOGOUT_INCOMPLETE:
       'Nejdřív dokončete dřívější odhlášení (tlačítko „Dokončit odhlášení“ na této stránce), pak se přihlaste znovu.',
   } as Record<string, string>,
+  /** Plain-text answers of the file downloads (PDF, ZIP). */
+  files: {
+    signInAgain: 'Přihlaste se prosím znovu.',
+    notFound: 'Nenalezeno',
+    invoicesBusy: 'Faktury jsou teď vytížené. Zkuste to za chvíli.',
+    contractsBusy: 'Smlouvy jsou teď vytížené. Zkuste to za chvíli.',
+    packagesBusy: 'Balíčky se teď připravují. Zkuste to za chvíli.',
+    invoicesUnavailable: 'Faktury nejsou dostupné.',
+    contractsUnavailable: 'Smlouvy nejsou dostupné.',
+  },
+  notFound: { title: 'Nenalezeno', back: 'Zpět na Moje hotely' },
   unavailable: 'Portál je dočasně nedostupný. Zkuste to prosím později.',
 };

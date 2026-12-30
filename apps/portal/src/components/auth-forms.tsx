@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
-import { cs } from '@/i18n/cs';
+import { type FormEvent, type ReactNode, useState, useSyncExternalStore } from 'react';
+import { useT } from '@/i18n/client';
+import type { PortalTexts } from '@/i18n/texts';
 
 const input =
-  'block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-500';
+  'block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/20';
 const button =
-  'rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50';
+  'rounded-lg bg-emerald-900 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-50';
 
 /** One step to portal-web's own route (same origin; the cookies stay HttpOnly). */
 async function post(
@@ -25,8 +26,8 @@ async function post(
     return { ok: false, data: { code: 'PORTAL_UNAVAILABLE' } };
   }
 }
-const message = (data: Record<string, unknown>) =>
-  cs.errors[String(data.code)] ?? cs.errors.PORTAL_UNAVAILABLE!;
+const message = (L: PortalTexts, data: Record<string, unknown>) =>
+  L.errors[String(data.code)] ?? L.errors.PORTAL_UNAVAILABLE!;
 
 /**
  * The link's token is in the URL fragment (never sent to a server or its log): read once, then
@@ -44,6 +45,37 @@ function readFragment(): string | null {
 const noSubscription = () => () => {};
 function useFragmentToken(): string | null | undefined {
   return useSyncExternalStore(noSubscription, readFragment, () => undefined);
+}
+
+/** true once React runs in the browser (false in the server HTML and during hydration). */
+const onTheClient = () => true;
+const onTheServer = () => false;
+function useInteractive(): boolean {
+  return useSyncExternalStore(noSubscription, onTheClient, onTheServer);
+}
+
+/**
+ * Every sign-in step's form (CI 43020769648). Until React handles it, a submit would be the
+ * browser's own — a GET with the e-mail and the password in the URL (history, server logs), then
+ * a fresh page without the next step. So the fields stay disabled until the page is interactive
+ * (a fieldset disables them all; a disabled default button also blocks Enter), and the method is
+ * POST even then: a credential never goes into a URL.
+ */
+function AuthForm({
+  onSubmit,
+  children,
+}: {
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+  children: ReactNode;
+}) {
+  const interactive = useInteractive();
+  return (
+    <form method="post" onSubmit={onSubmit}>
+      <fieldset disabled={!interactive} className="flex min-w-0 flex-col gap-3">
+        {children}
+      </fieldset>
+    </form>
+  );
 }
 
 /** A full load: the new cookies (set by portal-web's route) apply to everything that follows. */
@@ -87,6 +119,7 @@ function Problem({ text }: { text: string | null }) {
 
 /** The second factor, then (on enrolment) the recovery codes, then the portal. */
 function SecondFactor({ confirm, after }: { confirm: string; after: 'portal' | 'login' }) {
+  const L = useT();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,28 +127,27 @@ function SecondFactor({ confirm, after }: { confirm: string; after: 'portal' | '
   if (codes)
     return (
       <div className="flex flex-col gap-3" data-testid="recovery-codes">
-        <h2 className="font-semibold">{cs.recovery.title}</h2>
-        <p className="text-sm text-stone-600">{cs.recovery.help}</p>
+        <h2 className="font-semibold">{L.recovery.title}</h2>
+        <p className="text-sm text-stone-600">{L.recovery.help}</p>
         <ul className="grid grid-cols-2 gap-1 font-mono text-sm">
           {codes.map((c) => (
             <li key={c}>{c}</li>
           ))}
         </ul>
         <button type="button" className={button} onClick={() => go('/')}>
-          {cs.recovery.continue}
+          {L.recovery.continue}
         </button>
       </div>
     );
   return (
-    <form
-      className="flex flex-col gap-3"
+    <AuthForm
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
         setError(null);
         const r = await post('/auth/mfa', { code: code.trim() });
         setBusy(false);
-        if (!r.ok) return setError(message(r.data));
+        if (!r.ok) return setError(message(L, r.data));
         if (r.data.step === 'PASSWORD_RESET') return go('/login?reset=1');
         const recovery = r.data.recoveryCodes as string[] | undefined;
         if (recovery?.length) return setCodes(recovery);
@@ -123,7 +155,7 @@ function SecondFactor({ confirm, after }: { confirm: string; after: 'portal' | '
       }}
     >
       <Field
-        label={cs.login.code}
+        label={L.login.code}
         name="code"
         value={code}
         onChange={setCode}
@@ -133,33 +165,33 @@ function SecondFactor({ confirm, after }: { confirm: string; after: 'portal' | '
       <button type="submit" disabled={busy} className={button}>
         {confirm}
       </button>
-    </form>
+    </AuthForm>
   );
 }
 
 export function LoginForm({ reset }: { reset: boolean }) {
+  const L = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mfa, setMfa] = useState(false);
-  if (mfa) return <SecondFactor confirm={cs.login.confirm} after="portal" />;
+  if (mfa) return <SecondFactor confirm={L.login.confirm} after="portal" />;
   return (
-    <form
-      className="flex flex-col gap-3"
+    <AuthForm
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
         setError(null);
         const r = await post('/auth/password', { email, password });
         setBusy(false);
-        if (!r.ok) return setError(message(r.data));
+        if (!r.ok) return setError(message(L, r.data));
         setMfa(true);
       }}
     >
-      {reset && <p className="text-sm text-emerald-700">{cs.login.passwordReset}</p>}
+      {reset && <p className="text-sm text-emerald-700">{L.login.passwordReset}</p>}
       <Field
-        label={cs.login.email}
+        label={L.login.email}
         name="email"
         type="email"
         value={email}
@@ -167,7 +199,7 @@ export function LoginForm({ reset }: { reset: boolean }) {
         autoComplete="username"
       />
       <Field
-        label={cs.login.password}
+        label={L.login.password}
         name="password"
         type="password"
         value={password}
@@ -176,19 +208,20 @@ export function LoginForm({ reset }: { reset: boolean }) {
       />
       <Problem text={error} />
       <button type="submit" disabled={busy} className={button}>
-        {cs.login.submit}
+        {L.login.submit}
       </button>
       <a href="/forgot-password" className="text-sm underline">
-        {cs.login.forgot}
+        {L.login.forgot}
       </a>
-    </form>
+    </AuthForm>
   );
 }
 
 /** Activation and reset share a shape: a link token, a new password, then the second factor. */
 function LinkAction({ kind }: { kind: 'activate' | 'reset' }) {
+  const L = useT();
   const token = useFragmentToken();
-  const t = kind === 'activate' ? cs.activate : cs.reset;
+  const t = kind === 'activate' ? L.activate : L.reset;
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -200,14 +233,9 @@ function LinkAction({ kind }: { kind: 'activate' | 'reset' }) {
       <div className="flex flex-col gap-3">
         {step.qrDataUrl && (
           <>
-            <p className="text-sm">{cs.activate.scan}</p>
+            <p className="text-sm">{L.activate.scan}</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL from the core */}
-            <img
-              src={step.qrDataUrl}
-              alt="QR kód pro ověřovací aplikaci"
-              width={200}
-              height={200}
-            />
+            <img src={step.qrDataUrl} alt={L.activate.qrAlt} width={200} height={200} />
             <code className="text-sm break-all" data-testid="setup-key">
               {step.setupKey}
             </code>
@@ -217,8 +245,7 @@ function LinkAction({ kind }: { kind: 'activate' | 'reset' }) {
       </div>
     );
   return (
-    <form
-      className="flex flex-col gap-3"
+    <AuthForm
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -228,7 +255,7 @@ function LinkAction({ kind }: { kind: 'activate' | 'reset' }) {
           password,
         });
         setBusy(false);
-        if (!r.ok) return setError(message(r.data));
+        if (!r.ok) return setError(message(L, r.data));
         setStep({
           qrDataUrl: r.data.qrDataUrl as string | undefined,
           setupKey: r.data.setupKey as string | undefined,
@@ -248,7 +275,7 @@ function LinkAction({ kind }: { kind: 'activate' | 'reset' }) {
       <button type="submit" disabled={busy} className={button}>
         {t.submit}
       </button>
-    </form>
+    </AuthForm>
   );
 }
 
@@ -256,6 +283,7 @@ export const ActivateForm = () => <LinkAction kind="activate" />;
 export const ResetForm = () => <LinkAction kind="reset" />;
 
 export function ForgotForm() {
+  const L = useT();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -267,23 +295,22 @@ export function ForgotForm() {
       </p>
     );
   return (
-    <form
-      className="flex flex-col gap-3"
+    <AuthForm
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
         setError(null);
         const r = await post('/auth/forgot-password', { email });
         setBusy(false);
-        if (!r.ok) return setError(message(r.data));
+        if (!r.ok) return setError(message(L, r.data));
         setDone(String(r.data.message));
       }}
     >
-      <Field label={cs.forgot.email} name="email" type="email" value={email} onChange={setEmail} />
+      <Field label={L.forgot.email} name="email" type="email" value={email} onChange={setEmail} />
       <Problem text={error} />
       <button type="submit" disabled={busy} className={button}>
-        {cs.forgot.submit}
+        {L.forgot.submit}
       </button>
-    </form>
+    </AuthForm>
   );
 }

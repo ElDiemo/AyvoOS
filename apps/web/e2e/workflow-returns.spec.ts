@@ -5,11 +5,12 @@ import { e2eRows, e2eSql } from './e2e-db';
 import { filledCrate, labelingSetup, labelledCrate, lotIdOf, receiveStock } from './labeling-setup';
 
 /**
- * Příjem vratek R1 (doc 047 §4.9) on the real built app with synthetic data and the FAKE test
- * carrier: two crates delivered by SIMULATED carrier events (written into the recreated e2e
- * database only, PPL code 450), then the intake through the UI — crate K scanned back, its
- * bottle and a bottle of crate L (still delivered) identified in K, an unreadable piece, a
- * defective pump, the physical count, Vyprázdněno and the close — at 390 px and 1440 px. Then R2
+ * Příjem vratek R1.1 (doc 047 §4.9, §6.3) on the real built app with synthetic data and the FAKE
+ * test carrier: two crates delivered by SIMULATED carrier events (written into the recreated e2e
+ * database only, PPL code 450), then the intake through the UI — crate K scanned back and freed
+ * (no bottle confirmed), K's bottle and a bottle of crate L (never scanned) identified on their
+ * own, an unreadable piece, a defective pump and the close without any count — at 390 px and
+ * 1440 px. Then R2
  * "Po mytí" (doc 048 §2) of the good bottles, a repeated scan, a refused defective one, and a
  * revoked design set aside — screenshots in docs/screenshots/returns. The scan fields are
  * also driven like a keyboard scanner (codes typed into the field, never glued; unconfirmed
@@ -164,102 +165,276 @@ test.beforeAll(async ({ browser }) => {
   await context.close();
 });
 
-async function scanBottle(page: Page, line: string, url: string, defective = false) {
-  const card = page.getByTestId(line);
+async function scanBottle(page: Page, url: string, defective = false) {
+  const card = page.getByTestId('return-bottle-scan');
   if (defective) await card.getByLabel('Vadná → ke skartaci').check();
   else await card.getByLabel('Dobrá → čeká na mytí').check();
   await card.getByRole('textbox', { name: /Naskenujte lahev/ }).fill(url);
   await card.getByRole('button', { name: 'Zapsat lahev' }).click();
 }
 
+async function scanCrateIn(page: Page, url: string) {
+  await page.getByRole('textbox', { name: 'Naskenujte vrácenou bednu' }).fill(url);
+  await page.getByRole('button', { name: 'Uvolnit bednu' }).click();
+}
+
 for (const width of [390, 1440] as const) {
-  test(`intake at ${width} px: a mixed return, an unreadable piece, Vyprázdněno and the close`, async ({
+  test(`intake at ${width} px: the crate freed by its scan, each bottle on its own, an unreadable piece, the close without a count`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     const [k, l] = crates as [(typeof crates)[number], (typeof crates)[number]];
-    await page.goto('/warehouse/returns');
+    await page.goto('/production/cycle/returns');
     await expect(page.getByRole('heading', { name: 'Příjem vratek' })).toBeVisible();
     await noOverflow(page);
     await page.getByRole('button', { name: 'Otevřít příjem' }).click();
-    await expect(page).toHaveURL(/\/warehouse\/returns\/RR-\d{6}$/);
+    await expect(page).toHaveURL(/\/production\/cycle\/returns\/RR-\d{6}$/);
     await expect(page.getByTestId('receipt-state')).toContainText('Otevřený');
+    const bottles = page.getByTestId('return-line-bottles');
 
     if (width === 390) {
-      // Crate K back; K's bottle good, then L's bottle defective — found in K's container.
-      await page.getByRole('textbox', { name: 'Naskenujte vrácenou bednu' }).fill(k.url);
-      await page.getByRole('button', { name: 'Přidat bednu' }).click();
-      await expect(page.getByTestId('return-message')).toContainText(`Bedna ${k.code} přijata`);
-      const line = `return-line-${k.code}`;
-      await scanBottle(page, line, k.bottles[0]!);
+      // Crate K back: freed at once, its two bottles' binding ended — none confirmed.
+      await scanCrateIn(page, k.url);
+      await expect(page.getByTestId('return-message')).toContainText(
+        `Bedna ${k.code} přijata a uvolněna`,
+      );
+      const crate = page.getByTestId(`return-line-${k.code}`);
+      await expect(crate.getByTestId('line-freed')).toContainText('ukončena vazba 2 lahví');
+      // K's bottle good, then L's bottle defective — L itself is never scanned.
+      await scanBottle(page, k.bottles[0]!);
       await expect(page.getByTestId('return-message')).toContainText('Vrácená, čeká na mytí');
-      await scanBottle(page, line, l.bottles[0]!, true);
+      await scanBottle(page, l.bottles[0]!, true);
       await expect(page.getByTestId('return-message')).toContainText('Ke skartaci');
       // The same bottle again: the first result, nothing doubled.
-      await scanBottle(page, line, k.bottles[0]!);
+      await scanBottle(page, k.bottles[0]!);
       await expect(page.getByTestId('return-message')).toContainText('už zapsáno');
-      await page.getByTestId(line).getByRole('button', { name: 'Nečitelná lahev +1' }).click();
+      await page
+        .getByTestId('return-bottle-scan')
+        .getByRole('button', { name: 'Nečitelná lahev +1' })
+        .click();
       await expect(page.getByTestId('return-message')).toContainText('Nečitelná lahev');
       await page.getByRole('button', { name: 'Vadná pumpička −1' }).click();
       await expect(page.getByTestId('pump-count')).toHaveText('Vadné pumpičky: 1');
-      const card = page.getByTestId(line);
-      await expect(card.getByTestId('line-recorded')).toHaveText('Zaznamenáno kusů: 3');
-      await expect(card.getByTestId('line-history')).toContainText('bez potvrzeného návratu 1');
+      await expect(page.getByTestId('receipt-counts')).toHaveText(
+        'Bedny 1 · přijaté lahve 2 (z toho ke skartaci 1) · nečitelné 1',
+      );
+      await expect(bottles.getByTestId('line-recorded')).toHaveText('Zaznamenáno kusů: 3');
+      await expect(crate.getByTestId('line-history')).toContainText('bez potvrzeného návratu 1');
+      await expect(page.getByRole('button', { name: 'Vyprázdněno' })).toHaveCount(0);
       await noOverflow(page);
-      await card.getByRole('textbox', { name: /Fyzicky vyjmuto/ }).fill('3');
-      await card.getByRole('button', { name: 'Vyprázdněno' }).click();
-      await expect(card.getByTestId('line-recorded')).toContainText('Vyprázdněno · fyzicky 3 ks');
+      await page.screenshot({ path: `${SHOTS}/intake-r11-${width}.png`, fullPage: true });
+      // No count, no Vyprázdněno: the receipt closes at once.
       await page.getByRole('button', { name: 'Uzavřít příjem' }).click();
       await expect(page.getByTestId('receipt-state')).toContainText('Uzavřený');
       // The unreadable piece stays an open issue that can still be resolved after the close.
-      await expect(card.getByTestId('line-issues')).toContainText('Nečitelná lahev');
+      await expect(bottles.getByTestId('line-issues')).toContainText('Nečitelná lahev');
       // Read later: it is K's cracked second bottle — resolved on the closed receipt as defective.
-      const issue = card.getByTestId('line-issues').locator('li').filter({ hasText: 'Nečitelná' });
+      const issue = bottles
+        .getByTestId('line-issues')
+        .locator('li')
+        .filter({ hasText: 'Nečitelná' });
       await issue.getByLabel('Vadná → ke skartaci').check();
       await issue.getByRole('textbox', { name: /Dořešit naskenováním lahve/ }).fill(k.bottles[1]!);
       await issue.getByRole('button', { name: 'Dořešit' }).click();
       await expect(page.getByTestId('return-message')).toContainText('Ke skartaci');
-      await expect(card.getByTestId('line-issues')).toContainText('Dořešeno identifikací');
-      await expect(card.getByTestId('line-bottles')).toContainText('Ke skartaci');
-      await expect(card.getByTestId('line-recorded')).toContainText('Zaznamenáno kusů: 3');
+      await expect(bottles.getByTestId('line-issues')).toContainText('Dořešeno identifikací');
+      await expect(bottles.getByTestId('line-bottles')).toContainText('Ke skartaci');
+      await expect(bottles.getByTestId('line-recorded')).toContainText('Zaznamenáno kusů: 3');
       await expect(page.getByTestId('receipt-state')).toContainText('Uzavřený');
     } else {
-      // Crate L (still delivered, one bottle already identified in K): its other bottle, a
-      // container without a code, the count that differs → COUNT_MISMATCH, never a block.
-      await page.getByRole('textbox', { name: 'Naskenujte vrácenou bednu' }).fill(l.url);
-      await page.getByRole('button', { name: 'Přidat bednu' }).click();
-      const line = `return-line-${l.code}`;
-      await scanBottle(page, line, l.bottles[1]!);
+      // Crate L (one bottle already received): freed with its one remaining binding; its other
+      // bottle on its own; a bottle already received in another receipt is refused.
+      await scanCrateIn(page, l.url);
+      await expect(
+        page.getByTestId(`return-line-${l.code}`).getByTestId('line-freed'),
+      ).toContainText('ukončena vazba 1 lahve');
+      await scanBottle(page, l.bottles[1]!);
       await expect(page.getByTestId('return-message')).toContainText('Vrácená, čeká na mytí');
-      // A bottle already received elsewhere is refused for this line.
-      await scanBottle(page, line, k.bottles[0]!);
-      await expect(page.getByTestId('return-message')).toContainText('přijata jinde');
-      const card = page.getByTestId(line);
-      await expect(card.getByTestId('line-recorded')).toHaveText('Zaznamenáno kusů: 1');
-      await card.getByRole('textbox', { name: /Fyzicky vyjmuto/ }).fill('2');
-      await card.getByRole('button', { name: 'Vyprázdněno' }).click();
-      await expect(card.getByTestId('line-issues')).toContainText('Nesouhlasí počet kusů');
-      await expect(card.getByTestId('line-issues')).toContainText('fyzicky 2, zaznamenáno 1');
+      await scanBottle(page, k.bottles[0]!);
+      await expect(page.getByTestId('return-message')).toContainText('přijata v jiném příjmu');
+      await expect(bottles.getByTestId('line-recorded')).toHaveText('Zaznamenáno kusů: 1');
       await noOverflow(page);
+      await page.screenshot({ path: `${SHOTS}/intake-r11-${width}.png`, fullPage: true });
       await page.getByRole('button', { name: 'Uzavřít příjem' }).click();
       await expect(page.getByTestId('receipt-state')).toContainText('Uzavřený');
       // The overview: K's and L's good bottles wait for washing.
-      await page.goto('/warehouse/returns');
+      await page.goto('/production/cycle/returns');
       await expect(page.getByTestId('waiting-for-wash').locator('li')).toHaveCount(2);
-      // The unreadable piece was resolved (defective); COUNT_MISMATCH is information, not open work.
+      // The unreadable piece was resolved (defective): no open work left.
       await expect(page.getByText('Žádná otevřená neshoda.')).toBeVisible();
       await noOverflow(page);
     }
   });
 }
 
+test('the public passport of a returned, identified bottle shows its real completed cycle', async ({
+  browser,
+}) => {
+  const all = crates.flatMap((c) => c.bottles);
+  const rows = await e2eRows<{ token: string; sorted: number }>(
+    `SELECT b."public_token" AS "token",
+            (SELECT count(*)::int FROM "bottle_events" e WHERE e."bottle_id" = b."id" AND e."type" = 'SORTED') AS "sorted"
+       FROM "bottles" b WHERE b."public_token" IN (${all.map((u) => `'${u.split('/').pop()}'`).join(',')})`,
+  );
+  const identified = rows.find((r) => r.sorted >= 1);
+  expect(identified, 'a bottle identified by the intake').toBeDefined();
+  const url = all.find((u) => u.endsWith(`/${identified!.token}`))!;
+  // An anonymous visitor (no session), as after a QR scan.
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    await expect(page.getByTestId('reuse-cycles')).toHaveText(String(identified!.sorted));
+    const dto = await json<{ reuseCycles: number }>(
+      await context.request.get(`/api/public/bottles/${identified!.token}`),
+    );
+    expect(dto.reuseCycles).toBe(identified!.sorted);
+    // The product's catalogue name (owner 2026-12-08), from the bottle's own label binding.
+    await expect(page.getByTestId('product-name')).toHaveText('Tekuté mýdlo (vratky E2E)');
+    // Not an approved name: the illustration, no photo or volume of another variant.
+    await expect(page.getByTestId('bottle-volume')).toHaveCount(0);
+    expect(await page.getByTestId('bottle-visual').getAttribute('src')).toMatch(/\.svg$/);
+    // Renamed in the catalogue to the approved name: the photo of that variant and its volume.
+    const admin = await browser.newContext({ storageState: 'e2e/.auth/admin.json' });
+    try {
+      await json(
+        await admin.request.post(`/api/admin/catalog/products/${productCode}/rename`, {
+          data: {
+            requestId: crypto.randomUUID(),
+            name: 'AYVO® Hair & Body Wash',
+            reason: 'Název podle etikety (E2E)',
+          },
+        }),
+      );
+    } finally {
+      await admin.close();
+    }
+    await page.reload();
+    await expect(page.getByTestId('product-name')).toHaveText('AYVO® Hair & Body Wash');
+    await expect(page.getByTestId('bottle-volume')).toHaveText('330 ml');
+    const photo = page.getByTestId('bottle-visual');
+    expect(await photo.getAttribute('src')).toMatch(/^\/_next\/static\/media\/.+\.webp$/);
+    await expect
+      .poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth))
+      .toBeGreaterThan(0);
+    if (process.env.PASSPORT_SHOTS) {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.screenshot({
+        path: `${process.env.PASSPORT_SHOTS}/passport-390-en-returned.png`,
+        fullPage: true,
+      });
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+test('an R1 crate answer replayed after the upgrade (no `freed`): a neutral confirmation and the next step, never "uvolněna … undefined"; freed 0 still says freed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/production/cycle/returns');
+  await page.getByRole('button', { name: 'Otevřít příjem' }).click();
+  await expect(page).toHaveURL(/\/production\/cycle\/returns\/RR-\d{6}$/);
+  const code = page.url().split('/').pop()!;
+  // The API returns the stored R1 answer of a replayed request id unchanged (returns.e2e).
+  let answer: object = {
+    outcome: 'CRATE_RETURNED',
+    lineId: '00000000-0000-4000-8000-000000000001',
+    crateCode: 'AYV-C-R1',
+    orderCode: 'ORD-R1',
+  };
+  await page.route(`**/api/admin/returns/receipts/${code}/crates`, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) }),
+  );
+  const message = page.getByTestId('return-message');
+  await scanCrateIn(page, crates[0]!.url);
+  await expect(message).toContainText(
+    'Bedna AYV-C-R1 (objednávka ORD-R1) už je v tomto příjmu zapsaná – nic nového se nezapsalo.',
+  );
+  await expect(message).toContainText('čeká-li na „Vyprázdněno“, potvrďte ho tam');
+  await expect(message).not.toContainText('undefined');
+  await expect(message).not.toContainText('uvolněna');
+  await page.screenshot({ path: `${SHOTS}/intake-r1-replay-390.png`, fullPage: true });
+  // A new answer always carries `freed` — also 0 — and says the crate was freed.
+  answer = { ...answer, crateCode: 'AYV-C-NEW', freed: 0 };
+  await scanCrateIn(page, crates[0]!.url);
+  await expect(message).toContainText('Bedna AYV-C-NEW přijata a uvolněna');
+  await expect(message).toContainText('ukončena vazba 0 lahví');
+});
+
+test('an uncertain answer of a plain button (Otevřít příjem) promises no "Zkusit znovu" it does not have; the same button again is the same request', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/production/cycle/returns');
+  const ids: string[] = [];
+  await page.route('**/api/admin/returns/receipts', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    ids.push((route.request().postDataJSON() as { requestId: string }).requestId);
+    // The first answer is lost (as a gateway error); the second reaches the API.
+    if (ids.length === 1) return route.fulfill({ status: 502, body: 'Bad gateway' });
+    return route.continue();
+  });
+  await page.getByRole('button', { name: 'Otevřít příjem' }).click();
+  // (Next's route announcer is an empty alert of its own.)
+  const alert = page.getByRole('alert').filter({ hasText: /\S/ });
+  await expect(alert).toHaveText(
+    'Spojení selhalo – výsledek není jistý. Stránku neobnovujte a zopakujte na ní stejnou akci – odešle se tentýž požadavek a nezapíše se dvakrát. Změnil-li se mezitím počet v přehledu, výsledek zůstává nejistý: akci už neopakujte, mohla by se zapsat podruhé.',
+  );
+  await expect(alert).not.toContainText('Zkusit znovu');
+  await expect(page.getByRole('button', { name: 'Zkusit znovu' })).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/intake-open-uncertain-390.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Otevřít příjem' }).click();
+  await expect(page).toHaveURL(/\/production\/cycle\/returns\/RR-\d{6}$/);
+  expect(ids).toHaveLength(2);
+  expect(ids[1]).toBe(ids[0]);
+});
+
+test('a counted action (Nečitelná lahev +1) whose answer was lost: the same button on the same page is the same request, counted once', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/production/cycle/returns');
+  await page.getByRole('button', { name: 'Otevřít příjem' }).click();
+  await expect(page).toHaveURL(/\/production\/cycle\/returns\/RR-\d{6}$/);
+  const code = page.url().split('/').pop()!;
+  const ids: string[] = [];
+  await page.route(`**/api/admin/returns/receipts/${code}/unreadable`, async (route) => {
+    ids.push((route.request().postDataJSON() as { requestId: string }).requestId);
+    // The first one reaches the server and is written; only its answer is lost.
+    const answer = await route.fetch();
+    if (ids.length === 1) return route.fulfill({ status: 502, body: 'Bad gateway' });
+    return route.fulfill({ response: answer });
+  });
+  const add = page
+    .getByTestId('return-bottle-scan')
+    .getByRole('button', { name: 'Nečitelná lahev +1' });
+  await add.click();
+  const message = page.getByTestId('return-message');
+  await expect(message).toContainText('Stránku neobnovujte a zopakujte na ní stejnou akci');
+  await expect(message).toContainText(
+    'Změnil-li se mezitím počet v přehledu, výsledek zůstává nejistý: akci už neopakujte',
+  );
+  await expect(page.getByTestId('receipt-counts')).toContainText('nečitelné 0');
+  await add.click();
+  await expect(message).toContainText('Nečitelná lahev');
+  await expect(page.getByTestId('receipt-counts')).toContainText('nečitelné 1');
+  expect(ids).toHaveLength(2);
+  expect(ids[1]).toBe(ids[0]);
+  // A reload gives a new request id; the count alone never proves whose write it was, so the
+  // text tells the user to stop repeating once the count changed.
+  await page.reload();
+  await expect(page.getByTestId('receipt-counts')).toContainText('nečitelné 1');
+});
+
 test('a confirmed write whose refresh fails is never sent again: "Obnovit" only reads', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/warehouse/returns');
+  await page.goto('/production/cycle/returns');
   await page.getByRole('button', { name: 'Otevřít příjem' }).click();
-  await expect(page).toHaveURL(/\/warehouse\/returns\/RR-\d{6}$/);
+  await expect(page).toHaveURL(/\/production\/cycle\/returns\/RR-\d{6}$/);
   const code = page.url().split('/').pop()!;
   const posts: string[] = [];
   page.on('request', (r) => {
@@ -277,16 +452,20 @@ test('a confirmed write whose refresh fails is never sent again: "Obnovit" only 
       await route.continue();
     }
   });
+  const unreadable = page
+    .getByTestId('return-bottle-scan')
+    .getByRole('button', { name: 'Nečitelná lahev +1' });
   failGets = 1;
-  await page.getByRole('button', { name: 'Krabice bez kódu' }).click();
+  await unreadable.click();
   await expect(page.getByTestId('refresh-failed')).toBeVisible();
   // While it is not refreshed, no action can be sent again.
-  await expect(page.getByRole('button', { name: 'Krabice bez kódu' })).toBeDisabled();
+  await expect(unreadable).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Vadná pumpička −1' })).toBeDisabled();
   await page.getByTestId('refresh-failed').getByRole('button', { name: 'Obnovit' }).click();
   await expect(page.getByTestId('refresh-failed')).toHaveCount(0);
-  await expect(page.getByTestId('return-line-box-1')).toBeVisible();
-  await expect(page.getByTestId('return-line-box-2')).toHaveCount(0);
+  await expect(page.getByTestId('return-line-bottles').getByTestId('line-recorded')).toHaveText(
+    'Zaznamenáno kusů: 1',
+  );
 
   failGets = 1;
   await page.getByRole('button', { name: 'Vadná pumpička −1' }).click();
@@ -295,18 +474,8 @@ test('a confirmed write whose refresh fails is never sent again: "Obnovit" only 
   await page.getByTestId('refresh-failed').getByRole('button', { name: 'Obnovit' }).click();
   await expect(page.getByTestId('pump-count')).toHaveText('Vadné pumpičky: 1');
 
-  failGets = 1;
-  await page
-    .getByTestId('return-line-box-1')
-    .getByRole('button', { name: 'Nečitelná lahev +1' })
-    .click();
-  await expect(page.getByTestId('refresh-failed')).toBeVisible();
-  await page.getByTestId('refresh-failed').getByRole('button', { name: 'Obnovit' }).click();
-  await expect(page.getByTestId('return-line-box-1').getByTestId('line-recorded')).toHaveText(
-    'Zaznamenáno kusů: 1',
-  );
   // Each committed once — the server agrees.
-  expect(posts).toEqual(['containers', 'pumps', 'unreadable']);
+  expect(posts).toEqual(['unreadable', 'pumps']);
   const detail = await (await page.request.get(`/api/admin/returns/receipts/${code}`)).json();
   expect([
     detail.lineDetails.length,
@@ -327,16 +496,16 @@ test('a scanner typing the next bottle while the detail refreshes: two exact cod
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/warehouse/returns');
+  await page.goto('/production/cycle/returns');
   await page.getByRole('button', { name: 'Otevřít příjem' }).click();
-  await expect(page).toHaveURL(/\/warehouse\/returns\/RR-\d{6}$/);
+  await expect(page).toHaveURL(/\/production\/cycle\/returns\/RR-\d{6}$/);
   const code = page.url().split('/').pop()!;
-  await page.getByRole('button', { name: 'Krabice bez kódu' }).click();
-  const card = page.getByTestId('return-line-box-1');
+  const card = page.getByTestId('return-bottle-scan');
   await expect(card).toBeVisible();
+  const recorded = page.getByTestId('return-line-bottles').getByTestId('line-recorded');
   const field = card.getByRole('textbox', { name: /Naskenujte lahev/ });
   const unconfirmed = card.getByTestId('unconfirmed-scan');
-  // The bottle form's own choice (the issues of the line have theirs).
+  // The bottle form's own choice (the issues of the BOTTLES line have theirs).
   const choice = (label: string) => card.locator('form').first().getByLabel(label);
   // Every bottle POST as sent: the whole payload.
   const sent: { scannedValue: string; outcome: string; requestId: string }[] = [];
@@ -376,12 +545,12 @@ test('a scanner typing the next bottle while the detail refreshes: two exact cod
   await expect(page.getByTestId('return-message')).toContainText('Lahev není v oběhu u hotelu');
   await scannerTypes(page, field, spare[1]!);
   releaseGet();
-  await expect(card.getByTestId('line-recorded')).toHaveText('Zaznamenáno kusů: 1');
+  await expect(recorded).toHaveText('Zaznamenáno kusů: 1');
   // B alone in the field — never A+B; its Enter during the refresh sent nothing.
   await expect(field).toHaveValue(spare[1]!);
   expect(sent.map((x) => x.scannedValue)).toEqual([spare[0]]);
   await enter();
-  await expect(card.getByTestId('line-recorded')).toHaveText('Zaznamenáno kusů: 2');
+  await expect(recorded).toHaveText('Zaznamenáno kusů: 2');
   await expect(field).toHaveValue('');
 
   // 2. A (good) unconfirmed while B is already typed; sending B first is held, not lost.
@@ -450,7 +619,7 @@ test('a scanner typing the next bottle while the detail refreshes: two exact cod
   await expect(submit).toBeEnabled();
   // Every code went out whole; the line counts two pieces (repeats name the same pieces).
   for (const x of sent) expect([spare[0], spare[1]]).toContain(x.scannedValue);
-  await expect(card.getByTestId('line-recorded')).toHaveText('Zaznamenáno kusů: 2');
+  await expect(recorded).toHaveText('Zaznamenáno kusů: 2');
   const detail = await (await page.request.get(`/api/admin/returns/receipts/${code}`)).json();
   expect(detail.lineDetails[0].issues.map((i: { kind: string }) => i.kind)).toEqual([
     'NOT_IN_CIRCULATION',
@@ -468,17 +637,16 @@ async function receiveBack(page: Page, back: Crate[]) {
     }),
   );
   for (const c of back) {
-    const { lineId } = await json<{ lineId: string }>(
+    await json(
       await page.request.post(`/api/admin/returns/receipts/${receipt.code}/crates`, {
         data: { requestId: crypto.randomUUID(), scannedValue: c.url },
       }),
     );
     for (const url of c.bottles) {
       await json(
-        await page.request.post(
-          `/api/admin/returns/receipts/${receipt.code}/lines/${lineId}/bottles`,
-          { data: { requestId: crypto.randomUUID(), scannedValue: url, outcome: 'GOOD' } },
-        ),
+        await page.request.post(`/api/admin/returns/receipts/${receipt.code}/bottles`, {
+          data: { requestId: crypto.randomUUID(), scannedValue: url, outcome: 'GOOD' },
+        }),
       );
     }
   }
@@ -507,7 +675,7 @@ for (const width of [390, 1440] as const) {
   test(`"Po mytí" at ${width} px: the second scan after washing, the queue`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const [k, l] = crates as [(typeof crates)[number], (typeof crates)[number]];
-    await page.goto('/warehouse/after-wash');
+    await page.goto('/production/cycle/after-wash');
     await expect(page.getByRole('heading', { name: 'Po mytí', exact: true })).toBeVisible();
     await noOverflow(page);
     const message = page.getByTestId('after-wash-message');
@@ -561,6 +729,10 @@ for (const width of [390, 1440] as const) {
       await page.goto(`/bottles/${code.trim()}`);
       await expect(page.getByText('Připravená k plnění · Po mytí').first()).toBeVisible();
       await expect(page.getByText('Po mytí – připravena k dalšímu plnění')).toBeVisible();
+      // Its return receipt link leads into Výroba → Oběh lahví (owner 2026-11-09).
+      await page.getByRole('link', { name: /^RR-\d{6}$/ }).click();
+      await expect(page).toHaveURL(/\/production\/cycle\/returns\/RR-\d{6}$/);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Příjem vratek RR-');
     }
   });
 }
@@ -591,17 +763,16 @@ test('"Po mytí": a bottle scanned while an answer is pending is kept; an uncert
     }),
   );
   for (const c of [m, n]) {
-    const { lineId } = await json<{ lineId: string }>(
+    await json(
       await page.request.post(`/api/admin/returns/receipts/${receipt.code}/crates`, {
         data: { requestId: crypto.randomUUID(), scannedValue: c.url },
       }),
     );
     for (const url of c.bottles) {
       await json(
-        await page.request.post(
-          `/api/admin/returns/receipts/${receipt.code}/lines/${lineId}/bottles`,
-          { data: { requestId: crypto.randomUUID(), scannedValue: url, outcome: 'GOOD' } },
-        ),
+        await page.request.post(`/api/admin/returns/receipts/${receipt.code}/bottles`, {
+          data: { requestId: crypto.randomUUID(), scannedValue: url, outcome: 'GOOD' },
+        }),
       );
     }
   }
@@ -643,7 +814,7 @@ test('"Po mytí": a bottle scanned while an answer is pending is kept; an uncert
     return route.continue();
   });
 
-  await page.goto('/warehouse/after-wash');
+  await page.goto('/production/cycle/after-wash');
   const field = page.getByRole('textbox', { name: /umytou a zkontrolovanou lahev/ });
   // The first scan is sent and held; the second is scanned before its answer.
   await field.fill(m.bottles[0]!);
@@ -713,7 +884,7 @@ test('"Po mytí": a refused bottle stays visible with its reason when the next s
     }
     await route.continue();
   });
-  await page.goto('/warehouse/after-wash');
+  await page.goto('/production/cycle/after-wash');
   const field = page.getByRole('textbox', { name: /umytou a zkontrolovanou lahev/ });
   await field.fill(k.bottles[1]!);
   await field.press('Enter');
@@ -747,7 +918,7 @@ test('"Po mytí": reads of the queue are merged — at most one at a time, one m
   let releaseReads!: () => void;
   let reads = new Promise<void>((r) => (releaseReads = r));
   let holding = false;
-  await page.goto('/warehouse/after-wash');
+  await page.goto('/production/cycle/after-wash');
   await page.route('**/api/admin/returns/after-wash', async (route) => {
     const req = route.request();
     if (req.method() === 'GET') {
@@ -851,7 +1022,7 @@ test('"Po mytí": the end of the session stops the series and keeps the unsent s
   });
   // Leaving after the end of the session is confirmed (the scans are kept, see below).
   page.on('dialog', (d) => void d.accept());
-  await page.goto('/warehouse/after-wash');
+  await page.goto('/production/cycle/after-wash');
   const field = page.getByRole('textbox', { name: /umytou a zkontrolovanou lahev/ });
   await field.fill(o.bottles[0]!);
   await field.press('Enter');
@@ -867,13 +1038,15 @@ test('"Po mytí": the end of the session stops the series and keeps the unsent s
   ]);
 
   // Another user in this tab: nothing of the administrator's series.
-  await page.goto(`/api/auth/login?next=/warehouse/after-wash&login_hint=${washerEmail}`);
-  await expect(page).toHaveURL(/\/warehouse\/after-wash$/);
+  await page.goto(`/api/auth/login?next=/production/cycle/after-wash&login_hint=${washerEmail}`);
+  await expect(page).toHaveURL(/\/production\/cycle\/after-wash$/);
   await expect(page.getByRole('heading', { name: 'Po mytí', exact: true })).toBeVisible();
   await expect(page.getByTestId('after-wash-scans-unresolved')).toHaveCount(0);
   // The same administrator signs in again and, as an account with several sites, chooses the
   // site in the UI — first the other one: nothing of the series there.
-  await page.goto('/api/auth/login?next=/warehouse/after-wash&login_hint=e2e-admin@ayvo.test');
+  await page.goto(
+    '/api/auth/login?next=/production/cycle/after-wash&login_hint=e2e-admin@ayvo.test',
+  );
   await expect(page).toHaveURL(/\/select-site\?next=/);
   await page
     .getByTestId('site-choices')
@@ -881,16 +1054,28 @@ test('"Po mytí": the end of the session stops the series and keeps the unsent s
     .filter({ hasText: 'E2E-DE' })
     .getByRole('button', { name: 'Pracovat zde' })
     .click();
-  await expect(page).toHaveURL(/\/warehouse\/after-wash$/);
+  await expect(page).toHaveURL(/\/production\/cycle\/after-wash$/);
   await expect(page.getByRole('heading', { name: 'Po mytí', exact: true })).toBeVisible();
   await expect(page.getByTestId('after-wash-scans-unresolved')).toHaveCount(0);
   // Back at the site of the series through the site switcher: both scans restored, stopped.
-  // (the switch reloads the page; checked only once the new page has loaded)
-  await Promise.all([
-    page.waitForEvent('load'),
-    page.getByTestId('site-switcher').selectOption(INITIAL_SITE_ID),
-  ]);
-  await expect(page.getByTestId('site-switcher')).toHaveValue(INITIAL_SITE_ID);
+  // The switcher works only once hydrated (disabled before): a choice before that changed only the
+  // native control — no request, the old site still active. The switch is proven by its POST and
+  // the session's active site, then the reloaded page (a DOM value or a load event alone is not).
+  const switcher = page.getByTestId('site-switcher');
+  await expect(switcher).toBeEnabled();
+  const switched = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && r.url().endsWith('/api/auth/active-site'),
+  );
+  const reloaded = page.waitForEvent('framenavigated', (f) => f === page.mainFrame());
+  await switcher.selectOption(INITIAL_SITE_ID);
+  const switchAnswer = await switched;
+  expect(switchAnswer.status()).toBe(200);
+  await reloaded;
+  await page.waitForLoadState('load');
+  const me = (await (await page.request.get('/api/auth/me')).json()) as { activeSiteId: string };
+  expect(me.activeSiteId).toBe(INITIAL_SITE_ID);
+  await expect(switcher).toBeEnabled();
+  await expect(switcher).toHaveValue(INITIAL_SITE_ID);
   const unresolved = page.getByTestId('after-wash-scans-unresolved');
   await expect(unresolved).toContainText('Výsledek posledního skenu není jistý');
   await expect(page.getByTestId('after-wash-scans-waiting')).toHaveText('Čeká na odeslání: 1');

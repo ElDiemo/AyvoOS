@@ -147,7 +147,7 @@ test.beforeAll(async ({ browser }) => {
 
 test('Hotely: a new hotel with an explicit fulfilment site', async ({ page }) => {
   await page.goto('/hotels');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hotely');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zákazníci');
   await page.getByRole('link', { name: 'Nový hotel' }).first().click();
   await expect(page).toHaveURL(/\/hotels\/new$/);
   const form = page.getByTestId('hotel-form');

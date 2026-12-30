@@ -1,0 +1,16 @@
+# AYVO OS — PROD enquiry intake check (ADR 0054, docs/036 §11). Fails visibly (`systemctl --failed`,
+# the journal at priority err) when the intake should run but is down or reports a delivery problem.
+# Sends nothing anywhere; prints counts only, never an enquiry.
+[Unit]
+Description=AYVO PROD: is the website's enquiry intake delivering?
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ayvo-prod-enquiry-check
+StandardOutput=journal
+SyslogLevel=err
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
