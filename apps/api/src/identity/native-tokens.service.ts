@@ -10,7 +10,8 @@ import type SMTPTransport from 'nodemailer/lib/smtp-transport/index.js';
 import { GOOGLE_SMTP_RELAY } from '../common/google-smtp-relay.js';
 import { ENV, type Env } from '../config/env.js';
 import { PrismaService } from '../database/prisma.service.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { domainError } from '../common/domain-error.js';
+import type { AccountAudience, Prisma } from '../generated/prisma/client.js';
 import { randomToken } from './crypto.js';
 import { ayvoLogoAttachment, renderAuthMail } from './mail/auth-mail.js';
 import {
@@ -63,6 +64,9 @@ export function smtpTransportOptions(env: Env): SMTPTransport.Options | null {
   return null;
 }
 
+/** Delivery attempts of one link mail before the outbox stops trying (a new send rotates it). */
+export const MAIL_DELIVERY_ATTEMPTS = 5;
+
 export const NATIVE_SECRET_BOX = Symbol('NATIVE_SECRET_BOX');
 export const NATIVE_PASSWORDS = Symbol('NATIVE_PASSWORDS');
 
@@ -100,6 +104,17 @@ export class NativeTokensService implements OnModuleInit, OnModuleDestroy {
     this.smtp?.close();
   }
 
+  /**
+   * Where a link of this audience points (ADR 0045 §2): the configured origin of that side, never
+   * one taken from a request. Without a configured portal origin no portal link is issued.
+   */
+  private linkOrigin(audience: AccountAudience): string {
+    if (audience === 'STAFF') return this.env.APP_PUBLIC_ORIGIN;
+    if (!this.env.PORTAL_PUBLIC_ORIGIN)
+      throw domainError(503, 'PORTAL_NOT_CONFIGURED', 'The hotel portal is not configured');
+    return this.env.PORTAL_PUBLIC_ORIGIN;
+  }
+
   async issue(
     tx: Prisma.TransactionClient,
     input: {
@@ -111,11 +126,17 @@ export class NativeTokensService implements OnModuleInit, OnModuleDestroy {
   ) {
     const token = randomToken();
     const route = input.purpose === 'ENROLL' ? 'activate' : 'reset-password';
+    // The link and the token carry the user's audience (the database checks it).
+    const { audience } = await tx.user.findUniqueOrThrow({
+      where: { id: input.userId },
+      select: { audience: true },
+    });
     // Fragment is read/cleared by the client and sent only in POST JSON: no URL access log token.
-    const url = `${this.env.APP_PUBLIC_ORIGIN}/${route}#token=${token}`;
+    const url = `${this.linkOrigin(audience)}/${route}#token=${token}`;
     return tx.nativeAuthToken.create({
       data: {
         userId: input.userId,
+        audience,
         purpose: input.purpose,
         tokenSha256: nativeTokenHash(input.purpose, token)!,
         deliveryCiphertext: this.box.seal(input.userId, 'MAIL', url),
@@ -137,7 +158,7 @@ export class NativeTokensService implements OnModuleInit, OnModuleDestroy {
         deliveryCiphertext: this.box.seal(
           row.userId,
           'MAIL',
-          `${this.env.APP_PUBLIC_ORIGIN}/${route}#token=${token}`,
+          `${this.linkOrigin(row.audience)}/${route}#token=${token}`,
         ),
         revision: { increment: 1 },
         claimedAt: null,
@@ -186,7 +207,7 @@ export class NativeTokensService implements OnModuleInit, OnModuleDestroy {
           revokedAt: null,
           sentAt: null,
           expiresAt: { gt: now },
-          deliveryAttempts: { lt: 5 },
+          deliveryAttempts: { lt: MAIL_DELIVERY_ATTEMPTS },
           nextDeliveryAt: { lte: now },
           OR: [{ deliveryLeaseUntil: null }, { deliveryLeaseUntil: { lt: now } }],
           // Eligibility before the batch limit: mail of deactivated accounts stays queued

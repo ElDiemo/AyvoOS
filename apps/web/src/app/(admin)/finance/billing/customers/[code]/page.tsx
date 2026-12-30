@@ -1,10 +1,16 @@
-import { billingCustomerDetailSchema, effectiveTermsPageSchema } from '@ayvo/types';
+import {
+  billingCustomerDetailSchema,
+  effectiveTermsPageSchema,
+  financePortalAccessSchema,
+} from '@ayvo/types';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CustomerForm } from '@/components/finance/billing-forms';
 import { FinanceHeader } from '@/components/finance/finance-header';
+import { PortalAccess } from '@/components/finance/portal-access';
 import { Card, Field, FieldList } from '@/components/ui';
 import { billingCs as t } from '@/i18n/cs/finance-billing';
+import { portalAccessCs } from '@/i18n/cs/finance-portal';
 import { formatDateTimeCs } from '@/i18n/cs/format';
 import { ApiError, apiGet } from '@/lib/api';
 import { hasPermission, requirePermission } from '@/lib/session';
@@ -12,9 +18,19 @@ import { hasPermission, requirePermission } from '@/lib/session';
 export const dynamic = 'force-dynamic';
 
 /** One customer (the billed company): its versions and a new version with a reason. */
-export default async function CustomerPage({ params }: { params: Promise<{ code: string }> }) {
+export default async function CustomerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>;
+  searchParams: Promise<{ hotel?: string | string[] }>;
+}) {
   const me = await requirePermission('finance:billing_read');
   const { code } = await params;
+  // A hotel's card links here with `?hotel=<id>`; PortalAccess pre-selects it only if Finance
+  // lists it for this payer.
+  const fromHotel = (await searchParams).hotel;
+  const preselectHotelId = typeof fromHotel === 'string' ? fromHotel : null;
   if (!/^CU-\d{6,}$/.test(code)) notFound();
   const c = await apiGet(
     `admin/finance/billing/customers/${code}`,
@@ -32,6 +48,14 @@ export default async function CustomerPage({ params }: { params: Promise<{ code:
     effectiveTermsPageSchema,
   );
   const paid = terms.items.filter((i) => i.customer?.id === c.id);
+  // Hotel portal access (ADR 0045 §4): ADMIN only — both permissions.
+  const portal =
+    hasPermission(me, 'finance:billing_read') && hasPermission(me, 'identity:portal_grants_manage')
+      ? await apiGet(
+          `admin/finance/portal-grants?payerCustomerId=${c.id}`,
+          financePortalAccessSchema,
+        )
+      : null;
   return (
     <>
       <FinanceHeader
@@ -94,6 +118,15 @@ export default async function CustomerPage({ params }: { params: Promise<{ code:
             </ul>
           )}
         </Card>
+        {portal && (
+          <Card title={portalAccessCs.title} testId="portal-access" id="pristup-do-portalu">
+            <PortalAccess
+              payerCustomerId={c.id}
+              access={portal}
+              preselectHotelId={preselectHotelId}
+            />
+          </Card>
+        )}
         <Card title={t.history} testId="customer-history">
           <details>
             <summary

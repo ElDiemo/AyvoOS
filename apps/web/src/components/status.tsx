@@ -21,6 +21,10 @@ const bottleTone: Record<BottleStatus, StatusTone> = {
   CREATED: 'neutral',
   LABELED_EMPTY: 'ok',
   FILLED: 'ok',
+  RETURNED: 'warning',
+  RETIRED: 'error',
+  DISPOSED: 'neutral',
+  READY_FOR_REUSE: 'ok',
 };
 
 export function BottleStatusBadge({ status }: { status: BottleStatus }) {
