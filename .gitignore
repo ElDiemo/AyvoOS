@@ -48,3 +48,7 @@ apps/web/e2e/.auth/
 apps/web/native-e2e/.fixture.json
 # Pointer to the e2e API's temporary file storage (written by apps/api/scripts/e2e-storage.mjs)
 apps/web/e2e/.storage.e2e-storage-dir
+
+# Python bytecode (ops/* tools)
+__pycache__/
+*.pyc

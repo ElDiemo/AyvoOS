@@ -17,8 +17,8 @@
     "format:check": "prettier --check .",
     "db:generate": "turbo run db:generate",
     "db:migrate": "pnpm --filter @ayvo/api db:migrate",
-    "infra:up": "docker compose -f docker/compose.yml --env-file .env up -d",
-    "infra:down": "docker compose -f docker/compose.yml --env-file .env down",
+    "infra:up": "docker compose -f docker/compose.yml --env-file ${AYVO_ENV_FILE:-.env} up -d",
+    "infra:down": "docker compose -f docker/compose.yml --env-file ${AYVO_ENV_FILE:-.env} down",
     "infra:config": "docker compose -f docker/compose.yml --env-file .env.example config --quiet",
     "deploy-dev:config": "docker compose -f deploy/dev/compose.yml --env-file .env.example --profile tools config --quiet",
     "label-artifacts": "pnpm --filter @ayvo/api build && node apps/api/scripts/label-artifacts.mjs"

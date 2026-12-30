@@ -4,7 +4,7 @@ import { defineConfig } from 'prisma/config';
 
 // Finance (ADR 0039): its own schema and migration history. Migrations run as the schema owner
 // (FINANCE_MIGRATE_DATABASE_URL, ...?schema=finance) — never as the core's superuser.
-const envFile = resolve(import.meta.dirname, '../../.env');
+const envFile = process.env.AYVO_ENV_FILE ?? resolve(import.meta.dirname, '../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({

@@ -1,0 +1,10 @@
+[Unit]
+Description=AYVO DEV lifecycle timer: health (doc 075)
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

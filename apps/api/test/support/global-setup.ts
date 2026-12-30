@@ -42,7 +42,7 @@ export default async function setup(project: TestProject): Promise<(() => Promis
     project.provide('testAdminDatabaseUrl', null);
     return;
   }
-  const envFile = resolve(apiRoot, '../../.env');
+  const envFile = process.env.AYVO_ENV_FILE ?? resolve(apiRoot, '../../.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   const serverUrl = process.env.AYVO_TEST_DATABASE_URL ?? process.env.DATABASE_URL;
   if (!serverUrl) {
@@ -63,6 +63,12 @@ export default async function setup(project: TestProject): Promise<(() => Promis
   const admin = new PrismaClient({ adapter: new PrismaPg({ connectionString: adminUrl }) });
   try {
     await admin.$executeRawUnsafe(`CREATE DATABASE "${dbName}"`);
+    // Who owns this run's database (doc 075): `ayvo-dev db clean` drops only idle, old test
+    // databases; the comment tells a person whose an abandoned one was.
+    const owner = `ayvo-test pid=${process.pid} cwd=${process.cwd()} started=${new Date().toISOString()}`;
+    await admin.$executeRawUnsafe(
+      `COMMENT ON DATABASE "${dbName}" IS '${owner.replace(/'/g, "''")}'`,
+    );
   } catch (error) {
     await admin.$disconnect();
     throw new Error(
