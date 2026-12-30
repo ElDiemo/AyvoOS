@@ -403,12 +403,13 @@ Tailwind 4 · Vitest · Playwright.
 
 ## Workflow (owner, 2026-10-25)
 
-- Roles: the owner requests and approves; Claude implements, fixes and prepares PRs; ChatGPT (in a
-  normal chat) is the independent architect/reviewer; Codex technically performs PROD, DNS and
-  cutovers — only after the owner's explicit approval, from a deployment plan with checks and a
-  rollback prepared by Claude. No automatic production deployment. While Codex is not available (owner 2026-12-30), Claude prepares
-  such steps, an independent review agent (a separate Claude agent with its own context) checks them, and
-  the owner runs what needs PROD access.
+- Roles (updated by the owner 2026-12-30): the owner requests, approves and runs what needs PROD
+  access; Claude implements, fixes and prepares PRs, and merges or deploys to DEV only after the
+  owner's explicit GO for that PR; the independent review is a separate Claude agent with its own
+  context (never the implementing session), and ChatGPT or Codex review in addition only when the
+  owner asks. PROD, DNS and cutovers: only after the owner's explicit approval, from a deployment
+  plan with checks and a rollback prepared by Claude and checked by the independent review. No
+  automatic production deployment.
 - Larger changes start with a short technical plan; architectural decisions wait for the owner.
 - PRs are logically whole and reviewable (target ~1 500 diff lines, not a hard limit).
 - After implementing: lint, typecheck, tests, build, format (+ e2e/Docker tests where relevant).
@@ -416,8 +417,8 @@ Tailwind 4 · Vitest · Playwright.
   architecture decisions, results of the checks actually run (commit SHA, CI run), risks, open
   questions, the relevant real diff or PR link. Never secrets, env values or personal data; never
   the whole repository.
-- The ChatGPT review works from the package it is given; it is not a complete check of the
-  repository.
+- An independent review works from the package and diff it is given; it is not a complete check
+  of the repository.
 - Review findings are fixed in separate commits with a short explanation.
 - Release acceptance: the first-customer scenario (`apps/api/test/first-customer-scenario.e2e.test.ts`,
   run by CI's `test` job and never skipped there) must be green on the released commit, next to the

@@ -19,6 +19,7 @@
     "test": {
       "dependsOn": ["^build", "db:generate"],
       "passThroughEnv": [
+        "AYVO_ENV_FILE",
         "AYVO_TEST_DATABASE_URL",
         "AYVO_SKIP_DB_TESTS",
         "REDIS_URL",
@@ -29,7 +30,13 @@
     "test:e2e": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["AYVO_TEST_DATABASE_URL", "REDIS_URL", "CI", "PLAYWRIGHT_*"]
+      "passThroughEnv": [
+        "AYVO_ENV_FILE",
+        "AYVO_TEST_DATABASE_URL",
+        "REDIS_URL",
+        "CI",
+        "PLAYWRIGHT_*"
+      ]
     },
     "dev": {
       "dependsOn": ["^build", "db:generate"],
