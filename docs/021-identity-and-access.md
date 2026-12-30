@@ -246,8 +246,8 @@ Identity is taken **only** from the session cookie — never from headers such a
   silently switched off. Established AYVO sessions live in PostgreSQL and keep working. The
   failure is logged with the bucket and error class only (no address, credential or token). The
   Redis client fails fast (no offline queue, 2-second connect/command timeouts).
-- Public passport (`/q/<token>`, `/api/public/*`) rate limiting remains a production blocker
-  (doc 016 item 7).
+- Public passport rate limiting is implemented (`public-rate-limit.guard.ts`, doc 037); mutation
+  endpoints remain open (doc 016 item 7).
 
 ## 6. Route matrix (generated from the code)
 
@@ -669,8 +669,8 @@ environment values in the production secret store; `APP_PUBLIC_ORIGIN` of produc
 ## 11. Limitations and follow-ups
 
 - DEV runs this milestone since 2026-10-12 against WorkOS Staging (acceptance record, section 9).
-- Public passport rate limiting is still open (doc 016 item 7); sign-in routes are limited
-  (section 5b) and fail closed (503) without Redis.
+- Public passport rate limiting is implemented (doc 037); mutation endpoints remain open (doc 016
+  item 7). Sign-in routes are limited (section 5b) and fail closed (503) without Redis.
 - The token rules of section 5a follow WorkOS' published AuthKit session-token claims
   (`iss`, `sub`, `sid`, `client_id`, `iat`, `exp`; no `aud` by default). They are proven against
   locally signed tokens and were confirmed by real DEV sign-ins against WorkOS Staging
