@@ -17,11 +17,18 @@ Technical enforcement of the hard rules for every Claude Code session on the DEV
 
 `SessionStart` warns when a `main` checkout is behind `origin/main`, so its CLAUDE.md may be outdated.
 
-**Limits:** this is defence in depth, not a sandbox. Bash is analysed as text. A determined detour, such as obfuscated code or variables built at runtime, is possible. CI, the `main` ruleset and `ayvo-gh` remain the authoritative barriers. The guard does not apply inside the night-shift container, which has its own allow-list (doc 024).
+**Limits:**
+
+- This is defence in depth against mistakes, not a sandbox.
+- The agent user is in the `docker` group, which is root-equivalent on this host.
+- A hook that cannot run (missing interpreter, timeout) is a non-blocking error in Claude Code. The guard itself fails closed on internal errors.
+- Installing replaces existing managed settings; the previous file is kept as `.pre-guard`.
+
+Further limits: Bash is analysed as text. A determined detour, such as obfuscated code or variables built at runtime, is possible. CI, the `main` ruleset and `ayvo-gh` remain the authoritative barriers. The guard does not apply inside the night-shift container, which has its own allow-list (doc 024).
 
 ## Install (owner, once per change of the guard)
 
-From the main checkout, **at a merged commit**:
+From the main checkout, **at a merged commit**. The script installs only committed content (`git archive HEAD`), runs the tests as the agent user and puts the copy under root-owned `/usr/local/lib/ayvo-claude-guard`:
 
 ```bash
 cd /opt/ayvo/repos/AyvoOS && git merge --ff-only origin/main

@@ -21,7 +21,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from claude_guard.rules import Context, evaluate, staged_diff_in  # noqa: E402
 
-AUDIT = os.environ.get("AYVO_GUARD_AUDIT", "/opt/ayvo/state/claude-guard/audit.jsonl")
+INSTALLED = os.path.dirname(os.path.abspath(__file__)).startswith("/usr/local/lib/")
+# The installed copy ignores the environment (a session must not redirect its own audit log).
+AUDIT = ("/opt/ayvo/state/claude-guard/audit.jsonl" if INSTALLED
+         else os.environ.get("AYVO_GUARD_AUDIT", "/opt/ayvo/state/claude-guard/audit.jsonl"))
 
 
 def audit(tool: str, reason: str, session: str) -> None:

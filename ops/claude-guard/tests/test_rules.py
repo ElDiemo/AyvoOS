@@ -48,6 +48,7 @@ class Blocks(unittest.TestCase):
             "x=$(cat /opt/ayvo/secrets/c)",
             "python3 - <<'EOF'\nprint(open('/opt/ayvo/secrets/a').read())\nEOF",
             "S=/opt/ayvo/secrets; cat $S/dev-local.env",
+            "printenv GITHUB_TOKEN",
         ]:
             self.blocked(cmd)
 
@@ -112,9 +113,62 @@ class Blocks(unittest.TestCase):
         self.assertIsNotNone(evaluate({"tool_name": "Write", "tool_input": {"file_path": "/tmp/a.ts", "content": "const k = 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz'"}}, c))
         # fake keys in test fixtures are allowed (also in commits)
         self.assertIsNone(evaluate({"tool_name": "Write", "tool_input": {"file_path": "/r/apps/api/test/x.test.ts", "content": "-----BEGIN PRIVATE KEY-----"}}, c))
-        self.assertIsNone(bash("git commit -m x", ctx(staged_diff=lambda: "+++ b/ops/prod-backup/tests/t.py\n+-----BEGIN PRIVATE KEY-----\n")))
-        c2 = ctx(staged_diff=lambda: "+++ b/x\n+-----BEGIN OPENSSH PRIVATE KEY-----\n")
+        self.assertIsNone(bash("git commit -m x", ctx(staged_diff=lambda all_: "+++ b/ops/prod-backup/tests/t.py\n+-----BEGIN PRIVATE KEY-----\n")))
+        c2 = ctx(staged_diff=lambda all_: "+++ b/x\n+-----BEGIN OPENSSH PRIVATE KEY-----\n")
         self.assertIsNotNone(bash("git add -A && git commit -m x", c2))
+
+
+class ReviewBypasses(unittest.TestCase):
+    """Evasions found by the independent review of 6c39d922 — all must be blocked."""
+
+    def test_all_blocked(self):
+        d = Path(tempfile.mkdtemp())
+        sqlf = d / "x.sql"
+        sqlf.write_text("DROP TABLE orders;")
+        c = ctx(cwd=str(d), staged_diff=lambda all_: "+++ b/x\n+ghp_" + "a" * 36 + "\n" if all_ else "")
+        for cmd in [
+            "< /opt/ayvo/secrets/x cat",
+            "echo $(</opt/ayvo/secrets/x)",
+            "cd /opt/ayvo/secrets && cat x",
+            "cat /opt/ayvo/sec*/x",
+            "find /opt/ayvo/secrets -type f -exec cat {} +",
+            "echo /opt/ayvo/secrets/x | xargs cat",
+            "xargs -a /opt/ayvo/secrets/list cat",
+            "busybox cat /opt/ayvo/secrets/x",
+            "bat /opt/ayvo/secrets/x",
+            "cat ~/.git-credentials",
+            "cat ~/.config/gh/hosts.yml",
+            "git -C . push --force origin feat/x",
+            "git -C x push origin main",
+            "git --no-pager push origin main",
+            "git push origin :feat/x",
+            "git commit -a -m x",
+            "gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:\"x\"}) { clientMutationId } }'",
+            "docker exec db psql -d ayvo <<'EOF'\nDROP TABLE orders;\nEOF",
+            f"psql -d ayvo -f {sqlf}",
+            f"psql -d ayvo < {sqlf}",
+            "psql -d ayvo -c 'DELETE FROM orders' -v X=1",
+            "ayvo-gh pr comment 3 --body \"$(cat notes.md)\"",
+            "ayvo-gh pr create --body-file=/missing.md",
+            "sed -i 's/a/b/' .github/workflows/ci.yml",
+            "echo x > .github/workflows/new.yml",
+            "tee .github/actions/setup/action.yml < /dev/null",
+        ]:
+            self.assertIsNotNone(bash(cmd, c), cmd)
+        self.assertIsNotNone(evaluate({"tool_name": "NotebookEdit", "tool_input": {"notebook_path": "/r/.github/workflows/x.ipynb", "new_source": "x"}}, c))
+        self.assertIsNotNone(evaluate({"tool_name": "Edit", "tool_input": {"file_path": "/r/.github/actions/a/action.yml", "old_string": "a", "new_string": "b"}}, c))
+
+    def test_review_false_positives_allowed(self):
+        c = ctx()
+        for cmd in [
+            "cat test/fixtures/key.pem",
+            "cat apps/api/.env.local.example",
+            "ssh host 'tail productivity.log'",
+            "echo 'never run prisma migrate reset'",
+            "git commit -m 'docs: docker volume rm is forbidden'",
+            "/opt/ayvo/bin/ayvo-gh api repos/o/r/pulls/3/merge",
+        ]:
+            self.assertIsNone(bash(cmd, ctx(staged_diff=lambda all_: "")), cmd)
 
 
 class Allows(unittest.TestCase):
@@ -151,7 +205,7 @@ class Allows(unittest.TestCase):
             "python3 - <<'EOF'\ns=open('memory.md').read().replace('never read /opt/ayvo/secrets values','x')\nEOF",
             "git push -q -u origin fix/x 2>&1 | tail -1; ayvo-gh pr view 3 --json title -q .title # it's main",
         ]:
-            self.allowed(cmd, ctx(staged_diff=lambda: "+const a = 1\n"))
+            self.allowed(cmd, ctx(staged_diff=lambda all_: "+const a = 1\n"))
 
     def test_files(self):
         c = ctx()

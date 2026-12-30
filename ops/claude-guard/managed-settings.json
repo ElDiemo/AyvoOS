@@ -5,6 +5,8 @@
       "Edit(//opt/ayvo/secrets/**)",
       "Read(//home/ayvo/.claude/.credentials.json)",
       "Read(//home/ayvo/.ssh/**)",
+      "Read(//home/ayvo/.git-credentials)",
+      "Read(//home/ayvo/.config/gh/**)",
       "Edit(//etc/**)",
       "Bash(sudo *)",
       "Bash(git push --force *)",
@@ -20,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 /opt/ayvo/claude-guard/guard.py pre",
+            "command": "/usr/bin/python3 -I /usr/local/lib/ayvo-claude-guard/guard.py pre",
             "timeout": 30
           }
         ]
@@ -32,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 /opt/ayvo/claude-guard/guard.py session",
+            "command": "/usr/bin/python3 -I /usr/local/lib/ayvo-claude-guard/guard.py session",
             "timeout": 15
           }
         ]
