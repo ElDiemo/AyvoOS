@@ -25,7 +25,7 @@ There was no record of owners or purposes and no monitoring. Rules lived in seve
 
    Claude, Codex, the DEV deployment scripts and the scheduled maintenance use it.
 
-2. **One standard, doc 075.** `CLAUDE.md` and `AGENTS.md` only point to it.
+2. **One standard, doc 075.** `CLAUDE.md` and `AGENTS.md` only point to it. It also holds the scope rule: a new finding is recorded in the backlog, not started as a new task; work ends when its acceptance criteria are met.
 3. **Enforcement by code where possible:**
    - deployment scripts call `space check` before a build and `wt deployed` after success;
    - a git `post-checkout` hook records every worktree made without the tool;
@@ -38,7 +38,7 @@ There was no record of owners or purposes and no monitoring. Rules lived in seve
    - worktrees get no copies;
    - PROD secrets never on DEV (unchanged).
 6. **Monitoring:**
-   - cron of user `ayvo` (no new infrastructure, no root);
+   - systemd user timers of `ayvo` when lingering is enabled, otherwise the user's crontab (no new infrastructure, no root);
    - alerts on change by e-mail through the configured relay and into a local log;
    - thresholds 70/80/90 %; at 90 % builds and deployments are refused.
 

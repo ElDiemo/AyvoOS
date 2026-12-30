@@ -27,6 +27,7 @@ git -C "$REPO" fetch -q origin main
 git -C "$REPO" merge-base --is-ancestor "$commit" origin/main ||
   { echo "$commit is not on origin/main: only merged code is installed" >&2; exit 2; }
 
+mkdir -p "$BASE"
 dest=$BASE/${commit:0:12}
 if [[ ! -d $dest ]]; then
   tmp=$(mktemp -d "$BASE/.new.XXXXXX")
@@ -43,6 +44,11 @@ ln -sfn "$dest" "$BASE/current.new" && mv -T "$BASE/current.new" "$BASE/current"
 mkdir -p /opt/ayvo/bin /opt/ayvo/state/lifecycle
 chmod 700 /opt/ayvo/state/lifecycle
 ln -sfn "$BASE/current/bin/ayvo-dev" /opt/ayvo/bin/ayvo-dev
+old_hooks=$(git -C "$REPO" config --get core.hooksPath || true)
+if [[ -n $old_hooks && $old_hooks != "$BASE/current/hooks" ]]; then
+  echo "core.hooksPath is already '$old_hooks': not replaced (merge the hooks by hand)" >&2
+  exit 2
+fi
 git -C "$REPO" config core.hooksPath "$BASE/current/hooks"
 
 if [[ ! -f $BASE/config.json ]]; then
@@ -65,8 +71,17 @@ JSON
 fi
 
 log=/opt/ayvo/state/lifecycle/cron.log
-current=$(crontab -l 2>/dev/null || true)
-without=$(awk '/^# AYVO DEV lifecycle — managed block/{skip=1} !skip{print} /^# AYVO DEV lifecycle — end/{skip=0}' <<<"$current")
+# The user's crontab: a real error stops; "no crontab" is empty. Foreign lines stay byte-identical.
+if current=$(crontab -l 2>/tmp/ayvo-dev-crontab.err); then :; else
+  grep -q "no crontab for" /tmp/ayvo-dev-crontab.err || { cat /tmp/ayvo-dev-crontab.err >&2; exit 2; }
+  current=""
+fi
+rm -f /tmp/ayvo-dev-crontab.err
+START='# AYVO DEV lifecycle — managed block'; END='# AYVO DEV lifecycle — end'
+starts=$(grep -c "^$START" <<<"$current" || true); ends=$(grep -c "^$END" <<<"$current" || true)
+[[ $starts == "$ends" && $starts -le 1 ]] || { echo "crontab: broken managed block markers ($starts/$ends): nothing changed" >&2; exit 2; }
+without=$(awk -v s="$START" -v e="$END" 'index($0, s) == 1 {skip = 1} !skip {print} index($0, e) == 1 {skip = 0}' <<<"$current")
+write_crontab() { [[ "$1" == "$current" ]] || printf '%s\n' "$1" | crontab -; }
 if [[ $(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null) == yes ]]; then
   # systemd user timers (lingering user: they run without a login and survive restarts).
   XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -78,19 +93,16 @@ if [[ $(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null) == yes ]];
   done
   systemctl --user daemon-reload
   systemctl --user enable --now ayvo-dev-health.timer ayvo-dev-report.timer ayvo-dev-audit.timer ayvo-dev-maintain.timer
-  printf '%s\n' "$without" | sed '/^$/N;/^\n$/D' | crontab -   # no duplicate schedule in cron
+  ((starts == 0)) || write_crontab "$without"   # drop our cron block only if it exists
   scheduler="systemd user timers"
 else
-  block=$(cat <<CRON
-# AYVO DEV lifecycle — managed block (ops/dev-lifecycle/install.sh; doc 075)
+  block="$START (ops/dev-lifecycle/install.sh; doc 075)
 */5 * * * * AYVO_DEV_ACTOR=cron /opt/ayvo/bin/ayvo-dev health >>$log 2>&1
 17 6 * * * AYVO_DEV_ACTOR=cron /opt/ayvo/bin/ayvo-dev health --report >>$log 2>&1
 41 6 * * * AYVO_DEV_ACTOR=cron /opt/ayvo/bin/ayvo-dev wt audit >>$log 2>&1
 */30 * * * * AYVO_DEV_ACTOR=cron /opt/ayvo/bin/ayvo-dev maintain$apply >>$log 2>&1
-# AYVO DEV lifecycle — end
-CRON
-)
-  printf '%s\n%s\n' "$without" "$block" | sed '/^$/N;/^\n$/D' | crontab -
-  scheduler="crontab (no lingering: sudo loginctl enable-linger $(id -un), then re-run for systemd timers)"
+$END"
+  if [[ -n $without ]]; then write_crontab "$without"$'\n'"$block"; else write_crontab "$block"; fi
+  scheduler="crontab (no lingering; with sudo loginctl enable-linger $(id -un) a re-run switches to systemd timers)"
 fi
 echo "installed ${commit:0:12}: /opt/ayvo/bin/ayvo-dev, hooksPath, $scheduler (maintenance:${apply:- dry run})"

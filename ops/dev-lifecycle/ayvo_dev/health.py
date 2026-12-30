@@ -47,6 +47,7 @@ def collect(cfg: Config, run: Callable[..., Any] = default_runner, slow: bool = 
         except (ValueError, KeyError):
             pass
     ps = run(["docker", "ps", "-a", "--format", "{{.Names}}\t{{.Status}}\t{{.Label \"com.docker.compose.project\"}}"])
+    m["docker_ok"] = ps.returncode == 0
     m["containers_bad"] = [l.split("\t")[0] for l in ps.stdout.splitlines()
                            if l and l.split("\t")[2:3] and l.split("\t")[2].startswith("ayvo-dev")
                            and ("unhealthy" in l or not l.split("\t")[1].startswith("Up"))]
@@ -102,6 +103,10 @@ def evaluate(cfg: Config, m: dict[str, Any]) -> dict[str, tuple[str, str]]:
         p["memory"] = ("HIGH", f"only {m['mem_avail_pct']} % RAM available")
     if m["load_per_cpu"] >= 2:
         p["cpu"] = ("WARN", f"load {m['load_per_cpu']} per CPU (5-minute average)")
+    if not m.get("docker_ok", True):
+        p["docker"] = ("CRITICAL", "docker does not answer (containers unknown)")
+    if m.get("collect_error"):
+        p["monitor"] = ("HIGH", f"monitoring check failed: {m['collect_error']}")
     if m["containers_bad"]:
         p["containers"] = ("HIGH", "not running or unhealthy: " + ", ".join(m["containers_bad"]))
     if m.get("edge_http") not in (None, "200"):
@@ -175,9 +180,34 @@ def _throttled(cfg: Config, problems: dict, new: dict, always: bool) -> bool:
     return held
 
 
+def _safe_collect(cfg: Config, run: Callable[..., Any], slow: bool) -> dict[str, Any]:
+    """A failing check is itself an alert, never a silent traceback."""
+    try:
+        return collect(cfg, run, slow)
+    except Exception as e:  # noqa: BLE001 — reported, not hidden
+        from .space import usage
+        u = usage(cfg.worktree_root)
+        return {"ts": iso(), "disk_pct": round(u["used_pct"], 1), "inodes_pct": round(u["inodes_pct"], 1),
+                "swap_pct": 0.0, "mem_avail_pct": 100.0, "load_per_cpu": 0.0, "containers_bad": [],
+                "worktrees_unmanaged": 0, "reboot_required_since": None,
+                "collect_error": f"{type(e).__name__}: {str(e)[:120]}"}
+
+
 def run_check(cfg: Config, run: Callable[..., Any] = default_runner, slow: bool = False,
               notify: bool = True, always: bool = False) -> tuple[dict[str, Any], dict[str, tuple[str, str]], str]:
-    m = collect(cfg, run, slow)
+    import fcntl
+    cfg.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    lockfd = os.open(cfg.state_dir / "health.lock", os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(lockfd, fcntl.LOCK_EX)  # health and maintain never write the state at once
+        return _run_check(cfg, run, slow, notify, always)
+    finally:
+        os.close(lockfd)
+
+
+def _run_check(cfg: Config, run: Callable[..., Any], slow: bool, notify: bool,
+               always: bool) -> tuple[dict[str, Any], dict[str, tuple[str, str]], str]:
+    m = _safe_collect(cfg, run, slow)
     problems = evaluate(cfg, m)
     state_file = cfg.state_dir / "health.json"
     prev = json.loads(state_file.read_text()).get("problems", {}) if state_file.is_file() else {}

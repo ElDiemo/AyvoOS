@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from .core import Audit, Config, LifecycleError, default_runner, global_lock, utcnow
+from .core import Audit, Busy, Config, LifecycleError, default_runner, deployment_running, global_lock, utcnow
 
 TEST_DB = re.compile(r"^ayvo_(test_[0-9a-f]{12}|t_[a-z0-9_]+|e2e_[a-z0-9_]+|fin[a-z]*_[0-9a-f]{10,12})$")
 TEST_ROLE = re.compile(r"^ayvo_(core_test_[0-9a-f]{12}|fin[a-z]*_[0-9a-f]{10,12}(_owner)?|t_[a-z0-9_]+)$")
@@ -101,15 +101,27 @@ def clean(cfg: Config, psql: Psql, apply: bool, backup: bool = True) -> dict[str
             if not again or again["why"]:
                 out["kept"].append((r["name"], (again or {}).get("why", ["gone"])))
                 continue
+            if deployment_running(cfg):
+                raise Busy("a DEV deployment started meanwhile: stopped before the next database")
             if not apply:
                 a.write("drop-database", r["name"], "planned", bytes=r["bytes"])
                 out["would_drop"].append(r["name"])
                 continue
+            if backup:  # the dump must never fill the disk it is meant to relieve
+                from .space import check
+                check(cfg, max(2.0, r["bytes"] * 3 / 1024 ** 3), path=cfg.backup_dir)
             size = psql.dump(r["name"], cfg.backup_dir / f"testdb-{stamp}" / f"{r['name']}.dump") if backup else 0
             ok, err = psql.execute(f'DROP DATABASE "{r["name"]}"')
             a.write("drop-database", r["name"], "done" if ok else "refused", dump_bytes=size,
                     error=err[:200] if not ok else None)
             (out["dropped"] if ok else out["kept"]).append(r["name"] if ok else (r["name"], [err[:120]]))
+        # A role of a test that is starting may exist before its database and grants: roles are
+        # cleaned only when no test database younger than the age limit exists.
+        young = [r["name"] for r in inventory(cfg, psql)
+                 if TEST_DB.match(r["name"]) and any("younger" in w for w in r["why"])]
+        if young:
+            out["roles_skipped"] = f"a test database younger than {cfg.db_min_age_hours} h exists"
+            return out
         roles = [x[0] for x in psql.query(
             "select r.rolname from pg_roles r where not exists "
             "(select 1 from pg_stat_activity a where a.usename = r.rolname) order by 1")]

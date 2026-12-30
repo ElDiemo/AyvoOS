@@ -157,6 +157,9 @@ if [[ $MODE == rollback ]]; then
 else
   STEP="test the enquiry intake"
   (cd "$REPO_ROOT/apps/enquiry" && node --test "test/*.test.mjs" >/dev/null) || die "the enquiry tests fail"
+  STEP="check free space (doc 075)"
+  "$REPO_ROOT/scripts/ayvo-dev" space check --need-gib 10 ||
+    die "not enough free space for a build (doc 075: ayvo-dev maintain lists safe cleanups)"
   STEP="build the enquiry image"
   [[ -z "$(git -C "$REPO_ROOT" status --porcelain)" ]] || die "the working tree is not clean"
   revision="$(git -C "$REPO_ROOT" rev-parse HEAD)"
@@ -175,6 +178,9 @@ start_enquiry "$TAG" "$image" "$previous"
 verify
 printf '%s SUCCESS tag=%s image=%s git=%s mode=%s\n' "$(date -u +%FT%TZ)" "$TAG" "$image" \
   "$(git -C "$REPO_ROOT" rev-parse HEAD)" "$MODE" >>"$DEPLOY_LOG"
+# Keep this checkout for rollback; only the newest releases of the unit stay kept (doc 075).
+AYVO_DEV_ACTOR=deploy "$REPO_ROOT/scripts/ayvo-dev" wt deployed --unit enquiry "$REPO_ROOT" >/dev/null ||
+  log "warning: ayvo-dev could not record this deployment checkout (doc 075): record it by hand"
 log "Enquiry intake deployed (tag $TAG). Logs (no personal data): docker logs $PROJECT-enquiry-1"
 if [[ $MODE != rollback ]]; then
   # The image just verified, exactly one tag, as a file for PROD (no registry): PROD checks the

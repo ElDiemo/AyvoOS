@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import threading
 from pathlib import Path
@@ -203,9 +204,13 @@ class SourceRules(GitCase):
         self.assertNotIn("system\", \"prune", src)
         self.assertNotIn("volume\", \"rm", src)
         self.assertNotIn("volume\", \"prune", src)
-        import re
         self.assertIsNone(re.search(r"['\"]DROP DATABASE[^'\"]*FORCE", src, re.I))
         self.assertNotIn('"rmi", "-f"', src)
+        # image removal never forced; the build-cache prune only skips the prompt (-f) and is age-limited
+        self.assertIsNone(re.search(r'"image", "rm", "-f"|"rm", "-f"|"rm", "-rf"', src))
+        self.assertIn('"builder", "prune", "-f", "--filter", "until=168h"', src)
+        self.assertNotIn('"builder", "prune", "-a"', src)
+        self.assertNotIn('"--all"', src)
 
 
 class NewGuards(GitCase):
@@ -242,3 +247,95 @@ class NewGuards(GitCase):
             Registry(self.cfg).read()
         self.assertEqual((self.cfg.state_dir / "registry.json").read_text(), "{broken")
         self.assertTrue(list(self.cfg.state_dir.glob("registry.corrupt-*.json")))
+
+
+class ReviewFindings(GitCase):
+    """Independent review of #274 (2026-12-30): B1, B2, should-fix 1–4."""
+
+    def test_b1_done_twice_never_removes_a_deployment_kept_for_rollback(self):
+        p = self.worktree("deploy-x")
+        W.deployed(self.cfg, self.host, "core", str(p))
+        for _ in range(2):
+            ok, why = W.done(self.cfg, self.host, str(p), apply=True)
+            self.assertFalse(ok)
+        self.assertTrue(p.exists())
+        self.assertEqual(Registry(self.cfg).read()[str(p)]["state"], "DEPLOY_KEEP")
+
+    def test_b1_set_cannot_downgrade_a_kept_deployment(self):
+        p = self.worktree("deploy-y")
+        W.deployed(self.cfg, self.host, "core", str(p))
+        with self.assertRaises(LifecycleError):
+            W.set_fields(self.cfg, self.host, str(p), state="DONE")
+        self.assertFalse(W.done(self.cfg, self.host, str(p), apply=True)[0])
+
+    def test_b2_docker_failure_refuses_every_removal(self):
+        p = self.worktree("docker-down")
+        real = self.docker.__call__
+        def failing(args, cwd=None, check=False, timeout=600):
+            if list(args)[:3] == ["docker", "ps", "-aq"]:
+                return subprocess.CompletedProcess(args, 1, "", "Cannot connect to the Docker daemon")
+            return real(args, cwd, check, timeout)
+        self.host.run = failing
+        with self.assertRaises(LifecycleError):
+            W.done(self.cfg, self.host, str(p), apply=True)
+        self.assertTrue(p.exists())
+
+    def test_git_status_failure_fails_closed(self):
+        p = self.worktree("git-broken")
+        real = self.host.run
+        def failing(args, cwd=None, check=False, timeout=600):
+            if "status" in args and cwd == str(p):
+                return subprocess.CompletedProcess(args, 128, "", "fatal")
+            return real(args, cwd=cwd, check=check, timeout=timeout)
+        self.host.run = failing
+        ok, why = W.done(self.cfg, self.host, str(p), apply=True)
+        self.assertFalse(ok)
+        self.assertTrue(any("git failed" in w for w in why), why)
+
+    def test_commits_only_in_a_detached_heads_reflog_block_removal(self):
+        p = self.repo.parent / "AyvoOS-detached"
+        sh("git", "worktree", "add", "-q", "--detach", str(p), "origin/main", cwd=self.repo)
+        (p / "lost.txt").write_text("x")
+        self.commit("only here", cwd=p)
+        sh("git", "checkout", "-q", "--detach", "origin/main", cwd=p)  # HEAD moved away again
+        ok, why = W.done(self.cfg, self.host, str(p), apply=True)
+        self.assertFalse(ok)
+        self.assertTrue(any("reflog" in w for w in why), why)
+
+    def test_audit_does_not_overwrite_records_written_meanwhile(self):
+        p = self.worktree("busy-audit")
+        W.audit(self.cfg, self.host)
+        orig = W.inspect
+        def slow_inspect(host, wt):
+            f = orig(host, wt)
+            if wt["worktree"] == str(p):
+                W.deployed(self.cfg, self.host, "core", str(p))  # written during the audit
+            return f
+        W.inspect = slow_inspect
+        try:
+            W.audit(self.cfg, self.host)
+        finally:
+            W.inspect = orig
+        self.assertEqual(Registry(self.cfg).read()[str(p)]["state"], "DEPLOY_KEEP")
+
+    def test_removed_records_never_hold_a_keep_slot(self):
+        gone = self.worktree("gone")
+        W.deployed(self.cfg, self.host, "core", str(gone))
+        with Registry(self.cfg).edit() as d:  # removed earlier, record still carries the unit
+            r = d.pop(str(gone))
+            d[f"removed:{gone}:x"] = {**r, "state": "REMOVED"}
+        sh("git", "worktree", "remove", str(gone), cwd=self.repo)
+        ps = [self.worktree(f"k{i}") for i in range(3)]
+        for p in ps:
+            W.deployed(self.cfg, self.host, "core", str(p))
+        recs = Registry(self.cfg).read()
+        self.assertEqual([recs[str(p)]["state"] for p in ps], ["DEPLOY_KEEP"] * 3)
+
+    def test_prefix_paths_are_not_confused(self):
+        a = self.worktree("pre")
+        b = self.worktree("prefix")
+        self.fake_process_in(b)
+        self.docker.mounts = [str(b)]
+        ok, why = W.done(self.cfg, self.host, str(a), apply=True)
+        self.assertTrue(ok, why)
+        self.assertTrue(b.exists())

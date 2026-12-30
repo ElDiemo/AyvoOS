@@ -62,10 +62,21 @@ class Host:
     def bind_mounts(self) -> list[str]:
         if self._mounts is None:
             self._mounts = []
-            ids = self.run(["docker", "ps", "-aq"]).stdout.split()
+            ps = self.run(["docker", "ps", "-aq"])
+            if ps.returncode != 0:
+                self._mounts = None
+                raise LifecycleError("docker ps failed: container mounts unknown, nothing removed")
+            ids = ps.stdout.split()
             if ids:
                 res = self.run(["docker", "inspect", *ids])
-                for c in json.loads(res.stdout or "[]"):
+                try:
+                    containers = json.loads(res.stdout) if res.returncode == 0 else None
+                except ValueError:
+                    containers = None
+                if containers is None:
+                    self._mounts = None
+                    raise LifecycleError("docker inspect failed: container mounts unknown, nothing removed")
+                for c in containers:
                     for m in c.get("Mounts", []):
                         if m.get("Type") == "bind":
                             self._mounts.append(m.get("Source", ""))
@@ -111,7 +122,11 @@ def inspect(host: Host, wt: dict[str, Any]) -> dict[str, Any]:
                          "exists": path.is_dir()}
     if not f["exists"]:
         return f
-    st = host.git(["status", "--porcelain=v1", "--ignored", "-unormal"], cwd=path).stdout.splitlines()
+    errors = []
+    stres = host.git(["status", "--porcelain=v1", "--ignored", "-unormal"], cwd=path)
+    if stres.returncode != 0:
+        errors.append("git status failed")
+    st = stres.stdout.splitlines()
     f["changed"] = [l[3:] for l in st if l[:2] not in ("??", "!!")]
     f["untracked"] = [l[3:] for l in st if l.startswith("??")]
     ignored = [l[3:] for l in st if l.startswith("!!")]
@@ -119,9 +134,23 @@ def inspect(host: Host, wt: dict[str, Any]) -> dict[str, Any]:
     f["env_regular_file"] = env.is_file() and not env.is_symlink()
     f["ignored_unsafe"] = [x for x in ignored
                            if not REPRODUCIBLE.search(x.rstrip("/")) and x.rstrip("/") != ".env"]
-    up = host.git(["rev-list", "--count", "HEAD", "--not", "--remotes=origin"], cwd=path).stdout.strip()
-    f["unpushed"] = int(up) if up.isdigit() else None
-    f["merged"] = host.git(["merge-base", "--is-ancestor", f["head"], "origin/main"]).returncode == 0
+    upres = host.git(["rev-list", "--count", "HEAD", "--not", "--remotes=origin"], cwd=path)
+    up = upres.stdout.strip()
+    f["unpushed"] = int(up) if upres.returncode == 0 and up.isdigit() else None
+    mb = host.git(["merge-base", "--is-ancestor", f["head"], "origin/main"])
+    if mb.returncode not in (0, 1):
+        errors.append("git merge-base failed")
+    f["merged"] = mb.returncode == 0
+    # Commits only in this worktree's HEAD reflog (e.g. a detached HEAD moved away) die with it.
+    log = host.git(["log", "-g", "--format=%H", "HEAD"], cwd=path)
+    orphans = 0
+    if log.returncode == 0 and log.stdout.strip():
+        commits = sorted(set(log.stdout.split()))
+        rl = host.git(["rev-list", "--count", *commits, "--not", "--branches", "--remotes", "--tags",
+                       "--glob=refs/archive/*"], cwd=path)
+        orphans = int(rl.stdout.strip()) if rl.returncode == 0 and rl.stdout.strip().isdigit() else -1
+    f["reflog_only_commits"] = orphans
+    f["git_errors"] = errors
     date = host.git(["log", "-1", "--format=%cI", f["head"]]).stdout.strip()
     f["commit_time"] = date or None
     f["processes"] = host.processes_in(path)
@@ -156,6 +185,11 @@ def blockers(cfg: Config, f: dict[str, Any], rec: dict[str, Any] | None, *, fini
         why.append("main checkout")
     if f.get("locked"):
         why.append(f"locked ({f['locked'] if isinstance(f['locked'], str) else 'git worktree lock'})")
+    if f.get("git_errors"):
+        why.append("git failed (" + ", ".join(f["git_errors"]) + "): state unknown")
+    if f.get("reflog_only_commits"):
+        why.append("commits only in this worktree's HEAD reflog (they would be lost)"
+                   if f["reflog_only_commits"] > 0 else "reflog check failed: state unknown")
     if f["changed"]:
         why.append(f"{len(f['changed'])} changed file(s)")
     if f["untracked"]:
@@ -174,8 +208,8 @@ def blockers(cfg: Config, f: dict[str, Any], rec: dict[str, Any] | None, *, fini
         why.append(f"process(es) working inside: {', '.join(f['processes'][:5])}")
     if f["mounted"]:
         why.append("mounted into a container")
-    if (rec or {}).get("state") == "DEPLOY_KEEP":
-        why.append(f"deployment kept for rollback ({rec.get('unit')})")
+    if (rec or {}).get("state") == "DEPLOY_KEEP" or (rec or {}).get("units"):
+        why.append(f"deployment kept for rollback ({(rec or {}).get('unit') or ','.join((rec or {}).get('units') or {})})")
     if not finishing:
         if (rec or {}).get("state") == "ACTIVE":
             why.append("registered ACTIVE (its owner finishes it with `ayvo-dev wt done`)")
@@ -224,18 +258,27 @@ def audit(cfg: Config, host: Host, register: bool = True) -> list[dict[str, Any]
         f["why"] = blockers(cfg, f, rec)
         rows.append(f)
     if register:
-        live = {f["path"] for f in rows}
+        audit_fields = ("class", "branch", "head", "pr", "pr_state")
         with reg.edit() as data:
+            live = {w["worktree"] for w in list_worktrees(host)}  # fresh: worktrees made meanwhile count
             for f in rows:
-                if f["exists"]:
-                    data[f["path"]] = {**data.get(f["path"], {}), **f["record"],
-                                       "audited_at": iso(), "class": f["class"]}
+                if not f["exists"] or f["path"] not in live:
+                    continue
+                cur = data.get(f["path"])
+                if cur is None:  # unknown until now: record it (owner unknown)
+                    data[f["path"]] = {**f["record"], "audited_at": iso(), "class": f["class"]}
+                else:  # only the audit's own fields; state, units, owner stay as others wrote them
+                    for k in audit_fields:
+                        v = f["class"] if k == "class" else f["record"].get(k)
+                        if v is not None:
+                            cur[k] = v
+                    cur["audited_at"] = iso()
             # A record whose worktree is gone (removed outside ayvo-dev) is closed, never left open.
             for path, rec in list(data.items()):
                 if path.startswith("removed:") or path in live or rec.get("state") == "REMOVED":
                     continue
                 data.pop(path)
-                data[f"removed:{path}:{iso()}"] = {**rec, "state": "REMOVED", "removed_at": iso(),
+                data[f"removed:{path}:{iso()}"] = {**rec, "state": "REMOVED", "removed_at": iso(), "units": {},
                                                     "removed_by": "outside ayvo-dev (found by audit)"}
     return rows
 
@@ -271,7 +314,7 @@ def create(cfg: Config, host: Host, slug: str, owner: str, purpose: str, *, bran
         a.write("create", str(path), "failed", error=env_run.stderr.strip()[:300])
         raise LifecycleError(f"git worktree add failed: {env_run.stderr.strip()}")
     linked = False
-    if env_link_needed(path) and cfg.env_file.is_file():
+    if cfg.env_file.is_file():  # a link, never a copy: every tool of the checkout finds the central file
         os.symlink(cfg.env_file, path / ".env")
         linked = True
     with Registry(cfg).edit() as data:
@@ -314,8 +357,12 @@ def set_fields(cfg: Config, host: Host, target: str, **fields: Any) -> dict[str,
     with Registry(cfg).edit() as data:
         rec = data.setdefault(wt["worktree"], {"path": wt["worktree"], "state": "UNMANAGED"})
         for k, v in fields.items():
-            if v is not None:
-                rec[k] = v
+            if v is None:
+                continue
+            if k == "state" and (rec.get("state") == "DEPLOY_KEEP" or rec.get("units")):
+                raise LifecycleError("a deployment kept for rollback keeps its state; a newer "
+                                     "deployment of its unit releases it (ayvo-dev wt deployed)")
+            rec[k] = v
         # Owner and purpose known: no longer unmanaged (RECORDED is not ACTIVE — a clean may take it).
         if rec.get("state") == "UNMANAGED" and rec.get("owner") not in (None, "unknown") and rec.get("purpose"):
             rec["state"] = "RECORDED"
@@ -348,7 +395,8 @@ def deployed(cfg: Config, host: Host, unit: str, target: str) -> list[str]:
         units[unit] = utcnow().isoformat()
         rec.update({"state": "DEPLOY_KEEP", "units": units, "unit": ",".join(sorted(units)),
                     "owner": rec.get("owner") if rec.get("owner") not in (None, "unknown") else "deploy"})
-        holders = sorted((r for r in data.values() if unit in (r.get("units") or {})),
+        holders = sorted((r for k, r in data.items() if not k.startswith("removed:")
+                          and r.get("state") != "REMOVED" and unit in (r.get("units") or {})),
                          key=lambda r: r["units"][unit], reverse=True)
         for r in holders[cfg.keep_releases:]:
             del r["units"][unit]
@@ -368,6 +416,9 @@ def remove_one(cfg: Config, host: Host, path: str, audit_log: Audit, *, finishin
     wt = next((w for w in list_worktrees(host) if w["worktree"] == path), None)
     if wt is None:
         return False, ["not a worktree any more"]
+    from .core import Busy, deployment_running
+    if deployment_running(cfg):
+        raise Busy("a DEV deployment started meanwhile: stopped before acting")
     host._mounts = None  # re-read: a container may have been started meanwhile
     f = inspect(host, wt)
     rec = Registry(cfg).read().get(path)
@@ -385,7 +436,7 @@ def remove_one(cfg: Config, host: Host, path: str, audit_log: Audit, *, finishin
     with Registry(cfg).edit() as data:
         r = data.pop(path, {})
         data[f"removed:{path}:{iso()}"] = {**r, "path": path, "state": "REMOVED", "removed_at": iso(),
-                                            "head": f["head"], "branch": f["branch"]}
+                                            "head": f["head"], "branch": f["branch"], "units": {}}
     audit_log.write("remove-worktree", path, "done", head=f["head"], branch=f["branch"],
                     pr=(f.get("pr") or {}).get("number"))
     return True, []
@@ -400,9 +451,10 @@ def done(cfg: Config, host: Host, target: str, apply: bool) -> tuple[bool, list[
         return ok, why
     if not ok:
         with Registry(cfg).edit() as data:
-            if wt["worktree"] in data:
-                data[wt["worktree"]]["state"] = "DONE"
-                data[wt["worktree"]]["done_at"] = iso()
+            rec = data.get(wt["worktree"])
+            if rec is not None and rec.get("state") != "DEPLOY_KEEP" and not rec.get("units"):
+                rec["state"] = "DONE"
+                rec["done_at"] = iso()
     return ok, why
 
 

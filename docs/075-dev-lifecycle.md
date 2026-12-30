@@ -29,7 +29,7 @@ disk to 36 %. This standard keeps it there.
    - Every worktree records an owner (`claude`, `codex`, `deploy`, `night-shift`, `owner`), a purpose, its branch or base and its PR.
    - A worktree made with plain `git worktree add` is recorded by the git hook as `UNMANAGED` (owner unknown). Monitoring reports it until somebody records it (`ayvo-dev wt set … --owner … --purpose …`).
 2. **Finish your work: `ayvo-dev wt done --apply`** when a task ends (its PR merged or closed, its review delivered, a rehearsal over).
-   - The tool removes the worktree only when §3 allows. Otherwise it says why and records the worktree `DONE`.
+   - The tool removes the worktree only when §4 allows. Otherwise it says why and records the worktree `DONE`.
 3. **Protect what you work in.**
    - A registered `ACTIVE` worktree is never removed automatically.
    - For long or unattended work add `ayvo-dev wt lock --reason …` (a git worktree lock); `ayvo-dev wt unlock` afterwards.
@@ -39,7 +39,7 @@ disk to 36 %. This standard keeps it there.
 5. **Secrets are never copied into a worktree.**
    - The DEV values live in `/opt/ayvo/secrets/dev-local.env` (local Postgres/Redis, mode 0600) and `/opt/ayvo/secrets/dev-preview.env` (the preview, read only by the deployment scripts).
    - `AYVO_ENV_FILE` (exported in the profile of user `ayvo`) points the code to the first one: Prisma configs, the API test setup, the e2e server and `pnpm infra:up`.
-   - A regular `.env` file in a worktree blocks its removal and is reported. A worktree of an older base gets a symlink, never a copy.
+   - `ayvo-dev wt create` gives every new worktree a symlink `.env` → the central file (never a copy), so every tool of the checkout finds it. A regular `.env` file in a worktree blocks its removal and is reported.
    - **PROD secrets never exist on DEV.**
 6. **Heavy work checks space first.**
    - `ayvo-dev space check --need-gib N` is called by every DEV deployment script before a build and by `wt create`.
@@ -50,20 +50,27 @@ disk to 36 %. This standard keeps it there.
 8. **Test databases belong to their run.**
    - `global-setup` creates `ayvo_test_<random>` and drops it at the end. Its comment names the process and checkout.
    - Leftovers of interrupted runs are removed by `ayvo-dev db clean`.
-9. **Cleanups never overlap a deployment.** While a DEV deployment holds its lock, every destructive `ayvo-dev` command stops without acting; one lifecycle operation runs at a time (global lock). A damaged registry stops the tool instead of being replaced.
-10. **Bypassing is detected, not only discouraged.** The git hook records a raw `git worktree add`; the daily audit records every worktree the hook missed and closes records of vanished ones; monitoring reports unmanaged worktrees until they are recorded.
+9. **Cleanups never overlap a deployment.** While a DEV deployment holds its lock, every destructive `ayvo-dev` command stops without acting, and it re-checks the lock immediately before each single removal; one lifecycle operation runs at a time (global lock). A damaged registry stops the tool instead of being replaced.
+10. **Bypassing is detected afterwards, not prevented.** The git hook records a raw `git worktree add`; the daily audit records every worktree the hook missed (e.g. a changed `core.hooksPath`) and closes records of vanished ones; monitoring reports unmanaged worktrees until they are recorded. A separate clone or a manual `rm -rf` is not prevented on a single-user host — the audit and the disk monitoring notice the effect.
 11. **Destructive commands are dry runs by default.**
 
 - `--apply` acts, after re-checking the state of every target immediately before acting.
 - Every decision (planned, done, refused, failed) is a line in the append-only audit log.
 
-## 3. When a worktree may be removed
+## 3. Scope of work (owner 2026-12-30)
+
+- A new finding does not automatically become a new task. Record it as a recommendation in `docs/backlog.md` and continue the agreed task.
+- When the acceptance criteria of a task are met, the work ends with a short report. Follow-ups are started only when the owner opens them.
+- Prepared material that is not part of the current task (plans, scripts, runbooks) is stored as such and not developed further.
+
+## 4. When a worktree may be removed
 
 All of these, re-checked immediately before `git worktree remove` (without `--force`, so git itself refuses an unclean worktree):
 
 - not the main checkout; not locked (git lock); not registered `ACTIVE` or `DEPLOY_KEEP`;
 - no changed and no untracked file; no ignored file except reproducible ones (`node_modules`, `.next`, `dist`, `generated`, test results, `next-env.d.ts`, e2e auth state); no regular `.env`;
-- no commit that is on no remote branch;
+- no commit that is on no remote branch, and no commit that only this worktree's HEAD reflog still reaches;
+- every git and Docker check answered (a failing `git status`, `docker ps` or `docker inspect` refuses the removal);
 - merged into `origin/main`, or its PR merged or closed; no open PR;
 - no process with its working directory inside; no container bind-mounting it;
 - for the automatic clean: no activity (commit, record) for 7 days.
@@ -72,7 +79,7 @@ The branch itself stays: removing a worktree never deletes work.
 
 **`DECIDE`** (unique or unclear work: unpushed commits, uncommitted changes, unmerged without a PR) is never removed by a tool. A person decides: finish, push, archive (a pushed `archive/…` branch) or drop.
 
-## 4. Test databases (`ayvo-dev db list|clean`)
+## 5. Test databases (`ayvo-dev db list|clean`)
 
 - **Candidates:**
   - test names only: `ayvo_test_<12 hex>`, `ayvo_fin*_<10–12 hex>`, `ayvo_e2e_<name>`, `ayvo_t_<name>`;
@@ -83,7 +90,7 @@ The branch itself stays: removing a worktree never deletes work.
   - each database is dumped first (`pg_dump -Fc`, verified with `pg_restore --list`) into `/opt/ayvo/backups/testdb-<time>/`, then dropped with a plain `DROP DATABASE`;
   - roles of test runs are dropped only when PostgreSQL agrees (nothing owned or granted).
 
-## 5. Docker (`ayvo-dev docker retain`)
+## 6. Docker (`ayvo-dev docker retain`)
 
 - **Kept:**
   - the image of every container;
@@ -96,7 +103,7 @@ The branch itself stays: removing a worktree never deletes work.
 
 `docker system df` shows build cache that is really reclaimable. The "Reclaimable" of `docker buildx du` also counts records shared with image layers: their data stays until those images are removed. This is why images go first and the cache after.
 
-## 6. Monitoring (`ayvo-dev health`, systemd user timers of `ayvo`; cron without lingering)
+## 7. Monitoring (`ayvo-dev health`, systemd user timers of `ayvo`; cron without lingering)
 
 | Check               | Thresholds                          |
 | ------------------- | ----------------------------------- |
@@ -117,7 +124,7 @@ The branch itself stays: removing a worktree never deletes work.
 
 **At 90 %** builds and deployments are refused (§2.6).
 
-## 7. Installation and files
+## 8. Installation and files
 
 `ops/dev-lifecycle/install.sh --commit <sha on origin/main>` (as `ayvo`, no sudo) installs:
 
@@ -133,7 +140,7 @@ The branch itself stays: removing a worktree never deletes work.
 | `/opt/ayvo/state/lifecycle/health.json`, `alerts.log`, `cron.log` | monitoring state                                            |
 | `/opt/ayvo/lifecycle/config.json`                                 | host configuration (thresholds, kept image IDs, mail relay) |
 
-## 8. Commands
+## 9. Commands
 
 ```
 ayvo-dev wt create <slug> --owner claude|codex|deploy|night-shift|owner --purpose "…" (--branch B | --detach) [--base REF] [--pr N]

@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from .core import Audit, Config, default_runner, global_lock
+from .core import Audit, Busy, Config, default_runner, deployment_running, global_lock
 
 
 def deploy_log_tags(log_dir: Path, keep: int) -> set[str]:
@@ -78,6 +78,8 @@ def retain(cfg: Config, apply: bool, run: Callable[..., Any] = default_runner) -
         out["kept"] = len(p["keep"])
         for im in p["remove"]:
             ref = f"{im['repo']}:{im['tag']}"
+            if deployment_running(cfg):
+                raise Busy("a DEV deployment started meanwhile: stopped before the next image")
             # Re-check right before: still the same image and still unused.
             cur = run(["docker", "image", "inspect", "-f", "{{.Id}}", ref]).stdout.strip()
             used = {run(["docker", "inspect", "-f", "{{.Image}}", c]).stdout.strip()
