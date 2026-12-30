@@ -123,3 +123,23 @@ class MailRateLimit(GitCase):
             health.run_check(self.cfg)
         self.assertEqual(len(sent), 2)
         self.assertIn("CRITICAL", sent[1])
+
+
+class Housekeeping(GitCase):
+    def test_own_logs_rotate_and_never_grow_without_bound(self):
+        from ayvo_dev.core import rotate_if_large
+        log = self.tmp / "state" / "cron.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        for _ in range(5):
+            log.write_bytes(b"x" * 2048)
+            rotate_if_large(log, max_bytes=1024, keep=3)
+        names = sorted(p.name for p in log.parent.glob("cron.log*"))
+        self.assertEqual(names, ["cron.log.1", "cron.log.2", "cron.log.3"])
+
+    def test_a_failed_maintenance_and_large_backups_are_alerts(self):
+        m = {"disk_pct": 30, "inodes_pct": 10, "swap_pct": 0, "mem_avail_pct": 50, "load_per_cpu": 0.2,
+             "containers_bad": [], "worktrees_unmanaged": 0, "reboot_required_since": None,
+             "maintain_error": "Busy: deployment", "backups_gib": 12.0, "state_mib": 1}
+        p = health.evaluate(self.cfg, m)
+        self.assertEqual(p["maintenance"][0], "HIGH")
+        self.assertEqual(p["backups"][0], "WARN")

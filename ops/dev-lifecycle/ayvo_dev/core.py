@@ -201,5 +201,30 @@ def deployment_running(cfg: Config) -> bool:
         os.close(fd)
 
 
+def rotate_if_large(path: Path, max_bytes: int = 5 * 1024 ** 2, keep: int = 3) -> None:
+    """The tool's own logs never fill the disk: rotate at max_bytes, keep `keep` older files."""
+    try:
+        if not path.is_file() or path.stat().st_size < max_bytes:
+            return
+    except OSError:
+        return
+    for i in range(keep, 0, -1):
+        src = path.with_name(f"{path.name}.{i - 1}") if i > 1 else path
+        dst = path.with_name(f"{path.name}.{i}")
+        if src.exists():
+            os.replace(src, dst)
+
+
+def dir_bytes(path: Path) -> int:
+    total = 0
+    for root, _dirs, files in os.walk(path):
+        for f in files:
+            try:
+                total += os.lstat(os.path.join(root, f)).st_size
+            except OSError:
+                pass
+    return total
+
+
 def gib(n_bytes: float) -> str:
     return f"{n_bytes / 1024 ** 3:.1f} GiB"

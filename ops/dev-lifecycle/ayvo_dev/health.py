@@ -62,6 +62,11 @@ def collect(cfg: Config, run: Callable[..., Any] = default_runner, slow: bool = 
     if edge:
         res = run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "8", *cfg.extra.get("edge_curl_args", []), edge])
         m["edge_http"] = res.stdout.strip() or "000"
+    from .core import dir_bytes
+    m["backups_gib"] = round(dir_bytes(cfg.backup_dir) / 1024 ** 3, 2) if cfg.backup_dir.is_dir() else 0.0
+    m["state_mib"] = round(dir_bytes(cfg.state_dir) / 1024 ** 2, 1) if cfg.state_dir.is_dir() else 0.0
+    err = cfg.state_dir / "maintain-error.json"
+    m["maintain_error"] = json.loads(err.read_text()).get("error") if err.is_file() else None
     m["reboot_required_since"] = None
     rr = Path("/var/run/reboot-required")
     if rr.exists():
@@ -107,6 +112,13 @@ def evaluate(cfg: Config, m: dict[str, Any]) -> dict[str, tuple[str, str]]:
         p["docker"] = ("CRITICAL", "docker does not answer (containers unknown)")
     if m.get("collect_error"):
         p["monitor"] = ("HIGH", f"monitoring check failed: {m['collect_error']}")
+    if m.get("maintain_error"):
+        p["maintenance"] = ("HIGH", f"scheduled maintenance failed: {m['maintain_error']}")
+    limit = float(cfg.extra.get("backups_warn_gib", 10))
+    if m.get("backups_gib", 0) >= limit:
+        p["backups"] = ("WARN", f"backups use {m['backups_gib']} GiB (≥ {limit:g}): review the old ones")
+    if m.get("state_mib", 0) >= 200:
+        p["state"] = ("WARN", f"lifecycle state uses {m['state_mib']} MiB")
     if m["containers_bad"]:
         p["containers"] = ("HIGH", "not running or unhealthy: " + ", ".join(m["containers_bad"]))
     if m.get("edge_http") not in (None, "200"):
@@ -207,6 +219,9 @@ def run_check(cfg: Config, run: Callable[..., Any] = default_runner, slow: bool 
 
 def _run_check(cfg: Config, run: Callable[..., Any], slow: bool, notify: bool,
                always: bool) -> tuple[dict[str, Any], dict[str, tuple[str, str]], str]:
+    from .core import rotate_if_large
+    for name, size in (("cron.log", 5), ("alerts.log", 5), ("audit.jsonl", 20)):
+        rotate_if_large(cfg.state_dir / name, size * 1024 ** 2)
     m = _safe_collect(cfg, run, slow)
     problems = evaluate(cfg, m)
     state_file = cfg.state_dir / "health.json"

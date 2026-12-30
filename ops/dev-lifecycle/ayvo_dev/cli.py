@@ -190,13 +190,21 @@ def dispatch(cfg: Config, args: argparse.Namespace) -> int:
         _p({"problems": {k: f"{v[0]} {v[1]}" for k, v in problems.items()} or "none", "notification": sent or "none",
             **({"metrics": m} if J else {})}, J)
     elif args.area == "maintain":
+        import json as _json
+        from .core import iso as _iso
+        err = cfg.state_dir / "maintain-error.json"
         m, problems, sent = health.run_check(cfg)
         actions = {}
-        if m["disk_pct"] >= cfg.thresholds[1] or m["inodes_pct"] >= cfg.thresholds[1]:
-            apply = args.apply and cfg.auto_apply
-            actions["artifacts"] = W.clean_artifacts(cfg, host, apply)
-            actions["docker"] = docker_retain.retain(cfg, apply)
-            actions["mode"] = "applied" if apply else "dry run (auto_apply off or no --apply)"
+        try:
+            if m["disk_pct"] >= cfg.thresholds[1] or m["inodes_pct"] >= cfg.thresholds[1]:
+                apply = args.apply and cfg.auto_apply
+                actions["artifacts"] = W.clean_artifacts(cfg, host, apply)
+                actions["docker"] = docker_retain.retain(cfg, apply)
+                actions["mode"] = "applied" if apply else "dry run (auto_apply off or no --apply)"
+            err.unlink(missing_ok=True)
+        except Exception as e:  # a failed maintenance becomes an alert at the next health check
+            err.write_text(_json.dumps({"ts": _iso(), "error": f"{type(e).__name__}: {str(e)[:160]}"}))
+            raise
         _p({"problems": {k: f"{v[0]} {v[1]}" for k, v in problems.items()} or "none", "actions": actions or "none"}, J)
     elif args.area == "env":
         print(cfg.env_file)
