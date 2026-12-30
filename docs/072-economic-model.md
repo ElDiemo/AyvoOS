@@ -90,7 +90,16 @@ The cost structure keeps these groups apart:
 - **Equipment.** Equipment is never bought again at each exchange. Damage is its own per-exchange rate.
 - **First fill and first delivery.** They belong to the investment and cash flow, never to the steady month.
 - **Inbound freight vs. outbound transport.** The two flows (from the producer, to the hotel) are kept apart.
-- **Transport estimates.** A transport price from a route is a planning figure, because W1 weights are not yet in the contract and returns are assumed equal to the exchanges. It is always marked as an estimate.
+- **Transport estimates.** A transport price from a route is a planning figure, because returns are assumed equal to the exchanges. It is always marked as an estimate.
+- **Crate weights from the catalogue (owner 2026-12-29).** A pallet tariff needs the weight of each crate. The calculation takes it from the catalogue only through the recipe's explicit link to a catalogue product (`catalogProductCode`, the same link that prices its fill) and the core contract `catalog/shipping-references`:
+  - **out:** W1's full shipping package of the active recipe (40 × finished bottle + tare, + extra packaging when not in the tare; ADR 0021);
+  - **back:** the returned crate, derived as approved by the owner: tare + capacity × the empty bottle (body + pump + label of the active recipe from their W1 references; no liquid, no extra packaging);
+  - used only when the catalogue's crate capacity is known and equals the capacity the calculation plans with (never rescaled); an older core that sends no capacity gives no weight for either direction, named as such;
+  - asked only after the routes are selected, only when a direction in use (no estimate, no joint price) has a valid pallet tariff, once per offer; per-crate tariffs and estimates never depend on it;
+  - the core unavailable: the directions that need kilograms are not priced and say why, everything else stands; 401/403 stay the user's answer; the core answers PRODUCT only for a product not in the catalogue, any other fault fails the call (no internals);
+  - a priced pallet direction names per product the catalogue product and kg per crate (out: full crate; back: derived, without fill residue);
+  - any unknown part stays unknown, never 0, and the breakdown names it (product, missing measurement); a recipe without a link takes no weight;
+  - a per-crate tariff's price does not depend on the weight, and its breakdown claims no weight.
 
 ## 5. Price and margin
 
