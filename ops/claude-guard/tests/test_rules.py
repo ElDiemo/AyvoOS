@@ -175,6 +175,12 @@ class ReviewBypasses(unittest.TestCase):
             "psql -d ayvo_test_0123456789ab -c '\\c ayvo' -c 'TRUNCATE orders'",
             "git push -fu origin feat/x",
             "ssh -p 22 -i key prod.example.test",
+            # round 3
+            "docker compose --env-file /opt/ayvo/secrets/d.env exec api printenv",
+            "docker compose --env-file /opt/ayvo/secrets/d.env run --rm api env",
+            "python3 - <<'EOF'\nopen('.github/workflows/x.yml','w').write('x')\nEOF",
+            "node -e \"require('fs').writeFileSync('.github/workflows/x.yml','x')\"",
+            "git mv a.yml .github/workflows/a.yml",
         ]:
             self.assertIsNotNone(bash(cmd, c), cmd)
         self.assertIsNotNone(evaluate({"tool_name": "NotebookEdit", "tool_input": {"notebook_path": "/r/.github/workflows/x.ipynb", "new_source": "x"}}, c))
@@ -193,6 +199,9 @@ class ReviewBypasses(unittest.TestCase):
             "find . -name '*.pem'",
             "cd apps/api && pnpm test",
             "git -C /opt/ayvo/repos/A commit -m x",
+            "docker compose --env-file /opt/ayvo/secrets/d.env logs api",
+            "docker compose --env-file /opt/ayvo/secrets/d.env exec api node -e 'console.log(1)'",
+            "cat .github/workflows/ci.yml",
         ]:
             self.assertIsNone(bash(cmd, ctx(staged_diff=lambda all_, d='': "")), cmd)
 

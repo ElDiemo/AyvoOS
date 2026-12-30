@@ -30,6 +30,8 @@ Further limits: Bash is analysed as text. A determined detour, such as obfuscate
 
 ## Install (owner, once per change of the guard)
 
+Before running sudo, check that the checkout is unchanged: `git -C /opt/ayvo/repos/AyvoOS status` must be clean and `git -C /opt/ayvo/repos/AyvoOS diff origin/main -- ops/claude-guard` empty. Both the checkout and the archive's git run as the agent user, so the installed content is only as trustworthy as that account (the same limit as the docker group).
+
 From the main checkout, **at a merged commit**. The script installs only committed content (`git archive HEAD`), runs the tests as the agent user and puts the copy under root-owned `/usr/local/lib/ayvo-claude-guard`:
 
 ```bash

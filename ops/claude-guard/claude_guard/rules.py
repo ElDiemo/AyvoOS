@@ -40,7 +40,7 @@ NOT_SECRET_FILE = re.compile(
     r"(^|/)(\.env(\.[^/]*)?\.example|[^/]*(public|cert|chain|ca)[^/]*\.pem|[^/]*\.pub)$"
 )
 TEST_PATH = re.compile(r"(^|/)(test|tests|__tests__|fixtures|e2e)/")
-CI_PATH = re.compile(r"(^|/)\.github/(workflows|actions)/")
+CI_PATH = re.compile(r"(^|[/'\"`\s])\.github/(workflows|actions)/")
 
 # Programs that only look at metadata (never print contents).
 METADATA_ONLY = {"ls", "test", "[", "stat", "du", "realpath", "dirname", "basename", "mkdir", "echo", "printf"}
@@ -442,8 +442,17 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
             return "docker inspect without --format prints container environment (secrets)"
         if prog == "docker" and "compose" in args[:1] and "config" in args and not any(a in ("-q", "--quiet") for a in args):
             return "docker compose config prints the interpolated secrets (use --quiet to validate)"
-        if prog == "docker" and args[:1] == ["exec"]:
-            rest = [a for a in args[1:] if not a.startswith("-")]
+        compose_run = prog == "docker" and args[:1] == ["compose"] and any(a in ("exec", "run") for a in args)
+        if (prog == "docker" and args[:1] == ["exec"]) or compose_run:
+            start = args.index("exec") if "exec" in args else args.index("run")
+            rest, skip = [], False
+            for a in args[start + 1:]:
+                if skip:
+                    skip = False
+                elif a in ("-e", "--env", "-u", "--user", "-w", "--workdir", "--env-file", "-f", "--file", "-p", "--project-name"):
+                    skip = True
+                elif not a.startswith("-"):
+                    rest.append(a)
             inner = os.path.basename(rest[1]) if len(rest) >= 2 else ""
             if (inner == "env" and len(rest) == 2) or (
                 inner == "printenv" and (len(rest) == 2 or any(SECRET_NAME.search(a) for a in rest[2:]))
@@ -536,7 +545,7 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
 
         # 5. CI edits through the shell
         if not ctx.approved("ci-edit") and any(_ci_target(t.split("=", 1)[-1], cwd) for t in toks):
-            writes = prog in {"tee", "cp", "mv", "rm", "install", "truncate", "patch", "ln", "touch", "rsync", "dd", "unzip", "tar"} or \
+            writes = (prog == "git" and _git(args)[0] == "mv") or prog in {"tee", "cp", "mv", "rm", "install", "truncate", "patch", "ln", "touch", "rsync", "dd", "unzip", "tar"} or \
                 (prog in {"sed", "perl"} and any(re.match(r"^-[a-zA-Z]*i", a) or a == "--in-place" for a in args)) or \
                 (prog in INTERPRETERS and re.search(r"(write_text|open\([^)]*['\"][wa]|writeFileSync)", " ".join(args))) or \
                 any(t in (">", ">>") and i + 1 < len(toks) and _ci_target(toks[i + 1], cwd) for i, t in enumerate(toks))
