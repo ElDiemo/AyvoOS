@@ -402,3 +402,59 @@ in code; the simulation's CA is required with it and refused with the bank, so p
 only the system CAs. TLS is verified in full (certificate chain and the name `rb-simulation`); a
 foreign CA or client certificate is refused (tests: `apps/api/test/dev-rb-simulation.e2e.test.ts`).
 The simulation answers synthetic incoming payments only; read transactions are stored as `TEST`.
+
+## 11. The website's enquiry intake (ADR 0054)
+
+The `enquiry` container (`deploy/prod/compose.marketing.yml`, Compose profile `enquiry`) receives the
+form of the marketing site: `POST /enquiry` and `GET /enquiry/token` on the apex only, through
+qr-edge (`deploy/prod/sites/marketing.caddy`: 16 KB body cap, no cookie or credential forwarded). It
+is started, replaced and stopped **only** by `scripts/deploy-prod.sh --enquiry*`; an OS or marketing
+deployment never touches it. Until it runs, both routes answer `503 {"status":"unavailable"}` and the
+form offers e-mail. It needs `MARKETING_DOMAIN` and an OS release that contains the service.
+
+**Configuration.** `ENQUIRY_ENV=production` (no `[DEV]` subjects, `simulation` refused),
+`ENQUIRY_MAIL=google-relay` (`smtp-relay.gmail.com:587`, STARTTLS, PROD's IPv4 on the relay's
+allowlist — doc 038 §3), recipient `hello@ayvo.co`, origin `https://<MARKETING_DOMAIN>`, EHLO
+`<MARKETING_DOMAIN>`. Sender: `ENQUIRY_MAIL_FROM` in `prod.env` when set, otherwise the approved
+`AUTH_MAIL_FROM` of `prod-auth.env` (the relay admits only registered users of AYVO's domains).
+No secret is involved.
+
+**Release (owner, after merge).** On DEV `scripts/deploy-enquiry-dev.sh` builds, verifies and saves
+the tested image (`/opt/ayvo/artifacts/enquiry/enquiry-<tag>.tar.gz`) and prints its image ID and
+archive SHA-256. On PROD:
+
+```bash
+sudo scripts/deploy-prod.sh --enquiry --image-archive <file> \
+  --expect-image sha256:<id> --expect-archive sha256:<archive sha256>
+sudo bash deploy/prod/host/enquiry-check/install.sh     # once: the check timer
+```
+
+The archive is checked before loading (its SHA-256, exactly one image with one DEV enquiry tag, the
+expected ID), the image's revision must be on `origin/main`, only `enquiry` is replaced, and it must
+become healthy with the production settings. Then the intake is verified over valid HTTPS without
+storing anything and without e-mail: a token is issued, an incomplete enquiry is refused (400), one
+from another origin too (403), `PUT /enquiry` (405), `POST` on `www` (405), and `/healthz` is not
+reachable from the internet. A failure restores the previous image; without one the intake is
+stopped (the form offers e-mail). Records: `state/enquiry.log`.
+
+**Monitoring.** `ayvo-prod-enquiry-check.timer` (every 10 minutes) fails visibly — `systemctl
+--failed`, `journalctl -u ayvo-prod-enquiry-check -p err` — when the intake should run but is down or
+unhealthy, or reports a delivery problem: a notification that failed in the last 24 h, more than 20
+waiting, or one waiting over an hour. It prints counts only and sends nothing anywhere (as the backup
+check, doc 035 §5). `scripts/deploy-prod.sh --enquiry-status` shows the health and the last records.
+The container's own log (`docker logs ayvo-prod-enquiry-1`, 3 × 10 MB) holds events without
+personal data (`received`, `notify`, `confirm`, `ENQUIRY_ALERT`).
+
+**A notification that failed.** The enquiry is still in the spool (30 days after it finished). A
+person reads it there and forwards it by hand — it contains personal data, so never into a ticket,
+chat or log:
+
+```bash
+sudo docker exec ayvo-prod-enquiry-1 sh -c 'grep -l "\"state\":\"failed\"" /spool/*.json'
+sudo docker exec ayvo-prod-enquiry-1 cat /spool/<ENQ-…>.json
+```
+
+**Rollback and stop.** `--enquiry-rollback <revision12>-<image12>` (from `enquiry.log`, the same
+checks); `--enquiry-stop` stops only the intake (record `STOPPED`, the check then stays quiet). The
+spool volume `enquiry-spool` is never removed: waiting enquiries are delivered when an intake runs
+again. Removing the routes is an OS rollback to a release without them.

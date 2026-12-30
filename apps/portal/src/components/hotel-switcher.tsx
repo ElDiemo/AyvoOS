@@ -1,6 +1,6 @@
 import type { PortalSessionView } from '@ayvo/types';
 import Link from 'next/link';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 import { myHotels } from '@/lib/portal';
 
 /**
@@ -20,6 +20,7 @@ export async function HotelSwitcher({
   current: string;
   section: 'profile' | 'deliveries';
 }) {
+  const L = await getT();
   const granted = new Set(view.grants.flatMap((g) => g.hotelIds));
   if (granted.size < 2) return null;
   const hotels = await myHotels(token).catch(() => null);
@@ -27,11 +28,11 @@ export async function HotelSwitcher({
   const suffix = section === 'deliveries' ? '/deliveries' : '';
   return (
     <nav
-      aria-label={cs.switcher.label}
+      aria-label={L.switcher.label}
       className="flex flex-wrap items-center gap-2 text-sm"
       data-testid="hotel-switcher"
     >
-      <span className="text-stone-500">{cs.switcher.label}:</span>
+      <span className="text-stone-500">{L.switcher.label}:</span>
       {hotels.map((h) =>
         h.id === current ? (
           <span

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { cs } from '@/i18n/cs';
+import { useT } from '@/i18n/client';
 
 /**
  * Signing out. portal-web ends local access at once whatever the core answers (review
@@ -9,6 +9,7 @@ import { cs } from '@/i18n/cs';
  * finish it. Only when portal-web itself cannot be reached is nothing changed — and said so here.
  */
 export function LogoutButton() {
+  const L = useT();
   const [failed, setFailed] = useState(false);
   return (
     <span className="flex flex-col items-end">
@@ -27,11 +28,11 @@ export function LogoutButton() {
           window.location.assign('/login');
         }}
       >
-        {cs.nav.logout}
+        {L.nav.logout}
       </button>
       {failed && (
         <span role="alert" className="text-xs text-red-700">
-          {cs.logout.failed}
+          {L.logout.failed}
         </span>
       )}
     </span>

@@ -42,6 +42,19 @@
 #                                                         <release> = <revision12>-<image12> (portal.log)
 #   scripts/deploy-prod.sh --portal-stop                  stop and remove only `portal-web` (the fast
 #                                                         stop; the complete disable is doc 064 §3)
+#   scripts/deploy-prod.sh --enquiry --image-archive <file> --expect-image <sha256:id>
+#                          --expect-archive <sha256:hex>
+#                                                         the website's enquiry intake alone (ADR 0054):
+#                                                         load EXACTLY the image accepted on DEV (archive
+#                                                         from deploy-enquiry-dev.sh), replace only
+#                                                         `enquiry` (previous one restored, else stopped),
+#                                                         verify it over valid HTTPS; sends no e-mail
+#   scripts/deploy-prod.sh --enquiry-rollback <release>   start an earlier enquiry image again;
+#                                                         <release> = <revision12>-<image12> (enquiry.log)
+#   scripts/deploy-prod.sh --enquiry-stop                 stop and remove only `enquiry` (the form then
+#                                                         offers e-mail); its spool volume stays
+#   scripts/deploy-prod.sh --enquiry-status               the intake's health and its last records;
+#                                                         changes nothing
 #   scripts/deploy-prod.sh --finance --release <commit>   the Finance unit alone (ADR 0039): the SAME
 #                                                         commit the OS runs, its api image (never
 #                                                         built again); back up, set up the Finance
@@ -109,7 +122,7 @@ readonly FINANCE_KEYS="FINANCE_DB_PASSWORD FINANCE_DB_OWNER_PASSWORD FINANCE_SER
 # tokens (one per receiver) and their SHA-256s (the only form the core and Finance get).
 # PORTAL_PUBLIC=on adds the public site on the public edge; unset = the portal stays private.
 readonly PORTAL_KEYS="PORTAL_DOMAIN PORTAL_CORE_TOKEN PORTAL_FINANCE_TOKEN PORTAL_SERVICE_TOKEN_SHA256 PORTAL_FINANCE_TOKEN_SHA256"
-readonly ALLOW_PROD="$KEYS_PROD $QR_LABEL_KEYS CARRIER_CREDENTIALS_KEY ID_DOMAIN MARKETING_DOMAIN $FINANCE_KEYS FINANCE_INVOICE_MAIL FINANCE_MAIL_TEST_RECIPIENTS $PORTAL_KEYS PORTAL_PUBLIC RB_PREMIUM_ACCOUNTS"
+readonly ALLOW_PROD="$KEYS_PROD $QR_LABEL_KEYS CARRIER_CREDENTIALS_KEY ID_DOMAIN MARKETING_DOMAIN ENQUIRY_MAIL_FROM $FINANCE_KEYS FINANCE_INVOICE_MAIL FINANCE_MAIL_TEST_RECIPIENTS $PORTAL_KEYS PORTAL_PUBLIC RB_PREMIUM_ACCOUNTS"
 readonly KEYS_AUTH="AUTH_ENCRYPTION_KEY AUTH_MAIL_DRIVER AUTH_MAIL_FROM"
 readonly ALLOW_AUTH="$KEYS_AUTH AUTH_SMTP_HOST AUTH_SMTP_PORT AUTH_SMTP_USER AUTH_SMTP_PASSWORD"
 readonly KEYS_S3="AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY"
@@ -141,6 +154,12 @@ EXPECT_IMAGE=""
 EXPECT_ARCHIVE=""
 PORTAL_ARCHIVE_TAG=""
 PORTAL_ARCHIVE_COPY=""
+ENQUIRY_ARCHIVE_TAG=""
+ENQUIRY_ARCHIVE_COPY=""
+ENQUIRY_RELEASE=""
+ENQUIRY_ROLLBACK=""
+ENQUIRY_MAIL_FROM=""
+ENQUIRY_PREVIOUS_IMAGE=""
 IMAGE_ARCHIVE=""
 MARKETING_ROLLBACK=""
 MARKETING_RELEASE=""
@@ -173,12 +192,13 @@ die() {
   printf '\033[1;31mFAILED\033[0m at "%s": %s\n' "$STEP" "$*" >&2
   exit 1
 }
-usage() { sed -n '2,65p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,78p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 on_exit() {
   local code=$?
   trap - ERR
   [[ -z ${PORTAL_ARCHIVE_COPY:-} ]] || rm -f -- "$PORTAL_ARCHIVE_COPY"
+  [[ -z ${ENQUIRY_ARCHIVE_COPY:-} ]] || rm -f -- "$ENQUIRY_ARCHIVE_COPY"
   ((code == 0)) && return
   {
     echo
@@ -659,6 +679,7 @@ compose() {
     PROD_PUBLIC_IPV4=$PROD_PUBLIC_IPV4 QR_DOMAIN=$QR_DOMAIN ID_DOMAIN=${ID_DOMAIN:-} \
     MARKETING_DOMAIN=${MARKETING_DOMAIN:-} MARKETING_RELEASE=${MARKETING_RELEASE:-none} \
     PORTAL_DOMAIN=${PORTAL_DOMAIN:-} PORTAL_RELEASE=${PORTAL_RELEASE:-none} \
+    ENQUIRY_RELEASE=${ENQUIRY_RELEASE:-none} ENQUIRY_MAIL_FROM=${ENQUIRY_MAIL_FROM:-} \
     FINANCE_IMAGE=${FINANCE_IMAGE:-$IMAGE_PREFIX/api:none} \
     FINANCE_MIGRATE_IMAGE=${FINANCE_MIGRATE_IMAGE:-$IMAGE_PREFIX/api-migrate:none} \
     AYVO_RELEASE_DIR=$dir AYVO_PROD_SECRETS_DIR=$SECRETS \
@@ -782,6 +803,176 @@ start_marketing() {
     die "the marketing release did not start AND the previous image $previous_image did not come back: the site is unavailable"
   fi
   die "the marketing release did not start (no other previous image to restore): the site is unavailable"
+}
+
+# --- the website's enquiry intake (ADR 0054) ---------------------------------------------------
+#
+# The `enquiry` container (compose.marketing.yml, profile "enquiry") is started ONLY here: an OS or
+# marketing deployment never builds, starts or stops it. Its image is the one accepted on DEV (a
+# `docker save` archive of exactly one DEV tag from scripts/deploy-enquiry-dev.sh), checked before
+# it is loaded exactly like the portal's (review 5858165597 P2). Its spool volume is never removed.
+readonly ENQUIRY_ARCHIVE_REPO=ayvo-dev-preview/enquiry
+current_enquiry() { docker inspect --format '{{.Config.Image}}' "$PROJECT-enquiry-1" 2>/dev/null | sed -n "s|^$IMAGE_PREFIX/enquiry:||p"; }
+
+check_enquiry_archive() {
+  local file=$1 expected=$2 digest=$3 entries manifest index tag repos ids existing
+  [[ $(sha256sum "$file" | cut -d' ' -f1) == "${digest#sha256:}" ]] ||
+    die "the archive is not the approved one (SHA-256 differs from $digest): refused, nothing loaded"
+  entries="$(tar -tf "$file")" || die "the archive is not a readable tar: refused, nothing loaded"
+  [[ $(grep -cx 'manifest.json' <<<"$entries") == 1 && $(grep -cx 'index.json' <<<"$entries") -le 1 &&
+    $(grep -cx 'repositories' <<<"$entries") -le 1 ]] ||
+    die "the archive must hold exactly one manifest.json (and at most one index.json / repositories): refused"
+  manifest="$(tar -xOf "$file" manifest.json)" || die "cannot read the archive's manifest.json"
+  jq -e 'type == "array" and length == 1 and (.[0].RepoTags | type == "array" and length == 1)' <<<"$manifest" >/dev/null ||
+    die "the archive must hold exactly one image with exactly one tag: refused, nothing loaded"
+  tag="$(jq -r '.[0].RepoTags[0]' <<<"$manifest")"
+  [[ $tag =~ ^${ENQUIRY_ARCHIVE_REPO//./\.}:[0-9a-f]{12}-[0-9]{8}T[0-9]{6}Z$ ]] ||
+    die "the archive's tag '$tag' is not a DEV enquiry tag ($ENQUIRY_ARCHIVE_REPO:<revision12>-<time>): refused"
+  ids="sha256:$(jq -r '.[0].Config | sub("^blobs/sha256/"; "") | sub("\\.json$"; "")' <<<"$manifest")"
+  if grep -qx 'index.json' <<<"$entries"; then
+    index="$(tar -xOf "$file" index.json)" || die "cannot read the archive's index.json"
+    jq -e --arg t "$tag" '(.manifests | type == "array" and length == 1) and
+      ((.manifests[0].annotations // {}) as $a
+        | ($a["io.containerd.image.name"] // $t) as $n | ($n == $t or $n == "docker.io/" + $t)
+        and (($a["org.opencontainers.image.ref.name"] // ($t | split(":") | last)) == ($t | split(":") | last)))' \
+      <<<"$index" >/dev/null || die "the archive's index.json names another or a second image: refused, nothing loaded"
+    ids="$ids $(jq -r '.manifests[0].digest' <<<"$index")"
+  fi
+  if grep -qx 'repositories' <<<"$entries"; then
+    repos="$(tar -xOf "$file" repositories)" || die "cannot read the archive's repositories"
+    jq -e --arg r "${tag%:*}" --arg t "${tag##*:}" 'keys == [$r] and (.[$r] | keys == [$t])' <<<"$repos" >/dev/null ||
+      die "the archive's repositories file names another tag: refused, nothing loaded"
+  fi
+  [[ " $ids " == *" $expected "* ]] || die "the archive holds image $ids, not the accepted $expected: refused, nothing loaded"
+  existing="$(docker image inspect --format '{{.Id}}' "$tag" 2>/dev/null || true)"
+  [[ -z $existing || $existing == "$expected" ]] ||
+    die "$tag already names image $existing here: refused, nothing loaded"
+  ENQUIRY_ARCHIVE_TAG=$tag
+}
+
+load_enquiry_image() {
+  local archive=$1 expected=$2 digest=$3 copy loaded id revision existing mode
+  STEP="load the accepted enquiry image"
+  [[ -f $archive && ! -L $archive ]] || die "--image-archive: $archive is not a regular file"
+  mode="$(stat -c '%a' "$archive")"
+  (((8#$mode & 8#022) == 0)) || die "--image-archive: $archive must not be writable by group or others"
+  mkdir -p "$PROD_DIR/state"
+  copy="$(umask 077 && mktemp "$PROD_DIR/state/enquiry-archive.XXXXXX")" || die "cannot make a private copy of the archive"
+  ENQUIRY_ARCHIVE_COPY=$copy # removed by on_exit on any failure
+  cp -- "$archive" "$copy" || die "cannot copy $archive"
+  check_enquiry_archive "$copy" "$expected" "$digest"
+  loaded="$(docker load -i "$copy" | sed -n 's/^Loaded image: //p')" || die "docker load of $archive failed"
+  rm -f -- "$copy"
+  ENQUIRY_ARCHIVE_COPY=""
+  [[ $loaded == "$ENQUIRY_ARCHIVE_TAG" ]] || die "docker load reported '$loaded', not exactly $ENQUIRY_ARCHIVE_TAG"
+  id="$(docker image inspect --format '{{.Id}}' "$loaded")" || die "cannot inspect $loaded"
+  [[ $id == "$expected" ]] || die "the archive holds image $id, not the accepted $expected: refused"
+  revision="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$loaded")"
+  [[ $revision =~ ^[0-9a-f]{40}$ ]] || die "the image carries no source revision label"
+  ENQUIRY_IMAGE_REVISION=$revision
+  ENQUIRY_RELEASE="${revision:0:12}-${id:7:12}"
+  existing="$(docker image inspect --format '{{.Id}}' "$IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE" 2>/dev/null || true)"
+  [[ -z $existing || $existing == "$id" ]] ||
+    die "$IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE already names image $existing: refused"
+  docker tag "$id" "$IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE" || die "cannot tag the accepted image"
+  ok "image $id (revision $revision) loaded as $IMAGE_PREFIX/enquiry:$ENQUIRY_RELEASE"
+}
+
+record_enquiry() {
+  mkdir -p "$PROD_DIR/state"
+  printf '%s %s %s image=%s\n' "$ENQUIRY_RELEASE" "$(date -u +%FT%TZ)" "$1" "$2" >>"$PROD_DIR/state/enquiry.log"
+}
+recorded_enquiry() {
+  # The image of the last SUCCESS of that release.
+  [[ -f $PROD_DIR/state/enquiry.log ]] || return 0
+  awk -v t="$1" '$1 == t && $3 == "SUCCESS" { for (i = 4; i <= NF; i++) if ($i ~ /^image=/) m = substr($i, 7) } END { if (m) print m }' \
+    "$PROD_DIR/state/enquiry.log"
+}
+
+# The sender of enquiry mails: ENQUIRY_MAIL_FROM in prod.env when set, else the approved sender of
+# the OS mails (AUTH_MAIL_FROM, prod-auth.env) — the Google Workspace relay admits only registered
+# users of AYVO's domains from PROD's IPv4 (doc 038 §3). Recipient: hello@ayvo.co (compose).
+enquiry_sender() {
+  local from
+  from="$(env_value "$SECRETS/prod.env" ENQUIRY_MAIL_FROM || true)"
+  [[ -n $from ]] || from="$(env_value "$SECRETS/prod-auth.env" AUTH_MAIL_FROM || true)"
+  [[ $from =~ ^[^[:space:]@\<\>]+@[a-z0-9.-]+\.[a-z]{2,}$ ]] ||
+    die "no valid enquiry sender: set ENQUIRY_MAIL_FROM in prod.env or AUTH_MAIL_FROM in prod-auth.env"
+  ENQUIRY_MAIL_FROM=$from
+}
+
+# The intake's own health (internal only; the edge never routes /healthz to it).
+enquiry_health() { docker exec "$PROJECT-enquiry-1" wget -q -O - http://127.0.0.1:8081/healthz 2>/dev/null; }
+
+enquiry_running_ok() {
+  local image=$1 i state env
+  for ((i = 0; i < 60; i++)); do
+    state="$(docker inspect --format '{{.State.Health.Status}}' "$PROJECT-enquiry-1" 2>/dev/null || true)"
+    [[ $state == healthy ]] && break
+    sleep 2
+  done
+  [[ $state == healthy ]] || return 1
+  [[ $(docker inspect --format '{{.Image}}' "$PROJECT-enquiry-1" 2>/dev/null) == "$image" ]] || return 1
+  env="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$PROJECT-enquiry-1" 2>/dev/null)" || return 1
+  grep -qx 'ENQUIRY_ENV=production' <<<"$env" && grep -qx 'ENQUIRY_MAIL=google-relay' <<<"$env" &&
+    grep -qx "ENQUIRY_ORIGIN=https://$MARKETING_DOMAIN" <<<"$env" || return 1
+  [[ $(enquiry_health) == *'"status":"ok"'* ]]
+}
+
+# Replace only the enquiry container. A new container that does not become healthy with the
+# production settings is replaced by the previous image (by its ID); without one it is stopped, so
+# the form falls back to e-mail (the edge answers 503 JSON) instead of a broken intake.
+start_enquiry() {
+  local image=$1 previous_image=${ENQUIRY_PREVIOUS_IMAGE:-} restore
+  STEP="start only the enquiry container ($ENQUIRY_RELEASE)"
+  log "$STEP"
+  if compose --profile enquiry up -d --no-build --no-deps enquiry && enquiry_running_ok "$image"; then
+    ok "enquiry $ENQUIRY_RELEASE running: image $image, production settings, healthy"
+    return 0
+  fi
+  if [[ -n $previous_image && $previous_image != "$image" ]]; then
+    restore="restore-${previous_image:7:12}"
+    docker tag "$previous_image" "$IMAGE_PREFIX/enquiry:$restore" ||
+      die "the enquiry release did not start AND the previous image $previous_image is gone"
+    warn "the new enquiry container failed: restoring image $previous_image"
+    ENQUIRY_RELEASE=$restore
+    if compose --profile enquiry up -d --no-build --no-deps enquiry && enquiry_running_ok "$previous_image"; then
+      die "the enquiry release did not start; the previous image $previous_image runs again"
+    fi
+  fi
+  stop_enquiry
+  die "the enquiry release did not start: the intake is stopped, the form offers e-mail (503 JSON at the edge)"
+}
+
+stop_enquiry() {
+  if [[ -n $(docker ps -aq --filter "name=^$PROJECT-enquiry-1\$") ]]; then
+    docker stop "$PROJECT-enquiry-1" >/dev/null || die "the enquiry container could not be stopped"
+    docker rm "$PROJECT-enquiry-1" >/dev/null || die "the enquiry container could not be removed"
+  fi
+}
+
+# The intake through the public edge over valid HTTPS (certificate verified, never -k). Nothing is
+# submitted that could be stored: only a token request and refused posts — no e-mail is sent.
+verify_enquiry_release() {
+  local pub4=$1 apex=$MARKETING_DOMAIN out body
+  STEP="verify the enquiry intake over valid HTTPS"
+  log "$STEP"
+  eq() { curl -sS --max-time 10 --resolve "$apex:443:$pub4" --resolve "www.$apex:443:$pub4" "$@"; }
+  body="$(eq -H "Origin: https://$apex" "https://$apex/enquiry/token")" || die "https://$apex/enquiry/token: no valid HTTPS"
+  [[ $body =~ ^\{\"token\":\"[A-Za-z0-9._-]+\"\}$ ]] || die "GET /enquiry/token did not issue a token"
+  out="$(eq -o /dev/null -w '%{http_code}' -X POST -H "Origin: https://$apex" -H 'Accept: application/json' \
+    -H 'Content-Type: application/x-www-form-urlencoded' --data 'lang=en' "https://$apex/enquiry")" || die "POST /enquiry: no valid HTTPS"
+  [[ $out == 400 ]] || die "an incomplete enquiry must be refused with 400 (got '$out')"
+  out="$(eq -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://example.invalid' -H 'Accept: application/json' \
+    --data 'lang=en' "https://$apex/enquiry")" || die "POST /enquiry: no valid HTTPS"
+  [[ $out == 403 ]] || die "an enquiry from another origin must be refused with 403 (got '$out')"
+  out="$(eq -o /dev/null -w '%{http_code}' -X PUT "https://$apex/enquiry")" || die "PUT /enquiry: no valid HTTPS"
+  [[ $out == 405 ]] || die "PUT /enquiry must be refused (405), got '$out'"
+  out="$(eq -o /dev/null -w '%{http_code}' -X POST --data 'lang=en' "https://www.$apex/enquiry")" || die "www: no valid HTTPS"
+  [[ $out == 405 ]] || die "the intake must be reachable on the apex only (POST www → 405), got '$out'"
+  body="$(eq "https://$apex/healthz" || true)"
+  [[ $body != *'"pending"'* ]] || die "the intake's /healthz must not be reachable from the internet"
+  ok "https://$apex/enquiry: token issued, incomplete / foreign / other methods refused, health not exposed"
 }
 
 # --- the hotel portal unit (doc 064 option A1) -------------------------------------------------
@@ -1849,6 +2040,14 @@ while (($#)); do
       shift
       ;;
     --portal-stop) MODE=portal-stop ;;
+    --enquiry) MODE=enquiry ;;
+    --enquiry-rollback)
+      MODE=enquiry-rollback
+      ENQUIRY_ROLLBACK=${2:-}
+      shift
+      ;;
+    --enquiry-stop) MODE=enquiry-stop ;;
+    --enquiry-status) MODE=enquiry-status ;;
     --expect-digest)
       EXPECT_DIGEST=${2:-}
       shift
@@ -1903,7 +2102,7 @@ not_dev_preview
 check_runner
 if [[ $MODE == deploy || $MODE == rollback || $MODE == marketing || $MODE == marketing-rollback ||
   $MODE == finance || $MODE == finance-rollback || $MODE == portal || $MODE == portal-rollback ||
-  $MODE == portal-stop ]]; then
+  $MODE == portal-stop || $MODE == enquiry || $MODE == enquiry-rollback || $MODE == enquiry-stop ]]; then
   mkdir -p "$PROD_DIR"
   exec > >(tee -a "$PROD_DIR/deploy.log") 2>&1
 fi
@@ -1923,6 +2122,8 @@ PREVIOUS="$(current_release || true)"
 MARKETING_RELEASE="$(current_marketing || true)"
 # Likewise the portal unit: an OS deployment keeps whatever portal-web image runs (never starts it).
 PORTAL_RELEASE="$(current_portal || true)"
+# Likewise the enquiry intake (profile "enquiry"): only --enquiry* starts, replaces or stops it.
+ENQUIRY_RELEASE="$(current_enquiry || true)"
 # Likewise for the Finance unit: an OS deployment keeps whatever Finance image runs.
 FINANCE_RELEASE="$(current_finance || true)"
 
@@ -2098,6 +2299,67 @@ case $MODE in
     PORTAL_RELEASE=${PORTAL_RELEASE:-none}
     record_portal STOPPED none
     ok "portal-web stopped; the OS, Finance and the edges were not touched (complete disable: doc 064 §3)"
+    ;;
+  enquiry | enquiry-rollback)
+    [[ -n ${MARKETING_DOMAIN:-} ]] || die "MARKETING_DOMAIN is not set in prod.env: the intake serves the marketing site"
+    [[ -n $PREVIOUS ]] || die "production is not running: deploy the OS release first"
+    AYVO_RELEASE=$PREVIOUS
+    grep -q '^  enquiry:$' "$(release_dir "$AYVO_RELEASE")/deploy/prod/compose.marketing.yml" 2>/dev/null ||
+      die "the running OS release $AYVO_RELEASE has no enquiry service: deploy an OS release with it first (its edge routes /enquiry)"
+    enquiry_sender
+    # The running image's ID before anything is loaded or tagged (the restore point).
+    ENQUIRY_PREVIOUS_IMAGE="$(docker inspect --format '{{.Image}}' "$PROJECT-enquiry-1" 2>/dev/null || true)"
+    if [[ $MODE == enquiry ]]; then
+      [[ $EXPECT_IMAGE =~ ^sha256:[0-9a-f]{64}$ ]] ||
+        die "--enquiry needs --expect-image sha256:<id> (the enquiry image accepted on DEV)"
+      [[ -n $IMAGE_ARCHIVE ]] || die "--enquiry needs --image-archive <file> (from deploy-enquiry-dev.sh)"
+      [[ $EXPECT_ARCHIVE =~ ^sha256:[0-9a-f]{64}$ ]] ||
+        die "--enquiry needs --expect-archive sha256:<SHA-256 of the archive> (the approved archive)"
+      log "enquiry image $EXPECT_IMAGE at $(date -u +%FT%TZ) (OS stays $AYVO_RELEASE; enquiry now: ${ENQUIRY_RELEASE:-nothing})"
+      load_enquiry_image "$IMAGE_ARCHIVE" "$EXPECT_IMAGE" "$EXPECT_ARCHIVE"
+      # Only merged (approved) source: the image's revision must be on origin/main.
+      RELEASE=$ENQUIRY_IMAGE_REVISION
+      check_release
+      image=$EXPECT_IMAGE
+    else
+      [[ $ENQUIRY_ROLLBACK =~ ^[0-9a-f]{12}-[0-9a-f]{12}$ ]] ||
+        die "--enquiry-rollback needs the release <revision12>-<image12> of an earlier enquiry deployment"
+      image="$(recorded_enquiry "$ENQUIRY_ROLLBACK")"
+      [[ -n $image ]] || die "no successful enquiry release $ENQUIRY_ROLLBACK is recorded"
+      [[ $(docker image inspect --format '{{.Id}}' "$IMAGE_PREFIX/enquiry:$ENQUIRY_ROLLBACK" 2>/dev/null) == "$image" ]] ||
+        die "image $IMAGE_PREFIX/enquiry:$ENQUIRY_ROLLBACK is gone or is not the recorded $image"
+      ENQUIRY_RELEASE=$ENQUIRY_ROLLBACK
+      log "enquiry rollback to $ENQUIRY_ROLLBACK (OS stays $AYVO_RELEASE)"
+    fi
+    validate_compose
+    start_enquiry "$image"
+    if ! (verify_enquiry_release "$PROD_PUBLIC_IPV4"); then
+      record_enquiry UNVERIFIED "$image"
+      stop_enquiry
+      die "enquiry $ENQUIRY_RELEASE failed the HTTPS check: recorded UNVERIFIED and stopped (the form offers e-mail)"
+    fi
+    record_enquiry SUCCESS "$image"
+    ok "the enquiry intake runs $ENQUIRY_RELEASE ($image); sender and recipient from the configuration; no e-mail was sent"
+    echo "Monitoring (once): sudo bash deploy/prod/host/enquiry-check/install.sh — failures in systemctl --failed"
+    ;;
+  enquiry-stop)
+    [[ -n $PREVIOUS ]] || die "production is not running"
+    AYVO_RELEASE=$PREVIOUS
+    STEP="stop and remove only the enquiry intake"
+    log "$STEP"
+    stop_enquiry
+    ENQUIRY_RELEASE=${ENQUIRY_RELEASE:-none}
+    record_enquiry STOPPED none
+    ok "enquiry stopped; its spool volume stays (waiting enquiries are delivered when it runs again); the form offers e-mail"
+    ;;
+  enquiry-status)
+    STEP="report the enquiry intake"
+    if [[ -z $(docker ps -q --filter "name=^$PROJECT-enquiry-1\$") ]]; then
+      warn "the enquiry intake is not running (the form offers e-mail)"
+    else
+      printf 'release %s, health %s\n' "${ENQUIRY_RELEASE:-unknown}" "$(enquiry_health || echo unreachable)"
+    fi
+    [[ -f $PROD_DIR/state/enquiry.log ]] && tail -n 5 "$PROD_DIR/state/enquiry.log"
     ;;
   finance)
     [[ -n $RELEASE ]] || die "--finance needs --release <commit> (the commit the OS runs)"

@@ -251,6 +251,7 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
         .map((r) => `${r.method} ${r.route}`)
         .sort(),
     ).toEqual([
+      'GET /api/internal/v1/finance/catalog/cost-subjects',
       'GET /api/internal/v1/finance/hotels',
       'GET /api/internal/v1/finance/portal-grants',
       'GET /api/internal/v1/finance/portal-grants/:id',
@@ -258,10 +259,12 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
       'GET /api/internal/v1/finance/supplier-documents/:id',
       'GET /api/internal/v1/finance/supplier-documents/:id/content',
       'GET /api/internal/v1/finance/suppliers',
+      'POST /api/internal/v1/finance/catalog/shipping-references',
       'POST /api/internal/v1/finance/commissions/attributions',
       'POST /api/internal/v1/finance/hotels/lookup',
       // Hotel portal grants (ADR 0045 §4): issued and replaced only through Finance, which also
       // creates the account and invites it after the grant.
+      'POST /api/internal/v1/finance/operations/quantities',
       'POST /api/internal/v1/finance/portal-accounts',
       'POST /api/internal/v1/finance/portal-accounts/:id/invitation',
       // The operational boundary (v6, #148): Finance's fence before a change of payer and the
@@ -287,6 +290,7 @@ describe.skipIf(!hasDatabase)('identity and access', () => {
         .sort(),
     ).toEqual([
       'GET /api/internal/v1/portal/contracts/:id/pdf',
+      'GET /api/internal/v1/portal/esg',
       'GET /api/internal/v1/portal/hotels',
       'GET /api/internal/v1/portal/hotels/:id',
       'GET /api/internal/v1/portal/hotels/:id/contracts',

@@ -42,7 +42,10 @@ WITH r3a AS (
   -- PPL pickup cancellations (#212, doc 029 §11): the poll check of carrier_pickup_cancellations
   -- only, no bottle table.
   ('20261121090000_pickup_cancel_uncertain_lookups',
-   '80ccec4daa4f390cc823d898b4ade69af11fcb3eb2fe8cd0515f95f5bf685793', 'INDEPENDENT')
+   '80ccec4daa4f390cc823d898b4ade69af11fcb3eb2fe8cd0515f95f5bf685793', 'INDEPENDENT'),
+  -- Finance cost rates (#245, ADR 0050): two permissions in the catalogue only, no bottle table.
+  ('20261212100000_finance_cost_rates_permissions',
+   '3e5b229a0f5453a57026ab1a8e3f153ec36aa8b144f56cd2d87d2f31b49213ca', 'INDEPENDENT')
 ), later AS (
   SELECT m.migration_name,
          CASE

@@ -12,6 +12,11 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import {
+  financeShippingReferencesRequestSchema,
+  type FinanceShippingReferences,
+  financeOperatingQuantitiesRequestSchema,
+  type FinanceOperatingQuantities,
+  type FinanceCostSubjects,
   financeCommissionAttributionsRequestSchema,
   financeHotelLookupSchema,
   financePrincipalRequestSchema,
@@ -56,6 +61,10 @@ import { ENV, type Env } from '../config/env.js';
 import { ServiceAccess } from '../identity/access.decorators.js';
 import { CurrentPrincipal, forbidden, sameOriginRequest } from '../identity/access.guard.js';
 import type { Principal } from '../identity/principal.js';
+import { CatalogService } from '../catalog/catalog.service.js';
+import { WeightsService } from '../catalog/weights.service.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { operatingQuantities } from './operating-quantities.js';
 import { HotelAttributionService } from '../commissions/hotel-attribution.service.js';
 import { HotelsService } from '../customers/hotels.service.js';
 import { PortalFencesService } from '../portal-grants/portal-fences.service.js';
@@ -84,6 +93,9 @@ export class FinanceContractController {
     private readonly portalGrants: PortalGrantsService,
     private readonly portalFences: PortalFencesService,
     private readonly attributions: HotelAttributionService,
+    private readonly catalog: CatalogService,
+    private readonly weights: WeightsService,
+    private readonly prisma: PrismaService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -191,6 +203,88 @@ export class FinanceContractController {
   ): Promise<FinanceContractHotel[]> {
     require(p, 'finance:billing_read');
     return this.hotels.financeContractHotels(body.ids);
+  }
+
+  // --- cost rates (ADR 0050) ------------------------------------------------------------------
+
+  /**
+   * The catalogue subjects Finance prices: products (its fill) and components, with names and
+   * whether they are active — never a price (Finance owns the rates). The forwarded user must hold
+   * finance:cost_rates_read (ADMIN only in the first version).
+   */
+  @ServiceAccess('finance')
+  @Get('catalog/cost-subjects')
+  async costSubjects(@CurrentPrincipal() p: Principal): Promise<FinanceCostSubjects> {
+    require(p, 'finance:cost_rates_read');
+    const [products, components, units] = await Promise.all([
+      this.catalog.products(),
+      this.catalog.components(),
+      this.catalog.units(),
+    ]);
+    const counted = new Set(units.filter((u) => u.dimension === 'COUNT').map((u) => u.code));
+    return {
+      products: products.map((x) => ({
+        code: x.code,
+        name: x.name,
+        active: x.status === 'ACTIVE',
+        nominalQuantity: x.nominalQuantity,
+        nominalUnit: x.nominalUnit.code,
+      })),
+      components: components.map((c) => ({
+        code: c.code,
+        name: c.name,
+        kind: c.kind,
+        unit: c.unit.code,
+        perPiece: c.kind !== 'BULK_LIQUID' && counted.has(c.unit.code),
+        active: !c.archived,
+      })),
+    };
+  }
+
+  /**
+   * The operating quantities measured in one month (Finance → Výsledek AYVO): ledger and events
+   * only, never a price. The forwarded user must hold finance:cost_rates_read (ADMIN only).
+   */
+  @ServiceAccess('finance')
+  @Post('operations/quantities')
+  @HttpCode(200)
+  quantities(
+    @Body(new ZodValidationPipe(financeOperatingQuantitiesRequestSchema))
+    body: { month: string; asOf: string },
+    @CurrentPrincipal() p: Principal,
+  ): Promise<FinanceOperatingQuantities> {
+    require(p, 'finance:cost_rates_read');
+    return operatingQuantities(this.prisma, body.month, new Date(body.asOf));
+  }
+
+  /**
+   * W1 (doc 025 §10): the expected gross weight of ONE shipping package (a full crate) per product —
+   * bottles × the finished-bottle reference of the active recipe + tare (+ packaging when the tare
+   * does not include it). Null when not measured, never estimated. finance:cost_rates_read.
+   */
+  @ServiceAccess('finance')
+  @Post('catalog/shipping-references')
+  @HttpCode(200)
+  async shippingReferences(
+    @Body(new ZodValidationPipe(financeShippingReferencesRequestSchema))
+    body: { productCodes: string[] },
+    @CurrentPrincipal() p: Principal,
+  ): Promise<FinanceShippingReferences> {
+    require(p, 'finance:cost_rates_read');
+    const out: FinanceShippingReferences = [];
+    for (const code of [...new Set(body.productCodes)]) {
+      try {
+        const w = await this.weights.productWeights(code);
+        out.push({
+          productCode: code,
+          expectedPackageG: w.expectation.expectedPackageG,
+          missing: w.expectation.missing,
+        });
+      } catch {
+        out.push({ productCode: code, expectedPackageG: null, missing: ['PRODUCT'] });
+      }
+    }
+    return out;
   }
 
   // --- sales commissions (doc 069 §4, PR 2a) --------------------------------------------------

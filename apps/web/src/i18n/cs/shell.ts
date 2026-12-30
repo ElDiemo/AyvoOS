@@ -33,6 +33,8 @@ export const shellCs = {
         documents: 'Přijaté doklady',
         bank: 'Banka a platby',
         exports: 'Pro účetní',
+        result: 'Výsledek AYVO',
+        offerQuote: 'Kalkulace nabídky',
         settings: 'Nastavení Financí',
       },
       scope: 'Finance platí pro celou firmu, nezávisle na zvolené provozovně.',
@@ -42,6 +44,10 @@ export const shellCs = {
         customers: 'Plátci',
         company: 'Naše firma a účty',
         prices: 'Výchozí ceník',
+        costRates: 'Nákladové sazby',
+        economics: 'Ekonomika',
+        transportRates: 'Dopravní sazby',
+        transportRoutes: 'Dopravní trasy',
         bank: 'Pohyby z banky',
         payments: 'Platby a přiřazení',
       },
@@ -102,10 +108,13 @@ export const shellCs = {
       },
       readOnly: 'jen pro čtení',
     },
+    // Zákazníci (owner 2026-12-19, revize-3): today's Hotely moved under one group; the group
+    // opens the hotel list directly, every hotel page, URL and permission stays as it was.
     hotels: {
-      label: 'Hotely',
-      description: 'Hotely, jejich doručovací adresa, kontakt a obsluhující provozovna.',
-      pages: { list: 'Hotely', new: 'Nový hotel', users: 'Uživatelé' },
+      label: 'Zákazníci',
+      description:
+        'Zákazníci AYVO – hotely, jejich doručovací adresa, kontakt, obsluhující provozovna a účty portálu.',
+      pages: { list: 'Hotely', new: 'Nový hotel', users: 'Účty portálu' },
     },
     dispatch: {
       label: 'Expedice',

@@ -16,6 +16,14 @@ export const ordersCs = {
     overdue: 'Žádná objednávka po termínu.',
     closed: 'Zatím žádná předaná, doručená ani stornovaná objednávka.',
   } as Record<string, string>,
+  /** "Dnes" is empty while orders from past days still wait: say so and lead to "Po termínu". */
+  overdueWaiting: (n: number) =>
+    n === 1
+      ? 'Na dnešek nic nečeká, ale 1 objednávka je po termínu.'
+      : n >= 2 && n <= 4
+        ? `Na dnešek nic nečeká, ale ${n} objednávky jsou po termínu.`
+        : `Na dnešek nic nečeká, ale ${n} objednávek je po termínu.`,
+  overdueOpen: 'Zobrazit po termínu',
   page: (page: number, pages: number) => `Strana ${page} z ${pages}`,
   previous: 'Předchozí',
   next: 'Další',

@@ -200,7 +200,8 @@ describe.skipIf(!hasDatabase)('finance hotel billing settings (N3A-1)', () => {
       .send({ requestId: randomUUID(), hotelId: other.id, terms: terms(randomUUID()) })
       .expect(422);
     expect(noCustomer.body.code).toBe('CUSTOMER_NOT_FOUND');
-    // The hotels to choose from come from the core contract (identity and address only).
+    // The hotels to choose from come from the core contract: identity, address and the code of the
+    // serving site (ADR 0051, transport routes) — nothing else (no contacts, no orders).
     const hotels = (await f.get(`${B}/hotels`).expect(200)).body as Record<string, unknown>[];
     const listed = hotels.find((h) => h.id === hotel.id)!;
     expect(Object.keys(listed).sort()).toEqual([
@@ -209,6 +210,7 @@ describe.skipIf(!hasDatabase)('finance hotel billing settings (N3A-1)', () => {
       'city',
       'code',
       'countryCode',
+      'fulfillmentSiteCode',
       'id',
       'name',
       'postalCode',

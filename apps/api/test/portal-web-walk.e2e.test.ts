@@ -640,11 +640,31 @@ describe.skipIf(!enabled)(
       await shoot('a-deliveries-H1', a.session, `/hotels/${d.H1.id}/deliveries`);
     });
 
+    it('3c. user A on ESG (draft): one grant, its operations hotel and the sum; no CO2e, nothing of B', async () => {
+      const a = users.a.browser;
+      const page = await html(a, '/esg');
+      expect(page.status).toBe(200);
+      expect(page.text).toContain('ESG přehled');
+      expect(page.text).toContain('Součet přístupu');
+      expect(page.text).toContain(d.H1.name);
+      expect(page.text).not.toContain(d.H3.name);
+      expect(page.text).toContain('Dokončené cykly v období');
+      expect(page.text).toContain('Doložené dodané litry');
+      expect(page.text).toContain('Co zatím neuvádíme');
+      expect(page.text).toContain('CO₂e – zatím bez schválené metodiky');
+      // A grant id that is not A's: the core answers "not found", the page says so.
+      const foreign = await html(a, `/esg?grant=${randomUUID()}`);
+      expect(foreign.status).toBe(200);
+      await shoot('a-esg', a.session, '/esg');
+    });
+
     it('4. user B sees H3 and B1 only; A’s invoice, its PDF and A’s hotel are not found for B', async () => {
       const b = users.b.browser;
       const home = await html(b, '/');
       expect(home.text).toContain(d.H3.name);
       expect(home.text).not.toContain(d.H1.name);
+      // One hotel: no summary of several hotels.
+      expect(home.text).not.toContain('Přehled hotelů');
       const list = await html(b, '/invoices');
       expect(list.text).toContain(d.B1.number);
       // B's package of Aug–Sep: B1 only, never A's invoices of the same months.
@@ -693,7 +713,12 @@ describe.skipIf(!enabled)(
         303,
         '/invoices?balicek=INVALID_PERIOD&from=2026-09&to=2026-08', // relative: never the listener
       ]);
-      expect((await html(a, '/')).text).toContain(d.H2.name);
+      // Two hotels of payer A: the summary counts exactly them, never B's H3.
+      const home = (await html(a, '/')).text;
+      expect(home).toContain(d.H2.name);
+      expect(home).toContain('Přehled hotelů');
+      expect(home).toContain('2 hotely');
+      expect(home).not.toContain(d.H3.name);
       expect((await a.get(`/invoices/${d.A2.id}/pdf`)).status).toBe(200);
       await shoot('a-invoices-after-replace', a.session, '/invoices');
       // Two hotels now: both on Moje hotely, the switcher on a hotel's pages; all deliveries and

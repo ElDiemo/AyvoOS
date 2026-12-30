@@ -29,6 +29,13 @@ export type FinanceOperationKind =
   | 'PAYMENT_ALLOCATE'
   | 'BILLING_RUN_SETTINGS_VERSION'
   | 'COMMISSION_STATEMENT_APPROVE'
+  | 'COST_RATE_VERSION'
+  | 'ECONOMIC_SETTING_VERSION'
+  | 'OFFER_PROGRAM_VERSION'
+  | 'TRANSPORT_RATE_CREATE'
+  | 'TRANSPORT_RATE_VERSION'
+  | 'TRANSPORT_ROUTE_CREATE'
+  | 'TRANSPORT_ROUTE_VERSION'
   | 'COMMISSION_SALESPERSON_INVOICE';
 
 /**
@@ -80,7 +87,14 @@ export async function allocateFinanceSerial(
     | 'billing_revision'
     | 'issuer_bank_account'
     | 'invoice_test'
-    | 'incoming_payment',
+    | 'incoming_payment'
+    | 'cost_rate_revision'
+    | 'economic_setting_revision'
+    | 'offer_program_revision'
+    | 'transport_rate'
+    | 'transport_rate_revision'
+    | 'transport_route'
+    | 'transport_route_revision',
 ): Promise<bigint> {
   const rows = await tx.$queryRaw<{ last_value: bigint }[]>`
     UPDATE "finance"."code_counters" SET "last_value" = "last_value" + 1

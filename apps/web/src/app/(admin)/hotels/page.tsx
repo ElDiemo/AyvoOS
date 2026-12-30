@@ -1,8 +1,9 @@
-import { hotelSummarySchema } from '@ayvo/types';
+import { hotelSummarySchema, type HotelSummary } from '@ayvo/types';
 import Link from 'next/link';
 import { z } from 'zod';
-import { RowValue } from '@/components/catalog/catalog-header';
+import { CustomersList } from '@/components/hotels/customers-list';
 import { HotelsHeader } from '@/components/hotels/hotels-header';
+import type { RowAction } from '@/components/row-actions';
 import { buttonClass, Card, EmptyState } from '@/components/ui';
 import { hotelsCs as t } from '@/i18n/cs/hotels';
 import { apiGet } from '@/lib/api';
@@ -10,18 +11,54 @@ import { currentUser, hasPermission } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
-/** Hotely (doc 028): every hotel with its city, country and serving site. */
-export default async function HotelsPage() {
+/**
+ * Zákazníci (owner 2026-12-19, revize-3): the one filterable list, today of type Hotel only —
+ * filtered in the browser over this same list (no further API call). Hotely (doc 028): every
+ * hotel with its city, country and serving site, one row each. "Přidat akci" offers exactly what the hotel's detail offers, with its rules: a new order (orders:manage)
+ * and the plan / orders sections (orders:read) only at the hotel's serving site (doc 022);
+ * otherwise the menu says why.
+ */
+export default async function HotelsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const [me, hotels] = await Promise.all([
     currentUser(),
     apiGet('admin/hotels', z.array(hotelSummarySchema)),
   ]);
+  const active = me.sites.find((s) => s.id === me.activeSiteId) ?? null;
+  const canRead = hasPermission(me, 'orders:read');
+  const canOrder = hasPermission(me, 'orders:manage');
+  const r = t.rowActions;
+  const actionsOf = (h: HotelSummary) => {
+    const servedHere = active?.code === h.fulfillmentSite.code;
+    const actions: RowAction[] = [];
+    if (servedHere && canOrder)
+      actions.push({
+        key: 'new-order',
+        label: r.newOrder,
+        href: `/dispatch/orders/new?hotel=${h.code}`,
+      });
+    if (servedHere && canRead)
+      actions.push(
+        { key: 'plan', label: r.plan, href: `/hotels/${h.code}#plan` },
+        { key: 'orders', label: r.orders, href: `/hotels/${h.code}#objednavky` },
+      );
+    actions.push({ key: 'detail', label: r.detail, href: `/hotels/${h.code}` });
+    const note = !canRead
+      ? r.noOrders
+      : !servedHere
+        ? r.otherSite(h.fulfillmentSite.name)
+        : undefined;
+    return { actions, note };
+  };
   return (
     <>
       <HotelsHeader
         active="list"
-        title={t.title}
-        subtitle={t.subtitle}
+        title={t.customers.title}
+        subtitle={t.customers.subtitle}
         actions={
           hasPermission(me, 'hotels:manage') && (
             <Link href="/hotels/new" className={buttonClass.primary}>
@@ -34,30 +71,15 @@ export default async function HotelsPage() {
         {hotels.length === 0 ? (
           <EmptyState>{t.empty}</EmptyState>
         ) : (
-          <ul data-testid="hotels">
-            {hotels.map((h) => (
-              <li
-                key={h.code}
-                data-testid={`hotel-${h.code}`}
-                className="grid grid-cols-1 gap-x-4 gap-y-1 border-t border-stone-100 py-3 text-sm first:border-t-0 md:grid-cols-[minmax(0,1.5fr)_6rem_minmax(0,1fr)_4rem_minmax(0,1fr)] md:items-center"
-              >
-                <Link
-                  href={`/hotels/${h.code}`}
-                  className="font-medium underline-offset-2 hover:underline"
-                >
-                  {h.name}
-                </Link>
-                <RowValue label={t.columns.code}>
-                  <span className="font-mono">{h.code}</span>
-                </RowValue>
-                <RowValue label={t.columns.city}>{h.city}</RowValue>
-                <RowValue label={t.columns.country}>{h.countryCode}</RowValue>
-                <RowValue label={t.columns.site}>
-                  {h.fulfillmentSite.name} ({h.fulfillmentSite.code})
-                </RowValue>
-              </li>
-            ))}
-          </ul>
+          <CustomersList
+            userId={me.user.id}
+            rows={hotels.map((h) => ({ hotel: h, ...actionsOf(h) }))}
+            initial={Object.fromEntries(
+              Object.entries(await searchParams).filter(
+                (e): e is [string, string] => typeof e[1] === 'string',
+              ),
+            )}
+          />
         )}
       </Card>
     </>
