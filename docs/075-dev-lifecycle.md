@@ -62,6 +62,9 @@ disk to 36 %. This standard keeps it there.
 - A new finding does not automatically become a new task. Record it as a recommendation in `docs/backlog.md` and continue the agreed task.
 - When the acceptance criteria of a task are met, the work ends with a short report. Follow-ups are started only when the owner opens them.
 - Prepared material that is not part of the current task (plans, scripts, runbooks) is stored as such and not developed further.
+- **Traceability:** every task and decision can be followed back without a parallel register. The problem and reason, the changes (commit, PR, ADR), the verification result, the state, the remaining risks and the next step with its condition live in the existing places: the PR description and comments, the commit messages, `docs/backlog.md` (one row per open or deferred item) and the append-only audit log of `ayvo-dev`.
+- **Closing is mandatory:** a finished task ends with a short report and its states are made final: PR merged or closed with a reason, the backlog row removed or moved, the worktree finished (`ayvo-dev wt done --apply`), temporary processes stopped. States used: done and verified · implemented, waiting for activation · prepared for later · blocked by a named requirement · deferred by decision · replaced by another solution.
+- These rules bind every development agent (Claude, Codex) equally; `CLAUDE.md` and `AGENTS.md` point here.
 
 ## 4. When a worktree may be removed
 

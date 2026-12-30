@@ -12,11 +12,11 @@ Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the
 
 ### In progress: WIP 3
 
-| PR   | Request                                    | Priority | Owner  | Next step                                                          |
-| ---- | ------------------------------------------ | -------- | ------ | ------------------------------------------------------------------ |
-| #273 | Offer calculation: catalogue crate weights | P0       | Claude | independent re-review → owner GO → merge, deploy Core then Finance |
-| #274 | Central DEV lifecycle management (doc 075) | P0       | Claude | independent review → merge → install on DEV; then close #174       |
-| —    | Infrastructure audit DEV + PROD            | P0       | owner  | delivered; its follow-ups are one deferred task (below)            |
+| PR   | Request                                    | Priority | Owner  | Next step                                                                                                                    |
+| ---- | ------------------------------------------ | -------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| #273 | Offer calculation: catalogue crate weights | P0       | Claude | independent re-review → owner GO → merge, deploy Core then Finance                                                           |
+| #274 | Central DEV lifecycle management (doc 075) | P0       | Claude | reviewed (separate Claude agent) → merge → install on DEV (crontab; systemd timers after `enable-linger`, sudo) → close #174 |
+| —    | Infrastructure audit DEV + PROD            | P0       | owner  | delivered; its follow-ups are one deferred task (below)                                                                      |
 
 ### Waiting for a WIP slot
 
