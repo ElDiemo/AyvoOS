@@ -62,13 +62,16 @@ const client = () => ({ ip: '198.18.7.7', origin: PORTAL_ORIGIN, secFetchSite: '
 /**
  * The first-customer scenario (launch prerequisite, docs/backlog.md): one synthetic hotel through
  * the whole path on the real core and the real Finance unit (over HTTP) — Obchod prospect →
- * contract draft → hotel linked to it → Finance payer and billing agreement → active supply plan
- * → the plan's order → production (labelled, filled, Hotovo) → dispatch and delivery (FAKE test
- * carrier) → return identified (R1) → washed (R2) → placed and refilled (R3) → delivered again →
- * a TEST invoice issued through the issuing route → the hotel's ESG figures from the portal's read
- * model (whole-history window; the grant-derived window of ADR 0048 and the portal screens are
- * covered by the portal tests). Finance runs on a database of its own (created, migrated, dropped
- * here): the issuer is one per installation and other test files set it up themselves.
+ * contract draft → hotel linked to it → Finance payer and billing agreement → the hotel's portal
+ * account (Finance grant, invitation, password + TOTP) → one active supply plan with two days
+ * (+3, +10; generation run twice, exactly two orders) → production (labelled, filled, Hotovo) →
+ * the plan's first order dispatched and delivered (FAKE test carrier) → return identified (R1) →
+ * washed (R2) → placed and refilled (R3) → the plan's second order with the same crate and bottles
+ * → TEST invoices through the issuing route → ESG figures → what the signed-in hotel user sees
+ * through the portal contracts: both deliveries, its own TEST invoice (amount, PDF), the grant's
+ * ESG report for the same period, and nothing of another payer's hotel. Finance runs on a
+ * database of its own (`ayvo_finfirst_*`, created, migrated and dropped here): the issuer is one
+ * per installation and other test files set it up themselves.
  * Synthetic data only; one step = one assertion block, so a failure names the broken link.
  */
 // A release acceptance test (CLAUDE.md Workflow). The test database itself is required by the
@@ -527,7 +530,7 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
           window: { from: new Date('2000-01-01'), to: new Date('2100-01-01') },
         },
       ],
-      { from: month, to: shipDay.slice(0, 7) },
+      { from: month, to: shipDay2.slice(0, 7) }, // the same period as the portal's report
     );
     const fig = esg!.figures!;
     expect(fig.delivered.crates).toBe(2); // the plan's delivery and the next one
