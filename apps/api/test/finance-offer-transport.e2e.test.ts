@@ -3,11 +3,16 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { EconomicSettingsOverview, OfferQuote } from '@ayvo/types';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { domainError } from '../src/common/domain-error.js';
+import { WeightsService } from '../src/catalog/weights.service.js';
+import { CoreClient, dependencyUnavailable } from '../src/finance/core-client.js';
 import { pragueDay } from '../src/finance/cost-rates.service.js';
 import { setupFinanceDatabase } from '../src/finance/db-setup.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { createFinanceTestApp, type FinanceTestApp } from './support/finance-app.js';
+import { labelingKit, type LabelingKit } from './support/labeling-fixtures.js';
 import { adminDatabaseUrl, hasDatabase } from './support/test-app.js';
 
 /**
@@ -101,6 +106,7 @@ interface RateOpts {
   pallet?: boolean;
   postal?: [string, string] | null;
   effectiveFrom?: string;
+  bands?: { fromKg: string; toKg: string; price: string }[];
 }
 
 describe.skipIf(!hasDatabase)(
@@ -177,7 +183,7 @@ describe.skipIf(!hasDatabase)(
           volumetricKgPerM3: null,
           minChargeableKg: null,
           chargeableStepKg: null,
-          bands: o.pallet ? [{ fromKg: '0', toKg: '1000', price }] : [],
+          bands: o.bands ?? (o.pallet ? [{ fromKg: '0', toKg: '1000', price }] : []),
           surcharges: [],
           reason: 'fiktivní sazba testu',
         },
@@ -432,6 +438,299 @@ describe.skipIf(!hasDatabase)(
       // Whole-country routes need no postal code: never asked for.
       const plain = await quote(offer());
       expect(plain.warnings.join(' ')).not.toContain('PSČ');
+    });
+
+    // --- catalogue weights (owner 2026-12-29) ---
+    // Core catalogue by its official routes: two products of crates of 40, finished bottle 380 g,
+    // tare 1 200 g, no extra packaging; empty bottle = body 28.4 + label 0.6 + pump 12 g.
+    // Full crate = 40 × 380 + 1 200 = 16 400 g; returned crate = 1 200 + 40 × 41 = 2 840 g.
+    const core = () => request(f.core.app.getHttpServer());
+    const measured = {
+      requestId: '',
+      measuredOn: today,
+      method: 'váha (test)',
+      correctionOf: null,
+      correctionReason: null,
+    };
+    const weigh = async (path: string, body: object) =>
+      core()
+        .post(`/api/admin/catalog/${path}`)
+        .send({ ...measured, requestId: randomUUID(), ...body })
+        .expect(201);
+    const catalogue = async (capacity: number, pump: boolean, bottleG = '380', pumpG = '12') => {
+      const kit: LabelingKit = await labelingKit(f.core, { capacity });
+      await weigh(`products/${kit.productCode}/weights`, {
+        recipeVersion: 1,
+        massG: bottleG,
+        bottlesWeighed: 10,
+      });
+      await weigh(`crate-types/${kit.crateTypeCode}/tare`, {
+        massG: '1200',
+        configuration: 'prázdná bedna',
+      });
+      await weigh(`crate-types/${kit.crateTypeCode}/dimensions`, {
+        subject: 'SHIPPING_PACKAGE',
+        lengthMm: 600,
+        widthMm: 400,
+        heightMm: 300,
+        extraPackaging: 'NONE',
+        extraDescription: null,
+        extraMassG: null,
+        extraItemCode: null,
+        extraInTare: null,
+      });
+      await weigh('components/NEW_BOTTLE/weights', { massG: '28.4', sampleVolume: null });
+      await weigh(`components/${kit.labelItemCode}/weights`, {
+        massG: '0.6',
+        sampleVolume: null,
+      });
+      const pumpCode = (await f.core.prisma.inventoryItem.findUniqueOrThrow({
+        where: { id: kit.pumpItemId },
+      }))!.code;
+      if (pump) await weigh(`components/${pumpCode}/weights`, { massG: pumpG, sampleVolume: null });
+      return { kit, pumpCode };
+    };
+    const linked = (code: string, ...links: string[]) => ({
+      ...PROGRAM,
+      code,
+      // A linked recipe takes its fill price from the catalogue product's rate (never both).
+      recipes: PROGRAM.recipes.map((r, i) =>
+        links[i] ? { ...r, catalogProductCode: links[i], price: null } : r,
+      ),
+    });
+    const save = (program: object) =>
+      f
+        .post(`${S}/programs`)
+        .send({
+          requestId: randomUUID(),
+          program,
+          effectiveFrom: today,
+          source: 'fiktivní program testu',
+          note: null,
+          expectedRevision: null,
+        })
+        .expect(201);
+
+    it('weights from the catalogue (owner 2026-12-29): W1 full crate out, the derived return back — pallet tariffs priced; an unknown part named, never 0', async () => {
+      const a = await catalogue(40, true);
+      const b = await catalogue(40, false); // its pump not weighed yet
+      await save(linked('STKW', a.kit.productCode, b.kit.productCode));
+      // Pallets of 20 crates (tare 25 kg), two bands each way that tell the weights apart: a visit
+      // carries 2–4 crates per position pair, so out 2–4 × 16.4 + 25 = 57.8–90.6 kg (> 50) and
+      // back 2–4 × 2.84 + 25 = 30.68–36.36 kg (≤ 50). A full crate taken for a return would cost 9 999.
+      const bands = (low: string, high: string) => [
+        { fromKg: '0', toKg: '50', price: low },
+        { fromKg: '50.001', toKg: '1000', price: high },
+      ];
+      await rateAndRoute(site('K'), 'NL', 'OUTBOUND', '', {
+        pallet: true,
+        bands: bands('999', '2000'),
+      });
+      await rateAndRoute(site('K'), 'NL', 'RETURN', '', {
+        pallet: true,
+        bands: bands('1500', '9999'),
+      });
+      const nl = (programCode: string) => ({
+        ...offer({ countryCode: 'NL', siteCode: site('K') }),
+        programCode,
+      });
+      // Without links (STK73) nothing is taken from the catalogue: named, not priced.
+      const unlinked = await quote(nl(PROGRAM.code));
+      expect(out(unlinked).amount).toBeNull();
+      expect(out(unlinked).source).toContain('receptury programu bez vazby na katalogový produkt');
+      // Out priced by W1's full crate; back named: B's pump is not weighed.
+      const partly = await quote(nl('STKW'));
+      expect(out(partly).amount).toBe('2000.00'); // 12 visits × 1 pallet × 2 000 ÷ 12
+      // The priced pallet names the product and kg per crate it was weighed with.
+      expect(out(partly).source).toContain(
+        `kg na bednu z katalogu W1 – plná bedna: ${a.kit.productCode} 16.4 kg, ${b.kit.productCode} 16.4 kg`,
+      );
+      expect(back(partly).amount).toBeNull();
+      expect(back(partly).source).toContain(
+        `${b.kit.productCode}: chybí vážení komponenty ${b.pumpCode}`,
+      );
+      // The pump weighed: the return is priced from the derived returned crate.
+      await weigh(`components/${b.pumpCode}/weights`, { massG: '12', sampleVolume: null });
+      const whole = await quote(nl('STKW'));
+      expect(back(whole).amount).toBe('1500.00');
+      expect(back(whole).source).toContain(
+        `vratka odvozená (tára + prázdné lahve s pumpičkou a etiketou, bez zbytků náplně): ${a.kit.productCode} 2.84 kg, ${b.kit.productCode} 2.84 kg`,
+      );
+      // A weight of another crate size is never rescaled: named, not priced.
+      const c = await catalogue(24, true);
+      await save(linked('STKW24', c.kit.productCode, a.kit.productCode));
+      const other = await quote(nl('STKW24'));
+      expect(out(other).amount).toBeNull();
+      expect(out(other).source).toContain(
+        `${c.kit.productCode}: hmotnost z katalogu je pro bednu po 24, kalkulace plánuje po 40`,
+      );
+    });
+
+    it('A and B of different weights: each product keeps its own kg per crate — the pallet bands catch a swap of products or of full for return', async () => {
+      // A: finished bottle 380 g, pump 12 g → full 16.4 kg, return 1 200 + 40 × 41 = 2.84 kg.
+      // B: finished bottle 150 g, pump 60 g → full 7.2 kg, return 1 200 + 40 × 89 = 4.76 kg.
+      // B is used three times as fast (219 bottles a month): per visit A 2 (1) and B 6 (5) crates.
+      // Per visit out 25 + 16.4 a + 7.2 b = 77.4–101 kg (A/B swapped: 114.2–137.8); back
+      // 25 + 2.84 a + 4.76 b = 51.64–59.24 kg (swapped: 43.96–51.56; full crates: 77.4–101).
+      const a = await catalogue(40, true, '380', '12');
+      const b = await catalogue(40, true, '150', '60');
+      const program = {
+        ...linked('STKAB', a.kit.productCode, b.kit.productCode),
+        products: [
+          position('SOAP', 'R1'),
+          {
+            ...position('SHOWER', 'R2'),
+            normsMl: { LOW: '21.384', MID: '21.384', PLAN: '21.384', HIGH: '21.384' },
+          },
+        ],
+      };
+      await save(program);
+      await rateAndRoute(site('M'), 'BE', 'OUTBOUND', '', {
+        pallet: true,
+        bands: [
+          { fromKg: '0', toKg: '110', price: '2000' },
+          { fromKg: '110.001', toKg: '1000', price: '9999' },
+        ],
+      });
+      await rateAndRoute(site('M'), 'BE', 'RETURN', '', {
+        pallet: true,
+        bands: [
+          { fromKg: '0', toKg: '51.6', price: '9999' },
+          { fromKg: '51.601', toKg: '60', price: '1500' },
+          { fromKg: '60.001', toKg: '1000', price: '7777' },
+        ],
+      });
+      const q = await quote({
+        ...offer({ countryCode: 'BE', siteCode: site('M') }),
+        programCode: 'STKAB',
+      });
+      expect(out(q).amount).toBe('2000.00');
+      expect(back(q).amount).toBe('1500.00');
+      expect(out(q).source).toContain(
+        `plná bedna: ${a.kit.productCode} 16.4 kg, ${b.kit.productCode} 7.2 kg`,
+      );
+      expect(back(q).source).toContain(
+        `bez zbytků náplně): ${a.kit.productCode} 2.84 kg, ${b.kit.productCode} 4.76 kg`,
+      );
+    });
+
+    it('weights are asked only after the routes, only for a pallet direction in use — once per offer; per-crate, estimates and an independent direction survive the core', async () => {
+      const a = await catalogue(40, true);
+      const b = await catalogue(40, true);
+      await save(linked('STKQ', a.kit.productCode, b.kit.productCode));
+      const spy = vi.spyOn(f.app.get(CoreClient), 'shippingReferences');
+      const est = { value: '300', source: 'doložený odhad testu', status: 'ESTIMATED' };
+      const at = (countryCode: string, x: string, hotel: object = {}) => ({
+        ...offer({ countryCode, siteCode: site(x), ...hotel }),
+        programCode: 'STKQ',
+      });
+      try {
+        // Per-crate both ways: never asked (a core failure could not touch it).
+        await rateAndRoute(site('N'), 'DK', 'OUTBOUND', '100');
+        await rateAndRoute(site('N'), 'DK', 'RETURN', '40');
+        spy.mockClear();
+        const dk = await quote(at('DK', 'N'));
+        expect(spy).not.toHaveBeenCalled();
+        expect(out(dk).amount).toBe('366.67');
+        expect(back(dk).amount).toBe('146.67');
+        expect(out(dk).source).not.toContain('kg na bednu');
+        // Mixed: pallet out, per-crate back. An estimate or one joint price for the pallet
+        // direction: never asked.
+        await rateAndRoute(site('P'), 'FI', 'OUTBOUND', '', {
+          pallet: true,
+          bands: [{ fromKg: '0', toKg: '1000', price: '2000' }],
+        });
+        await rateAndRoute(site('P'), 'FI', 'RETURN', '40');
+        spy.mockClear();
+        const fiEst = await quote(at('FI', 'P', { transportOutboundEstimate: est }));
+        await quote(at('FI', 'P', { transportJointEstimate: est }));
+        expect(spy).not.toHaveBeenCalled();
+        expect(out(fiEst).amount).toBe('300.00');
+        expect(back(fiEst).amount).toBe('146.67');
+        // Two hotel rows needing kg: one batch for the offer.
+        spy.mockClear();
+        const two = at('FI', 'P');
+        const both = await quote({
+          ...two,
+          hotels: [two.hotels[0], { ...two.hotels[0], name: 'Druhý' }],
+        });
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(spy.mock.calls[0]![1]).toEqual([a.kit.productCode, b.kit.productCode]);
+        expect(both.hotels[1]!.lines.find((l) => l.key === 'TRANSPORT_OUTBOUND')!.amount).toBe(
+          '2000.00',
+        );
+        // The core unavailable: the pallet direction is not priced and says why; the per-crate
+        // return and the rest of the offer stand.
+        spy.mockRejectedValueOnce(dependencyUnavailable());
+        const down = await quote(at('FI', 'P'));
+        expect(out(down).amount).toBeNull();
+        expect(out(down).source).toContain('vážení z katalogu je teď nedostupné');
+        expect(back(down).amount).toBe('146.67');
+        // 401/403 are the user's answer, never "a missing weight".
+        spy.mockRejectedValueOnce(domainError(403, 'FORBIDDEN', 'Přístup odepřen'));
+        const denied = await f.post(Q).send(at('FI', 'P'));
+        expect(denied.status).toBe(403);
+        // An older core (no capacity — absent or null) with a non-zero weight: never used.
+        const old = (extra: object) =>
+          [a, b].map((k) => ({
+            productCode: k.kit.productCode,
+            expectedPackageG: '16400',
+            missing: [],
+            ...extra,
+          }));
+        for (const answer of [old({}), old({ crateCapacity: null })]) {
+          spy.mockResolvedValueOnce(answer);
+          const q = await quote(at('FI', 'P'));
+          expect(out(q).amount).toBeNull();
+          expect(out(q).source).toContain(
+            `${a.kit.productCode}: AYVO OS neposílá kapacitu bedny k hmotnosti (starší verze jádra)`,
+          );
+          expect(back(q).amount).toBe('146.67');
+        }
+        // The current core: a product truly not in the catalogue is named as such.
+        spy.mockResolvedValueOnce([
+          {
+            productCode: a.kit.productCode,
+            expectedPackageG: null,
+            missing: ['PRODUCT'],
+            crateCapacity: null,
+            expectedReturnG: null,
+            returnMissing: ['PRODUCT'],
+          },
+        ]);
+        const gone = await quote(at('FI', 'P'));
+        expect(out(gone).source).toContain(`${a.kit.productCode}: produkt není v katalogu`);
+        expect(out(gone).source).toContain(`${b.kit.productCode}: AYVO OS pro produkt nevrátil`);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('the core contract: an unknown product is PRODUCT, a real one has its capacity', async () => {
+      const a = await catalogue(40, true);
+      const ask = () =>
+        request(f.core.app.getHttpServer())
+          .post('/api/internal/v1/finance/catalog/shipping-references')
+          .set('authorization', `Bearer ${f.env.FINANCE_SERVICE_TOKEN}`)
+          .set('x-ayvo-session', 'finance-test-session')
+          .send({ productCodes: [a.kit.productCode, `ZZ-NONE-${sfx}`] });
+      const res = await ask();
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      const [known, none] = res.body as { crateCapacity: number | null; missing: string[] }[];
+      expect(known!.crateCapacity).toBe(40);
+      expect(none!.missing).toEqual(['PRODUCT']);
+      // Any other fault is never "a missing product": the call fails without internals (Finance
+      // then says "unavailable").
+      const spy = vi
+        .spyOn(f.core.app.get(WeightsService), 'productWeights')
+        .mockRejectedValueOnce(new Error('interní detail testu'));
+      try {
+        const broken = await ask();
+        expect(broken.status).toBe(500);
+        expect(JSON.stringify(broken.body)).not.toContain('interní detail');
+      } finally {
+        spy.mockRestore();
+      }
     });
 
     it('a TEST pallet tariff without weights stays visible as TEST with why it is not available, no number', async () => {

@@ -62,7 +62,7 @@ import { ServiceAccess } from '../identity/access.decorators.js';
 import { CurrentPrincipal, forbidden, sameOriginRequest } from '../identity/access.guard.js';
 import type { Principal } from '../identity/principal.js';
 import { CatalogService } from '../catalog/catalog.service.js';
-import { WeightsService } from '../catalog/weights.service.js';
+import { expectedReturnWeight, WeightsService } from '../catalog/weights.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { operatingQuantities } from './operating-quantities.js';
 import { HotelAttributionService } from '../commissions/hotel-attribution.service.js';
@@ -275,13 +275,27 @@ export class FinanceContractController {
     for (const code of [...new Set(body.productCodes)]) {
       try {
         const w = await this.weights.productWeights(code);
+        const back = expectedReturnWeight(w.expectation);
         out.push({
           productCode: code,
           expectedPackageG: w.expectation.expectedPackageG,
           missing: w.expectation.missing,
+          crateCapacity: w.expectation.crateType?.capacity ?? null,
+          expectedReturnG: back.expectedReturnG,
+          returnMissing: back.missing,
         });
-      } catch {
-        out.push({ productCode: code, expectedPackageG: null, missing: ['PRODUCT'] });
+      } catch (e) {
+        // Only a product truly not in the catalogue is PRODUCT; any other fault fails the call
+        // (a generic 500, no internals) so Finance tells "unavailable" from "missing".
+        if (!(e instanceof NotFoundException)) throw e;
+        out.push({
+          productCode: code,
+          expectedPackageG: null,
+          missing: ['PRODUCT'],
+          crateCapacity: null,
+          expectedReturnG: null,
+          returnMissing: ['PRODUCT'],
+        });
       }
     }
     return out;
