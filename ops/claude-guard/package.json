@@ -1,0 +1,9 @@
+{
+  "name": "@ayvo/claude-guard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AYVO Claude Code guard: deterministic PreToolUse / SessionStart hooks enforcing the hard rules technically (audit phase 1) — Python standard library only",
+  "scripts": {
+    "test": "cd tests && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=..:. python3 -m unittest discover -s . -t ."
+  }
+}

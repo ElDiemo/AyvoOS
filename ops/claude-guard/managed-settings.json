@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(//opt/ayvo/secrets/**)",
+      "Edit(//opt/ayvo/secrets/**)",
+      "Read(//home/ayvo/.claude/.credentials.json)",
+      "Read(//home/ayvo/.ssh/**)",
+      "Edit(//etc/**)",
+      "Bash(sudo *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(gh pr merge *)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /opt/ayvo/claude-guard/guard.py pre",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /opt/ayvo/claude-guard/guard.py session",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
