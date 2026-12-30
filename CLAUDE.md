@@ -304,7 +304,7 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
 
 ## Environment
 
-- **DEV working environments follow doc 075 (ADR 0055) — the one standard for Claude, Codex and the
+- **DEV working environments follow doc 075 (ADR 0057) — the one standard for Claude, Codex and the
   scripts.** Worktrees only through `scripts/ayvo-dev wt create … --owner claude --purpose …` and
   finished with `ayvo-dev wt done --apply`; never `git worktree remove --force`, `rm -rf` of a
   worktree, `docker system/volume prune` or a forced `DROP DATABASE`; cleanups only through

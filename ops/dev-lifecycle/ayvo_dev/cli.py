@@ -1,4 +1,4 @@
-"""`ayvo-dev` — the one supported way to manage DEV environments (doc 075, ADR 0055)."""
+"""`ayvo-dev` — the one supported way to manage DEV environments (doc 075, ADR 0057)."""
 
 from __future__ import annotations
 

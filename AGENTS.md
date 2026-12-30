@@ -3,7 +3,7 @@
 The working rules are the same for every agent and live in one place:
 
 - **`CLAUDE.md`** — the canonical rules of this repository (architecture, hard rules, workflow).
-- **`docs/075-dev-lifecycle.md`** (ADR 0055) — the one standard for DEV working environments:
+- **`docs/075-dev-lifecycle.md`** (ADR 0057) — the one standard for DEV working environments:
   worktrees only through `scripts/ayvo-dev wt create … --owner codex --purpose …`, finished with
   `ayvo-dev wt done --apply`; no forced removals or blanket prunes; secrets only through
   `AYVO_ENV_FILE`, never copied; `ayvo-dev space check` before builds and deployments.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install AYVO DEV lifecycle management on the DEV server (doc 075, ADR 0055). As user `ayvo`, no
+# Install AYVO DEV lifecycle management on the DEV server (doc 075, ADR 0057). As user `ayvo`, no
 # sudo. Installs exactly the given commit of origin/main (never a working copy):
 #   - /opt/ayvo/lifecycle/<commit12>/  (package, hooks, bin/ayvo-dev), /opt/ayvo/lifecycle/current
 #   - /opt/ayvo/bin/ayvo-dev  -> current/bin/ayvo-dev

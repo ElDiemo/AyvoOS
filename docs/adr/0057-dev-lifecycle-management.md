@@ -1,4 +1,4 @@
-# ADR 0055 — Central DEV lifecycle management
+# ADR 0057 — Central DEV lifecycle management
 
 Status: accepted by the owner (2026-12-30). Rules: doc 075.
 

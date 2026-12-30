@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AYVO DEV lifecycle management (doc 075, ADR 0055) — the one supported way to create and remove
+# AYVO DEV lifecycle management (doc 075, ADR 0057) — the one supported way to create and remove
 # worktrees, clean test databases, Docker images and build cache, check space and watch the host.
 # Destructive commands are dry runs unless --apply is given. `ayvo-dev --help` lists everything.
 #

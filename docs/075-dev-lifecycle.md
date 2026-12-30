@@ -1,6 +1,6 @@
 # 075 — DEV lifecycle management (the one standard for Claude, Codex, scripts and CI)
 
-Status: **approved by the owner 2026-12-30** (implementation in this PR; ADR 0055). Applies to
+Status: **approved by the owner 2026-12-30** (implementation in this PR; ADR 0057). Applies to
 the DEV server only. PROD is not changed by anything here.
 
 This document is the **single source of the rules** for working environments on the DEV server.

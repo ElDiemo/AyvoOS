@@ -1,4 +1,4 @@
-"""AYVO DEV lifecycle management (doc 075, ADR 0055).
+"""AYVO DEV lifecycle management (doc 075, ADR 0057).
 
 One tool for Claude, Codex, the deployment scripts and the scheduled maintenance: it creates and
 records worktrees, removes only what is provably reproducible or merged, keeps test databases,
