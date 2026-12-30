@@ -32,7 +32,7 @@
     "@prisma/client": "^7.10.0",
     "@smithy/node-http-handler": "4.12.1",
     "ioredis": "^6.0.0",
-    "nodemailer": "10.1.2",
+    "nodemailer": "10.1.7",
     "otpauth": "9.5.2",
     "pdf-lib": "1.17.1",
     "pdfkit": "0.20.2",
@@ -40,7 +40,7 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "svg-to-pdfkit": "0.1.8",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@ayvo/config": "workspace:*",
