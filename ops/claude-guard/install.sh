@@ -5,9 +5,10 @@
 #   sudo ops/claude-guard/install.sh --apply    install from the committed HEAD of this checkout
 #   sudo ops/claude-guard/install.sh --remove   uninstall (restores the previous managed settings)
 #
-# The agent user owns the repository and /opt/ayvo, so nothing is installed or executed as root
-# from there: the files come from `git archive HEAD` (committed content only, the checkout must be
-# clean), the tests run as the agent user, and the installed copy lives under root-owned parents:
+# The agent user owns the repository and /opt/ayvo, so nothing from there runs as root: git itself
+# runs as the agent user (its config is agent-controlled), root only unpacks the archive (no owners,
+# no modes, no symlinks) into a root-only directory that is installed, while the tests run as the
+# agent user on a separate copy. The installed copy lives under root-owned parents:
 #   /usr/local/lib/ayvo-claude-guard/       guard.py + claude_guard/ (root:root)
 #   /etc/claude-code/managed-settings.json  deny rules + hooks (highest settings precedence)
 #   /etc/ayvo/claude-guard/approvals/       root-owned approval files for one consented change
@@ -22,7 +23,9 @@ DEST=/usr/local/lib/ayvo-claude-guard
 MANAGED=/etc/claude-code/managed-settings.json
 CONF=/etc/ayvo/claude-guard
 STATE=/opt/ayvo/state/claude-guard
-git_() { git -c safe.directory="$REPO" -C "$REPO" "$@"; }
+git_() {  # as the agent user when root (its git config is agent-controlled), else as the caller
+  if [[ $EUID -eq 0 ]]; then runuser -u "$AGENT_USER" -- git -C "$REPO" "$@"; else git -C "$REPO" "$@"; fi
+}
 
 plan() {
   echo "Commit:        $(git_ rev-parse HEAD) ($(git_ log -1 --format=%s | cut -c1-60))"
@@ -51,17 +54,24 @@ if [[ $MODE == --remove ]]; then
 fi
 
 plan
-[[ -z "$(git_ status --porcelain --ignored -- ops/claude-guard)" ]] \
-  || { echo "ops/claude-guard has uncommitted or untracked files — install only a clean, merged commit" >&2; exit 1; }
+[[ -z "$(git_ status --porcelain -- ops/claude-guard)" ]] \
+  || { echo "ops/claude-guard has uncommitted changes — install only a clean, merged commit" >&2; exit 1; }
 
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-git_ archive HEAD ops/claude-guard ops/dev-lifecycle/ayvo_dev/databases.py | tar -x -C "$TMP"
-chown -R "$AGENT_USER" "$TMP"
+ROOT_TMP="$(mktemp -d)"; chmod 0700 "$ROOT_TMP"          # root only: the copy that is installed
+TEST_TMP="$(mktemp -d)"                                   # agent-owned: the copy that is tested
+trap 'rm -rf "$ROOT_TMP" "$TEST_TMP"' EXIT
+git_ archive HEAD ops/claude-guard ops/dev-lifecycle/ayvo_dev/databases.py > "$ROOT_TMP/guard.tar"
+if tar -tvf "$ROOT_TMP/guard.tar" | grep -qvE '^[-d]'; then
+  echo "the archive contains links or special files — refused" >&2; exit 1
+fi
+tar -x --no-same-owner --no-same-permissions -C "$ROOT_TMP" -f "$ROOT_TMP/guard.tar"
+tar -x --no-same-owner --no-same-permissions -C "$TEST_TMP" -f "$ROOT_TMP/guard.tar"
+chown -R "$AGENT_USER" "$TEST_TMP"
 runuser -u "$AGENT_USER" -- env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 \
-  PYTHONPATH="$TMP/ops/claude-guard:$TMP/ops/claude-guard/tests" \
-  /usr/bin/python3 -m unittest discover -s "$TMP/ops/claude-guard/tests" -t "$TMP/ops/claude-guard/tests" >/dev/null 2>&1 \
+  PYTHONPATH="$TEST_TMP/ops/claude-guard:$TEST_TMP/ops/claude-guard/tests" \
+  /usr/bin/python3 -m unittest discover -s "$TEST_TMP/ops/claude-guard/tests" -t "$TEST_TMP/ops/claude-guard/tests" >/dev/null 2>&1 \
   || { echo "guard tests fail — nothing installed" >&2; exit 1; }
-G="$TMP/ops/claude-guard"
+G="$ROOT_TMP/ops/claude-guard"
 /usr/bin/python3 -I -c 'import json,sys; json.load(open(sys.argv[1]))' "$G/managed-settings.json"
 
 install -d -o root -g root -m 0755 "$DEST" "$DEST/claude_guard" /etc/claude-code "$CONF" "$CONF/approvals"

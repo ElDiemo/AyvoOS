@@ -24,6 +24,8 @@ Technical enforcement of the hard rules for every Claude Code session on the DEV
 - A hook that cannot run (missing interpreter, timeout) is a non-blocking error in Claude Code. The guard itself fails closed on internal errors.
 - Installing replaces existing managed settings; the previous file is kept as `.pre-guard`.
 
+- Not covered (static analysis): git aliases, `$'…'` quoting and brace expansion in paths, writes by arbitrary programs that only take a path inside a script.
+
 Further limits: Bash is analysed as text. A determined detour, such as obfuscated code or variables built at runtime, is possible. CI, the `main` ruleset and `ayvo-gh` remain the authoritative barriers. The guard does not apply inside the night-shift container, which has its own allow-list (doc 024).
 
 ## Install (owner, once per change of the guard)

@@ -88,8 +88,8 @@ class Context:
     approvals_dir: Path = Path("/etc/ayvo/claude-guard/approvals")
     denylist_file: Path = Path("/etc/ayvo/claude-guard/public-denylist.txt")
     cwd: str = field(default_factory=os.getcwd)
-    # (all_changes: bool) -> unified diff of what the commit will contain
-    staged_diff: Callable[[bool], str] | None = None
+    # (all_changes, repo_dir) -> unified diff of what the commit will contain
+    staged_diff: Callable[[bool, str], str] | None = None
 
     def approved(self, name: str) -> bool:
         """A root-owned approval file the owner creates for one consented change (e.g. ci-edit)."""
@@ -188,6 +188,26 @@ def _program(tokens: list[str]) -> tuple[str, list[str]]:
     return "", []
 
 
+def _substitutions(command: str) -> list[str]:
+    """Inner commands of $(...) (balanced) and `...`, wherever they appear (quotes included)."""
+    out, i = [], 0
+    while True:
+        j = command.find("$(", i)
+        if j < 0:
+            break
+        depth, k = 1, j + 2
+        while k < len(command) and depth:
+            depth += {"(": 1, ")": -1}.get(command[k], 0)
+            k += 1
+        inner = command[j + 2:k - 1]
+        if inner.startswith("<"):
+            inner = "cat " + inner[1:]  # $(<file) reads the file
+        out.append(inner)
+        i = j + 2
+    out += re.findall(r"`([^`]+)`", command)
+    return out
+
+
 def _git(args: list[str]) -> tuple[str, list[str]]:
     """git's subcommand after its global options (-C dir, -c k=v, --git-dir=…, --no-pager, …)."""
     i = 0
@@ -280,7 +300,13 @@ def scan_diff(diff: str, ctx: Context) -> str | None:
     return scan_text("\n".join(added), ctx, internal=False)
 
 
+def _clean_sql(text: str) -> str:
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    return re.sub(r"--[^\n]*", " ", text)
+
+
 def _destructive_sql(text: str) -> str | None:
+    text = _clean_sql(text)
     m = DESTRUCTIVE_SQL.search(text)
     if m:
         return m.group(1).split()[0].upper()
@@ -292,7 +318,11 @@ def _destructive_sql(text: str) -> str | None:
 
 def _sql_targets_only_tests(text: str, dbs: list[str]) -> bool:
     """True when every database / role the statement names, and the connected one, is a test name."""
-    names = re.findall(r"(?i)\b(?:database|role|user)\s+(?:if\s+exists\s+)?\"?([a-z0-9_]+)\"?", text)
+    text = _clean_sql(text)
+    names = []
+    for lst in re.findall(r"(?i)\b(?:database|role|user)\s+(?:if\s+exists\s+)?([\"a-z0-9_,\s]+?)(?:;|\bwith\b|\bcascade\b|$|')", text):
+        names += [n.strip().strip('"') for n in lst.split(",") if n.strip()]
+    dbs = list(dbs) + re.findall(r"\\(?:c|connect)\s+\"?([A-Za-z0-9_]+)", text)
     table_level = re.search(
         r"(?i)\b(truncate|drop\s+(table|schema|owned)|alter\s+table|delete\s+from)\b", text
     )
@@ -336,6 +366,10 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
     if depth > 3:
         return "nested shell too deep to check"
     command, heredocs = split_heredocs(command)
+    for inner in _substitutions(command):
+        hit = check_bash(inner, ctx, depth + 1)
+        if hit:
+            return hit
     segs = all_segments(command)
     assigned = dict(re.findall(r"(?:^|[\s;&|(])([A-Za-z_][A-Za-z0-9_]*)=([^\s;&|)]+)", command))
     cwd = ctx.cwd
@@ -366,8 +400,12 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
             return "printing the whole environment is not allowed (it may hold secrets)"
 
         # 1. Secrets: any token naming the secrets directory, for any program but metadata ones
-        if prog == "cd" and args and _hits_secrets_dir(_expand(args[0], assigned), cwd):
-            return "changing into the secrets directory is not allowed"
+        if prog in ("cd", "pushd"):
+            target = _expand(args[0], assigned) if args and args[0] != "-" else os.path.expanduser("~")
+            cwd = _norm(target, cwd)
+            if cwd == SECRETS_DIR or cwd.startswith(SECRETS_DIR + "/"):
+                return "changing into the secrets directory is not allowed"
+            continue
         # echo/printf only print a path, unless it is piped on (e.g. into xargs cat)
         piped = prog in {"echo", "printf"} and "|" in command
         if prog not in METADATA_ONLY or piped:
@@ -380,8 +418,10 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
                     return "reading or copying from the secrets directory is not allowed"
         # credential and key files anywhere (except test fixtures)
         if prog not in METADATA_ONLY and prog not in {"git", "ayvo-gh", "gh", "chmod", "rm", "touch"}:
-            for a in args:
+            for i, a in enumerate(args):
                 if a.startswith("-") or ASSIGN.match(a) or "://" in a:
+                    continue
+                if i > 0 and args[i - 1] in ("--env-file", "-name", "-iname", "-path", "-ipath", "--include", "--exclude"):
                     continue
                 if _is_secret_file(_expand(a, assigned), cwd, allow_tests=True):
                     return f"reading or copying a secret file is not allowed ({os.path.basename(a)})"
@@ -400,6 +440,8 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
             a in ("-f", "--format") or a.startswith("--format=") for a in args
         ):
             return "docker inspect without --format prints container environment (secrets)"
+        if prog == "docker" and "compose" in args[:1] and "config" in args and not any(a in ("-q", "--quiet") for a in args):
+            return "docker compose config prints the interpolated secrets (use --quiet to validate)"
         if prog == "docker" and args[:1] == ["exec"]:
             rest = [a for a in args[1:] if not a.startswith("-")]
             inner = os.path.basename(rest[1]) if len(rest) >= 2 else ""
@@ -412,7 +454,17 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
         if prog == "sudo":
             return "sudo is run by the owner, never from an agent session"
         if prog in {"ssh", "scp", "sftp", "rsync"}:
-            hosts = [a for a in args if not a.startswith("-")][:2]
+            hosts, skip = [], False
+            for a in args:
+                if skip:
+                    skip = False
+                    continue
+                if a in ("-p", "-i", "-l", "-o", "-F", "-J", "-L", "-R", "-D", "-c", "-m", "-b", "-e", "-E", "-I", "-O", "-Q", "-S", "-W", "-w", "-P"):
+                    skip = True
+                    continue
+                if not a.startswith("-"):
+                    hosts.append(a)
+            hosts = hosts[:2]
             if any(re.search(r"(^|[@.\-])prod([.\-:]|$)", h.lower()) for h in hosts):
                 return "no access to PROD from an agent session"
         if prog == "deploy-prod.sh" or (prog in SHELLS and args[:1] and args[0].endswith("deploy-prod.sh")):
@@ -425,15 +477,17 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
                 if any(re.search(r"(^|:)(refs/heads/)?(main|master)$", a) for a in rest if not a.startswith("-")):
                     return "never push to main; push a working branch and open a PR"
                 if any(a in ("-f", "--force", "--mirror", "--delete", "-d", "--prune", "--all") or
+                       re.match(r"^-[a-zA-Z]*[fd][a-zA-Z]*$", a) or
                        (a.startswith("--force") and not a.startswith("--force-with-lease")) or
                        (not a.startswith("-") and (a.startswith("+") or a.startswith(":"))) for a in rest):
                     return "force-push, mirror or remote deletion is not allowed (--force-with-lease on a working branch is)"
             if sub == "commit" and ctx.staged_diff:
                 all_changes = any(a in ("-a", "--all") or (re.match(r"^-[a-zA-Z]*a", a) and not a.startswith("--")) for a in rest)
-                hit = scan_diff(ctx.staged_diff(all_changes), ctx)
+                gdir = next((args[i + 1] for i, a in enumerate(args[:-1]) if a == "-C"), None)
+                hit = scan_diff(ctx.staged_diff(all_changes, _norm(_expand(gdir, assigned), cwd) if gdir else cwd), ctx)
                 if hit:
                     return f"the change to commit {hit}; remove it before committing"
-            if sub in ("checkout", "restore", "apply", "am", "cherry-pick") and any(CI_PATH.search(a) for a in rest) \
+            if sub in ("checkout", "restore", "apply", "am", "cherry-pick") and any(_ci_target(a, cwd) for a in rest) \
                     and not ctx.approved("ci-edit"):
                 return "CI workflows and actions change only with the owner's consent (approval file ci-edit missing)"
         if prog == "gh":
@@ -449,7 +503,9 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
 
         # 4. Destructive database and volumes
         if prog == "psql" or (prog == "docker" and "psql" in toks):
-            sql = " ".join(t for t in toks if " " in t or ";" in t or DESTRUCTIVE_SQL.search(t) or DELETE_FROM.search(t))
+            sql = " ".join(t for t in toks if " " in t or ";" in t or DESTRUCTIVE_SQL.search(_clean_sql(t)) or DELETE_FROM.search(t))
+            # statements piped in (echo … | psql) belong to this psql
+            sql += "\n" + "\n".join(" ".join(o) for o in segs if o and _program(o)[0] in {"echo", "printf", "cat"})
             for flag in ("-f", "--file"):
                 if flag in toks and toks.index(flag) + 1 < len(toks):
                     try:
@@ -479,15 +535,24 @@ def check_bash(command: str, ctx: Context, depth: int = 0) -> str | None:
                 return "removing Docker volumes needs the owner's approval (destructive)"
 
         # 5. CI edits through the shell
-        if not ctx.approved("ci-edit") and any(CI_PATH.search(t) for t in toks):
-            writes = prog in {"tee", "cp", "mv", "rm", "install", "truncate", "patch", "ln", "touch"} or \
-                (prog == "sed" and any(a.startswith("-i") or a == "--in-place" for a in args)) or \
-                any(t in (">", ">>") and i + 1 < len(toks) and CI_PATH.search(toks[i + 1]) for i, t in enumerate(toks))
+        if not ctx.approved("ci-edit") and any(_ci_target(t.split("=", 1)[-1], cwd) for t in toks):
+            writes = prog in {"tee", "cp", "mv", "rm", "install", "truncate", "patch", "ln", "touch", "rsync", "dd", "unzip", "tar"} or \
+                (prog in {"sed", "perl"} and any(re.match(r"^-[a-zA-Z]*i", a) or a == "--in-place" for a in args)) or \
+                (prog in INTERPRETERS and re.search(r"(write_text|open\([^)]*['\"][wa]|writeFileSync)", " ".join(args))) or \
+                any(t in (">", ">>") and i + 1 < len(toks) and _ci_target(toks[i + 1], cwd) for i, t in enumerate(toks))
             if writes:
                 return "CI workflows and actions change only with the owner's consent (approval file ci-edit missing)"
 
     # 6. Public texts
     return _public_text(segs, ctx, assigned)
+
+
+def _ci_target(token: str, cwd: str) -> bool:
+    if not token or token.startswith("-") or "://" in token:
+        return False
+    p = _norm(token, cwd)
+    return bool(CI_PATH.search(p + "/")) or p.endswith("/.github") or "/.github/" in p + "/" and (
+        "/.github/workflows" in p or "/.github/actions" in p or p.endswith("/.github"))
 
 
 def _psql_dbs(toks: list[str]) -> list[str]:
@@ -520,10 +585,15 @@ def _public_text(segs: list[list[str]], ctx: Context, assigned: dict) -> str | N
                 texts.append(nxt)
             elif a.startswith(("--body=", "--title=", "--notes=")):
                 texts.append(a.split("=", 1)[1])
-            elif a in ("-f", "--field", "-F", "--raw-field") and nxt is not None:
+            elif a in ("-f", "--field", "-F", "--raw-field") and nxt is not None and args[:1] == ["api"]:
                 val = nxt.split("=", 1)[1] if "=" in nxt else nxt
                 (files if a in ("-F", "--field") and val.startswith("@") else texts).append(val.lstrip("@") if val.startswith("@") else val)
-            elif a in ("--body-file", "--notes-file", "--input", "-F") and nxt is not None and a != "-F":
+            elif a == "-F" and args[:1] in (["pr"], ["issue"], ["release"]) and nxt is not None:
+                files.append(nxt)
+            elif re.match(r"^-[fF][A-Za-z_]+=", a):
+                val = a[2:].split("=", 1)[1]
+                (files if a[1] == "F" and val.startswith("@") else texts).append(val.lstrip("@"))
+            elif a in ("--body-file", "--notes-file", "--input") and nxt is not None:
                 files.append(nxt)
             elif a.startswith(("--body-file=", "--notes-file=", "--input=")):
                 files.append(a.split("=", 1)[1])
@@ -546,11 +616,11 @@ def _public_text(segs: list[list[str]], ctx: Context, assigned: dict) -> str | N
     return None
 
 
-def staged_diff_in(cwd: str) -> Callable[[bool], str]:
-    def run(all_changes: bool) -> str:
+def staged_diff_in(default_cwd: str) -> Callable[[bool, str], str]:
+    def run(all_changes: bool, cwd: str = "") -> str:
         cmd = ["git", "diff", "--no-color", "-U0"] + (["HEAD"] if all_changes else ["--cached"])
         try:
-            return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=20).stdout
+            return subprocess.run(cmd, cwd=cwd or default_cwd, capture_output=True, text=True, timeout=20).stdout
         except (OSError, subprocess.SubprocessError):
             return ""
     return run
