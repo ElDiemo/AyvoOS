@@ -64,6 +64,25 @@ Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the
 | Activate real cleanup of `ayvo-dev maintain`      | owner | check on **2027-01-13** after 14 days of dry runs. Conditions: the dry-run lines in `/opt/ayvo/state/lifecycle/audit.jsonl` (maintain, docker retain, artifacts clean) name no wrong candidate; no unexplained refused or failed action; no worktree with unique work ever planned. Then owner GO and `install.sh --apply-maintenance` plus `auto_apply: true`. |
 | Potentially confidential content                  | owner | doc 072 figures and PR #195 are treated as potentially confidential; nothing more is published until the owner decides                                                                                                                                                                                                                                          |
 
+## Launch prerequisites (owner; not code)
+
+| Prerequisite                                                                                         | Owner              | Next step                                            |
+| ---------------------------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------- |
+| Physical QR test, approved QR size and error correction, printer verification (doc 016 blockers 1–3) | owner              | print and test labels; then the PROD settings        |
+| Contract template legally approved (doc 045: working draft "K PRÁVNÍ KONTROLE")                      | owner              | legal review                                         |
+| Live invoicing: number series, VAT, monthly run (doc 040 §5; #114/#117/#118)                         | owner + accountant | decision, then the blocked PRs                       |
+| Carrier: PPL TEST answers 404 since 2026-11-15 (doc 067)                                             | owner              | PPL support, or an interim manual transport decision |
+| PROD backups and a real restore test; PROD monitoring (doc 016 blockers 9–11)                        | owner / Codex      | read the PROD backup state, one restore test         |
+| Legal texts and GDPR documentation (terms, processing, DPA)                                          | owner              | legal review                                         |
+
+## Known minor items of the DEV lifecycle tool (no data or safety impact)
+
+| Item                                                                  | Note                                                                                     |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `audit.jsonl` rotates at 20 MB, keeping 3 older files                 | history older than ~80 MB is dropped; docs call it append-only                           |
+| `rotate_if_large` does not catch a rename error                       | one health run could end without an alert, only if the state directory loses permissions |
+| A busy refusal of `maintain` (deployment or lock) raises a HIGH alert | rate limited to one mail per 30 min, resolved at the next run; should count as skipped   |
+
 ## Closed on 2026-12-30 (verified on GitHub)
 
 The owner closed these through the GitHub CLI. Each PR carries a comment with its reason. Closing does not delete a branch: the work stays on GitHub (`origin/<branch>`).
