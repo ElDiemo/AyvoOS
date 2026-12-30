@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Så fungerar AYVO – cirkulär hygien från leverans till återanvändning</title>
+    <meta
+      name="description"
+      content="Så fungerar AYVO-tjänsten: leverans av fulla återanvändbara flaskor, byte, returlogistik, kontroll, hygienisk bearbetning, påfyllning och digital spårning."
+    />
+    <link rel="canonical" href="https://ayvo.co/sv/how-it-works/" />
+    <link rel="alternate" hreflang="en" href="https://ayvo.co/how-it-works/" />
+    <link rel="alternate" hreflang="cs" href="https://ayvo.co/cz/how-it-works/" />
+    <link rel="alternate" hreflang="de" href="https://ayvo.co/de/how-it-works/" />
+    <link rel="alternate" hreflang="fr" href="https://ayvo.co/fr/how-it-works/" />
+    <link rel="alternate" hreflang="es" href="https://ayvo.co/es/how-it-works/" />
+    <link rel="alternate" hreflang="it" href="https://ayvo.co/it/how-it-works/" />
+    <link rel="alternate" hreflang="pl" href="https://ayvo.co/pl/how-it-works/" />
+    <link rel="alternate" hreflang="nl" href="https://ayvo.co/nl/how-it-works/" />
+    <link rel="alternate" hreflang="sv" href="https://ayvo.co/sv/how-it-works/" />
+    <link rel="alternate" hreflang="da" href="https://ayvo.co/da/how-it-works/" />
+    <link rel="alternate" hreflang="nb" href="https://ayvo.co/no/how-it-works/" />
+    <link rel="alternate" hreflang="pt" href="https://ayvo.co/pt/how-it-works/" />
+    <link rel="alternate" hreflang="fi" href="https://ayvo.co/fi/how-it-works/" />
+    <link rel="alternate" hreflang="x-default" href="https://ayvo.co/how-it-works/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AYVO" />
+    <meta property="og:locale" content="sv_SE" />
+    <meta
+      property="og:title"
+      content="Så fungerar AYVO – cirkulär hygien från leverans till återanvändning"
+    />
+    <meta
+      property="og:description"
+      content="Så fungerar AYVO-tjänsten: leverans av fulla återanvändbara flaskor, byte, returlogistik, kontroll, hygienisk bearbetning, påfyllning och digital spårning."
+    />
+    <meta property="og:url" content="https://ayvo.co/sv/how-it-works/" />
+    <meta property="og:image" content="https://ayvo.co/assets/img/ayvo-bottles.png" />
+    <link rel="icon" href="/assets/icons/ayvo-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/icons/ayvo-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/icons/ayvo-180.png" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/consent.js" defer></script>
+  </head>
+  <body class="ayvo-x">
+    <a class="ayvo-skip" href="#content">Hoppa till innehållet</a>
+    <section class="ayvo-consent" aria-labelledby="ayvo-consent-title" data-consent-banner hidden>
+      <h2 id="ayvo-consent-title" class="ayvo-consent-title">Webbplatsstatistik</h2>
+      <p class="ayvo-consent-text">
+        Med ditt samtycke mäter vi besök med Google Analytics 4 (leverantör: Google) för att se hur
+        webbplatsen används – utan reklam. Utan ditt samtycke startar webbplatsen inte Google
+        Analytics.
+      </p>
+      <details class="ayvo-consent-details">
+        <summary>Detaljer</summary>
+        <p class="ayvo-consent-text">
+          Google får då sidans adress och titel, föregående sida, webbläsare, enhet och språk, din
+          IP-adress och ett slumpmässigt ID som sparas i _ga-kakorna. Vi sparar ditt val i den här
+          webbläsaren i 180 dagar; du kan ändra det i sidfoten.
+        </p>
+      </details>
+      <p
+        class="ayvo-consent-status"
+        data-consent-status
+        data-text-granted="Current choice: analytics allowed."
+        data-text-denied="Current choice: analytics declined."
+        hidden
+      ></p>
+      <div class="ayvo-consent-actions">
+        <button type="button" class="ayvo-consent-btn" data-consent="granted">
+          Tillåt statistik
+        </button>
+        <button type="button" class="ayvo-consent-btn" data-consent="denied">Avböj</button>
+      </div>
+    </section>
+    <header class="ayvo-header">
+      <div class="ayvo-wrap ayvo-header-row">
+        <a class="ayvo-brand" href="/sv/"
+          ><img
+            class="ayvo-wordmark"
+            src="/assets/img/ayvo-wordmark.svg"
+            alt="AYVO"
+            width="3386"
+            height="985"
+        /></a>
+        <nav class="ayvo-nav" aria-label="Huvudnavigering">
+          <details class="ayvo-nav-sol" data-navmenu>
+            <summary class="ayvo-nav-link">
+              Lösningar<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <div class="ayvo-solmenu">
+              <a class="ayvo-sol-item ayvo-sol-lead" href="/sv/hospitality/"
+                ><strong>AYVO Hospitality</strong><small>Hotell, resorter &amp; hotellkedjor</small
+                ><span class="ayvo-tag ayvo-tag-gold">Kärnområde</span></a
+              ><a class="ayvo-sol-item" href="/sv/care/"
+                ><strong>AYVO Care</strong><small>Äldreboenden &amp; social omsorg</small></a
+              ><a class="ayvo-sol-item" href="/sv/workplace/"
+                ><strong>AYVO Workplace</strong
+                ><small>Kontor, kommersiella &amp; offentliga miljöer</small></a
+              ><a class="ayvo-sol-item" href="/sv/active/"
+                ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+              ><a class="ayvo-sol-item" href="/sv/education/"
+                ><strong>AYVO Education</strong><small>Skolor &amp; universitet</small></a
+              ><a class="ayvo-sol-item" href="/sv/health/"
+                ><strong>AYVO Health</strong><small>Icke-kliniska vårdmiljöer</small></a
+              >
+            </div>
+          </details>
+          <a class="ayvo-nav-link" href="/sv/how-it-works/" aria-current="page">Så fungerar det</a
+          ><a class="ayvo-nav-link" href="/sv/technology/">Teknik</a
+          ><a class="ayvo-nav-link" href="/sv/for-groups/">För koncerner</a
+          ><a class="ayvo-nav-link" href="/sv/innovation/">Innovation &amp; partnerskap</a>
+          <a class="ayvo-nav-cta" href="/sv/contact/">Kontakt</a>
+        </nav>
+        <div class="ayvo-header-tools">
+          <details class="ayvo-langmenu" data-langmenu>
+            <summary class="ayvo-langmenu-btn" aria-label="Språk: Svenska">
+              SV<svg class="ayvo-langmenu-chevron" aria-hidden="true" viewBox="0 0 10 6">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </summary>
+            <nav class="ayvo-langmenu-list" aria-label="Språk">
+              <a href="/how-it-works/" hreflang="en" lang="en" class="ayvo-lang" data-lang
+                >EN · English</a
+              ><a href="/cz/how-it-works/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang
+                >CZ · Čeština</a
+              ><a href="/de/how-it-works/" hreflang="de" lang="de" class="ayvo-lang" data-lang
+                >DE · Deutsch</a
+              ><a href="/fr/how-it-works/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang
+                >FR · Français</a
+              ><a href="/es/how-it-works/" hreflang="es" lang="es" class="ayvo-lang" data-lang
+                >ES · Español</a
+              ><a href="/it/how-it-works/" hreflang="it" lang="it" class="ayvo-lang" data-lang
+                >IT · Italiano</a
+              ><a href="/pl/how-it-works/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang
+                >PL · Polski</a
+              ><a href="/nl/how-it-works/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang
+                >NL · Nederlands</a
+              ><a
+                href="/sv/how-it-works/"
+                hreflang="sv"
+                lang="sv"
+                class="ayvo-lang"
+                data-lang
+                aria-current="page"
+                >SV · Svenska</a
+              ><a href="/da/how-it-works/" hreflang="da" lang="da" class="ayvo-lang" data-lang
+                >DA · Dansk</a
+              ><a href="/no/how-it-works/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang
+                >NO · Norsk</a
+              ><a href="/pt/how-it-works/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang
+                >PT · Português</a
+              ><a href="/fi/how-it-works/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang
+                >FI · Suomi</a
+              >
+            </nav>
+          </details>
+          <details class="ayvo-mnav" data-navmenu>
+            <summary class="ayvo-mnav-btn" aria-label="Meny">
+              <span class="ayvo-burger" aria-hidden="true"></span
+              ><span class="ayvo-mnav-label">Meny</span>
+            </summary>
+            <nav class="ayvo-mnav-panel" aria-label="Huvudnavigering">
+              <p class="ayvo-mnav-k">Lösningar</p>
+              <div class="ayvo-mnav-sol">
+                <a class="ayvo-sol-item ayvo-sol-lead" href="/sv/hospitality/"
+                  ><strong>AYVO Hospitality</strong
+                  ><small>Hotell, resorter &amp; hotellkedjor</small
+                  ><span class="ayvo-tag ayvo-tag-gold">Kärnområde</span></a
+                ><a class="ayvo-sol-item" href="/sv/care/"
+                  ><strong>AYVO Care</strong><small>Äldreboenden &amp; social omsorg</small></a
+                ><a class="ayvo-sol-item" href="/sv/workplace/"
+                  ><strong>AYVO Workplace</strong
+                  ><small>Kontor, kommersiella &amp; offentliga miljöer</small></a
+                ><a class="ayvo-sol-item" href="/sv/active/"
+                  ><strong>AYVO Active</strong><small>Fitness, wellness &amp; spa</small></a
+                ><a class="ayvo-sol-item" href="/sv/education/"
+                  ><strong>AYVO Education</strong><small>Skolor &amp; universitet</small></a
+                ><a class="ayvo-sol-item" href="/sv/health/"
+                  ><strong>AYVO Health</strong><small>Icke-kliniska vårdmiljöer</small></a
+                >
+              </div>
+              <div class="ayvo-mnav-links">
+                <a class="ayvo-nav-link" href="/sv/how-it-works/" aria-current="page"
+                  >Så fungerar det</a
+                ><a class="ayvo-nav-link" href="/sv/technology/">Teknik</a
+                ><a class="ayvo-nav-link" href="/sv/for-groups/">För koncerner</a
+                ><a class="ayvo-nav-link" href="/sv/innovation/">Innovation &amp; partnerskap</a
+                ><a class="ayvo-nav-link" href="/sv/contact/">Kontakt</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="content">
+      <section id="top" class="ayvo-subhero">
+        <div class="ayvo-wrap ayvo-subhero-in">
+          <p class="ayvo-subhero-k">Så fungerar det</p>
+          <h1 class="ayvo-display ayvo-subhero-h1 ayvo-wordwrap">
+            <span>Så fungerar det.</span>
+            <span class="ayvo-display-gold">Ett slutet kretslopp.</span>
+          </h1>
+          <p class="ayvo-subhero-lead">
+            Samma tjänstemodell gäller i alla användningar: AYVO levererar fulla flaskor, ni byter
+            dem och AYVO sköter resten.
+          </p>
+        </div>
+      </section>
+      <section id="steps" class="ayvo-section">
+        <div class="ayvo-wrap">
+          <div class="ayvo-flow-wrap">
+            <div class="ayvo-ringpanel">
+              <svg
+                class="ayvo-ring"
+                viewBox="-16 18 551 444"
+                role="img"
+                aria-label="AYVO-kretsloppet: Leverera, Byta, Returnera, Bearbeta, Spåra"
+              >
+                <circle class="ayvo-ring-track" cx="260" cy="260" r="168" />
+                <circle class="ayvo-ring-glow" cx="260" cy="260" r="116" />
+                <text class="ayvo-ring-center" x="260" y="264" text-anchor="middle">AYVO</text>
+                <text class="ayvo-ring-sub" x="260" y="292" text-anchor="middle">
+                  Refill. Redefined.
+                </text>
+                <path class="ayvo-ring-arc" d="M296.7 96.0 A168 168 0 0 1 404.6 174.5" />
+                <path
+                  class="ayvo-ring-head"
+                  d="M-5 -6 L6 0 L-5 6 Z"
+                  transform="translate(404.6 174.5) rotate(59.4)"
+                />
+                <path class="ayvo-ring-arc" d="M427.3 244.2 A168 168 0 0 1 386.0 371.1" />
+                <path
+                  class="ayvo-ring-head"
+                  d="M-5 -6 L6 0 L-5 6 Z"
+                  transform="translate(386.0 371.1) rotate(131.4)"
+                />
+                <path class="ayvo-ring-arc" d="M326.7 414.2 A168 168 0 0 1 193.3 414.2" />
+                <path
+                  class="ayvo-ring-head"
+                  d="M-5 -6 L6 0 L-5 6 Z"
+                  transform="translate(193.3 414.2) rotate(203.4)"
+                />
+                <path class="ayvo-ring-arc" d="M134.0 371.1 A168 168 0 0 1 92.7 244.2" />
+                <path
+                  class="ayvo-ring-head"
+                  d="M-5 -6 L6 0 L-5 6 Z"
+                  transform="translate(92.7 244.2) rotate(275.4)"
+                />
+                <path class="ayvo-ring-arc" d="M115.4 174.5 A168 168 0 0 1 223.3 96.0" />
+                <path
+                  class="ayvo-ring-head"
+                  d="M-5 -6 L6 0 L-5 6 Z"
+                  transform="translate(223.3 96.0) rotate(347.4)"
+                />
+                <circle class="ayvo-ring-node" cx="260.0" cy="92.0" r="26" />
+                <text class="ayvo-ring-num" x="260.0" y="98.0" text-anchor="middle">01</text>
+                <text class="ayvo-ring-label" x="260.0" y="47.0" text-anchor="middle">
+                  Leverera
+                </text>
+                <circle class="ayvo-ring-node" cx="419.8" cy="208.1" r="26" />
+                <text class="ayvo-ring-num" x="419.8" y="214.1" text-anchor="middle">02</text>
+                <text class="ayvo-ring-label" x="463.5" y="198.9" text-anchor="start">Byta</text>
+                <circle class="ayvo-ring-node" cx="358.7" cy="395.9" r="26" />
+                <text class="ayvo-ring-num" x="358.7" y="401.9" text-anchor="middle">03</text>
+                <text class="ayvo-ring-label" x="385.8" y="438.1" text-anchor="start">
+                  Returnera
+                </text>
+                <circle class="ayvo-ring-node" cx="161.3" cy="395.9" r="26" />
+                <text class="ayvo-ring-num" x="161.3" y="401.9" text-anchor="middle">04</text>
+                <text class="ayvo-ring-label" x="134.2" y="438.1" text-anchor="end">Bearbeta</text>
+                <circle class="ayvo-ring-node" cx="100.2" cy="208.1" r="26" />
+                <text class="ayvo-ring-num" x="100.2" y="214.1" text-anchor="middle">05</text>
+                <text class="ayvo-ring-label" x="56.5" y="198.9" text-anchor="end">Spåra</text>
+              </svg>
+            </div>
+            <ol class="ayvo-flow">
+              <li class="ayvo-flow-step">
+                <span class="ayvo-flow-n">01</span>
+                <div>
+                  <h2 class="ayvo-flow-h">Leverera</h2>
+                  <p class="ayvo-p ayvo-muted">
+                    Antalet flaskor och datumet för den första leveransen avtalar vi efter
+                    verksamhetens storlek och belastning.
+                  </p>
+                </div>
+              </li>
+              <li class="ayvo-flow-step">
+                <span class="ayvo-flow-n">02</span>
+                <div>
+                  <h2 class="ayvo-flow-h">Byta</h2>
+                  <p class="ayvo-p ayvo-muted">
+                    Ert team ersätter en använd flaska med en full – hela flaskan, med pump. Ingen
+                    omhällning, ingen påfyllning på plats.
+                  </p>
+                </div>
+              </li>
+              <li class="ayvo-flow-step">
+                <span class="ayvo-flow-n">03</span>
+                <div>
+                  <h2 class="ayvo-flow-h">Returnera</h2>
+                  <p class="ayvo-p ayvo-muted">
+                    Använda flaskor går tillbaka via returlogistik i återanvändbara backar.
+                  </p>
+                </div>
+              </li>
+              <li class="ayvo-flow-step">
+                <span class="ayvo-flow-n">04</span>
+                <div>
+                  <h2 class="ayvo-flow-h">Bearbeta</h2>
+                  <p class="ayvo-p ayvo-muted">
+                    AYVO kontrollerar varje flaska, bearbetar den hygieniskt och tar ur bruk de
+                    flaskor som inte längre håller standarden.
+                  </p>
+                  <p class="ayvo-p ayvo-muted">
+                    Bearbetade flaskor fylls centralt och återgår i omlopp.
+                  </p>
+                </div>
+              </li>
+              <li class="ayvo-flow-step">
+                <span class="ayvo-flow-n">05</span>
+                <div>
+                  <h2 class="ayvo-flow-h">Spåra</h2>
+                  <p class="ayvo-p ayvo-muted">
+                    Varje flaska har en unik QR-identitet. AYVO OS registrerar dess livscykel,
+                    logistiken och tjänstedata.
+                  </p>
+                  <p class="ayvo-p ayvo-muted">
+                    Ni får en översikt över tjänsten och de miljöindikatorer som finns tillgängliga
+                    för er omfattning.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="ayvo-scope" role="note">
+            <p class="ayvo-p">
+              Vad AYVO inte är: påfyllning av kosmetika hos er eller försäljning av dispensrar.
+              Tjänsten är utbyte av kompletta, förfyllda flaskor.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="visuals" class="ayvo-section ayvo-editorial">
+        <div class="ayvo-wrap">
+          <div class="ayvo-xgrid ayvo-xgrid-2">
+            <figure class="ayvo-visual ayvo-visual-art">
+              <picture
+                ><source
+                  media="(max-width: 960px)"
+                  srcset="/assets/img/v/ayvo-exchange-m.webp"
+                  width="960"
+                  height="720" />
+                <img
+                  src="/assets/img/v/ayvo-exchange.webp"
+                  width="1536"
+                  height="1024"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Visualisering: en tvålflaska byts i en öppnad vägghållare bredvid en låst flaska body lotion"
+              /></picture>
+              <figcaption class="ayvo-visual-label">Visualisering</figcaption>
+            </figure>
+            <figure class="ayvo-visual ayvo-visual-art">
+              <picture
+                ><source
+                  media="(max-width: 960px)"
+                  srcset="/assets/img/v/ayvo-processing-m.webp"
+                  width="960"
+                  height="720" />
+                <img
+                  src="/assets/img/v/ayvo-processing.webp"
+                  width="2400"
+                  height="1600"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Visualisering: koncept för central tvätt och påfyllning av AYVO-flaskor"
+              /></picture>
+              <figcaption class="ayvo-visual-label">Koncept</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section id="pilot" class="ayvo-section ayvo-pilotband">
+        <div class="ayvo-wrap ayvo-pilot-in">
+          <div>
+            <p class="ayvo-eyebrow ayvo-eyebrow-light">Pilotsamarbete</p>
+            <h2 class="ayvo-display ayvo-display-sm ayvo-wordwrap">
+              Hitta rätt AYVO-lösning för er organisation.
+            </h2>
+            <p class="ayvo-p">
+              Berätta om er organisation. För hotell börjar tjänsten med en pilot på er anläggning;
+              andra områden börjar med ett individuellt samtal.
+            </p>
+          </div>
+          <div class="ayvo-pilot-actions">
+            <div class="ayvo-cta">
+              <a class="ayvo-btn ayvo-btn-gold" href="/sv/contact/"
+                >Diskutera era behov<span class="ayvo-arrow" aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="ayvo-footer ayvo-footer-x">
+      <div class="ayvo-wrap">
+        <div class="ayvo-footer-grid">
+          <div class="ayvo-footer-brand">
+            <img
+              class="ayvo-wordmark ayvo-wordmark-footer"
+              src="/assets/img/ayvo-wordmark.svg"
+              alt="AYVO"
+              width="3386"
+              height="985"
+            />
+            <p class="ayvo-footer-slogan">Refill. Redefined.</p>
+            <p class="ayvo-muted">Ett system. Flera branscher. En cirkulär framtid.</p>
+          </div>
+          <nav aria-label="Lösningar">
+            <p class="ayvo-footer-k">Lösningar</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/sv/hospitality/">AYVO Hospitality</a></li>
+              <li><a href="/sv/care/">AYVO Care</a></li>
+              <li><a href="/sv/workplace/">AYVO Workplace</a></li>
+              <li><a href="/sv/active/">AYVO Active</a></li>
+              <li><a href="/sv/education/">AYVO Education</a></li>
+              <li><a href="/sv/health/">AYVO Health</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="AYVO">
+            <p class="ayvo-footer-k">AYVO</p>
+            <ul class="ayvo-footer-list">
+              <li><a href="/sv/how-it-works/">Så fungerar det</a></li>
+              <li><a href="/sv/technology/">Teknik</a></li>
+              <li><a href="/sv/for-groups/">För koncerner</a></li>
+              <li><a href="/sv/innovation/">Innovation &amp; partnerskap</a></li>
+              <li><a href="/sv/contact/">Kontakt</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="ayvo-footer-row">
+          <div class="ayvo-muted">© <span data-year>2026</span> AYVO®</div>
+          <nav class="ayvo-langs ayvo-langs-all" aria-label="Språk">
+            <a href="/how-it-works/" hreflang="en" lang="en" class="ayvo-lang" data-lang>EN</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/cz/how-it-works/" hreflang="cs" lang="cs" class="ayvo-lang" data-lang>CZ</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/de/how-it-works/" hreflang="de" lang="de" class="ayvo-lang" data-lang>DE</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fr/how-it-works/" hreflang="fr" lang="fr" class="ayvo-lang" data-lang>FR</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/es/how-it-works/" hreflang="es" lang="es" class="ayvo-lang" data-lang>ES</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/it/how-it-works/" hreflang="it" lang="it" class="ayvo-lang" data-lang>IT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pl/how-it-works/" hreflang="pl" lang="pl" class="ayvo-lang" data-lang>PL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/nl/how-it-works/" hreflang="nl" lang="nl" class="ayvo-lang" data-lang>NL</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a
+              href="/sv/how-it-works/"
+              hreflang="sv"
+              lang="sv"
+              class="ayvo-lang"
+              data-lang
+              aria-current="page"
+              >SV</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/da/how-it-works/" hreflang="da" lang="da" class="ayvo-lang" data-lang>DA</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/no/how-it-works/" hreflang="nb" lang="nb" class="ayvo-lang" data-lang>NO</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/pt/how-it-works/" hreflang="pt" lang="pt" class="ayvo-lang" data-lang>PT</a
+            ><span class="ayvo-lang-sep" aria-hidden="true">|</span
+            ><a href="/fi/how-it-works/" hreflang="fi" lang="fi" class="ayvo-lang" data-lang>FI</a>
+          </nav>
+        </div>
+        <div class="ayvo-legal">
+          Drivs av <strong>REvolaris, s.r.o.</strong>, IČO: 23261781 · Prag, Tjeckien ·
+          <a href="/sv/privacy/">Integritetspolicy</a>
+        </div>
+        <button type="button" class="ayvo-consent-open" data-consent-open hidden>
+          Statistikinställningar
+        </button>
+      </div>
+    </footer>
+  </body>
+</html>

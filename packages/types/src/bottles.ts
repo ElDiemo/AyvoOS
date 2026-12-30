@@ -16,7 +16,18 @@ export const bottleCreationBatchCodeSchema = z
 /** Opaque public QR token: 128 random bits, base64url without padding (22 characters). */
 export const publicTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
 
-export const bottleStatusSchema = z.enum(['CREATED', 'LABELED_EMPTY', 'FILLED']);
+export const bottleStatusSchema = z.enum([
+  'CREATED',
+  'LABELED_EMPTY',
+  'FILLED',
+  /** "Vrácená, čeká na mytí" (doc 047). */
+  'RETURNED',
+  /** "Ke skartaci" (doc 047, ADR 0011). */
+  'RETIRED',
+  'DISPOSED',
+  /** "Připravená k plnění · Po mytí" (doc 048 §2): washed and inspected; in R2 in no crate. */
+  'READY_FOR_REUSE',
+]);
 export type BottleStatus = z.infer<typeof bottleStatusSchema>;
 
 export const bottleEventTypeSchema = z.enum([
@@ -25,6 +36,11 @@ export const bottleEventTypeSchema = z.enum([
   'ASSIGNED_TO_CRATE',
   'FILLED',
   'REMOVED_FROM_CRATE',
+  'SORTED',
+  'RETIRED',
+  'DISPOSED',
+  'CORRECTION',
+  'REUSE_READY',
 ]);
 export type BottleEventType = z.infer<typeof bottleEventTypeSchema>;
 
@@ -74,6 +90,8 @@ export const bottleDetailSchema = bottleSummarySchema.extend({
   reuseCycles: z.number().int().nonnegative(),
   /** When the printed QR label was physically applied (null: identity/label only). */
   labelAppliedAt: z.iso.datetime().nullable(),
+  /** The return receipt of its latest identification after a return (doc 047 §4.9), or null. */
+  returnReceipt: z.string().nullable(),
   /** Oldest first. */
   events: z.array(bottleEventSchema),
 });
@@ -119,6 +137,12 @@ export const publicBottlePassportSchema = z
     bottleCode: z.string(),
     /** Completed reuse cycles as defined in ADR 0011. */
     reuseCycles: z.number().int().nonnegative(),
+    /**
+     * The name of the bottle's product as kept in the catalogue (owner 2026-12-08), through the
+     * bottle's own binding (its first applied label, doc 025); null for a bottle without a label.
+     * Only the name: never the product code, category, recipe, lot or volume.
+     */
+    productName: z.string().nullable(),
   })
   .strict();
 export type PublicBottlePassport = z.infer<typeof publicBottlePassportSchema>;

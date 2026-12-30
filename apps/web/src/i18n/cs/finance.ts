@@ -244,6 +244,12 @@ export const financeCs = {
     ofAgreement: 'Faktury této smlouvy',
     ofHotel: 'Zobrazeny jsou faktury jednoho hotelu.',
     allOfCompany: 'Zobrazit všechny faktury',
+    /** The active filter from the Finance overview's tiles (state + currency). */
+    filtered: (state: 'open' | 'overdue' | undefined, currency: string | undefined) =>
+      `Filtr: ${state === 'overdue' ? 'po splatnosti' : state === 'open' ? 'k úhradě' : 'všechny stavy'}${
+        currency ? ` v měně ${currency}` : ''
+      }.`,
+    filteredEmpty: 'Tomuto filtru neodpovídá žádná faktura.',
     noneOfAgreement: 'Na tuto smlouvu zatím nebyla vystavena žádná faktura.',
     emptyToBilling: 'Faktura vzniká z fakturačních podmínek hotelu – Fakturační podmínky',
     emptyFromAgreements:

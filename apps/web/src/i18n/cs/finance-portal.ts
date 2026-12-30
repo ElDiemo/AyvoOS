@@ -1,0 +1,77 @@
+/** "Přístup do portálu" on a payer page (ADR 0045 §4): who of the hotel sees which hotels. */
+export const portalAccessCs = {
+  title: 'Přístup do hotelového portálu',
+  help: 'Kdo z hotelu uvidí v portálu které hotely tohoto plátce a jejich faktury. Hotely se ověřují proti fakturačním podmínkám plátce; pozvánka odejde až po uložení přístupu.',
+  none: 'Zatím nikdo nemá přístup.',
+  active: 'Aktivní',
+  revoked: 'Odvolaný',
+  replaced: 'Nahrazený',
+  accountState: {
+    ACTIVE: 'Účet je aktivní',
+    QUEUED: 'Pozvánka zařazena k odeslání',
+    ACCEPTED_BY_SERVER: 'Pozvánku převzal poštovní server (doručení do schránky nepotvrzuje)',
+    DELIVERY_FAILED: 'Pozvánku se nepodařilo odeslat',
+    EXPIRED: 'Odkaz v pozvánce vypršel',
+    FAILED: 'Pozvánka byla odmítnuta',
+    NONE: 'Bez otevřené pozvánky',
+  } as Record<string, string>,
+  reinvite: 'Poslat novou pozvánku',
+  replayInactive:
+    'Přístup už byl uložen dříve. Účet je teď deaktivovaný nebo přístup odvolaný – pozvánka se neposílá.',
+  invoiceOnly: 'jen vystavené faktury',
+  preselected: (hotel: string) =>
+    `Předvybraný hotel z jeho karty: ${hotel}. Zkontrolujte výběr a pozvání potvrďte.`,
+  granted: (at: string) => `Uděleno ${at}`,
+  hotels: 'Hotely',
+  noPayerHotels: 'Plátce teď nemá žádný hotel s platnými podmínkami ani vystavenými fakturami.',
+  newAccess: 'Nový přístup',
+  email: 'E-mail osoby z hotelu',
+  displayName: 'Jméno',
+  reason: 'Důvod',
+  save: 'Udělit přístup',
+  change: 'Změnit hotely',
+  saveChange: 'Uložit změnu',
+  revoke: 'Odvolat přístup',
+  confirmRevoke: 'Odvolat',
+  pickHotel: 'Vyberte aspoň jeden hotel.',
+  invitation: {
+    SENT: 'Přístup uložen, pozvánka odeslána.',
+    OPEN: 'Přístup uložen, pozvánka už je na cestě.',
+    ACTIVE: 'Přístup uložen, účet už je aktivní.',
+    FAILED: 'Přístup uložen, ale pozvánka byla odmítnuta. Pošlete novou pozvánku u přístupu níže.',
+    UNCERTAIN:
+      'Přístup uložen, ale výsledek pozvánky není jistý. Uložte formulář znovu beze změny.',
+  } as Record<string, string>,
+  saved: 'Uloženo.',
+  errors: {
+    HOTEL_NOT_OF_PAYER: 'Některý z hotelů nepatří tomuto plátci.',
+    PAYER_NOT_FOUND: 'Plátce neexistuje.',
+    EMAIL_IS_STAFF: 'Tento e-mail patří internímu účtu AYVO; pro portál použijte jiný.',
+    USER_INACTIVE: 'Tento účet portálu je deaktivovaný.',
+    GRANT_EXISTS: 'Tento účet už k plátci přístup má; změňte jeho hotely.',
+    GRANT_REPLACED: 'Přístup mezitím někdo změnil – obnovte stránku.',
+    GRANT_REVOKED: 'Přístup mezitím někdo odvolal.',
+    IDEMPOTENCY_CONFLICT: 'Formulář se mezitím změnil – uložte ho znovu.',
+    FINANCE_DEPENDENCY_UNAVAILABLE: 'AYVO OS je dočasně nedostupný; zkuste to za chvíli.',
+    TERMS_CHANGE_PENDING:
+      'Smlouva hotelu má rozpracovanou změnu plátce. Dokončete ji nebo zrušte na stránce smlouvy.',
+    STALE_TERMS: 'Podmínky se mezitím změnily – obnovte stránku a ověřte hotely znovu.',
+    RESTORE_NOT_PAYER: 'Obnovit provoz lze jen plátci, jehož podmínky u hotelu dnes platí.',
+    FENCE_NOT_OF_PAYER: 'Omezení nepatří tomuto plátci a hotelu.',
+    FENCE_ALREADY_RESTORED: 'Toto omezení už obnovila jiná obnova.',
+  } as Record<string, string>,
+  /** Restrictions from Finance's changes of payer (v6, #148): operations end, invoices stay. */
+  restrictions: {
+    title: 'Omezený provoz v portálu',
+    help: 'Po změně plátce u hotelu tento plátce v portálu ztratil detail, profil, smlouvy a dodávky hotelu. Jeho vlastní faktury zůstávají. Provoz vrátí jen výslovná obnova a potom nové ověření hotelů u přístupu.',
+    endsOn: (day: string) => `provoz skončil / skončí po ${day}`,
+    restore: 'Obnovit provoz',
+    confirmRestore: 'Potvrdit obnovu',
+    pendingSend: (rev: number) =>
+      `Obnova (revize ${rev}) je uložená, ale AYVO OS ji ještě nepřevzal.`,
+    send: 'Odeslat obnovu znovu',
+    restored: 'Obnova uložena. Provoz se vrátí po novém ověření hotelů („Změnit hotely“ a uložit).',
+    notSent:
+      'Obnova je uložená ve Financích; AYVO OS je teď nedostupný – odešlete ji znovu později.',
+  },
+};

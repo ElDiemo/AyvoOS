@@ -255,6 +255,10 @@ export class BottlesService {
       reuseCycles: countCompletedReuseCycles(bottle.events.map((e) => e.type)),
       labelAppliedAt:
         bottle.events.find((e) => e.type === 'LABEL_APPLIED')?.occurredAt.toISOString() ?? null,
+      returnReceipt:
+        ((
+          bottle.events.findLast((e) => e.type === 'SORTED')?.payload as { receipt?: string } | null
+        )?.receipt as string | undefined) ?? null,
       events: bottle.events.map((e) => ({
         type: e.type,
         occurredAt: e.occurredAt.toISOString(),
@@ -414,6 +418,99 @@ export class BottlesService {
   }
 
   /**
+   * The individual identification at a return (doc 047 §4.5, ADR 0011): the SORTED event for the
+   * bottle's delivered cycle, found in the receipt line (and resolving its issue, if any); a
+   * defective bottle also gets RETIRED (DEFECTIVE_AT_RETURN). FILLED → RETURNED / RETIRED. The
+   * caller releases the assignment in the same transaction; the database refuses the commit
+   * otherwise. Returns the SORTED event id.
+   */
+  async identifyAtReturn(
+    tx: Prisma.TransactionClient,
+    input: {
+      bottleId: string;
+      crateCycleId: string;
+      returnLineId: string;
+      resolvesIssueId: string | null;
+      outcome: 'RETURNED' | 'RETIRED';
+      actorId: string;
+      operationRequestId: string;
+      occurredAt: Date;
+      receipt: string;
+      crateCode: string;
+    },
+  ): Promise<string> {
+    const sorted = await tx.bottleEvent.create({
+      data: {
+        bottleId: input.bottleId,
+        type: 'SORTED',
+        occurredAt: input.occurredAt,
+        actorId: input.actorId,
+        crateCycleId: input.crateCycleId,
+        returnLineId: input.returnLineId,
+        resolvesIssueId: input.resolvesIssueId,
+        operationRequestId: input.operationRequestId,
+        payload: { outcome: input.outcome, receipt: input.receipt, crate: input.crateCode },
+      },
+      select: { id: true },
+    });
+    if (input.outcome === 'RETIRED') {
+      await tx.bottleEvent.create({
+        data: {
+          bottleId: input.bottleId,
+          type: 'RETIRED',
+          occurredAt: input.occurredAt,
+          actorId: input.actorId,
+          operationRequestId: input.operationRequestId,
+          payload: { reason: 'DEFECTIVE_AT_RETURN', receipt: input.receipt },
+        },
+      });
+    }
+    await tx.bottle.update({ where: { id: input.bottleId }, data: { status: input.outcome } });
+    return sorted.id;
+  }
+
+  /**
+   * "Po mytí" (doc 048 §2): RETURNED → READY_FOR_REUSE with its REUSE_READY event, and the open
+   * pump attachment closed for cleaning (CLEANING_REQUIRED) — in the caller's transaction, with the
+   * bottle locked. Nothing is consumed: the body and the label are physically the same, the
+   * binding stays. The database refuses the commit otherwise.
+   */
+  async readyAfterWash(
+    tx: Prisma.TransactionClient,
+    input: {
+      bottleId: string;
+      actorId: string;
+      operationRequestId: string;
+      occurredAt: Date;
+      receipt: string | null;
+    },
+  ): Promise<{ eventId: string; pumpClosed: boolean }> {
+    const event = await tx.bottleEvent.create({
+      data: {
+        bottleId: input.bottleId,
+        type: 'REUSE_READY',
+        occurredAt: input.occurredAt,
+        actorId: input.actorId,
+        operationRequestId: input.operationRequestId,
+        payload: { receipt: input.receipt },
+      },
+      select: { id: true },
+    });
+    const pumps = await tx.bottleComponentAttachment.updateMany({
+      where: { bottleId: input.bottleId, componentType: 'PUMP', removedAt: null },
+      data: {
+        removedAt: input.occurredAt,
+        removedBy: input.actorId,
+        removalReason: 'AFTER_WASH',
+        disposition: 'CLEANING_REQUIRED',
+        removalEventId: event.id,
+      },
+    });
+    await tx.bottle.update({ where: { id: input.bottleId }, data: { status: 'READY_FOR_REUSE' } });
+    return { eventId: event.id, pumpClosed: pumps.count > 0 };
+  }
+
+  /**
    * Filled and pump installed (doc 025 A4): LABELED_EMPTY → FILLED, the FILLED event with the one
    * liquid lot (owner B5) and the open PUMP attachment, in the caller's transaction (which must
    * also post the FILL consumption — the database refuses the commit otherwise).
@@ -458,12 +555,26 @@ export class BottlesService {
     return { eventId: event.id };
   }
 
-  /** The liquid lot recorded for a filled bottle (its FILLED event), or null. */
+  /** The liquid lot of the bottle's current circulation's filling (its latest FILLED). */
   filledLot(db: Prisma.TransactionClient, bottleId: string) {
     return db.bottleEvent.findFirst({
       where: { bottleId, type: 'FILLED' },
+      orderBy: { id: 'desc' },
       select: { liquidLot: { select: { id: true, code: true } } },
     });
+  }
+
+  /**
+   * The crate cycle of the bottle's current circulation's filling (its latest FILLED), or null:
+   * a refilled bottle ("Po mytí", R3-b) carries the recipe of that cycle, not of its labelling.
+   */
+  async latestFillingCycleId(db: Prisma.TransactionClient, bottleId: string) {
+    const filled = await db.bottleEvent.findFirst({
+      where: { bottleId, type: 'FILLED' },
+      orderBy: { id: 'desc' },
+      select: { crateCycleId: true },
+    });
+    return filled?.crateCycleId ?? null;
   }
 
   /** The permanent product binding of a freshly labelled bottle (owner B1). */
@@ -628,6 +739,9 @@ export class BottlesService {
               orderBy: [{ occurredAt: 'asc' }, { recordedAt: 'asc' }],
               select: { type: true },
             },
+            // The bottle's own, permanent product binding (its first applied label, doc 025) —
+            // and of that product only its name (owner 2026-12-08).
+            binding: { select: { product: { select: { name: true } } } },
           },
         })
       : null;
@@ -635,6 +749,7 @@ export class BottlesService {
     return {
       bottleCode: bottle.code,
       reuseCycles: countCompletedReuseCycles(bottle.events.map((e) => e.type)),
+      productName: bottle.binding?.product.name ?? null,
     };
   }
 

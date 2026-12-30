@@ -184,6 +184,7 @@ model Customer {
 
   versions          CustomerVersion[]
   agreementVersions AgreementVersion[]
+  termsRevisions    BillingTermsRevision[]
 
   @@map("customers")
   @@schema("finance")
@@ -191,25 +192,25 @@ model Customer {
 
 /// One version of a customer's details (version 1 = creation; later ones carry a reason).
 model CustomerVersion {
-  customerId     String   @map("customer_id") @db.Uuid
-  version        Int
-  legalName      String   @map("legal_name")
-  companyId      String?  @map("company_id")
-  vatId          String?  @map("vat_id")
-  addressLine1   String   @map("address_line1")
-  addressLine2   String?  @map("address_line2")
-  postalCode     String   @map("postal_code")
-  city           String
-  countryCode    String   @map("country_code") @db.Char(2)
-  billingEmail   String   @map("billing_email")
+  customerId       String   @map("customer_id") @db.Uuid
+  version          Int
+  legalName        String   @map("legal_name")
+  companyId        String?  @map("company_id")
+  vatId            String?  @map("vat_id")
+  addressLine1     String   @map("address_line1")
+  addressLine2     String?  @map("address_line2")
+  postalCode       String   @map("postal_code")
+  city             String
+  countryCode      String   @map("country_code") @db.Char(2)
+  billingEmail     String   @map("billing_email")
   /// Explicit, never derived from the country: cs | en | de. NULL only on versions recorded before
   /// the choice existed; such a customer gets no new invoice until a new version chooses (doc 040 §12).
-  documentLanguage String? @map("document_language")
-  reason         String?
-  recordedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
-  recordedBy     String   @map("recorded_by") @db.Uuid
-  recordedByName String   @map("recorded_by_name")
-  requestId      String   @unique @map("request_id") @db.Uuid
+  documentLanguage String?  @map("document_language")
+  reason           String?
+  recordedAt       DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy       String   @map("recorded_by") @db.Uuid
+  recordedByName   String   @map("recorded_by_name")
+  requestId        String   @unique @map("request_id") @db.Uuid
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
 
@@ -238,6 +239,157 @@ model PriceListVersion {
 
   @@index([currency, effectiveFrom, revision], map: "price_list_versions_lookup_idx")
   @@map("price_list_versions")
+  @@schema("finance")
+}
+
+/// AYVO's cost rates (ADR 0050, doc 071): append-only versions in CZK without VAT with the day they
+/// apply from; a closed month is reproduced from the versions recorded by its closing (recorded_at).
+model CostRateVersion {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision       BigInt   @unique
+  kind           String
+  subjectKey     String   @map("subject_key")
+  subjectName    String   @map("subject_name")
+  amount         Decimal  @db.Decimal(19, 4)
+  currency       String   @default("CZK") @db.Char(3)
+  effectiveFrom  DateTime @map("effective_from") @db.Date
+  reason         String
+  recordedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedByName String   @map("recorded_by_name")
+  requestId      String   @unique @map("request_id") @db.Uuid
+
+  @@index([kind, subjectKey, effectiveFrom, revision], map: "cost_rate_versions_lookup_idx")
+  @@map("cost_rate_versions")
+  @@schema("finance")
+}
+
+/// Nastavení ekonomiky (ADR 0052 rev. 3, P0b): one append-only version of an offer input.
+model EconomicSettingVersion {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision        BigInt   @unique
+  key             String
+  value           Decimal? @db.Decimal(19, 6)
+  costRateSubject String?  @map("cost_rate_subject")
+  unit            String
+  currency        String?  @db.Char(3)
+  status          String
+  effectiveFrom   DateTime @map("effective_from") @db.Date
+  source          String
+  note            String?
+  recordedAt      DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy      String   @map("recorded_by") @db.Uuid
+  recordedByName  String   @map("recorded_by_name")
+  requestId       String   @unique @map("request_id") @db.Uuid
+
+  @@index([key, effectiveFrom, revision], map: "economic_setting_versions_lookup_idx")
+  @@map("economic_setting_versions")
+  @@schema("finance")
+}
+
+/// A product programme of the offer (ADR 0052 rev. 3): recipes with one fill price, positions + norms.
+model OfferProgramVersion {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision       BigInt   @unique
+  code           String
+  label          String
+  content        Json
+  effectiveFrom  DateTime @map("effective_from") @db.Date
+  source         String
+  note           String?
+  recordedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedByName String   @map("recorded_by_name")
+  requestId      String   @unique @map("request_id") @db.Uuid
+
+  @@index([code, effectiveFrom, revision], map: "offer_program_versions_lookup_idx")
+  @@map("offer_program_versions")
+  @@schema("finance")
+}
+
+/// Dopravní sazby (ADR 0050 §5): a rate line — carrier, service, site, zone, direction, model.
+model TransportRate {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial        BigInt   @unique
+  code          String   @unique
+  carrier       String
+  service       String
+  siteCode      String   @map("site_code")
+  countryCode   String   @map("country_code") @db.Char(2)
+  postalFrom    String?  @map("postal_from")
+  postalTo      String?  @map("postal_to")
+  direction     String
+  model         String
+  palletUnit    String?  @map("pallet_unit")
+  createdAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  createdBy     String   @map("created_by") @db.Uuid
+  createdByName String   @map("created_by_name")
+  requestId     String   @unique @map("request_id") @db.Uuid
+
+  versions       TransportRateVersion[]
+  routeVersions  TransportRouteVersion[]
+
+  @@map("transport_rates")
+  @@schema("finance")
+}
+
+/// A version of a rate line's prices, with the day it applies from (append-only).
+model TransportRateVersion {
+  id                 String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision           BigInt   @unique
+  rateId             String   @map("rate_id") @db.Uuid
+  effectiveFrom      DateTime @map("effective_from") @db.Date
+  source             String
+  cratePrice         Decimal? @map("crate_price") @db.Decimal(19, 4)
+  cratesPerPallet    Int?     @map("crates_per_pallet")
+  palletTareKg       Decimal? @map("pallet_tare_kg") @db.Decimal(12, 3)
+  palletLengthMm     Int?     @map("pallet_length_mm")
+  palletWidthMm      Int?     @map("pallet_width_mm")
+  palletHeightMm     Int?     @map("pallet_height_mm")
+  stackable          Boolean?
+  volumetricKgPerM3  Decimal? @map("volumetric_kg_per_m3") @db.Decimal(12, 3)
+  chargeableRuleScope String? @map("chargeable_rule_scope")
+  minChargeableKg    Decimal? @map("min_chargeable_kg") @db.Decimal(12, 3)
+  chargeableStepKg   Decimal? @map("chargeable_step_kg") @db.Decimal(12, 3)
+  reason             String
+  recordedAt         DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy         String   @map("recorded_by") @db.Uuid
+  recordedByName     String   @map("recorded_by_name")
+  requestId          String   @unique @map("request_id") @db.Uuid
+
+  rate       TransportRate              @relation(fields: [rateId], references: [id], onDelete: Restrict)
+  bands      TransportRateBand[]
+  surcharges TransportRateSurcharge[]
+
+  @@index([rateId, effectiveFrom, revision], map: "transport_rate_versions_lookup_idx")
+  @@map("transport_rate_versions")
+  @@schema("finance")
+}
+
+model TransportRateBand {
+  versionId String  @map("version_id") @db.Uuid
+  fromKg    Decimal @map("from_kg") @db.Decimal(12, 3)
+  toKg      Decimal @map("to_kg") @db.Decimal(12, 3)
+  price     Decimal @db.Decimal(19, 4)
+
+  version TransportRateVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, fromKg])
+  @@map("transport_rate_bands")
+  @@schema("finance")
+}
+
+model TransportRateSurcharge {
+  versionId String  @map("version_id") @db.Uuid
+  lineNo    Int     @map("line_no")
+  label     String
+  kind      String
+  value     Decimal @db.Decimal(19, 4)
+
+  version TransportRateVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, lineNo])
+  @@map("transport_rate_surcharges")
   @@schema("finance")
 }
 
@@ -272,8 +424,9 @@ model BillingAgreement {
   createdByName String   @map("created_by_name")
   requestId     String   @unique @map("request_id") @db.Uuid
 
-  versions     AgreementVersion[]
-  invoiceLines InvoiceLine[]
+  versions       AgreementVersion[]
+  invoiceLines   InvoiceLine[]
+  termsRevisions BillingTermsRevision[]
 
   @@map("billing_agreements")
   @@schema("finance")
@@ -302,15 +455,69 @@ model AgreementVersion {
   recordedBy           String    @map("recorded_by") @db.Uuid
   recordedByName       String    @map("recorded_by_name")
   requestId            String    @unique @map("request_id") @db.Uuid
+  /// The agreement's terms revision (1, 2, …; v6 #148) — its order among the agreement's terms.
+  termsRevision        Int       @map("terms_revision")
 
   agreement BillingAgreement @relation(fields: [agreementId], references: [id], onDelete: Restrict)
   customer  Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
 
-  invoiceLines InvoiceLine[]
+  invoiceLines        InvoiceLine[]
+  termsRevisionEvents BillingTermsRevisionEvent[]
 
+  @@unique([agreementId, termsRevision])
   @@index([agreementId, effectiveFrom, revision], map: "agreement_versions_lookup_idx")
   @@index([customerId], map: "agreement_versions_customer_idx")
   @@map("agreement_versions")
+  @@schema("finance")
+}
+
+/// A revision of an agreement's terms (v6, #148; review 5858166766). CHANGE: committed with its
+/// version at once. TRANSFER (the hotel leaves its payer): reserved, then the core's fence for the
+/// leaving payer, then committed with its version — or abandoned. RESTORE: committed at once,
+/// naming fences of this agreement's transfers of the payer; only it is sent to the core as a
+/// resolution. DB: append-only; the events' order is checked by a trigger.
+model BillingTermsRevision {
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  agreementId      String    @map("agreement_id") @db.Uuid
+  revision         Int
+  /// CHANGE | TRANSFER | RESTORE
+  intent           String
+  requestId        String    @unique @map("request_id") @db.Uuid
+  payerCustomerId  String    @map("payer_customer_id") @db.Uuid
+  baseRevision     BigInt?   @map("base_revision")
+  terms            Json?
+  fenceEndsOn      DateTime? @map("fence_ends_on") @db.Date
+  resolvesFenceIds String[]  @default([]) @map("resolves_fence_ids") @db.Uuid
+  reason           String
+  recordedAt       DateTime  @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy       String    @map("recorded_by") @db.Uuid
+  recordedByName   String    @map("recorded_by_name")
+
+  agreement BillingAgreement            @relation(fields: [agreementId], references: [id], onDelete: Restrict)
+  payer     Customer                    @relation(fields: [payerCustomerId], references: [id], onDelete: Restrict)
+  events    BillingTermsRevisionEvent[]
+
+  @@unique([agreementId, revision])
+  @@map("billing_terms_revisions")
+  @@schema("finance")
+}
+
+/// FENCED (the core's fence id) | COMMITTED | ABANDONED | RESOLVED_SENT. DB: append-only, once each.
+model BillingTermsRevisionEvent {
+  id                 String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revisionId         String   @map("revision_id") @db.Uuid
+  kind               String
+  fenceId            String?  @map("fence_id") @db.Uuid
+  agreementVersionId String?  @map("agreement_version_id") @db.Uuid
+  recordedAt         DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy         String   @map("recorded_by") @db.Uuid
+  recordedByName     String   @map("recorded_by_name")
+
+  revision         BillingTermsRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  agreementVersion AgreementVersion?    @relation(fields: [agreementVersionId], references: [id], onDelete: Restrict)
+
+  @@unique([revisionId, kind])
+  @@map("billing_terms_revision_events")
   @@schema("finance")
 }
 
@@ -559,6 +766,8 @@ model InvoiceLine {
   agreement BillingAgreement @relation(fields: [agreementId], references: [id], onDelete: Restrict)
   terms     AgreementVersion @relation(fields: [agreementRevision], references: [revision], onDelete: Restrict)
 
+  commissionItems CommissionStatementItem[]
+
   @@id([invoiceId, lineNo])
   @@unique([invoiceId, agreementId])
   @@index([agreementId, periodMonth], map: "invoice_lines_agreement_idx")
@@ -690,5 +899,163 @@ model InvoiceDeliveryEvent {
 
   @@index([deliveryId, occurredAt], map: "invoice_delivery_events_delivery_idx")
   @@map("invoice_delivery_events")
+  @@schema("finance")
+}
+
+/// An approved commission statement of one salesperson × month × currency × mode (doc 069 §5).
+/// DB: append-only; strictly in order per salesperson (each names the latest one, a chain);
+/// balance: closing = opening + total, amount to invoice = max(0, closing), carried = min(0,
+/// closing); total = the sum of its items (checked at commit).
+model CommissionStatement {
+  id                  String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  periodMonth         DateTime @map("period_month") @db.Date
+  salespersonId       String   @map("salesperson_id") @db.Uuid
+  salespersonName     String   @map("salesperson_name")
+  currency            String   @db.Char(3)
+  /// TEST | LIVE
+  mode                String
+  previousStatementId String?  @unique(map: "commission_statements_previous_key") @map("previous_statement_id") @db.Uuid
+  openingBalance      Decimal  @map("opening_balance") @db.Decimal(19, 2)
+  total               Decimal  @db.Decimal(19, 2)
+  closingBalance      Decimal  @map("closing_balance") @db.Decimal(19, 2)
+  amountToInvoice     Decimal  @map("amount_to_invoice") @db.Decimal(19, 2)
+  carriedForward      Decimal  @map("carried_forward") @db.Decimal(19, 2)
+  fingerprint         String   @db.Char(64)
+  sourcesReadAt       DateTime @map("sources_read_at") @db.Timestamptz(3)
+  approvedAt          DateTime @default(dbgenerated("clock_timestamp()")) @map("approved_at") @db.Timestamptz(3)
+  approvedBy          String   @map("approved_by") @db.Uuid
+  approvedByName      String   @map("approved_by_name")
+  requestId           String   @unique @map("request_id") @db.Uuid
+
+  previous           CommissionStatement?          @relation("CommissionStatementChain", fields: [previousStatementId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "commission_statements_previous_fkey")
+  next               CommissionStatement?          @relation("CommissionStatementChain")
+  items              CommissionStatementItem[]
+  events             CommissionStatementEvent[]
+  salespersonInvoice CommissionSalespersonInvoice?
+
+  @@unique([periodMonth, salespersonId, currency, mode], map: "commission_statements_slot_key")
+  @@map("commission_statements")
+  @@schema("finance")
+}
+
+/// One line of an approved statement: REGULAR (a valid invoice line, once per line and mode —
+/// I1) or CORRECTION (CANCELLED / REATTRIBUTED:<revision>, once per line, salesperson and cause).
+model CommissionStatementItem {
+  id                  String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  statementId         String   @map("statement_id") @db.Uuid
+  itemNo              Int      @map("item_no")
+  mode                String
+  salespersonId       String   @map("salesperson_id") @db.Uuid
+  /// REGULAR | CORRECTION
+  kind                String
+  cause               String
+  invoiceId           String   @map("invoice_id") @db.Uuid
+  lineNo              Int      @map("line_no")
+  invoiceNumber       String   @map("invoice_number")
+  serviceMonth        DateTime @map("service_month") @db.Date
+  hotelId             String   @map("hotel_id") @db.Uuid
+  hotelCode           String   @map("hotel_code")
+  base                Decimal  @db.Decimal(19, 2)
+  attributionRevision Int      @map("attribution_revision")
+  bindingId           String   @map("binding_id") @db.Uuid
+  termsVersion        Int      @map("terms_version")
+  k                   Int
+  rate                Decimal  @db.Decimal(5, 2)
+  amount              Decimal  @db.Decimal(19, 2)
+
+  statement CommissionStatement @relation(fields: [statementId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "commission_statement_items_statement_fkey")
+  line      InvoiceLine         @relation(fields: [invoiceId, lineNo], references: [invoiceId, lineNo], onDelete: Restrict, onUpdate: Restrict, map: "commission_statement_items_line_fkey")
+
+  @@unique([statementId, itemNo], map: "commission_statement_items_no_key")
+  @@unique([invoiceId, lineNo, mode, salespersonId, cause], map: "commission_statement_items_cause_key")
+  @@index([salespersonId, mode], map: "commission_statement_items_salesperson_idx")
+  @@map("commission_statement_items")
+  @@schema("finance")
+}
+
+/// The audit of a statement (append-only): APPROVED (PR 2c); the salesperson's invoice and the
+/// payout plan follow in PR 2d.
+model CommissionStatementEvent {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  statementId    String   @map("statement_id") @db.Uuid
+  kind           String
+  recordedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedByName String   @map("recorded_by_name")
+
+  statement CommissionStatement @relation(fields: [statementId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "commission_statement_events_statement_fkey")
+
+  @@map("commission_statement_events")
+  @@schema("finance")
+}
+
+/// The salesperson's one invoice on an approved statement with a positive amount to invoice
+/// (doc 069 §5, doc 068 I3) and its planned payout day (C12, O11 — DB function
+/// commission_payout_on). Append-only; nothing is paid here.
+model CommissionSalespersonInvoice {
+  id             String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  statementId    String   @unique(map: "commission_salesperson_invoices_statement_key") @map("statement_id") @db.Uuid
+  mode           String
+  salespersonId  String   @map("salesperson_id") @db.Uuid
+  invoiceNumber  String   @map("invoice_number")
+  issuedOn       DateTime @map("issued_on") @db.Date
+  receivedOn     DateTime @map("received_on") @db.Date
+  base           Decimal  @db.Decimal(19, 2)
+  currency       String   @db.Char(3)
+  payoutOn       DateTime @map("payout_on") @db.Date
+  recordedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String   @map("recorded_by") @db.Uuid
+  recordedByName String   @map("recorded_by_name")
+  requestId      String   @unique(map: "commission_salesperson_invoices_request_id_key") @map("request_id") @db.Uuid
+
+  statement CommissionStatement @relation(fields: [statementId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "commission_salesperson_invoices_statement_fkey")
+
+  @@unique([mode, salespersonId, invoiceNumber], map: "commission_salesperson_invoices_number_key")
+  @@map("commission_salesperson_invoices")
+  @@schema("finance")
+}
+
+/// ADR 0051: which rate prices a movement — a ZONE default (site + country + optional postal
+/// range) or a HOTEL exception, per direction. Append-only; what it points to is a version.
+model TransportRoute {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  serial        BigInt   @unique
+  code          String   @unique
+  scope         String
+  direction     String
+  siteCode      String?  @map("site_code")
+  countryCode   String?  @map("country_code") @db.Char(2)
+  postalFrom    String?  @map("postal_from")
+  postalTo      String?  @map("postal_to")
+  hotelId       String?  @map("hotel_id") @db.Uuid
+  hotelCode     String?  @map("hotel_code")
+  createdAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  createdBy     String   @map("created_by") @db.Uuid
+  createdByName String   @map("created_by_name")
+  requestId     String   @unique @map("request_id") @db.Uuid
+
+  versions TransportRouteVersion[]
+
+  @@map("transport_routes")
+  @@schema("finance")
+}
+
+/// The rate a route uses from a day (append-only, bitemporal like every Finance rate version).
+model TransportRouteVersion {
+  id             String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  revision       BigInt         @unique
+  routeId        String         @map("route_id") @db.Uuid
+  route          TransportRoute @relation(fields: [routeId], references: [id], onDelete: Restrict)
+  effectiveFrom  DateTime       @map("effective_from") @db.Date
+  rateId         String         @map("rate_id") @db.Uuid
+  rate           TransportRate  @relation(fields: [rateId], references: [id], onDelete: Restrict)
+  reason         String
+  recordedAt     DateTime       @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  recordedBy     String         @map("recorded_by") @db.Uuid
+  recordedByName String         @map("recorded_by_name")
+  requestId      String         @unique @map("request_id") @db.Uuid
+
+  @@index([routeId, effectiveFrom, revision], map: "transport_route_versions_lookup_idx")
+  @@map("transport_route_versions")
   @@schema("finance")
 }
