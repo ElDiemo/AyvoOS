@@ -12,11 +12,11 @@ Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the
 
 ### In progress: WIP 3
 
-| PR   | Request                                    | Priority | Owner  | Next step                                                              |
-| ---- | ------------------------------------------ | -------- | ------ | ---------------------------------------------------------------------- |
-| #273 | Offer calculation: catalogue crate weights | P0       | Claude | independent re-review → owner GO → merge, deploy Core then Finance     |
-| #274 | Central DEV lifecycle management (doc 075) | P0       | Claude | independent review → merge → install on DEV; then close #174           |
-| —    | Infrastructure audit DEV + PROD            | P0       | owner  | owner decisions: repository visibility, off-server storage, PROD steps |
+| PR   | Request                                    | Priority | Owner  | Next step                                                          |
+| ---- | ------------------------------------------ | -------- | ------ | ------------------------------------------------------------------ |
+| #273 | Offer calculation: catalogue crate weights | P0       | Claude | independent re-review → owner GO → merge, deploy Core then Finance |
+| #274 | Central DEV lifecycle management (doc 075) | P0       | Claude | independent review → merge → install on DEV; then close #174       |
+| —    | Infrastructure audit DEV + PROD            | P0       | owner  | delivered; its follow-ups are one deferred task (below)            |
 
 ### Waiting for a WIP slot
 
@@ -31,17 +31,17 @@ Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the
 
 ### Documentation of approved models (docs-only, refreshed onto main 2026-12-30)
 
-| PR   | Document                                     | Priority _(návrh)_ | Owner  | Next step                                                                                |
-| ---- | -------------------------------------------- | ------------------ | ------ | ---------------------------------------------------------------------------------------- |
-| #126 | doc 047: closed bottle cycle (R1)            | P1                 | Claude | owner review → merge **before #128** (both touch doc 047)                                |
-| #128 | doc 048: R2/R3 models                        | P1                 | Claude | after #126: resolve doc 047 overlap, review, merge                                       |
-| #127 | ADR 0045: hotel portal first cut             | P1                 | Claude | owner review → merge                                                                     |
-| #176 | doc 064: public portal topology              | P2                 | Claude | review (also adds two tests, not docs-only) → merge                                      |
-| #162 | doc 061: portal gap map                      | P3                 | Claude | review → merge, or close if outdated                                                     |
-| #81  | doc 036: Finance failure state               | P2                 | Claude | review → merge (14 lines)                                                                |
-| #194 | CLAUDE.md: commissions PR 1b                 | P2                 | Claude | review → merge                                                                           |
-| #195 | ADR 0046 addendum + doc 069: Finance closing | P1                 | owner  | sensitivity decision (rates are public in it); reconcile with code (`PERIOD_NOT_CLOSED`) |
-| #205 | ADR 0049 + doc 071: hotel margin             | P2                 | owner  | owner review of the proposal                                                             |
+| PR   | Document                                     | Priority _(návrh)_ | Owner  | Next step                                                                    |
+| ---- | -------------------------------------------- | ------------------ | ------ | ---------------------------------------------------------------------------- |
+| #126 | doc 047: closed bottle cycle (R1)            | P1                 | Claude | owner review → merge **before #128** (both touch doc 047)                    |
+| #128 | doc 048: R2/R3 models                        | P1                 | Claude | after #126: resolve doc 047 overlap, review, merge                           |
+| #127 | ADR 0045: hotel portal first cut             | P1                 | Claude | owner review → merge                                                         |
+| #176 | doc 064: public portal topology              | P2                 | Claude | review (also adds two tests, not docs-only) → merge                          |
+| #162 | doc 061: portal gap map                      | P3                 | Claude | review → merge, or close if outdated                                         |
+| #81  | doc 036: Finance failure state               | P2                 | Claude | review → merge (14 lines)                                                    |
+| #194 | CLAUDE.md: commissions PR 1b                 | P2                 | Claude | review → merge                                                               |
+| #195 | ADR 0046 addendum + doc 069: Finance closing | P1                 | owner  | on hold: potentially confidential (owner 2026-12-30), nothing more published |
+| #205 | ADR 0049 + doc 071: hotel margin             | P2                 | owner  | owner review of the proposal                                                 |
 
 ### Blocked: decision of the owner, UOL or a physical test
 
@@ -55,6 +55,13 @@ Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the
 | #159 | Obchod decisions for the owner (doc 060)       | owner  | owner answers                                        |
 | #34  | `verify-dev-acme.sh`: state and account e-mail | Claude | small and applies cleanly: review → merge            |
 | #174 | Runbook: keep the running Caddy checkout       | Claude | close when #274 is merged (replaced by doc 075 §2.7) |
+
+## Deferred (one future task, owner 2026-12-30)
+
+| Request                                           | Owner | Note                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository follow-ups of the infrastructure audit | owner | repository visibility (private) with a GitHub plan or organisation that keeps the `main` ruleset, CI minutes and optimisation, the private `ayvo-internal` repository, permanent encrypted off-server DEV backups (design ready). Not started until the owner opens it. |
+| Potentially confidential content                  | owner | doc 072 figures and PR #195 are treated as potentially confidential; nothing more is published until the owner decides                                                                                                                                                  |
 
 ## Closed on 2026-12-30 (verified on GitHub)
 
