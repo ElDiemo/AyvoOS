@@ -705,6 +705,32 @@ export function expectedWeights(
   };
 }
 
+/**
+ * The returned crate (owner 2026-12-29, derivation approved): the crate's tare + capacity × the
+ * empty bottle = the body (NEW_BOTTLE), pump and label lines of the active recipe from their W1
+ * references. No liquid and no extra shipping packaging. Any unknown part makes it unknown — never
+ * 0 — and is named (TARE, BOTTLE_BODY when the recipe has no body line, COMPONENT:<code>).
+ */
+export const RETURN_COMPONENT_KINDS: readonly string[] = ['NEW_BOTTLE', 'PUMP', 'LABEL_MEDIA'];
+export function expectedReturnWeight(e: CrateExpectation): {
+  expectedReturnG: string | null;
+  missing: string[];
+} {
+  if (!e.crateType)
+    return { expectedReturnG: null, missing: e.missing.length ? e.missing : ['RECIPE'] };
+  const missing: string[] = [];
+  if (e.tareG === null) missing.push('TARE');
+  const lines = e.components.lines.filter((l) => RETURN_COMPONENT_KINDS.includes(l.item.kind));
+  if (!lines.some((l) => l.item.kind === 'NEW_BOTTLE')) missing.push('BOTTLE_BODY');
+  for (const l of lines) if (l.massG === null) missing.push(`COMPONENT:${l.item.code}`);
+  if (missing.length) return { expectedReturnG: null, missing };
+  const empty = lines.reduce((s, l) => s.add(new Decimal(l.massG!)), new Decimal(0));
+  return {
+    expectedReturnG: grams(new Decimal(e.tareG!).add(empty.mul(e.crateType.capacity))),
+    missing,
+  };
+}
+
 function assertNotFuture(day: string): void {
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   if (day > tomorrow) {

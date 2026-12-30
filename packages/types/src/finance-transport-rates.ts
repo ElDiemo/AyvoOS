@@ -175,6 +175,18 @@ export const financeShippingReferencesSchema = z.array(
     /** Null = not measured yet (missing W1 references); never estimated. */
     expectedPackageG: z.string().nullable(),
     missing: z.array(z.string()),
+    /**
+     * Optional (an older core omits them; Finance then treats them as unknown). The capacity of
+     * the active recipe's crate type the weights are for (ADR 0021: 40, data — never a constant).
+     */
+    crateCapacity: z.number().int().min(1).nullable().optional(),
+    /**
+     * The returned crate (owner 2026-12-29): tare + capacity × the empty bottle (body + pump +
+     * label of the active recipe, from the W1 component references; no liquid, no extra
+     * packaging). Null = some part not measured; `returnMissing` names it. Never estimated.
+     */
+    expectedReturnG: z.string().nullable().optional(),
+    returnMissing: z.array(z.string()).optional(),
   }),
 );
 export type FinanceShippingReferences = z.infer<typeof financeShippingReferencesSchema>;
