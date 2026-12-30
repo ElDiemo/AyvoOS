@@ -58,6 +58,8 @@ def build() -> argparse.ArgumentParser:
     x.add_argument("--purpose")
     x.add_argument("--pr", type=int)
     x.add_argument("--state", choices=["ACTIVE", "RECORDED", "DONE"])
+    x.add_argument("--priority", choices=["P0", "P1", "P2", "P3", "-"])
+    x.add_argument("--next", dest="next_step", help="the defined next step")
     x = wt.add_parser("deployed", help="(deploy scripts) keep this deployment worktree for rollback")
     x.add_argument("--unit", required=True, choices=["core", "finance", "marketing", "enquiry", "portal"])
     x.add_argument("target", nargs="?", default=".")
@@ -122,8 +124,9 @@ def dispatch(cfg: Config, args: argparse.Namespace) -> int:
                 _p(recs, True)
             else:
                 for r in sorted(recs.values(), key=lambda r: r["path"]):
-                    print(f"{r.get('state', '?'):11} {r.get('owner', '?'):11} {r['path'].rsplit('/', 1)[-1]:32} "
-                          f"PR {r.get('pr') or '-':<5} {r.get('purpose', '')[:60]}")
+                    print(f"{r.get('state', '?'):11} {r.get('owner', '?'):11} {r.get('priority', '-'):3} "
+                          f"{r['path'].rsplit('/', 1)[-1]:32} PR {r.get('pr') or '-':<5} {r.get('purpose', '')[:50]}"
+                          f" → {r.get('next_step', '(no next step)')[:60]}")
         elif args.cmd == "audit":
             rows = W.audit(cfg, host, register=not args.no_register)
             if J:
@@ -141,7 +144,7 @@ def dispatch(cfg: Config, args: argparse.Namespace) -> int:
             W.lock(cfg, host, args.target, getattr(args, "reason", ""), unlock=args.cmd == "unlock")
         elif args.cmd == "set":
             _p(W.set_fields(cfg, host, args.target, owner=args.owner, purpose=args.purpose, pr=args.pr,
-                            state=args.state), J)
+                            state=args.state, priority=args.priority, next_step=args.next_step), J)
         elif args.cmd == "deployed":
             released = W.deployed(cfg, host, args.unit, args.target)
             _p({"kept": args.target, "no_longer_kept": released}, J)

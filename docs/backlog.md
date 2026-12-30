@@ -1,48 +1,66 @@
 # Backlog: unfinished requests and their priorities (the one overview)
 
-The one list of open work: active, waiting, parked and blocked. Keep it current whenever a PR is
-opened, parked, closed or merged (doc 075 §2).
+This is the one list of open work. Every open pull request is here, with its priority, owner and next step. Keep it current whenever a PR is opened, parked, closed or merged (doc 075 §2).
 
-- A **parked** request keeps its branch on GitHub and is revived with a rebase, new tests and a review when its turn comes.
-- The owner sets the priorities. Proposals are marked _(návrh)_.
-- WIP limit: at most 3 functional requests in progress (owner 2026-12-28).
+- **Priorities:** the owner sets them; proposals are marked _(návrh)_.
+- **WIP limit:** at most 3 functional requests in progress (owner 2026-12-28).
+- **Parked requests:** the PR is closed, but the request stays here and its branch stays on GitHub. It is revived with a rebase, new tests and a review when its turn comes.
 
-Last update: 2026-12-30 (DEV lifecycle cleanup).
+Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the owner on 2026-12-30.
 
-## In progress (WIP 3)
+## Open pull requests (25)
 
-| #   | Request                                    | PR   | State                                      |
-| --- | ------------------------------------------ | ---- | ------------------------------------------ |
-| 1   | Offer calculation: catalogue crate weights | #273 | fixes after review in the draft; re-review |
-| 2   | Infrastructure audit DEV+PROD              | —    | audit delivered; PROD steps need the owner |
-| 3   | Central DEV lifecycle management           | #274 | review, then install on DEV                |
+### In progress: WIP 3
 
-## Waiting for a WIP slot (current, December)
+| PR   | Request                                    | Priority | Owner  | Next step                                                              |
+| ---- | ------------------------------------------ | -------- | ------ | ---------------------------------------------------------------------- |
+| #273 | Offer calculation: catalogue crate weights | P0       | Claude | independent re-review → owner GO → merge, deploy Core then Finance     |
+| #274 | Central DEV lifecycle management (doc 075) | P0       | Claude | independent review → merge → install on DEV; then close #174           |
+| —    | Infrastructure audit DEV + PROD            | P0       | owner  | owner decisions: repository visibility, off-server storage, PROD steps |
 
-| Priority _(návrh)_ | Request                                                    | PR                                 |
-| ------------------ | ---------------------------------------------------------- | ---------------------------------- |
-| P1                 | Zákazníci: facility types and facilities (ADR 0053)        | #260                               |
-| P1                 | Monthly service for every place in rooms or beds (doc 074) | #262                               |
-| P2                 | Branded-bottle protection: evidence and proposal (doc 073) | #261                               |
-| P2                 | PROD releases from the DEV session (ADR 0056)              | #270                               |
-| P2                 | ESG ledger and CO₂e model v0.1 (ADR 0055)                  | #265 (ESG waits, owner 2026-12-28) |
-| P3                 | Enterprise demo walk (fictitious hotels)                   | #243                               |
+### Waiting for a WIP slot
 
-## Documentation of approved models (docs-only; refreshed onto main 2026-12-30)
+| PR   | Request                                                    | Priority _(návrh)_ | Owner  | Next step                                     |
+| ---- | ---------------------------------------------------------- | ------------------ | ------ | --------------------------------------------- |
+| #260 | Zákazníci: facility types and facilities (ADR 0053)        | P1                 | Claude | owner picks it for the next slot; then rebase |
+| #262 | Monthly service for every place in rooms or beds (doc 074) | P1                 | Claude | owner picks it for the next slot              |
+| #261 | Branded-bottle protection: evidence and proposal (doc 073) | P2                 | Claude | owner decides on doc 073                      |
+| #270 | PROD releases from the DEV session (ADR 0056)              | P2                 | Claude | owner decides on PROD self-deployment         |
+| #265 | ESG ledger and CO₂e model v0.1 (ADR 0055)                  | P2                 | Claude | waits: ESG paused by the owner on 2026-12-28  |
+| #243 | Enterprise demo walk (fictitious hotels)                   | P3                 | Claude | waits for a slot                              |
 
-| Order | Document                                     | PR   | Note                                                                        |
-| ----- | -------------------------------------------- | ---- | --------------------------------------------------------------------------- |
-| 1     | doc 047: closed bottle cycle (R1)            | #126 | merge before #128 (both touch doc 047)                                      |
-| 2     | doc 048: R2/R3 models                        | #128 | after #126                                                                  |
-| 3     | ADR 0045: hotel portal first cut             | #127 |                                                                             |
-| 4     | doc 064: public portal topology              | #176 | also adds two tests, not docs-only                                          |
-| 5     | doc 061: portal gap map                      | #162 |                                                                             |
-| 6     | doc 036: Finance failure state               | #81  |                                                                             |
-| 7     | CLAUDE.md: commissions PR 1b                 | #194 |                                                                             |
-| 8     | ADR 0046 addendum + doc 069: Finance closing | #195 | reconcile with the code first (e.g. `PERIOD_NOT_CLOSED` is not implemented) |
-| 9     | ADR 0049 + doc 071: hotel margin             | #205 | proposal                                                                    |
+### Documentation of approved models (docs-only, refreshed onto main 2026-12-30)
 
-## Parked: needs rebase (closed or to be closed; branch kept)
+| PR   | Document                                     | Priority _(návrh)_ | Owner  | Next step                                                                                |
+| ---- | -------------------------------------------- | ------------------ | ------ | ---------------------------------------------------------------------------------------- |
+| #126 | doc 047: closed bottle cycle (R1)            | P1                 | Claude | owner review → merge **before #128** (both touch doc 047)                                |
+| #128 | doc 048: R2/R3 models                        | P1                 | Claude | after #126: resolve doc 047 overlap, review, merge                                       |
+| #127 | ADR 0045: hotel portal first cut             | P1                 | Claude | owner review → merge                                                                     |
+| #176 | doc 064: public portal topology              | P2                 | Claude | review (also adds two tests, not docs-only) → merge                                      |
+| #162 | doc 061: portal gap map                      | P3                 | Claude | review → merge, or close if outdated                                                     |
+| #81  | doc 036: Finance failure state               | P2                 | Claude | review → merge (14 lines)                                                                |
+| #194 | CLAUDE.md: commissions PR 1b                 | P2                 | Claude | review → merge                                                                           |
+| #195 | ADR 0046 addendum + doc 069: Finance closing | P1                 | owner  | sensitivity decision (rates are public in it); reconcile with code (`PERIOD_NOT_CLOSED`) |
+| #205 | ADR 0049 + doc 071: hotel margin             | P2                 | owner  | owner review of the proposal                                                             |
+
+### Blocked: decision of the owner, UOL or a physical test
+
+| PR   | Request                                        | Owner  | Blocked by / next step                               |
+| ---- | ---------------------------------------------- | ------ | ---------------------------------------------------- |
+| #94  | Scheduled RB bank read (off)                   | owner  | no scheduled read on DEV/PROD (owner)                |
+| #114 | Recorded monthly TEST runs + scheduler         | owner  | doc 040 §5 (owner + UOL)                             |
+| #117 | Invoice number series                          | owner  | doc 040 §5                                           |
+| #118 | Default VAT rate                               | owner  | doc 040 §5                                           |
+| #123 | QR presentation profiles (ADR 0044)            | owner  | physical QR test                                     |
+| #159 | Obchod decisions for the owner (doc 060)       | owner  | owner answers                                        |
+| #34  | `verify-dev-acme.sh`: state and account e-mail | Claude | small and applies cleanly: review → merge            |
+| #174 | Runbook: keep the running Caddy checkout       | Claude | close when #274 is merged (replaced by doc 075 §2.7) |
+
+## Closed on 2026-12-30 (verified on GitHub)
+
+The owner closed these through the GitHub CLI. Each PR carries a comment with its reason. Closing does not delete a branch: the work stays on GitHub (`origin/<branch>`).
+
+### Parked: needs rebase (still relevant, revive from the branch)
 
 | Priority _(návrh)_ | Area     | Request                                           | PR   |
 | ------------------ | -------- | ------------------------------------------------- | ---- |
@@ -64,19 +82,19 @@ Last update: 2026-12-30 (DEV lifecycle cleanup).
 | P3                 | Testy    | Deterministic Finance outage (flake)              | #124 |
 | P3                 | Testy    | DEV trial on an isolated seed                     | #207 |
 
-## Blocked (decision of the owner, UOL or a physical test)
+Extra local work kept in the DEV archive (`refs/archive/20261230/*`):
 
-| Request                                       | PR   | Blocked by                           |
-| --------------------------------------------- | ---- | ------------------------------------ |
-| Scheduled RB bank read (off)                  | #94  | owner: no scheduled read on DEV/PROD |
-| Recorded monthly TEST runs + scheduler        | #114 | doc 040 §5 (owner + UOL)             |
-| Invoice number series                         | #117 | doc 040 §5                           |
-| Default VAT rate                              | #118 | doc 040 §5                           |
-| QR presentation profiles (ADR 0044)           | #123 | physical QR test                     |
-| Obchod decisions for the owner (doc 060)      | #159 | owner                                |
-| `verify-dev-acme.sh` state and account e-mail | #34  | small; can be merged after a look    |
+- `pumps` (+1 e2e commit for #164);
+- `q203` (+5 commits for #203);
+- `rehearse2` (R3-c rehearsal for #160).
 
-## Closed as superseded (2026-12-30)
+### Superseded (no longer a request)
 
-#150 (in main), #214 (owner: never), #65, #130, #64 (ADR 0039), #141 (commission model implemented),
-#134, #115, #116 (stale), #174 (replaced by doc 075, once #274 is merged).
+| PR             | Reason                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| #150           | invoice package (ZIP) is in main: all six new files are there                                      |
+| #214           | owner decision: this slogan is never merged                                                        |
+| #65, #130, #64 | runtime isolation decided and implemented by ADR 0039                                              |
+| #141           | commission model approved and implemented (#196–#202)                                              |
+| #134           | test sync of 2026-11-07; the test changed since                                                    |
+| #115, #116     | smoke of 2026-11-03 and its fixes; Finance UI changed since (#226); re-check with a new smoke test |
