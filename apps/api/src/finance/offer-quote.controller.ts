@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Injectable, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpException, Injectable, Post } from '@nestjs/common';
 import {
   OFFER_LABOUR_ACTIVITIES,
   OFFER_LABOUR_ACTIVITY_LABELS,
@@ -292,12 +292,6 @@ export class OfferQuoteService {
           };
         })
       : null;
-    // Crate weights from the catalogue (owner 2026-12-29): the recipe's linked catalogue product
-    // (the same explicit link that prices its fill) gives W1's full crate out and the derived
-    // returned crate back, only for the crate capacity this calculation plans with.
-    const crateWeights = program
-      ? await this.crateWeights(program, caller, params.crateCapacity?.value ?? null)
-      : undefined;
     // System processing rates: their content (labour vs. technology) is not documented, so they
     // never replace the per-exchange labour and washing technology (no double labour).
     for (const step of ['FILLING', 'WASHING', 'LABELLING']) {
@@ -545,6 +539,23 @@ export class OfferQuoteService {
           ]
         : []),
     ];
+    // Crate weights from the catalogue (owner 2026-12-29): the recipe's linked catalogue product
+    // (the same explicit link that prices its fill) gives W1's full crate out and the derived
+    // returned crate back, only for the crate capacity this calculation plans with. Asked only
+    // after the routes are selected and only when a direction in use has a pallet tariff that
+    // needs kilograms — one batch per offer; per-crate tariffs and estimates never wait on it.
+    const palletNeedsKg = req.hotels.some((h, i) => {
+      const t = transport[i];
+      if (!t || h.transportJointEstimate) return false;
+      return (
+        (!h.transportOutboundEstimate && needsKg(t.outbound)) ||
+        (!h.transportReturnEstimate && needsKg(t.ret))
+      );
+    });
+    const crateWeights =
+      program && palletNeedsKg
+        ? await this.crateWeights(program, caller, params.crateCapacity?.value ?? null)
+        : undefined;
     const input = {
       labour,
       extraCentral,
@@ -842,33 +853,58 @@ export class OfferQuoteService {
     const codes = [...new Set([...link.values()].filter((c): c is string => c !== null))];
     // No recipe links a catalogue product: nothing is asked of the core (as before).
     if (codes.length === 0) return undefined;
-    const refs = new Map<string, FinanceShippingReferences[number]>(
-      (await this.core.shippingReferences(caller.sessionToken, codes)).map((r) => [
-        r.productCode,
-        r,
-      ]),
-    );
     const grossG = new Map<string, string | null>();
     const emptyG = new Map<string, string | null>();
+    const productCodes = new Map<string, string>();
+    let rows: FinanceShippingReferences;
+    try {
+      rows = await this.core.shippingReferences(caller.sessionToken, codes);
+    } catch (e) {
+      // The core unavailable (timeout, 5xx): no weight for any product — the directions that
+      // need kilograms are not priced and say why; everything else stands. 401/403 stay the
+      // user's answer (never "a missing weight").
+      if (!(e instanceof HttpException) || e.getStatus() !== 503) throw e;
+      const text =
+        'vážení z katalogu je teď nedostupné (AYVO OS neodpověděl) – směr s paletovou sazbou nelze ocenit';
+      return { grossG, emptyG, productCodes, why: { OUTBOUND: text, RETURN: text } };
+    }
+    const refs = new Map(rows.map((r) => [r.productCode, r]));
     const why: Record<'OUTBOUND' | 'RETURN', string[]> = { OUTBOUND: [], RETURN: [] };
+    const neither = (key: string, text: string) => {
+      why.OUTBOUND.push(text);
+      why.RETURN.push(text);
+      grossG.set(key, null);
+      emptyG.set(key, null);
+    };
     for (const x of program.products) {
       const code = link.get(x.key) ?? null;
-      const ref = code ? refs.get(code) : undefined;
-      if (!code || !ref) {
-        const text = `${x.label}: receptura ${x.recipeRef} nemá vazbu na katalogový produkt`;
-        why.OUTBOUND.push(text);
-        why.RETURN.push(text);
-        grossG.set(x.key, null);
-        emptyG.set(x.key, null);
+      if (!code) {
+        neither(x.key, `${x.label}: receptura ${x.recipeRef} nemá vazbu na katalogový produkt`);
         continue;
       }
+      const ref = refs.get(code);
+      if (!ref) {
+        neither(x.key, `${code}: AYVO OS pro produkt nevrátil žádný údaj`);
+        continue;
+      }
+      productCodes.set(x.key, code);
+      // The weight is used only for exactly the planned crate size: an unknown capacity (an
+      // older core sends none) or another one never prices either direction.
       const cap = ref.crateCapacity ?? null;
-      if (cap !== null && capacity !== null && !capacity.equals(cap)) {
-        const text = `${code}: hmotnost z katalogu je pro bednu po ${cap}, kalkulace plánuje po ${capacity.toFixed()}`;
-        why.OUTBOUND.push(text);
-        why.RETURN.push(text);
-        grossG.set(x.key, null);
-        emptyG.set(x.key, null);
+      if (cap === null) {
+        neither(
+          x.key,
+          ref.crateCapacity === undefined || ref.returnMissing === undefined
+            ? `${code}: AYVO OS neposílá kapacitu bedny k hmotnosti (starší verze jádra) – hmotnost nelze ověřit`
+            : `${code}: ${missingWords(ref.missing.length ? ref.missing : ref.returnMissing)}`,
+        );
+        continue;
+      }
+      if (capacity === null || !capacity.equals(cap)) {
+        neither(
+          x.key,
+          `${code}: hmotnost z katalogu je pro bednu po ${cap}, kalkulace plánuje po ${capacity?.toFixed() ?? '(chybí kapacita)'}`,
+        );
         continue;
       }
       grossG.set(x.key, ref.expectedPackageG);
@@ -884,7 +920,12 @@ export class OfferQuoteService {
     }
     const join = (xs: string[]) =>
       xs.length ? `hmotnost z katalogu chybí – ${xs.join('; ')}` : null;
-    return { grossG, emptyG, why: { OUTBOUND: join(why.OUTBOUND), RETURN: join(why.RETURN) } };
+    return {
+      grossG,
+      emptyG,
+      productCodes,
+      why: { OUTBOUND: join(why.OUTBOUND), RETURN: join(why.RETURN) },
+    };
   }
 }
 
@@ -892,6 +933,9 @@ export class OfferQuoteService {
  * Finance → Kalkulace nabídky: one calculation for one or more hotels — no prospect, hotel,
  * contract or invoice; nothing stored. The existing finance:cost_rates_read (ADMIN).
  */
+/** A selected, valid pallet tariff prices by kilograms (a per-crate one never does). */
+const needsKg = (p: PricedRate | null) => !!p?.version && p.rate.model === 'PALLET_BAND';
+
 const MISSING_WORDS: Record<string, string> = {
   PRODUCT: 'produkt není v katalogu',
   RECIPE: 'produkt nemá aktivní recepturu s typem bedny',

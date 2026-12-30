@@ -284,7 +284,10 @@ export class FinanceContractController {
           expectedReturnG: back.expectedReturnG,
           returnMissing: back.missing,
         });
-      } catch {
+      } catch (e) {
+        // Only a product truly not in the catalogue is PRODUCT; any other fault fails the call
+        // (a generic 500, no internals) so Finance tells "unavailable" from "missing".
+        if (!(e instanceof NotFoundException)) throw e;
         out.push({
           productCode: code,
           expectedPackageG: null,

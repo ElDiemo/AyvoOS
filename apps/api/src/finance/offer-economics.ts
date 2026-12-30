@@ -91,6 +91,8 @@ type Dir = 'OUTBOUND' | 'RETURN';
 export interface CrateWeights {
   grossG: ReadonlyMap<string, string | null>;
   emptyG: ReadonlyMap<string, string | null>;
+  /** Programme product key → its linked catalogue product (for the breakdown). */
+  productCodes: ReadonlyMap<string, string>;
   /** Why a direction lacks a weight for some product (null = every product known). */
   why: Record<Dir, string | null>;
 }
@@ -368,8 +370,8 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
   perRoom('inboundFreightPerRoomMonthCzk', 'INBOUND', 'Příchozí doprava od výrobce');
 
   // Transport: this hotel's own plan over a year (whole crates per delivery; returns apart).
-  // A route price is a planning figure (W1 weights not in the contract yet, returns assumed equal
-  // to the exchanges) — always marked estimated, never a verified cost.
+  // A route price is a planning figure (returns assumed equal to the exchanges) — always marked
+  // estimated, never a verified cost.
   const cap = v('crateCapacity');
   let cratesPerDelivery: number | null = null;
   const t = input.transport[i];
@@ -382,7 +384,29 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
   const weights: CrateWeights = input.crateWeights ?? {
     grossG: new Map(),
     emptyG: new Map(),
+    productCodes: new Map(),
     why: { OUTBOUND: noLink, RETURN: noLink },
+  };
+  /**
+   * Only for a priced pallet tariff (a per-crate price never uses a weight): per product the
+   * catalogue product and kg per crate this direction was weighed with.
+   */
+  const weighedBy = (dir: Dir): string => {
+    const rate = dir === 'OUTBOUND' ? t?.outbound : t?.ret;
+    if (rate?.rate.model !== 'PALLET_BAND') return '';
+    const m = dir === 'OUTBOUND' ? weights.grossG : weights.emptyG;
+    const each = products
+      .map((x) => {
+        const g = m.get(x.key);
+        return g
+          ? `${weights.productCodes.get(x.key) ?? x.key} ${D(g).div(1000).toString()} kg`
+          : null;
+      })
+      .filter((x): x is string => x !== null)
+      .join(', ');
+    return dir === 'OUTBOUND'
+      ? `; kg na bednu z katalogu W1 – plná bedna: ${each}`
+      : `; kg na bednu z katalogu W1 – vratka odvozená (tára + prázdné lahve s pumpičkou a etiketou, bez zbytků náplně): ${each}`;
   };
   if (cap && perProduct.length === products.length && products.length > 0) {
     const yearly = (visits: number) =>
@@ -425,9 +449,7 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
       else unpriced.RETURN = rateText(t.ret, r.ret, 'RETURN', weights.why.RETURN);
     }
   }
-  const assumption = input.crateWeights
-    ? 'plánovací předpoklad: vratky = výměny; hmotnosti z katalogu W1 (plná bedna tam, vratka = tára + prázdné lahve s pumpičkou a etiketou)'
-    : 'plánovací předpoklad: vratky = výměny, hmotnosti W1 zatím nejsou v kontraktu';
+  const assumption = 'plánovací předpoklad: vratky = výměny';
   /** Why a direction has no route price: the route selection, then the rate line, then the plan. */
   const unpricedWhy = (dir: Dir): string => {
     const gap = t?.gaps?.[dir];
@@ -476,7 +498,7 @@ function hotelMonth(input: EconomicsInput, i: number, scenario: OfferScenario): 
             key,
             'TRANSPORT',
             name,
-            `${t!.source}; ${freq}× měsíčně; ${assumption}`,
+            `${t!.source}; ${freq}× měsíčně; ${assumption}${weighedBy(dir)}`,
             routed[dir],
             true,
           ),
