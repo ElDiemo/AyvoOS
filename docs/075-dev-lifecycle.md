@@ -3,6 +3,8 @@
 Status: **approved by the owner 2026-12-30** (implementation in this PR; ADR 0057). Applies to
 the DEV server only. PROD is not changed by anything here.
 
+Open work and its priorities are listed in one place: `docs/backlog.md` (kept current with every opened, parked, closed or merged PR).
+
 This document is the **single source of the rules** for working environments on the DEV server.
 `CLAUDE.md` and `AGENTS.md` only point here. Where a rule can be enforced by a tool, the tool
 enforces it (`scripts/ayvo-dev`, its git hook, the deployment scripts and the tests). This text
