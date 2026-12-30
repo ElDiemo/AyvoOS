@@ -6,6 +6,7 @@ import {
 import { contractJson, PortalUnauthenticated } from '@/lib/backend';
 import { portalEnv } from '@/lib/env';
 import { passFile } from '@/lib/pdf-proxy';
+import { getT } from '@/i18n/server';
 import { readCookie, SESSION_COOKIE } from '@/lib/session';
 import { KeyedSlotLimit, StartQuota } from '@/lib/slots';
 
@@ -63,7 +64,7 @@ export async function GET(request: Request) {
         .id;
     } catch (error) {
       if (error instanceof PortalUnauthenticated)
-        return new Response('Přihlaste se prosím znovu.', {
+        return new Response((await getT()).files.signInAgain, {
           status: 401,
           headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
         });
@@ -102,8 +103,8 @@ export async function GET(request: Request) {
     maxBytes: PORTAL_PACKAGE_MAX_ZIP_BYTES,
     // Default: Finance's ceiling + grace; behind the PROD edge lower (PORTAL_PACKAGE_DEADLINE_MS).
     deadlineMs: env.PORTAL_PACKAGE_DEADLINE_MS,
-    busy: 'Balíčky se teď připravují. Zkuste to za chvíli.',
-    unavailable: 'Faktury nejsou dostupné.',
+    busy: (await getT()).files.packagesBusy,
+    unavailable: (await getT()).files.invoicesUnavailable,
     refused: (status, code) =>
       back(
         status === 400

@@ -98,6 +98,9 @@ export const salesCs = {
     },
     filter: 'Filtrovat',
     reset: 'Zrušit filtry',
+    filtersToggle: 'Filtry',
+    filtersActive: (n: number) =>
+      n === 1 ? '1 aktivní' : n <= 4 ? `${n} aktivní` : `${n} aktivních`,
     total: (n: number) =>
       n === 1 ? '1 zájemce' : n >= 2 && n <= 4 ? `${n} zájemci` : `${n} zájemců`,
     columns: {
@@ -116,6 +119,22 @@ export const salesCs = {
     page: (p: number, pages: number) => `Strana ${p} z ${pages}`,
     previous: '← Předchozí',
     nextPage: 'Další →',
+    /** "Přidat akci" on a prospect's row: the detail's own dialogs, the list stays as it is. */
+    rowActions: {
+      activity: 'Zapsat aktivitu',
+      task: 'Přidat úkol',
+      visit: 'Zahájit návštěvu',
+      detail: 'Otevřít detail',
+      archived: 'Archivovaný zájemce nepřijímá nové zápisy. Obnovit ho lze v detailu.',
+      loadFailed: 'Údaje zájemce se nepodařilo načíst. Zkuste to znovu.',
+      becameArchived: 'Zájemce byl mezitím archivován. Nový zápis už nelze přidat.',
+      saved: {
+        activity: (name: string) => `Aktivita u zájemce ${name} je uložená.`,
+        task: (name: string) => `Úkol u zájemce ${name} je uložený.`,
+        visit: (name: string) => `Návštěva u zájemce ${name} je uložená.`,
+      },
+      dismiss: 'Skrýt',
+    },
   },
 
   due: {

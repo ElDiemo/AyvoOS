@@ -39,7 +39,12 @@ async function signIn(page: Page) {
  */
 test.describe('hotel portal: Moje hotely', () => {
   test.afterEach(async ({ page }) => {
-    await control(page, { deliveriesMode: 'ok', fleet: false });
+    await control(page, {
+      deliveriesMode: 'ok',
+      fleet: false,
+      fleetDown: false,
+      fleetEmpty: false,
+    });
   });
 
   test('three hotels as on DEV: the current order, the plan day apart, the ways on', async ({
@@ -65,6 +70,90 @@ test.describe('hotel portal: Moje hotely', () => {
     await shot(page, 'home-hotels');
     await abc.getByRole('link', { name: 'Zobrazit dodávky: Hotel ABC (syntetický)' }).click();
     await expect(page.getByTestId('portal-hotel-name')).toHaveText('Hotel ABC (syntetický)');
+  });
+
+  test('several hotels: a summary of the count and the nearest orders, from the same reads', async ({
+    page,
+  }) => {
+    await control(page, { fleet: true });
+    await signIn(page);
+    const summary = page.getByTestId('home-summary');
+    await expect(summary.getByTestId('home-summary-count')).toHaveText('3 hotely');
+    const orders = summary.getByTestId('home-summary-orders').getByRole('listitem');
+    // Soonest first: Bellevue's order being prepared (tomorrow), then ABC's (in two days).
+    await expect(orders).toHaveCount(2);
+    await expect(orders.nth(0)).toContainText('Hotel Bellevue (syntetický)');
+    await expect(orders.nth(0)).toContainText('Připravujeme k odeslání');
+    await expect(orders.nth(1)).toContainText('Hotel ABC (syntetický)');
+    await expect(summary.getByTestId('home-summary-without')).toContainText(
+      '1 hotel bez aktuální objednávky',
+    );
+    await expect(summary.getByTestId('home-summary-unavailable')).toHaveCount(0);
+    // The summary adds no read: the session, the hotels and one deliveries read per hotel.
+    const calls = async () =>
+      ((await (await page.request.get(`${STUB}/__state`)).json()) as { coreCalls: number })
+        .coreCalls;
+    const before = await calls();
+    await page.reload();
+    await expect(summary).toBeVisible();
+    expect(await calls()).toBe(before + 2 + 3);
+    await noSideways(page);
+    await shot(page, 'home-summary');
+    await orders
+      .nth(0)
+      .getByRole('link', { name: 'Zobrazit dodávky: Hotel Bellevue (syntetický)' })
+      .click();
+    await expect(page.getByTestId('portal-hotel-name')).toHaveText('Hotel Bellevue (syntetický)');
+
+    // One hotel's deliveries unavailable: named in the summary, the others still shown.
+    await control(page, { fleetDown: true });
+    await page.goto('/');
+    await expect(summary.getByTestId('home-summary-unavailable')).toContainText(
+      'U 1 hotelu se dodávky teď nepodařilo načíst: Penzion U Lípy (syntetický)',
+    );
+    await expect(summary.getByTestId('home-summary-count')).toHaveText('3 hotely');
+    await expect(orders).toHaveCount(2);
+    await expect(summary.getByTestId('home-summary-without')).toHaveCount(0);
+    await noSideways(page);
+    await shot(page, 'home-summary-unavailable');
+  });
+
+  test('no order anywhere: said only of the hotels whose deliveries were read (review of d3a7339)', async ({
+    page,
+  }) => {
+    await control(page, { fleet: true, fleetEmpty: true });
+    await signIn(page);
+    const summary = page.getByTestId('home-summary');
+    // Everything read, no order: the plain sentence.
+    await expect(summary.getByTestId('home-summary-none')).toHaveText(
+      'Žádný z hotelů teď nemá aktuální objednávku.',
+    );
+    await expect(summary.getByTestId('home-summary-unavailable')).toHaveCount(0);
+    // One hotel not read: the sentence names only the two read ones, the third as unavailable.
+    await control(page, { fleetDown: true });
+    await page.reload();
+    await expect(summary.getByTestId('home-summary-none')).toHaveText(
+      'Žádný z 2 hotelů s načtenými dodávkami teď nemá aktuální objednávku.',
+    );
+    await expect(summary.getByTestId('home-summary-unavailable')).toContainText(
+      'Penzion U Lípy (syntetický)',
+    );
+    // Nothing read: only the unavailability, never "no order".
+    await control(page, { fleetDown: 'all' });
+    await page.reload();
+    await expect(summary.getByTestId('home-summary-count')).toHaveText('3 hotely');
+    await expect(summary.getByTestId('home-summary-none')).toHaveCount(0);
+    await expect(summary).not.toContainText('objednávku');
+    await expect(summary.getByTestId('home-summary-unavailable')).toContainText(
+      'U 3 hotelů se dodávky teď nepodařilo načíst',
+    );
+    await noSideways(page);
+  });
+
+  test('one hotel: no summary, the card as before', async ({ page }) => {
+    await signIn(page);
+    await expect(page.getByTestId('portal-hotels').getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByTestId('home-summary')).toHaveCount(0);
   });
 
   test('on the way, a passed ship day, only plan days, nothing, unavailable', async ({ page }) => {

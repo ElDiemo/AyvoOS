@@ -1,6 +1,5 @@
 import type { PortalDeliveries, PortalDelivery } from '@ayvo/types';
-import { cs } from '@/i18n/cs';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { getFormat, getT } from '@/i18n/server';
 import {
   itemsLine,
   label,
@@ -11,21 +10,22 @@ import {
   surface,
 } from './delivery-summary';
 
-const t = cs.deliveries;
-
 /**
  * One hotel's deliveries (owner 2026-11-11, hotel-first): at the top what is happening with the
  * nearest real order and the next day of the active supply plan; below, its current orders (items
  * on demand), the supply plan for 60 days — set apart, never an order or a delivery date — and the
  * delivered history, folded. Only the contract's answer; no estimate, no invented date.
  */
-export function HotelDeliveryDetail({
+export async function HotelDeliveryDetail({
   deliveries,
   today,
 }: {
   deliveries: PortalDeliveries;
   today: string;
 }) {
+  const L = await getT();
+  const F = await getFormat();
+  const t = L.deliveries;
   const s = summarize(deliveries);
   const current = [...deliveries.inProgress, ...deliveries.planned];
   return (
@@ -45,7 +45,7 @@ export function HotelDeliveryDetail({
                   <OrderWhen d={s.current} today={today} />
                 </span>
               </div>
-              <p className="text-sm text-stone-600">{itemsLine(s.current.lines)}</p>
+              <p className="text-sm text-stone-600">{itemsLine(L.deliveries, s.current.lines)}</p>
             </>
           ) : (
             <p className="text-sm text-stone-500">{t.noCurrent}</p>
@@ -61,15 +61,15 @@ export function HotelDeliveryDetail({
               <p className="flex flex-wrap items-center gap-2">
                 <PlanBadge />
                 <span className="text-base font-semibold text-stone-800 tabular-nums">
-                  {formatDate(s.nextPlanDay.shipDate)}
+                  {F.date(s.nextPlanDay.shipDate)}
                 </span>
               </p>
               <p className="text-sm text-stone-600">
-                {itemsLine(s.nextPlanDay.lines)} · {cs.allDeliveries.planNote}
+                {itemsLine(L.deliveries, s.nextPlanDay.lines)} · {L.allDeliveries.planNote}
               </p>
             </>
           ) : (
-            <p className="text-sm text-stone-500">{cs.allDeliveries.noPlan}</p>
+            <p className="text-sm text-stone-500">{L.allDeliveries.noPlan}</p>
           )}
         </div>
       </section>
@@ -121,9 +121,9 @@ export function HotelDeliveryDetail({
                   {t.planBadge}
                 </span>
                 <span className="text-sm font-semibold text-stone-800 tabular-nums">
-                  {formatDate(d.shipDate)}
+                  {F.date(d.shipDate)}
                 </span>
-                <span className="text-xs text-stone-600">{itemsLine(d.lines)}</span>
+                <span className="text-xs text-stone-600">{itemsLine(L.deliveries, d.lines)}</span>
               </li>
             ))}
           </ul>
@@ -166,7 +166,10 @@ export function HotelDeliveryDetail({
 }
 
 /** One order in a line; its items, quantities and carrier moments on demand. */
-function OrderRow({ d, today }: { d: PortalDelivery; today: string }) {
+async function OrderRow({ d, today }: { d: PortalDelivery; today: string }) {
+  const L = await getT();
+  const F = await getFormat();
+  const t = L.deliveries;
   return (
     <li data-testid={`order-${d.code}`}>
       <details className="group">
@@ -178,7 +181,7 @@ function OrderRow({ d, today }: { d: PortalDelivery; today: string }) {
             <OrderWhen d={d} today={today} />
           </span>
           <span className="col-span-2 text-sm text-stone-600 sm:col-span-1 sm:truncate">
-            {itemsLine(d.lines)}
+            {itemsLine(L.deliveries, d.lines)}
           </span>
           <span className="col-start-3 row-start-1 text-xs text-stone-500 sm:col-start-auto sm:row-start-auto">
             <span className="sr-only">{t.details}</span>
@@ -210,19 +213,19 @@ function OrderRow({ d, today }: { d: PortalDelivery; today: string }) {
                 d.state !== 'DELIVERED' &&
                 d.shipDate < today
                   ? t.asap
-                  : formatDate(d.shipDate)}
+                  : F.date(d.shipDate)}
               </dd>
             </div>
             {d.handedOverAt && (
               <div>
                 <dt className="text-stone-500">{t.handedOver}</dt>
-                <dd>{formatDateTime(d.handedOverAt)}</dd>
+                <dd>{F.dateTime(d.handedOverAt)}</dd>
               </div>
             )}
             {d.deliveredAt && (
               <div>
                 <dt className="text-stone-500">{t.deliveredAt}</dt>
-                <dd>{formatDateTime(d.deliveredAt)}</dd>
+                <dd>{F.dateTime(d.deliveredAt)}</dd>
               </div>
             )}
           </dl>

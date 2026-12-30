@@ -19,12 +19,12 @@ const shot = async (page: Page, name: string) => {
 };
 
 /**
- * Hotely → Uživatelé in the browser: a hotel portal account (issued through Finance's payer page
+ * Hotely → Účty portálu in the browser: a hotel portal account (issued through Finance's payer page
  * contract) is not an internal user — not in Správa systému → Uživatelé, its internal detail is
- * not found — and is shown under Hotely → Uživatelé with its hotel and payer; it is deactivated,
+ * not found — and is shown under Hotely → Účty portálu with its hotel and payer; it is deactivated,
  * reactivated and its access revoked there. Synthetic data only.
  */
-test.describe('Hotely → Uživatelé', () => {
+test.describe('Hotely → Účty portálu', () => {
   test.use({ storageState: ADMIN_STATE });
 
   async function newPayer(request: APIRequestContext, run: string) {
@@ -129,9 +129,9 @@ test.describe('Hotely → Uživatelé', () => {
       const internal = await page.request.get(`/api/admin/identity/users/${account.userId}`);
       expect(internal.status()).toBe(404);
 
-      // Hotely → Uživatelé.
+      // Hotely → Účty portálu.
       await page.goto('/hotels/users');
-      await expect(page.getByRole('heading', { level: 1, name: 'Uživatelé' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Účty portálu' })).toBeVisible();
       const card = page.getByTestId(`portal-account-${account.userId}`);
       await expect(card).toContainText(email);
       await expect(card).toContainText(hotel.name);

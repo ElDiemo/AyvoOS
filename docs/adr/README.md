@@ -64,6 +64,8 @@ PPL production for review: [0042 — PPL production connection, chosen explicitl
 
 Sales commissions (proposed; addendum 2026-11-18 for review): [0046 — Sales commissions: attribution and terms in the core, calculation and statements in Finance](0046-sales-commissions.md). Details: doc 068 (core, implemented as #192/#193) and doc 069 (the Finance closing).
 
+Website enquiries (accepted for DEV 2026-12-21): [0054 — Server-side delivery of website enquiries](0054-public-enquiry-intake.md).
+
 ADRs 0003 (Next.js + NestJS stack) and 0009 (Prisma) were confirmed by the
 owner on 2026-10-10 as part of the foundation review. ADRs 0004,
 0005, 0006 and 0008 were updated on 2026-10-10 to reflect the owner's

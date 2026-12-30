@@ -1,14 +1,15 @@
 import Link from 'next/link';
-import { cs } from '@/i18n/cs';
+import { getT } from '@/i18n/server';
 
 /** The hotel's own sections: its profile and its deliveries. */
-export function HotelTabs({
+export async function HotelTabs({
   hotelId,
   active,
 }: {
   hotelId: string;
   active: 'profile' | 'deliveries';
 }) {
+  const L = await getT();
   const tab = (key: 'profile' | 'deliveries', href: string) => (
     <Link
       href={href}
@@ -19,11 +20,11 @@ export function HotelTabs({
           : 'border border-stone-300 bg-white text-stone-700 hover:border-emerald-800'
       }`}
     >
-      {cs.hotelTabs[key]}
+      {L.hotelTabs[key]}
     </Link>
   );
   return (
-    <nav aria-label={cs.hotelTabs.label} className="flex flex-wrap gap-2">
+    <nav aria-label={L.hotelTabs.label} className="flex flex-wrap gap-2">
       {tab('profile', `/hotels/${hotelId}`)}
       {tab('deliveries', `/hotels/${hotelId}/deliveries`)}
     </nav>
