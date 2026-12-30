@@ -1,0 +1,10 @@
+{
+  "name": "@ayvo/enquiry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website enquiry intake for ayvo.co (ADR 0054): validates, stores durably, delivers by e-mail. Node standard library only.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

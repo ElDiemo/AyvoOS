@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# AYVO OS — PROD check of the website's enquiry intake (ADR 0054). Run by
+# ayvo-prod-enquiry-check.timer every 10 minutes. Fails (visible in `systemctl --failed`, the journal
+# at priority err and the login message — like the backup check, doc 035 §5) when the intake should
+# run but does not, is unhealthy, or reports a delivery problem: a notification that failed for
+# good, more than 20 enquiries waiting, or one waiting longer than an hour. Sends nothing anywhere
+# and prints no personal data (counts and states only). An intake stopped on purpose
+# (deploy-prod.sh --enquiry-stop, the last record STOPPED) or never deployed is not a failure.
+set -Eeuo pipefail
+readonly CONTAINER=ayvo-prod-enquiry-1
+readonly LOG="${AYVO_PROD_DIR:-/opt/ayvo/prod}/state/enquiry.log"
+
+last="$( [[ -f $LOG ]] && awk 'END { print $3 }' "$LOG" || true)"
+if [[ -z $last || $last == STOPPED ]]; then
+  echo "enquiry intake not deployed or stopped on purpose (${last:-no record}): the form offers e-mail"
+  exit 0
+fi
+state="$(docker inspect --format '{{.State.Status}} {{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || true)"
+if [[ $state != "running healthy" ]]; then
+  echo "ENQUIRY_ALERT: the intake should run (last record $last) but is '${state:-absent}'" >&2
+  exit 1
+fi
+health="$(docker exec "$CONTAINER" wget -q -O - http://127.0.0.1:8081/healthz 2>/dev/null || true)"
+status="$(jq -r '.status // "unreadable"' <<<"$health" 2>/dev/null || echo unreadable)"
+summary="$(jq -r '"pending=\(.pending) oldestPendingMin=\((.oldestPendingMs / 60000) | floor) failed=\(.failed)"' <<<"$health" 2>/dev/null || echo "no figures")"
+if [[ $status != ok ]]; then
+  echo "ENQUIRY_ALERT: intake health '$status' ($summary). Failed notifications need a person:" \
+    "scripts/deploy-prod.sh --enquiry-status, then docs/036 §11." >&2
+  exit 1
+fi
+echo "enquiry intake ok ($summary)"
