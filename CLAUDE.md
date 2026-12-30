@@ -417,6 +417,9 @@ Tailwind 4 · Vitest · Playwright.
 - The ChatGPT review works from the package it is given; it is not a complete check of the
   repository.
 - Review findings are fixed in separate commits with a short explanation.
+- Release acceptance: the first-customer scenario (`apps/api/test/first-customer-scenario.e2e.test.ts`,
+  run by CI's `test` job and never skipped there) must be green on the released commit, next to the
+  rest of CI.
 - Merge and every deployment need the owner's explicit approval; green CI and the independent
   review are separate conditions. Record the owner's approval in the PR — never present it (or a
   self-check) as a technical review.

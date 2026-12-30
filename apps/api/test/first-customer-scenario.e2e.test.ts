@@ -42,6 +42,13 @@ import { hasDatabase } from './support/test-app.js';
  * The hotel portal screens on top of these figures and invoices are walked by portal-web-walk.
  * Synthetic data only; one step = one assertion block, so a failure names the broken link.
  */
+// A release acceptance test (CLAUDE.md Workflow): in CI it must run, never be skipped silently.
+if (process.env.CI && !hasDatabase) {
+  throw new Error(
+    'first-customer scenario: CI has no test database — the acceptance test would be skipped',
+  );
+}
+
 describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one hotel', () => {
   let f: FinanceTestApp;
   let factory: Awaited<ReturnType<typeof crateFactory>>;
