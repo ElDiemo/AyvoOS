@@ -281,36 +281,23 @@ validated (400 with field messages); responses are explicit DTOs.
 
 ## Production blockers
 
-This is the single consolidated list (other documents link here).
+This is the single consolidated list (other documents link here). State as of 2026-12-30; open
+items are tracked as launch prerequisites in `docs/backlog.md` (technical part, external
+dependency, owner decision, acceptance criteria).
 
-1. **Physical QR testing** — print the validation sheet; test after printing, on the curved
-   bottle, warehouse and hotel light, wet, after repeated washing, modern and older phones.
-2. **QR size and error-correction approval** — record in ADR 0014; set `LABEL_QR_MIN_SIZE_MM` and
-   `LABEL_QR_ERROR_CORRECTION` in production. Without them production runs, but every operation
-   that creates or prints our QR labels is refused (`QR_LABEL_SETTINGS_MISSING`, ADR 0034).
-3. **Printer verification** — printer model, DPI, label material, adhesive, washing conditions,
-   print driver (100 % scale, exact size, black output).
-4. **`qr.ayvo.co` DNS and routing** of `/<token>` to the passport.
-5. **Application authentication** — implemented (Milestone 2C, doc 021: WorkOS AuthKit behind a
-   provider boundary, AYVO sessions); still a blocker until activated and verified with real
-   WorkOS environments and until the pricing, DPA and EU data-location check is done.
-6. **Authorization and role model** — implemented (doc 021: deny-by-default guard on every route,
-   system and custom roles, permissions, site and warehouse scopes (doc 022), audit); hotel
-   organization/site scopes follow with the hotel modules.
-7. **Rate limiting** — **sign-in routes implemented** (doc 021 §5b: Redis, per client IP,
-   `X-Forwarded-For` only from trusted proxies, clean 429, 503 when Redis cannot decide). Still open: the public
-   passport (`/q/<token>`, `/api/public/*`) and mutation endpoints — they need the public QR host
-   topology (Caddy → Next.js SSR → API for `/q`), limits and the failure policy for public
-   traffic.
-8. **Production object-storage provider** — S3-compatible `FileStorage`, versioning / object lock.
-9. **Files backup and restore procedure** — off-site, retention, together with the database.
-10. **Real restore test** before production approval.
-11. **Monitoring and alerting** (doc 013).
-12. **Production secrets and rotation procedure** (doc 012).
-13. **Durable secondary identity on the bottle body** (doc 018 §17) — a permanent small
-    QR/DataMatrix or durable human-readable code resolving to the same identity, chosen and
-    physically validated. Until then an unidentified returned bottle goes to quarantine and is never
-    matched by guessing.
+**Open:**
+
+1. **Physical QR testing.** Print the validation sheet, then test after printing: on the curved bottle, in warehouse and hotel light, wet, after repeated washing, with modern and older phones.
+2. **QR size and error-correction approval.** Record it in ADR 0014 and set `LABEL_QR_MIN_SIZE_MM` and `LABEL_QR_ERROR_CORRECTION` in production. Without them production runs, but every operation that creates or prints our QR labels is refused (`QR_LABEL_SETTINGS_MISSING`, ADR 0034).
+3. **Printer verification.** Printer model, DPI, label material, adhesive, washing conditions, print driver (100 % scale, exact size, black output).
+4. **Rate limiting of the public passport and mutations.** Sign-in routes are limited (doc 021 §5b). The public passport (`/q/<token>`, `/api/public/*`) and mutation endpoints still need limits and a failure policy for public traffic.
+5. **Backup and restore on PROD, verified.** Database backups are implemented (doc 035: hourly and daily to S3, restore check); application files are in a versioned bucket (ADR 0032). Their installation on PROD and one real restore test (database and files) are not yet recorded.
+6. **Real restore test** before production approval: see 9.
+7. **Monitoring and alerting on PROD.** DEV has it (doc 075: disk 70/80/90 %, services, alerts by e-mail). PROD has none yet.
+8. **Production secrets rotation procedure** (doc 012).
+9. **Durable secondary identity on the bottle body** (doc 018 §17). A permanent small QR/DataMatrix or durable human-readable code resolving to the same identity, chosen and physically validated. Until then an unidentified returned bottle goes to quarantine and is never matched by guessing.
+
+**Done (kept for history):** 4. `qr.ayvo.co` DNS and routing of `/<token>` to the passport: the public QR edge (doc 037, ADR 0035), live on PROD. 5. Application authentication: native e-mail + password + TOTP (ADR 0037, doc 038), which replaces the WorkOS provider; live on PROD. 6. Authorization and role model: deny-by-default guard, roles, permissions, site and warehouse scopes, and hotel portal grants (doc 021/022, ADR 0045/0048). 8. Production object storage: S3 `FileStorage`, private and versioned (ADR 0032).
 
 ## Deferred (not blockers for DEV)
 
