@@ -14,10 +14,29 @@ export type FinanceOperationKind =
   | 'BILLING_PRICE_VERSION'
   | 'BILLING_AGREEMENT_CREATE'
   | 'BILLING_AGREEMENT_VERSION'
+  | 'BILLING_TERMS_RESTORE'
   | 'ISSUER_VERSION'
   | 'ISSUER_ACCOUNT_CREATE'
   | 'ISSUER_ACCOUNT_VERSION'
-  | 'ISSUER_DEFAULT_ACCOUNT';
+  | 'ISSUER_DEFAULT_ACCOUNT'
+  | 'INVOICE_TEST_ISSUE'
+  | 'INVOICE_TEST_CANCEL'
+  | 'INVOICE_TEST_RUN'
+  | 'INVOICE_DELIVERY_REQUEST'
+  | 'INVOICE_DELIVERY_RETRY'
+  | 'PAYMENTS_SIMULATE'
+  | 'PAYMENTS_IMPORT_BANK'
+  | 'PAYMENT_ALLOCATE'
+  | 'BILLING_RUN_SETTINGS_VERSION'
+  | 'COMMISSION_STATEMENT_APPROVE'
+  | 'COST_RATE_VERSION'
+  | 'ECONOMIC_SETTING_VERSION'
+  | 'OFFER_PROGRAM_VERSION'
+  | 'TRANSPORT_RATE_CREATE'
+  | 'TRANSPORT_RATE_VERSION'
+  | 'TRANSPORT_ROUTE_CREATE'
+  | 'TRANSPORT_ROUTE_VERSION'
+  | 'COMMISSION_SALESPERSON_INVOICE';
 
 /**
  * The core's idempotency pattern (doc 018 §8) in Finance's own schema: one transaction inserts
@@ -66,7 +85,16 @@ export async function allocateFinanceSerial(
     | 'customer'
     | 'billing_agreement'
     | 'billing_revision'
-    | 'issuer_bank_account',
+    | 'issuer_bank_account'
+    | 'invoice_test'
+    | 'incoming_payment'
+    | 'cost_rate_revision'
+    | 'economic_setting_revision'
+    | 'offer_program_revision'
+    | 'transport_rate'
+    | 'transport_rate_revision'
+    | 'transport_route'
+    | 'transport_route_revision',
 ): Promise<bigint> {
   const rows = await tx.$queryRaw<{ last_value: bigint }[]>`
     UPDATE "finance"."code_counters" SET "last_value" = "last_value" + 1

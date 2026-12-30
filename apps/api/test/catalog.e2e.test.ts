@@ -7,7 +7,9 @@ import type {
   Product,
   RecipeVersion,
 } from '@ayvo/types';
+import { inventoryItemSchema } from '@ayvo/types';
 import request from 'supertest';
+import { z } from 'zod';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { InventoryService } from '../src/inventory/inventory.service.js';
@@ -189,6 +191,9 @@ describe.skipIf(!hasDatabase)('product catalogue and recipes', () => {
       data: { userId: user.id, roleCode: 'ADMIN', grantReason: 'test administrator' },
     });
     admin = await sessionCookie(t, user.email);
+    // Test files share one database and other files add sites: choose the active site
+    // explicitly instead of relying on there being only one (CLAUDE.md).
+    await as(admin).post('/api/auth/active-site', { siteId: INITIAL_SITE_ID }).expect(200);
     stockBefore = await stockFingerprint();
   });
 
@@ -276,7 +281,13 @@ describe.skipIf(!hasDatabase)('product catalogue and recipes', () => {
       [{ kind: 'PUMP', unitCode: 'roll', categoryCode: null }, 422, 'UNIT_NOT_ALLOWED'],
       [{ kind: 'PUMP', unitCode: 'kg', categoryCode: null }, 422, 'UNKNOWN_UNIT'],
       [{ kind: 'BULK_LIQUID', unitCode: 'ml', categoryCode: null }, 422, 'CATEGORY_REQUIRED'],
-      [{ kind: 'LABEL_MEDIA', unitCode: 'pcs', categoryCode: null }, 422, 'CATEGORY_REQUIRED'],
+      // A label may be the shared blank stock (no category) — but never measured otherwise.
+      [{ kind: 'LABEL_MEDIA', unitCode: 'roll', categoryCode: null }, 422, 'UNIT_NOT_ALLOWED'],
+      [
+        { kind: 'BULK_LIQUID', unitCode: 'ml', categoryCode: 'HAND_SOAP', packageCapacity: 300 },
+        422,
+        'PACKAGE_CAPACITY_NOT_ALLOWED',
+      ],
       [{ kind: 'LABEL_MEDIA', unitCode: 'pcs', categoryCode: 'NO_SUCH' }, 422, 'UNKNOWN_CATEGORY'],
       [
         { kind: 'PUMP', unitCode: 'pcs', categoryCode: null, packageCapacity: 40 },
@@ -694,6 +705,50 @@ describe.skipIf(!hasDatabase)('product catalogue and recipes', () => {
     expect(await t.prisma.auditEvent.count()).toBe(auditBefore);
   });
 
+  it('a shared blank label (no category) serves every category; a category label only its own (doc 023 §4a)', async () => {
+    const shared = await component({
+      kind: 'LABEL_MEDIA',
+      name: 'Černá prázdná etiketa',
+      lotTracked: false,
+      packageCapacity: 300,
+    });
+    expect([shared.category, shared.packageCapacity]).toEqual([null, 300]);
+    for (const category of ['HAND_SOAP', 'SHOWER_GEL']) {
+      const k = await kit(category);
+      const p = await product(category);
+      const lines = k.lines.map((l) =>
+        l.itemCode === k.label.code ? { ...l, itemCode: shared.code } : l,
+      );
+      const res = await draft(p.code, { components: lines, crateTypeCode: k.crate.code });
+      expect([category, res.status], JSON.stringify(res.body)).toEqual([category, 201]);
+      // The database accepts the activated recipe with the shared label as well.
+      const v = (res.body as { version: number }).version;
+      await activate(p.code, v, null).expect(200);
+    }
+    // A label made for one category stays refused in a recipe of another (only the label differs).
+    const soap = await kit('HAND_SOAP');
+    const gelKit = await kit('SHOWER_GEL');
+    const gel = await product('SHOWER_GEL');
+    const refused = await draft(gel.code, {
+      components: gelKit.lines.map((l) =>
+        l.itemCode === gelKit.label.code ? { ...l, itemCode: soap.label.code } : l,
+      ),
+      crateTypeCode: gelKit.crate.code,
+    });
+    expect([refused.status, refused.body.code]).toEqual([422, 'COMPONENT_CATEGORY_MISMATCH']);
+    // The warehouse sees pieces per roll for the label only — stock stays in pcs.
+    const items = (await as(admin).get('/api/admin/inventory/items').expect(200)).body as {
+      code: string;
+      unit: { code: string };
+      piecesPerRoll: number | null;
+    }[];
+    expect(items.find((i) => i.code === shared.code)).toMatchObject({
+      unit: { code: 'pcs' },
+      piecesPerRoll: 300,
+    });
+    expect(items.find((i) => i.code === soap.label.code)!.piecesPerRoll).toBeNull();
+  });
+
   it('an item archived after drafting blocks the activation', async () => {
     const k = await kit();
     const p = await product();
@@ -991,7 +1046,7 @@ describe.skipIf(!hasDatabase)('product catalogue and recipes', () => {
       );
     });
 
-    it('a liquid or label names its category; only packaging has a capacity', async () => {
+    it('a liquid names its category; a label may not (shared stock); only packaging and labels have a capacity', async () => {
       const liquid = await t.prisma.inventoryItem.create({
         data: {
           code: `RAW-LIQ-${sfx()}`,
@@ -1029,8 +1084,26 @@ describe.skipIf(!hasDatabase)('product catalogue and recipes', () => {
             operationRequestId: op,
           },
         }),
-        /only packaging/,
+        /only packaging and labels/,
       );
+      // The shared blank label: no category, pieces per roll as an entry aid.
+      const label = await t.prisma.inventoryItem.create({
+        data: {
+          code: `RAW-LABEL-${sfx()}`,
+          name: 'raw',
+          kind: 'LABEL_MEDIA',
+          baseUnit: { connect: { code: 'pcs' } },
+          lotTracking: 'NONE',
+        },
+      });
+      await t.prisma.catalogComponent.create({
+        data: {
+          itemId: label.id,
+          packageCapacity: 300,
+          createdBy: adminId,
+          operationRequestId: op,
+        },
+      });
       await rejects(
         t.prisma.crateType.create({
           data: {
@@ -1474,5 +1547,37 @@ describe.skipIf(!hasDatabase)('product catalogue and recipes', () => {
       expect(bom.code).toBe('LABEL_APPLICATION');
       expect(bom.version).toBe(1);
     });
+  });
+
+  // --- consumables (#85; the rollback base #89 only read them) -------------------------------
+
+  it('a CONSUMABLE component is created and listed, read in the inventory, but never used in a recipe', async () => {
+    const created = await as(admin).post(`${api}/components`, {
+      requestId: randomUUID(),
+      code: `CONSUM-${sfx()}`,
+      name: 'Páska do tiskárny',
+      kind: 'CONSUMABLE',
+      unitCode: 'pcs',
+      lotTracked: false,
+      categoryCode: null,
+      packageCapacity: null,
+      reason: 'spotřební materiál',
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const code = (created.body as CatalogComponent).code;
+    const items = await as(admin).get('/api/admin/inventory/items');
+    expect(z.array(inventoryItemSchema).safeParse(items.body).success).toBe(true);
+    expect(
+      (items.body as { code: string; kind: string }[]).find((i) => i.code === code)?.kind,
+    ).toBe('CONSUMABLE');
+    const components = await as(admin).get(`${api}/components`);
+    expect((components.body as CatalogComponent[]).map((c) => c.code)).toContain(code);
+    const k = await kit();
+    const p = await product();
+    const res = await draft(p.code, {
+      crateTypeCode: k.crate.code,
+      components: [...k.lines, { itemCode: code, quantity: '1', unitCode: 'pcs' }],
+    });
+    expect([res.status, res.body.code]).toEqual([422, 'COMPONENT_NOT_ALLOWED']);
   });
 });

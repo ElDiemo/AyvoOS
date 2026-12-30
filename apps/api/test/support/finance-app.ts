@@ -42,6 +42,8 @@ export interface FinanceTestApp {
 export async function createFinanceTestApp(
   options: {
     core?: Parameters<typeof createTestApp>[2];
+    /** Extra environment of the core (e.g. the hotel portal's origin and token). */
+    coreEnv?: Partial<Record<string, string>>;
     coreUrl?: string;
     finance?: Partial<Record<string, string>>;
   } = {},
@@ -49,13 +51,18 @@ export async function createFinanceTestApp(
   if (!financeDatabaseUrl) throw new Error('No Finance test database');
   const token = randomBytes(32).toString('base64url');
   const core = await createTestApp(
-    { FINANCE_SERVICE_TOKEN_SHA256: createHash('sha256').update(token).digest('hex') },
+    {
+      FINANCE_SERVICE_TOKEN_SHA256: createHash('sha256').update(token).digest('hex'),
+      ...options.coreEnv,
+    },
     {},
     options.core,
   );
   await core.app.listen(0, '127.0.0.1');
   const port = (core.app.getHttpServer().address() as AddressInfo).port;
-  const storageDir = await mkdtemp(join(tmpdir(), 'ayvo-finance-files-'));
+  // Several apps may share one directory, as several Finance processes share one bucket.
+  const storageDir =
+    options.finance?.FILE_STORAGE_DIR ?? (await mkdtemp(join(tmpdir(), 'ayvo-finance-files-')));
   const env = loadFinanceEnv({
     APP_ENV: 'test',
     FINANCE_DATABASE_URL: financeDatabaseUrl,

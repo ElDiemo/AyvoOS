@@ -34,6 +34,8 @@ export const identityCs = {
     'identity:users_read': 'Zobrazit uživatele, role a audit',
     'identity:users_manage': 'Spravovat uživatele a jejich přístup',
     'identity:roles_manage': 'Spravovat vlastní role',
+    'identity:portal_grants_manage':
+      'Spravovat přístup účtů hotelového portálu k plátci a jeho hotelům (vydání a náhrada přes Finance, odvolání)',
     'sites:manage': 'Spravovat provozovny',
     'sites:all_access': 'Přístup ke všem provozovnám a skladům',
     'inventory:read': 'Zobrazit sklad (zásoby, šarže, pohyby, příjmy, dodavatelé)',
@@ -41,6 +43,7 @@ export const identityCs = {
     'inventory:receive': 'Přijímat zboží a nahrávat doklady',
     'inventory:correct': 'Opravovat příjmy',
     'inventory:items_manage': 'Plánování položek (minimální a cílová zásoba)',
+    'inventory:consume': 'Výdej spotřebního materiálu do spotřeby (např. ribbon)',
     'procurement:suppliers_manage': 'Zakládat a archivovat dodavatele',
     'procurement:cost_read': 'Vidět nákupní ceny',
     'procurement:cost_write': 'Upravovat nákupní ceny',
@@ -67,6 +70,9 @@ export const identityCs = {
     'orders:read': 'Zobrazit objednávky provozovny a jejich načtené bedny',
     'orders:manage': 'Zakládat a stornovat objednávky provozovny',
     'orders:pick': 'Kompletovat objednávky – načítat a odebírat hotové bedny, dokončit kompletaci',
+    'returns:receive':
+      'Přijímat vratky provozovny – příjem, sken vrácených beden a lahví, Vyprázdněno, dořešení neshody identifikací',
+    'returns:correct': 'Uzavírat neshody vratek jako „není AYVO“ nebo odepsané (s důvodem)',
     'orders:plan_manage':
       'Spravovat plány zásobování hotelů provozovny – pravidla, náhled, zapnutí a pozastavení',
     'shipments:read': 'Vidět přepravu objednávky – balíky, hmotnosti, štítky a přepravní čísla',
@@ -88,6 +94,8 @@ export const identityCs = {
     'sales:work':
       'Pracovat s vlastními zájemci o spolupráci — zakládat, upravovat, kontakty, aktivity a úkoly',
     'sales:manage': 'Vidět všechny zájemce a úkoly obchodu a přidělovat je obchodníkům',
+    'sales:commission_terms_manage':
+      'Nastavovat podmínky provize obchodníků (počáteční sazba, její délka, udržovací sazba) — jen ADMIN',
     'finance:documents_read': 'Vidět přijaté doklady, jejich historii a stahovat originály',
     'finance:exports_manage': 'Vytvářet exporty dokladů pro účetní (ZIP s přehledem a originály)',
     'finance:documents_manage':
@@ -98,9 +106,21 @@ export const identityCs = {
       'Zakládat a měnit (novou verzí s důvodem) odběratele, smlouvy hotelů a výchozí ceník',
     'finance:issuer_manage':
       'Vidět a měnit fakturační údaje naší firmy a bankovní účty uváděné na fakturách (s historií)',
+    'finance:invoices_read': 'Vidět faktury (řádky, PDF a stav úhrady)',
+    'finance:invoices_send': 'Odesílat faktury e-mailem a ručně opakovat neúspěšné odeslání',
+    'finance:invoices_test':
+      'Vystavovat a rušit testovací faktury mimo produkci (nikdy ostrou fakturu)',
+    'finance:payments_manage':
+      'Zaznamenávat příchozí platby (z načtených pohybů, mimo produkci simulovaný výpis) a ručně je přiřazovat k fakturám',
     'finance:bank_read':
       'Vidět pohyby na firemním bankovním účtu načtené z banky a stav propojení s bankou',
     'finance:bank_sync': 'Spustit načtení nových pohybů z banky (pouze čtení, žádné platby)',
+    'finance:commissions_manage':
+      'Kontrolovat a schvalovat měsíční podklady provizí obchodníků — jen ADMIN',
+    'finance:cost_rates_read':
+      'Vidět nákladové sazby AYVO (náplně, komponenty, zpracování, režie) — jen ADMIN',
+    'finance:cost_rates_manage':
+      'Zadávat nové verze nákladových sazeb AYVO s platností od data — jen ADMIN',
   } satisfies Record<PermissionCode, string> as Record<string, string>,
   modules: {
     inventory: 'Sklad',
@@ -115,6 +135,7 @@ export const identityCs = {
     sites: 'Provozovny',
     carriers: 'Připojení dopravců',
     printing: 'Tisk štítků',
+    returns: 'Příjem vratek',
     sales: 'Obchod',
     finance: 'Finance',
   } as Record<string, string>,
@@ -370,6 +391,9 @@ export const identityCs = {
       PRINT_AGENT_TOKEN_ROTATED: 'Nový token tiskového agenta',
       PRINT_AGENT_REVOKED: 'Zrušení tiskového agenta',
       PRINTER_SAVED: 'Změna tiskárny',
+      PORTAL_GRANT_ISSUED: 'Přístup do hotelového portálu vydán',
+      PORTAL_GRANT_REPLACED: 'Přístup do hotelového portálu nahrazen',
+      PORTAL_GRANT_REVOKED: 'Přístup do hotelového portálu odvolán',
     } as Record<string, string>,
   },
   roles_admin: {

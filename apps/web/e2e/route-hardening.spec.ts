@@ -187,6 +187,6 @@ test('label PDF and public passport still work', async ({ request, page }) => {
   expect(bottle.publicUrl).toMatch(/^http:\/\/localhost:3100\/q\/[A-Za-z0-9_-]{22}$/);
   const passport = await page.goto(bottle.publicUrl);
   expect(passport?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Bottle ${bottleCode}`);
+  await expect(page.getByTestId('bottle-code')).toHaveText(bottleCode);
   await expect(page.locator('body')).not.toContainText('qr.ayvo.co');
 });

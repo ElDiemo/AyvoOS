@@ -89,13 +89,15 @@ No answer contains the ClientID, the certificate, its password or file paths. `p
 
 ## 5. Configuration (Finance process only)
 
-| Variable                                                                             | Meaning                                                                                                                                                  |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RB_PREMIUM_ENVIRONMENT`                                                             | unset = no connection; `production` only with APP_ENV=production (and only it there); `sandbox` (dev/test); `test` = local simulation, APP_ENV=test only |
-| `RB_PREMIUM_CLIENT_ID_FILE`, `RB_PREMIUM_P12_FILE`, `RB_PREMIUM_P12_PASSPHRASE_FILE` | **paths** to read-only mounted files — never the values in the env                                                                                       |
-| `RB_PREMIUM_ACCOUNTS`                                                                | `number:CUR[,…]` (not secret)                                                                                                                            |
-| `RB_PREMIUM_TIMEOUT_MS`, `RB_PREMIUM_RETRY_BASE_MS`                                  | bounds (15 000 / 1 000 ms)                                                                                                                               |
-| `RB_PREMIUM_BASE_URL_FOR_TESTS`, `RB_PREMIUM_CA_FILE_FOR_TESTS`                      | the simulation only, refused unless APP_ENV=test                                                                                                         |
+| Variable                                                                             | Meaning                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `RB_PREMIUM_ENVIRONMENT`                                                             | unset = no connection; `production` only with APP_ENV=production (and only it there); `sandbox` (dev/test); `simulation` = the DEV bank simulation (never in production, doc 036 §10a); `test` = local simulation, APP_ENV=test only |
+| `RB_PREMIUM_CLIENT_ID_FILE`, `RB_PREMIUM_P12_FILE`, `RB_PREMIUM_P12_PASSPHRASE_FILE` | **paths** to read-only mounted files — never the values in the env                                                                                                                                                                   |
+| `RB_PREMIUM_ACCOUNTS`                                                                | `number:CUR[,…]` (not secret)                                                                                                                                                                                                        |
+| `RB_PREMIUM_TIMEOUT_MS`, `RB_PREMIUM_RETRY_BASE_MS`                                  | bounds (15 000 / 1 000 ms)                                                                                                                                                                                                           |
+| `RB_PREMIUM_BASE_URL_FOR_TESTS`, `RB_PREMIUM_CA_FILE_FOR_TESTS`                      | the simulation only, refused unless APP_ENV=test                                                                                                                                                                                     |
+| `RB_PREMIUM_SIMULATION_CA_FILE`                                                      | the DEV simulation's own CA: required with `simulation`, refused otherwise (the bank is verified by the system CAs)                                                                                                                  |
+| `RB_PREMIUM_SIMULATION_ADDRESS_FOR_TESTS`                                            | tests of `simulation` only (`127.0.0.1:port`; the certificate is still verified for `rb-simulation`), refused unless APP_ENV=test                                                                                                    |
 
 The installation runbook (who stores what where, checks, revocation) is outside the repository and
 reviewed separately; the production ClientID and certificate are never placed on DEV.
@@ -127,3 +129,110 @@ reviewed separately; the production ClientID and certificate are never placed on
 4. First real read with the owner present; compare with internet banking (count, amounts, VS).
 5. Pairing rules (account, VS, amount, currency; ambiguous cases by hand; partial and over-payments
    traceable) are implemented on the issued-invoice model, not here.
+
+## 8. Incoming payments and the payment state of invoices (N3B-2, owner 2026-10-27)
+
+The end of the DEV billing chain (doc 040 §9: TEST invoice → payment → state). Nothing here calls
+the bank: payments are made from what was already read, or simulated outside production.
+
+- **Sources, each recorded once** (`incoming_payments`, UNIQUE (source, source_key)):
+  - `BANK` — a credit bank transaction already read (key = the transaction; its newest version
+    when first recorded) that pays a hotel invoice (§8b): Finance → Platby → "Načíst platby z
+    bankovních pohybů", or by hand from Pohyby z banky;
+  - `SIMULATION` — a simulated statement outside production (`APP_ENV≠production`), each entry
+    with its own reference.
+
+  Loading the same transactions or the same statement again records nothing and counts nothing
+  twice (the result says how many were loaded before). Loads run one at a time.
+
+- **Matching, deterministic** (stored as `match_result` when recorded): automatically only on an
+  **exact variable symbol** (leading zeros of a bank VS ignored) of **one** invoice that is not
+  cancelled, in the same currency, with an allowed environment (a TEST invoice never takes a
+  PRODUCTION payment), and only up to its remaining amount — a rest stays on the payment
+  (`PARTIAL_OVERPAYMENT`). Everything else waits for a person with its reason:
+  `NO_VARIABLE_SYMBOL`, `UNKNOWN_VARIABLE_SYMBOL`, `CURRENCY_MISMATCH`, `ENVIRONMENT_MISMATCH`,
+  `INVOICE_CANCELLED`, `INVOICE_ALREADY_PAID`. Open invoices whose remaining amount equals the
+  unallocated amount are shown as a **suggestion** — never applied by themselves.
+- **By hand:** `POST /api/admin/finance/payments/:code/allocations` with a reason.
+- **State (derived):** a payment is unallocated / partially / allocated; an invoice unpaid /
+  partially paid / paid (+ "po splatnosti" past its due date).
+- **DB:** payments and allocations append-only; an allocation never exceeds the payment's or the
+  invoice's remaining amount, never pays a cancelled invoice or a TEST invoice with a production
+  payment; an invoice with payments is not cancelled.
+- **Permissions:** reading with `finance:invoices_read`; recording, simulating and allocating with
+  `finance:payments_manage` (ADMIN only).
+- **Changed at the bank later:** a newer version of a recorded transaction is **never applied** —
+  the recorded payment and its allocations stay as they were; the import reports it
+  (`changedAtBank`) and the payment shows "Banka tento pohyb po zaznamenání změnila". **What to do
+  then is an open owner/accountant decision** (not invented).
+- Not covered: refunds or offsetting an overpayment (an open decision), live invoices.
+
+### 8b. Only hotel invoices' payments (owner 2026-11-02)
+
+Bank pairing is only for incoming payments of hotel invoices. Other bank income needs no pairing
+of its own, no closing by hand, and never fills the queue; pairing costs with the bank is the
+accountant's work (received documents are only archived and exported, doc 039).
+
+- **Import from the bank** records a payment only when the variable symbol names exactly one
+  invoice of an allowed environment (`MATCHED`, `PARTIAL_OVERPAYMENT`, `INVOICE_ALREADY_PAID`,
+  `INVOICE_CANCELLED`, `CURRENCY_MISMATCH`, `PAID_BEFORE_ISSUE`). Any other credit transaction is not recorded: it
+  stays findable in Pohyby z banky, and the result counts it as `otherIncome`. Its matching is
+  evaluated again on each import (no new rule: the same exact VS).
+- **A hotel's wrong VS, by hand:** Pohyby z banky → "Přiřadit k faktuře" →
+  `POST /api/admin/finance/payments/bank/:transactionId/allocations` (`finance:payments_manage`,
+  invoice, amount, reason; `GET …/bank/:transactionId` shows the transaction and the open
+  invoices). One transaction under the load lock: the payment already recorded from that
+  transaction is used (never a second one: UNIQUE (source, source_key)), otherwise it is recorded
+  now (newest bank version, the person) and kept only if the allocation passes every check of §8.
+  Idempotent per `requestId`. A transaction whose VS names an invoice answers 409 `IMPORT_FIRST`
+  (the import records it with its automatic allocation).
+- **Money received before the invoice was issued** (doc 040 §13: the tax point does not wait for
+  the payment, and a payment before it is never a silent ordinary payment): booked before the
+  issue date of the invoice its VS names → `PAID_BEFORE_ISSUE`, recorded, never allocated
+  automatically, to review; a person decides with UOL's rule. A TEST invoice has no tax point of
+  its own, so its issue date is the bound. **A live invoice must compare with its tax point (DUZP)
+  wherever it differs from the issue date** — part of the live model (doc 040 §13 step 6), not
+  decided here. Migration `20261106100000_payment_before_issue` only widens the `match_result`
+  CHECK.
+- **The environment first** (review RB110-R1): a production payment naming a TEST invoice is
+  `ENVIRONMENT_MISMATCH` whatever else differs (cancelled, another currency) — never recorded from
+  the bank, never a task.
+- **To review** (the overview's count, the list's REVIEW): the unallocated rest of an invoice
+  payment, i.e. a payment allocated to an invoice or naming one by its VS — an overpayment, or a
+  payment of a cancelled / paid / other-currency invoice. A partial payment allocated in full is not
+  to review (the invoice stays partially paid). Refunds or offsetting are not decided. **Changed at
+  the bank** counts the same payments only.
+- **Payments recorded earlier from other income** (before this change, or from a DEV simulation,
+  which still records every typed entry) are never deleted or rewritten: they stay in the list
+  (state "nepřiřazeno"), are no task, and are reused when a person allocates their bank
+  transaction. A change at the bank warns (import result, overview, list) only for invoice
+  payments (review RB110-R2).
+- **Return to an earlier image.** The rules of reading change and one migration widens a CHECK;
+  no row is rewritten. An earlier image shows payments recorded from other income as "to review"
+  again. **The return is not unconditional once a `PAID_BEFORE_ISSUE` payment exists:** a web
+  older than this change (e.g. `b060802`) parses the result strictly, and its payment pages fail
+  (no data is lost; the rows are append-only and never deleted). Before `deploy-dev.sh --rollback`
+  or `deploy-prod.sh --rollback` / `--finance-rollback` to such an image, run
+  `scripts/sql/finance-payments-rollback-preflight.sql` in a `BEGIN READ ONLY` transaction on that
+  environment's database:
+  - no row → the return is safe;
+  - any row → do not return the web to that image; return only to an image that knows the value,
+    or decide with the owner (the Platby pages would fail until the next deployment).
+
+  On PROD no such payment can exist before live invoices: TEST invoices are refused there, a
+  production payment never names a TEST invoice (environment first), and the simulation is
+  refused in production. On DEV it appears with a simulated or bank payment booked before an
+  invoice's issue date.
+
+### 8a. Bounded payment list: rollout and return (reviews PAY103-R1, LANG96-R2)
+
+The OS and the web go first, then Finance: `scripts/deploy-prod.sh --release <commit>`, then `--finance
+--release <commit>` (`--finance` is refused until the OS runs that release). So the web also reads the
+answer of an older Finance (no `total`, `page`, `pageSize`): it shows the whole list **read-only** with
+a note, without filters, search and links to a detail, because that Finance has no such routes, and
+without the import of bank movements and the DEV simulation, because the page says read-only. A new web
+with an older Finance is thus a real state, for the deployment window and after Finance alone returns to
+an earlier image. An older web with the new Finance also works: the new fields are ignored and the first
+25 payments are shown. Return: `--rollback`, then `--finance-rollback`. No migration belongs to this
+change. Measured with a real earlier Finance process: `apps/web/e2e-compat/payments-legacy.spec.ts`
+(not in CI).

@@ -13,8 +13,7 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
 - **Modular monolith** (ADR 0001). No microservices. Modules talk through exported services, never
   through another module's tables.
 - **PostgreSQL is the source of truth** (ADR 0002). Redis is non-authoritative (ADR 0010).
-- **The running core is not the DB superuser** (ADR 0041; merged 2026-10-25 with #71, on DEV since
-  2026-10-25, not yet on PROD): `api` connects as `ayvo_core`
+- **The running core is not the DB superuser** (ADR 0041; on DEV and on PROD): `api` connects as `ayvo_core`
   (rows of `public` only — no TRUNCATE, DDL, trigger switching or other schemas); migrations, role
   setups and backups keep the privileged account. Tests run the app as such a role; fixtures that
   need more use `withPrivileged` — never broaden the runtime role.
@@ -62,9 +61,16 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
   order `READY_FOR_PICKUP` / `HANDED_TO_CARRIER`, cycle `DISPATCHED` (not delivered);
   `shipments:read|prepare|handover` for ADMIN only. Carrier behind `carriers/carrier.ts`;
   `CARRIER_PROVIDER=test` only with `APP_ENV=test`. No delivery, returns or pickup ordering.
+  Pickup orders at the carrier ("svoz", doc 029 §11, requested by the owner 2026-11-14; table design
+  subject to review): `carrier_pickups` (one site, one day, sent once — PPL `CollectionOrder`;
+  uncertain = looked up by its own reference, never re-sent; one waiting pickup per site, also DB),
+  its fixed plan of concrete parcels not yet with the carrier (`carrier_pickup_parcels`) and its
+  cancellation (`carrier_pickup_cancellations`, confirmed only by PPL's `Canceled`; parcels held
+  until then); never changes an order or shipment, never a hand-over.
   Site carrier settings (doc 029 §9, owner 2026-10-19): `site_carrier_settings` (PPL only,
-  `sites:carrier_manage`, ADMIN), a server-side connection by code (only `PPL_TEST`, URL fixed in
-  code, no production connection), credentials only on the server — never in plaintext in the DB,
+  `sites:carrier_manage`, ADMIN), a server-side connection by code (`PPL_TEST`; `PPL_PRODUCTION` only
+  with `APP_ENV=production` and an explicit per-site choice — doc 029 §9b, ADR 0042; URLs fixed in
+  code), credentials only on the server — never in plaintext in the DB,
   never in the browser, logs, audit or git; each request snapshots settings + connection + environment +
   account. Credentials may also be entered in Správa systému → Dopravci (ADR 0027,
   `carriers:connections_manage`): AES-256-GCM in `carrier_connections`, key `CARRIER_CREDENTIALS_KEY`
@@ -121,13 +127,18 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
   items (version + file hash) and events GENERATED / DOWNLOADED / HANDED_OVER (manual, once);
   `finance:exports_manage` for ADMIN only. Deployed only by `scripts/deploy-finance-dev.sh`. No
   VAT logic, posting, payments or automatic sending to the accountant.
-  Hotel billing settings (N3A-1, owner 2026-10-25, doc 040; in review, not merged): customers (the
+  Hotel billing settings (N3A-1, owner 2026-10-25, doc 040): customers (the
   billed company ≠ hotel) with versions, one billing agreement per hotel with append-only bitemporal
   versions (the only place of billed rooms / own price; effective from the 1st of a month), the
   default price list per currency; exact decimals, an explicit 0.00 ≠ missing; hotels only via the
-  core contract; `finance:billing_read|manage` (ADMIN). No amounts, VAT, numbering or invoices yet;
-  live invoicing stays blocked until the owner approves the accounting rules.
-  Our company and invoice bank accounts (N3A-2a, owner 2026-10-26, doc 040 §8; in review): Finance
+  core contract; `finance:billing_read|manage` (ADMIN). Only TEST invoices exist (doc 040 §9: kind `TEST`, refused
+  with APP_ENV=production), in the payer's document language (doc 040 §12), issued singly or by the
+  manual monthly run (§11; its settings — issue day, billed month per timing — have no default and
+  only fill the run in); sent by hand by e-mail (doc 043: `FINANCE_INVOICE_MAIL`, `simulation` on
+  DEV, never automatic). Live invoicing ("as UOL", one monthly tax document per agreement, doc 040
+  §13), recorded runs, a scheduler and automatic sending stay blocked until the owner and UOL decide
+  (doc 040 §5, §7); no proformas.
+  Our company and invoice bank accounts (N3A-2a, owner 2026-10-26, doc 040 §8): Finance
   is the only place of the issuer (versions, explicit VAT status, DIČ for a payer) and of the bank
   accounts printed on invoices (IBAN mod 97 = the Czech domestic number, ACTIVE/RETIRED, never
   deleted) with one default per currency; every form names its version; `finance:issuer_manage`
@@ -139,11 +150,52 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
   currency, `entryReference`) with versions when the bank changes one, sync runs finished exactly
   once, one run per account (slot); amounts exact from the answer's text (never a float, >2
   decimals refused). `RB_PREMIUM_ENVIRONMENT=production` only with APP_ENV=production, `test` (a
-  local simulation) only with APP_ENV=test; secrets only as mounted files, never in the env, DB,
-  web, logs or git. `finance:bank_read|bank_sync` ADMIN only. No pairing with invoices until the
-  issued-invoice model exists — never a substitute invoice list.
-  Employee public business cards (owner 2026-10-23; ADR 0036, docs/employee-business-cards.md;
-  implementation/model pending PR review): one optional card per existing user, explicit public
+  local simulation) only with APP_ENV=test, `simulation` (the DEV bank simulation `rb-simulation`,
+  test certificates from `scripts/dev-rb-simulation-certs.sh`, the same mount and file checks as
+  PROD, its own CA required, full TLS verification) never in production; secrets only as mounted files, never in the env, DB,
+  web, logs or git. `finance:bank_read|bank_sync` ADMIN only. Pairing only for incoming payments of
+  hotel invoices (doc 041 §8, §8b, owner 2026-11-02): automatic only on an exact VS; other income
+  stays in the bank list, no task; a wrong VS allocated by hand with a reason; money before an
+  invoice's issue is never paired by itself. No scheduled read on DEV/PROD (#94 off).
+  Contract drafts (owner 2026-11-03, ADR 0043, doc 045; model approved, implementation under
+  review): module `contracts` in the core — `contract_drafts` (at a prospect and/or a hotel,
+  version, restorable removal), append-only `contract_draft_revisions` (every wizard field,
+  template version) and `contract_draft_events`. Only by an explicit save; access from the
+  prospect's sales scope (404 otherwise), hotels with `sales:manage` + `hotels:read`; a hotel
+  linked by hand must be the one the draft names (or knowingly acknowledged). One versioned Czech
+  working template, "NÁVRH – K PRÁVNÍ KONTROLE", never an approved legal model. Never creates a
+  hotel, touches Finance, sends or signs anything.
+  Signed originals (doc 045 §7, #122, under review): append-only `contract_signed_documents`, one
+  per draft revision and only for the current one (DB trigger); a PDF checked by content, kept in
+  `FileStorage` (`contract-documents`) with its SHA-256, downloaded only through the API. A signed
+  draft is never removed and its hotel link never changed (DB); the signing revision's hotel must
+  match the linked one, a first link the signed hotel. Signatures are never verified.
+  Sales commission terms (PR 1a; owner approved the model 2026-11-17 in the agreed scope — doc 068
+  §3.1, ADR 0046 §2a on the docs branch; implementation under review): `sales_commission_terms`,
+  append-only versions per salesperson (1, 2, … without gaps, DB) of the initial rate %, its length
+  N in whole months and the maintenance rate % from month N+1 (exact 0–100, at most 2 decimals,
+  N ≥ 1, a reason; DB CHECK); `sales:commission_terms_manage` ADMIN only (`security_admin`, never a
+  custom role); a salesperson reads only their own terms. No attribution, portfolio, calculation,
+  statement, salesperson invoice or payout yet (PR 1b and Finance are not approved).
+  Return intake R1 (owner approved the model 2026-11-06 on doc 047 `69d90c8`, PR #126;
+  implementation under review): module `returns` — `return_receipts` (site, OPEN → CLOSED),
+  `return_receipt_lines` (one physical container: CRATE completes its delivered cycle's allocation,
+  CONTAINER = a box without a QR; `scanned_at` is the scan's time anchor), `return_receipt_issues`
+  (piece issues count once, one open per bottle, resolved once — also after the close) and
+  `return_pump_counts` (never a stock movement); bottle `RETURNED`/`RETIRED`/`DISPOSED`, events
+  `SORTED` (once per bottle and delivered cycle) / `RETIRED` / `DISPOSED` / `CORRECTION`, cycle
+  `DELIVERED → RETURNED → CLOSED` (only through a real line; the next circulation is a new cycle),
+  allocation `completed_*` (still the order's history), assignment `released_event_id`
+  (`RETURN_IDENTIFIED` only); `returns:receive|correct` (ADMIN). A refusal that records an issue
+  commits with its result. No washing (R2), refilling (R3) or stock change.
+  R2 "Po mytí" (owner asked for its implementation 2026-11-07 on doc 048 §1–§2 `3499c83`, PR #128
+  draft; implementation under review, doc 050): bottle `READY_FOR_REUSE`, event `REUSE_READY`
+  (only from `RETURNED`, once per return, the open pump attachment closed `CLEANING_REQUIRED` in
+  the same transaction, nothing consumed, the binding kept); a revoked design is refused
+  (`DESIGN_WITHDRAWN`) and listed as set aside — never retired automatically (D2 open). In R2 a
+  `READY_FOR_REUSE` bottle enters no crate (`NOT_PLACEABLE_YET`, DB); no washed pumps, placement
+  or refilling (R3), no dispatch change.
+  Employee public business cards (owner 2026-10-23; ADR 0036, docs/employee-business-cards.md): one optional card per existing user, explicit public
   fields, stable slug, separate versioned draft/publication and private normalized photos;
   `identity:users_manage` only. Deactivation hides atomically; reactivation never republishes.
   This feature does not authorize public-host cutover, real-profile imports or DNS changes.
@@ -205,8 +257,8 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
   operational records belong to a site; codes stay globally unique; timestamps UTC, shown in the
   site's time zone. Hotel fulfilment site and per-site carriers: rules in doc 022 §7–§8 (not
   implemented).
-  **Native authentication (owner 2026-10-23/24, ADR 0037, doc 038 — in review, replaces the
-  WorkOS provider only):** e-mail + password (Argon2id) then TOTP, always both; invitations and
+  **Native authentication (owner 2026-10-23/24, ADR 0037, doc 038 — replaces the WorkOS
+  provider only):** e-mail + password (Argon2id) then TOTP, always both; invitations and
   resets by one-time e-mailed links; recovery codes; `AUTH_ENCRYPTION_KEY` per environment, never
   copied; mail only through an explicitly chosen transport (`google-relay` = the approved Google
   Workspace IPv4 relay without credentials, or `smtp` with user + password; `memory` tests only).
@@ -253,8 +305,8 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
 ## Environment
 
 - **This server is DEV only.** No production customer data and no production secrets here, ever.
-- `dev.ayvo.co` is the development preview environment. Production will run later on a
-  **separate VPS**. No staging environment yet — `APP_ENV` is `development | test | production`
+- `dev.ayvo.co` is the development preview environment. Production runs on a **separate VPS**
+  (AyvoOS-PROD, doc 036). No staging environment yet — `APP_ENV` is `development | test | production`
   (ADR 0008).
 - `docker/compose.yml` runs dev PostgreSQL 18 + Redis 8 on 127.0.0.1.
 - DEV preview (ADR 0013, **tailnet only — ADR 0026**): Caddy publishes 443 only on the server's
@@ -304,8 +356,9 @@ Tailwind 4 · Vitest · Playwright.
   standard library). Installed and its timers enabled only on AyvoOS-PROD by the owner.
 - `apps/marketing` — the public marketing site ayvo.co (ADR 0040, proposed): static EN/CZ/DE HTML
   in Git, its own Caddy image (no DB/Redis/API/secrets, read-only, unprivileged). No CMS: content
-  changes are HTML edits through a PR; no inline styles/scripts (strict CSP), no tracking or
-  external fonts — `pnpm --filter @ayvo/marketing test` enforces it. Edge: PROD qr-edge and the
+  changes are HTML edits through a PR; no inline styles/scripts (strict CSP), no external fonts,
+  no tracking except the opt-in GA4 on the public hostnames only (ADR 0040 amendment 2026-11-22:
+  basic consent mode, nothing to Google before "Allow") — `pnpm --filter @ayvo/marketing test` enforces it. Edge: PROD qr-edge and the
   internal Caddy only get mounted site files (`deploy/prod/sites/`, `acme.d/`) via
   `compose.marketing.yml` (MARKETING_DOMAIN); DEV preview `https://<DEV_DOMAIN>:8443` (tailnet).
   Deployed on its own: DEV builds and tests the image (pinned base) and saves it as an archive;

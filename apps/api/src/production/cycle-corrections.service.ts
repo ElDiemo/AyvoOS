@@ -19,6 +19,18 @@ import { CratesService } from '../crates/crates.service.js';
 import { OperationRequestsService } from '../database/operation-requests.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
+/**
+ * A bottle "Po mytí" (READY_FOR_REUSE, doc 048 §2) goes into a crate only by the labelling
+ * station's scan as REUSE (R3-b): the corrections and any other source are refused.
+ */
+export const notPlaceableYet = (bottle: string) =>
+  domainErrorWithDetails(
+    409,
+    'NOT_PLACEABLE_YET',
+    'A bottle ready for reuse goes into a crate only by the labelling station (as REUSE)',
+    { bottle },
+  );
+
 /** A crate held by an order (doc 028) keeps its bottles: remove it from the order first. */
 /** A crate held by an order: loaded (removable from the order) or handed to the carrier. */
 export const crateAllocated = (status?: string) =>
@@ -26,11 +38,17 @@ export const crateAllocated = (status?: string) =>
     ? domainError(409, 'CRATE_DISPATCHED', 'This crate was handed to the carrier with its order')
     : status === 'DELIVERED'
       ? domainError(409, 'CRATE_DELIVERED', 'This crate was delivered with its order')
-      : domainError(
-          409,
-          'CRATE_ALLOCATED',
-          'This crate is loaded into an order: remove it from the order first',
-        );
+      : status === 'RETURNED'
+        ? domainError(
+            409,
+            'CRATE_RETURNED',
+            'This crate was returned: empty it first (Vyprázdněno)',
+          )
+        : domainError(
+            409,
+            'CRATE_ALLOCATED',
+            'This crate is loaded into an order: remove it from the order first',
+          );
 
 const crateReady = () =>
   domainError(
@@ -135,6 +153,17 @@ export class CycleCorrectionsService {
         if (status === 'CREATED') {
           throw domainError(409, 'BOTTLE_NOT_LABELED', 'This bottle has no label yet');
         }
+        // Only an empty labelled or a filled bottle takes a place (checked under the bottle lock):
+        // a returned, retired or disposed one would make the crate unfillable (#129 follow-up).
+        if (status === 'READY_FOR_REUSE') throw notPlaceableYet(bottle.code);
+        if (status !== 'LABELED_EMPTY' && status !== 'FILLED') {
+          throw domainErrorWithDetails(
+            409,
+            'BOTTLE_NOT_PLACEABLE',
+            'Only an empty labelled or a filled bottle goes into a crate',
+            { bottle: bottle.code, status },
+          );
+        }
         const binding = await this.bottles.productBinding(tx, bottle.id);
         if (!binding) {
           throw domainError(
@@ -152,10 +181,22 @@ export class CycleCorrectionsService {
             { crate: elsewhere.cycle.crate.code },
           );
         }
-        const origin = await tx.crateCycle.findUniqueOrThrow({
-          where: { id: binding.crateCycleId },
-        });
+        // R1.1: freed with its returned crate, not scanned back itself — still at the hotel.
+        if (await this.cycles.stillAtHotel(tx, bottle.id)) {
+          throw domainErrorWithDetails(
+            409,
+            'BOTTLE_AT_HOTEL',
+            'This bottle is still at the hotel by the records: receive it in Příjem vratek first',
+            { bottle: bottle.code },
+          );
+        }
         const filled = status === 'FILLED';
+        // The snapshot the bottle carries: a filled bottle that of its latest filling (a washed
+        // bottle refilled with another recipe version, R3-b), an empty one that of its labelling.
+        const originId = filled
+          ? ((await this.bottles.latestFillingCycleId(tx, bottle.id)) ?? binding.crateCycleId)
+          : binding.crateCycleId;
+        const origin = await tx.crateCycle.findUniqueOrThrow({ where: { id: originId } });
         const step = { actorId, operationId: input.requestId, occurredAt: new Date() };
         let cycle: CycleRecord;
         let source: 'REPACKED' | 'REPLACEMENT';

@@ -48,6 +48,7 @@ export const PERMISSION_CODES = [
   'identity:users_read',
   'identity:users_manage',
   'identity:roles_manage',
+  'identity:portal_grants_manage',
   'sites:manage',
   'sites:all_access',
   'inventory:read',
@@ -55,6 +56,7 @@ export const PERMISSION_CODES = [
   'inventory:receive',
   'inventory:correct',
   'inventory:items_manage',
+  'inventory:consume',
   'procurement:suppliers_manage',
   'procurement:cost_read',
   'procurement:cost_write',
@@ -79,6 +81,8 @@ export const PERMISSION_CODES = [
   'orders:read',
   'orders:manage',
   'orders:pick',
+  'returns:receive',
+  'returns:correct',
   'orders:plan_manage',
   'shipments:read',
   'shipments:prepare',
@@ -91,14 +95,22 @@ export const PERMISSION_CODES = [
   'printing:manage',
   'sales:work',
   'sales:manage',
+  'sales:commission_terms_manage',
   'finance:documents_read',
   'finance:documents_manage',
   'finance:exports_manage',
   'finance:billing_read',
   'finance:billing_manage',
   'finance:issuer_manage',
+  'finance:invoices_read',
+  'finance:invoices_test',
+  'finance:invoices_send',
+  'finance:payments_manage',
   'finance:bank_read',
   'finance:bank_sync',
+  'finance:commissions_manage',
+  'finance:cost_rates_read',
+  'finance:cost_rates_manage',
 ] as const;
 export const permissionCodeSchema = z.enum(PERMISSION_CODES);
 export type PermissionCode = z.infer<typeof permissionCodeSchema>;
@@ -111,11 +123,19 @@ export const SECURITY_ADMIN_PERMISSIONS: readonly PermissionCode[] = [
   'identity:users_read',
   'identity:users_manage',
   'identity:roles_manage',
+  'identity:portal_grants_manage',
   'sites:manage',
   'sites:carrier_manage',
   'sites:all_access',
   'carriers:connections_manage',
   'printing:manage',
+  // ADMIN only, never a custom role (doc 068 §8.1): a salesperson must never edit their own terms.
+  'sales:commission_terms_manage',
+  // ADMIN only (doc 069 O8): approving commission statements is never delegated to a custom role.
+  'finance:commissions_manage',
+  // ADMIN only in the first version (owner 2026-12-12, ADR 0050): AYVO's cost rates.
+  'finance:cost_rates_read',
+  'finance:cost_rates_manage',
 ];
 
 /** Module of a permission (its code prefix) — the checkbox groups of the role editor. */
@@ -127,6 +147,7 @@ export const PERMISSION_MODULES = [
   'crates',
   'hotels',
   'orders',
+  'returns',
   'shipments',
   'identity',
   'sites',
@@ -138,6 +159,19 @@ export const PERMISSION_MODULES = [
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
 export const permissionModule = (code: PermissionCode): PermissionModule =>
   code.split(':')[0] as PermissionModule;
+
+export const isPermissionCode = (code: string): code is PermissionCode =>
+  (PERMISSION_CODES as readonly string[]).includes(code);
+
+/**
+ * Permissions as the server reports them. A newer database may hold codes this version does not
+ * know (an application rolled back after a migration added permissions): they are dropped here, so
+ * they never grant anything in this version, and the response still loads. The server checks every
+ * route on its own; requests keep the strict list (an unknown code is still refused there).
+ */
+export const reportedPermissionsSchema = z
+  .array(z.string())
+  .transform((codes) => codes.filter(isPermissionCode));
 
 /**
  * Permissions bound to the active site without a warehouse (doc 022): their data is filtered by
@@ -158,6 +192,8 @@ export const SITE_SCOPED_PERMISSIONS: readonly PermissionCode[] = [
   'orders:read',
   'orders:manage',
   'orders:pick',
+  'returns:receive',
+  'returns:correct',
   'orders:plan_manage',
   'shipments:read',
   'shipments:prepare',
@@ -174,6 +210,7 @@ export const WAREHOUSE_SCOPED_PERMISSIONS: readonly PermissionCode[] = [
   'inventory:receive',
   'inventory:correct',
   'inventory:items_manage',
+  'inventory:consume',
   'procurement:suppliers_manage',
   'production:label_apply',
   'production:fill',
@@ -234,7 +271,7 @@ export type AccessibleSite = z.infer<typeof accessibleSiteSchema>;
 export const currentUserSchema = z.object({
   user: z.object({ id: z.uuid(), email: z.string(), displayName: z.string() }),
   roles: z.array(z.object({ code: roleCodeSchema, name: z.string() })),
-  permissions: z.array(permissionCodeSchema),
+  permissions: reportedPermissionsSchema,
   scopes: z.array(userScopeSchema),
   /** Every site the user may access (all sites for global access). */
   sites: z.array(accessibleSiteSchema),
@@ -323,7 +360,7 @@ export type AuditEvent = z.infer<typeof auditEventSchema>;
 
 /** What a user may do and where (the administration's effective-access preview). */
 export const effectiveAccessSchema = z.object({
-  permissions: z.array(permissionCodeSchema),
+  permissions: reportedPermissionsSchema,
   globalSiteAccess: z.boolean(),
   sites: z.array(accessibleSiteSchema),
 });
@@ -348,7 +385,7 @@ export const roleSchema = z.object({
   description: z.string(),
   system: z.boolean(),
   active: z.boolean(),
-  permissions: z.array(permissionCodeSchema),
+  permissions: reportedPermissionsSchema,
   /** Users holding the role now. */
   assignedUsers: z.number().int(),
   createdAt: z.iso.datetime(),
@@ -365,15 +402,18 @@ export const roleDetailSchema = roleSchema.extend({
 export type RoleDetail = z.infer<typeof roleDetailSchema>;
 
 /** GET /api/admin/identity/permissions — the catalogue the role editor offers. */
-export const permissionCatalogSchema = z.array(
-  z.object({
-    code: permissionCodeSchema,
-    description: z.string(),
-    module: z.enum(PERMISSION_MODULES),
-    warehouseScoped: z.boolean(),
-    securityAdmin: z.boolean(),
-  }),
-);
+const permissionCatalogEntrySchema = z.object({
+  code: permissionCodeSchema,
+  description: z.string(),
+  module: z.enum(PERMISSION_MODULES),
+  warehouseScoped: z.boolean(),
+  securityAdmin: z.boolean(),
+});
+/** Entries this version does not know (a newer database) are left out of the role editor. */
+export const permissionCatalogSchema = z
+  .array(z.looseObject({ code: z.string() }))
+  .transform((entries) => entries.filter((e) => isPermissionCode(e.code)))
+  .pipe(z.array(permissionCatalogEntrySchema));
 export type PermissionCatalog = z.infer<typeof permissionCatalogSchema>;
 
 const rolePermissionsSchema = z

@@ -31,6 +31,10 @@ test.describe('Přijaté doklady', () => {
         .getByRole('navigation', { name: 'Hlavní navigace' })
         .getByRole('link', { name: 'Finance' }),
     ).toBeVisible();
+    // The list is the default screen; receiving is its main action (UI-02).
+    await expect(page.getByTestId('receive-document')).toHaveCount(0);
+    await page.getByTestId('finance-upload').click();
+    await expect(page).toHaveURL(/\/finance\/documents\/new$/);
     const form = page.getByTestId('receive-document');
     await form.getByLabel('Originál (PDF)').setInputFiles({
       name: 'Najem rijen.pdf',
@@ -124,7 +128,7 @@ test.describe('Rozpracovaný doklad a převzetí ze skladu', () => {
     page,
   }) => {
     // A draft: only the original and the kind.
-    await page.goto('/finance/documents');
+    await page.goto('/finance/documents/new');
     const form = page.getByTestId('receive-document');
     await form.getByLabel('Originál (PDF)').setInputFiles({
       name: 'uctenka.pdf',
@@ -162,6 +166,8 @@ test.describe('Rozpracovaný doklad a převzetí ze skladu', () => {
     });
     expect(uploaded.status()).toBe(201);
     await page.goto('/finance/documents');
+    await page.getByTestId('finance-take-over-link').click();
+    await expect(page).toHaveURL(/\/finance\/documents\/take-over$/);
     const takeOver = page.getByTestId('finance-take-over');
     await takeOver.getByLabel('Předávací měsíc').fill('2026-10');
     const row = takeOver.getByRole('listitem').filter({ hasText: number });
@@ -174,7 +180,7 @@ test.describe('Rozpracovaný doklad a převzetí ze skladu', () => {
     const download = page.waitForEvent('download');
     await page.getByTestId('finance-download').click();
     expect(Buffer.compare(await readFile((await (await download).path())!), original)).toBe(0);
-    await page.goto('/finance/documents');
+    await page.goto('/finance/documents/take-over');
     await expect(
       page.getByTestId('finance-take-over').getByRole('listitem').filter({ hasText: number }),
     ).toContainText('Převzato jako FD-');
@@ -194,5 +200,65 @@ test.describe('without Finance permissions', () => {
     await page.goto('/finance/documents');
     await expect(page).toHaveURL(/\/forbidden$/);
     expect((await page.request.get('/api/admin/finance/documents')).status()).toBe(403);
+    for (const path of ['/finance/documents/new', '/finance/documents/take-over']) {
+      await page.goto(path);
+      await expect(page, path).toHaveURL(/\/forbidden$/);
+    }
   });
+});
+
+test.describe('Doklad a dodavatel', () => {
+  test.use({ storageState: ADMIN_STATE });
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [320, 700],
+  ] as const)
+    test(`a missing supplier at ${width}: its register opens beside the unfinished document; note and chosen PDF stay`, async ({
+      page,
+      context,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/finance/documents/new');
+      const form = page.getByTestId('finance-receive');
+      const note = 'Rozepsaná poznámka (doc 044 U7)';
+      const field = form.locator('[name=number], input:not([type=file])').first();
+      await field.fill(note);
+      const file = form.locator('input[type=file]');
+      await file.setInputFiles({
+        name: 'synteticky-doklad.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4 synteticky doklad'),
+      });
+      const chosen = () =>
+        file.evaluate((input: HTMLInputElement) => {
+          const f = input.files?.[0];
+          return f ? `${f.name}:${f.size}` : null;
+        });
+      const before = await chosen();
+      expect(before).toMatch(/^synteticky-doklad\.pdf:\d+$/);
+      const open = page.getByTestId('receive-open-suppliers');
+      await open.scrollIntoViewIfNeeded();
+      const [tab] = await Promise.all([context.waitForEvent('page'), open.click()]);
+      await tab.waitForLoadState();
+      expect(new URL(tab.url()).pathname).toBe('/warehouse/suppliers');
+      await tab.close();
+      await page.getByTestId('receive-refresh-suppliers').click();
+      await expect(field).toHaveValue(note);
+      expect(await chosen()).toBe(before);
+      // Nothing overflows sideways on a phone.
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: resolve(
+          import.meta.dirname,
+          `../../../docs/screenshots/finance/ux7-document-supplier-${width}.png`,
+        ),
+        fullPage: true,
+      });
+    });
 });

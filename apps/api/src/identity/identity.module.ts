@@ -76,6 +76,17 @@ import { EmployeeCardRateLimit } from './employee-card-rate-limit.service.js';
     },
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
-  exports: [AccessService],
+  exports: [
+    AccessService,
+    // Hotel portal accounts are deactivated/reactivated under Hotely → Uživatelé (portal-grants)
+    // with the same rules and audit as internal accounts.
+    UsersService,
+    SessionsService,
+    // Hotel portal accounts are invited by the grants module once a grant exists (ADR 0045 §4).
+    InvitationsService,
+    // For the hotel portal contract's own instances of the native sign-in (ADR 0045 §8).
+    AuthRateLimitService,
+    NATIVE_SECRET_BOX,
+  ],
 })
 export class IdentityModule {}

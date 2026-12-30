@@ -5,6 +5,9 @@ import type {
   BillingAgreementTerms,
   BillingAgreementVersion,
   BillingCustomer,
+  BillingRunSettings,
+  BillingRunSettingsPage,
+  BillingSummary,
   BillingCustomerDetail,
   BillingCustomerFields,
   BillingCustomerVersion,
@@ -13,13 +16,15 @@ import type {
   CreateBillingCustomerRequest,
   EffectiveTerms,
   EffectiveTermsPage,
-  NewBillingAgreementVersionRequest,
+  HotelBillingTerms,
   NewBillingCustomerVersionRequest,
+  NewBillingRunSettingsRequest,
   NewPriceListVersionRequest,
   PriceListVersion,
 } from '@ayvo/types';
 import { domainError } from '../common/domain-error.js';
 import { Prisma } from '../generated/finance-prisma/client.js';
+import { pendingTransferOf } from './billing-terms.js';
 import { CoreClient } from './core-client.js';
 import type { FinanceCaller } from './finance-access.guard.js';
 import { allocateFinanceSerial, FinanceOperations } from './finance-operations.js';
@@ -50,7 +55,7 @@ const isForeignKey = (e: unknown) =>
  * result never depends on the order the rows were read in, and two rows recorded within the same
  * millisecond are still ordered.
  */
-function effectiveAt<T extends { effectiveFrom: Date; recordedAt: Date; revision: bigint }>(
+export function effectiveAt<T extends { effectiveFrom: Date; recordedAt: Date; revision: bigint }>(
   rows: readonly T[],
   date: Date,
   asOf: Date,
@@ -82,6 +87,15 @@ export class BillingSettingsService {
     private readonly operations: FinanceOperations,
     private readonly core: CoreClient,
   ) {}
+
+  /** How many customers and agreements exist (doc 042 §3c): counted, nothing listed. */
+  async summary(): Promise<BillingSummary> {
+    const [customers, agreements] = await Promise.all([
+      this.prisma.customer.count(),
+      this.prisma.billingAgreement.count(),
+    ]);
+    return { customers, agreements };
+  }
 
   // --- customers ------------------------------------------------------------------------
 
@@ -158,6 +172,9 @@ export class BillingSettingsService {
         actorId: userId,
       },
       async (tx) => {
+        // Billed details change under the terms' lock: issuing (which holds it shared) sees either
+        // the old or the new version, never one committed in between (review BILL86-R1).
+        await tx.$executeRaw`SELECT 1 FROM "finance"."code_counters" WHERE "name" = 'billing_revision' FOR UPDATE`;
         const c = await tx.customer.findUnique({
           where: { code },
           include: { versions: { orderBy: { version: 'desc' }, take: 1 } },
@@ -190,6 +207,57 @@ export class BillingSettingsService {
   }
 
   // --- the default price list -----------------------------------------------------------
+
+  /** The settings of the monthly run (doc 040 §11, §13): the newest version and the history. */
+  async runSettings(): Promise<BillingRunSettingsPage> {
+    const rows = await this.prisma.billingRunSettings.findMany({ orderBy: { revision: 'desc' } });
+    const versions = rows.map(runSettings);
+    return { current: versions[0] ?? null, versions };
+  }
+
+  /** A new version of the run settings, made from the newest one the form saw (no default). */
+  async newRunSettings(
+    req: NewBillingRunSettingsRequest,
+    caller: FinanceCaller,
+  ): Promise<BillingRunSettingsPage> {
+    const { userId, displayName } = caller.principal;
+    await this.operations.run(
+      'BILLING_RUN_SETTINGS_VERSION',
+      req.requestId,
+      {
+        expectedRevision: req.expectedRevision,
+        issueDay: req.issueDay,
+        advanceBilledMonth: req.advanceBilledMonth,
+        arrearsBilledMonth: req.arrearsBilledMonth,
+        reason: req.reason,
+        actorId: userId,
+      },
+      async (tx) => {
+        // The counter row is locked until commit: the check below sees every committed revision.
+        const revision = await allocateFinanceSerial(tx, 'billing_revision');
+        const newest = await tx.billingRunSettings.findFirst({
+          orderBy: { revision: 'desc' },
+          select: { revision: true },
+        });
+        if ((newest ? Number(newest.revision) : null) !== req.expectedRevision)
+          throw concurrentChange();
+        const row = await tx.billingRunSettings.create({
+          data: {
+            revision,
+            issueDay: req.issueDay,
+            advanceBilledMonth: req.advanceBilledMonth,
+            arrearsBilledMonth: req.arrearsBilledMonth,
+            reason: req.reason,
+            recordedBy: userId,
+            recordedByName: displayName,
+            requestId: req.requestId,
+          },
+        });
+        return { id: row.id };
+      },
+    );
+    return this.runSettings();
+  }
 
   async listPriceList(): Promise<PriceListVersion[]> {
     const rows = await this.prisma.priceListVersion.findMany({
@@ -261,7 +329,11 @@ export class BillingSettingsService {
       },
     });
     if (!a) throw new NotFoundException('Smlouva nenalezena');
-    return { ...agreement(a), versions: a.versions.map(agreementVersion) };
+    return {
+      ...agreement(a),
+      versions: a.versions.map(agreementVersion),
+      pendingTransfer: await pendingTransferOf(this.prisma, a.id),
+    };
   }
 
   async createAgreement(
@@ -295,8 +367,38 @@ export class BillingSettingsService {
               requestId: req.requestId,
             },
           });
-          await tx.agreementVersion.create({
-            data: versionData(created.id, revision, req.terms, userId, displayName, req.requestId),
+          // The agreement's first terms revision (v6): a CHANGE, committed with its version.
+          const v = await tx.agreementVersion.create({
+            data: versionData(
+              created.id,
+              revision,
+              1,
+              req.terms,
+              userId,
+              displayName,
+              req.requestId,
+            ),
+          });
+          const r = await tx.billingTermsRevision.create({
+            data: {
+              agreementId: created.id,
+              revision: 1,
+              intent: 'CHANGE',
+              requestId: req.requestId,
+              payerCustomerId: req.terms.customerId,
+              reason: req.terms.reason,
+              recordedBy: userId,
+              recordedByName: displayName,
+            },
+          });
+          await tx.billingTermsRevisionEvent.create({
+            data: {
+              revisionId: r.id,
+              kind: 'COMMITTED',
+              agreementVersionId: v.id,
+              recordedBy: userId,
+              recordedByName: displayName,
+            },
           });
         } catch (e) {
           if (isUnique(e))
@@ -310,61 +412,40 @@ export class BillingSettingsService {
     return this.agreementDetail(result.code);
   }
 
-  async newAgreementVersion(
-    code: string,
-    req: NewBillingAgreementVersionRequest,
-    caller: FinanceCaller,
-  ): Promise<BillingAgreementDetail> {
-    const { userId, displayName } = caller.principal;
-    await this.operations.run(
-      'BILLING_AGREEMENT_VERSION',
-      req.requestId,
-      { code, expectedRevision: req.expectedRevision, terms: req.terms, actorId: userId },
-      async (tx) => {
-        // The counter row is locked until commit: the check below sees every committed revision.
-        const revision = await allocateFinanceSerial(tx, 'billing_revision');
-        const a = await tx.billingAgreement.findUnique({
-          where: { code },
-          include: {
-            versions: { orderBy: { revision: 'desc' }, take: 1, select: { revision: true } },
-          },
-        });
-        if (!a) throw new NotFoundException('Smlouva nenalezena');
-        // The whole terms form edited from an older revision: refused, never written back.
-        if (Number(a.versions[0]!.revision) !== req.expectedRevision) throw concurrentChange();
-        try {
-          await tx.agreementVersion.create({
-            data: versionData(a.id, revision, req.terms, userId, displayName, req.requestId),
-          });
-        } catch (e) {
-          if (isForeignKey(e)) throw customerNotFound();
-          throw e;
-        }
-        return { code };
-      },
-    );
-    return this.agreementDetail(code);
-  }
-
   // --- terms effective for a month ------------------------------------------------------
+
+  /** One hotel in the current month (Prague): the same computation, never a second one. */
+  async hotelTerms(hotelId: string): Promise<HotelBillingTerms> {
+    const month = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' })
+      .format(new Date())
+      .slice(0, 7);
+    const page = await this.effectiveTerms(month, undefined, this.prisma, hotelId);
+    return { month: page.month, asOf: page.asOf, terms: page.items[0] ?? null };
+  }
 
   /**
    * The terms of every agreement for the month, as known at `asOf` (default: now). Read only, no
    * amounts: the effective version, the customer's details then, the price source, and what is
    * missing (never guessed, never skipped silently).
    */
-  async effectiveTerms(m: string, asOfIso?: string): Promise<EffectiveTermsPage> {
+  /** `db`: a transaction to read in (issuing reads the terms under its locks, doc 040 §9). */
+  async effectiveTerms(
+    m: string,
+    asOfIso?: string,
+    db: Prisma.TransactionClient = this.prisma,
+    hotelId?: string,
+  ): Promise<EffectiveTermsPage> {
     const asOf = asOfIso ? new Date(asOfIso) : new Date();
     const start = monthStart(m);
     const end = monthEnd(m);
     const [agreements, prices, customerVersions] = await Promise.all([
-      this.prisma.billingAgreement.findMany({
-        where: { createdAt: { lte: asOf } },
+      db.billingAgreement.findMany({
+        where: { createdAt: { lte: asOf }, ...(hotelId ? { hotelId } : {}) },
         orderBy: { serial: 'asc' },
         include: { versions: { include: { customer: true } } },
       }),
-      this.prisma.priceListVersion.findMany({ where: { recordedAt: { lte: asOf } } }),
-      this.prisma.customerVersion.findMany({ where: { recordedAt: { lte: asOf } } }),
+      db.priceListVersion.findMany({ where: { recordedAt: { lte: asOf } } }),
+      db.customerVersion.findMany({ where: { recordedAt: { lte: asOf } } }),
     ]);
     const items = agreements.map((a): EffectiveTerms => {
       const known = a.versions.filter((v) => v.recordedAt <= asOf);
@@ -424,6 +505,8 @@ export class BillingSettingsService {
       const cv = customerVersions
         .filter((x) => x.customerId === v.customerId)
         .reduce<CustomerVersionRow | null>((b, x) => (!b || x.version > b.version ? x : b), null);
+      // Never guessed from the country: a customer without a chosen language is a visible blocker.
+      if (cv && cv.documentLanguage === null) gaps.push('CUSTOMER_LANGUAGE_MISSING');
       return {
         ...base,
         status: 'IN_EFFECT',
@@ -437,9 +520,9 @@ export class BillingSettingsService {
   }
 }
 
-const concurrentChange = () =>
+export const concurrentChange = () =>
   domainError(409, 'CONCURRENT_CHANGE', 'Údaje mezitím změnil někdo jiný. Načtěte je znovu.');
-const customerNotFound = () =>
+export const customerNotFound = () =>
   domainError(422, 'CUSTOMER_NOT_FOUND', 'Zvolený odběratel neexistuje.');
 
 function customerData(c: BillingCustomerFields) {
@@ -453,12 +536,14 @@ function customerData(c: BillingCustomerFields) {
     city: c.city,
     countryCode: c.countryCode,
     billingEmail: c.billingEmail,
+    documentLanguage: c.documentLanguage,
   };
 }
 
-function versionData(
+export function versionData(
   agreementId: string,
   revision: bigint,
+  termsRevision: number,
   t: BillingAgreementTerms,
   userId: string,
   displayName: string,
@@ -466,6 +551,7 @@ function versionData(
 ): Prisma.AgreementVersionUncheckedCreateInput {
   return {
     revision,
+    termsRevision,
     agreementId,
     effectiveFrom: monthStart(t.effectiveFrom),
     customerId: t.customerId,
@@ -498,10 +584,32 @@ function customerVersion(v: CustomerVersionRow): BillingCustomerVersion {
       city: v.city,
       countryCode: v.countryCode,
       billingEmail: v.billingEmail,
+      documentLanguage:
+        v.documentLanguage as BillingCustomerVersion['customer']['documentLanguage'],
     },
     reason: v.reason,
     recordedAt: v.recordedAt.toISOString(),
     recordedByName: v.recordedByName,
+  };
+}
+
+function runSettings(r: {
+  revision: bigint;
+  issueDay: number;
+  advanceBilledMonth: string;
+  arrearsBilledMonth: string;
+  reason: string;
+  recordedAt: Date;
+  recordedByName: string;
+}): BillingRunSettings {
+  return {
+    revision: Number(r.revision),
+    issueDay: r.issueDay,
+    advanceBilledMonth: r.advanceBilledMonth as BillingRunSettings['advanceBilledMonth'],
+    arrearsBilledMonth: r.arrearsBilledMonth as BillingRunSettings['arrearsBilledMonth'],
+    reason: r.reason,
+    recordedAt: r.recordedAt.toISOString(),
+    recordedByName: r.recordedByName,
   };
 }
 

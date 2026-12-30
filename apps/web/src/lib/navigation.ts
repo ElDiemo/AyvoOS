@@ -38,6 +38,20 @@ export interface NavPage {
   setupWith?: readonly PermissionCode[];
   /** Set by visibleModules: the page is listed for reading only (no setup permission). */
   readOnly?: boolean;
+  /**
+   * Views inside the page (its tabs, doc 042): the page links to the first view the user may open
+   * and is active on all of them. Each view keeps its own URL and permission.
+   */
+  views?: readonly NavView[];
+  /** Listed apart from the work pages, at the end of the strip (a module's settings, doc 042). */
+  aside?: boolean;
+}
+
+export interface NavView {
+  id: string;
+  href: string;
+  label: string;
+  permission: PermissionCode;
 }
 
 export interface NavModule {
@@ -61,6 +75,15 @@ const h = shellCs.modules.hotels;
 const d = shellCs.modules.dispatch;
 const s = shellCs.modules.sales;
 const f = shellCs.modules.finance;
+
+/** Any of these opens Finance (its overview); each page and block checks its own. */
+export const FINANCE_PERMISSIONS = [
+  'finance:documents_read',
+  'finance:billing_read',
+  'finance:invoices_read',
+  'finance:bank_read',
+  'finance:issuer_manage',
+] as const satisfies readonly PermissionCode[];
 
 export const MODULES: readonly NavModule[] = [
   {
@@ -86,22 +109,93 @@ export const MODULES: readonly NavModule[] = [
         permission: 'sales:work',
       },
       { id: 'tasks', href: '/sales/tasks', label: s.pages.tasks, permission: 'sales:work' },
+      {
+        id: 'calendar',
+        href: '/sales/calendar',
+        label: s.pages.calendar,
+        permission: 'sales:work',
+      },
+      // The owner's view of everyone's work (sales:manage).
+      { id: 'results', href: '/sales/results', label: s.pages.results, permission: 'sales:manage' },
+      // Provize (doc 068, PR 1a): own terms for sales:work; Nastavení for the admin.
+      {
+        id: 'commissions',
+        href: '/sales/commissions',
+        label: s.pages.commissions,
+        permission: 'sales:work',
+      },
     ],
   },
   {
-    // Finance (doc 039): company-wide, no site; received documents first (N1).
+    // Finance (doc 039–041; navigation doc 042): company-wide, no site. Five work pages, two of
+    // them with views; the settings of our company apart. Every former URL stays valid.
     id: 'finance',
     section: 'finance',
-    permissions: ['finance:documents_read', 'finance:bank_read', 'finance:issuer_manage'],
+    permissions: FINANCE_PERMISSIONS,
     label: f.label,
-    href: '/finance/documents',
+    href: '/finance',
     description: f.description,
     pages: [
+      {
+        id: 'overview',
+        href: '/finance',
+        label: f.pages.overview,
+        exact: true,
+        anyOf: FINANCE_PERMISSIONS,
+      },
+      {
+        id: 'invoices',
+        href: '/finance/invoices',
+        prefixes: ['/finance/billing'],
+        label: f.pages.invoices,
+        anyOf: ['finance:invoices_read', 'finance:billing_read'],
+        views: [
+          {
+            id: 'invoices',
+            href: '/finance/invoices',
+            label: f.views.invoices,
+            permission: 'finance:invoices_read',
+          },
+          {
+            id: 'billing',
+            href: '/finance/billing',
+            label: f.views.billing,
+            permission: 'finance:billing_read',
+          },
+          {
+            id: 'customers',
+            href: '/finance/billing/customers',
+            label: f.views.customers,
+            permission: 'finance:billing_read',
+          },
+        ],
+      },
       {
         id: 'documents',
         href: '/finance/documents',
         label: f.pages.documents,
         permission: 'finance:documents_read',
+      },
+      {
+        id: 'bank',
+        href: '/finance/bank',
+        prefixes: ['/finance/payments'],
+        label: f.pages.bank,
+        anyOf: ['finance:bank_read', 'finance:invoices_read'],
+        views: [
+          {
+            id: 'bank',
+            href: '/finance/bank',
+            label: f.views.bank,
+            permission: 'finance:bank_read',
+          },
+          {
+            id: 'payments',
+            href: '/finance/payments',
+            label: f.views.payments,
+            permission: 'finance:invoices_read',
+          },
+        ],
       },
       {
         id: 'exports',
@@ -110,17 +204,62 @@ export const MODULES: readonly NavModule[] = [
         permission: 'finance:documents_read',
       },
       {
-        id: 'bank',
-        href: '/finance/bank',
-        label: f.pages.bank,
-        permission: 'finance:bank_read',
+        id: 'result',
+        href: '/finance/result',
+        label: f.pages.result,
+        permission: 'finance:cost_rates_read',
       },
       {
-        id: 'issuer',
+        id: 'offerQuote',
+        href: '/finance/offer-quote',
+        label: f.pages.offerQuote,
+        permission: 'finance:cost_rates_read',
+      },
+      {
+        id: 'settings',
         href: '/finance/settings/company',
-        label: f.pages.issuer,
-        permission: 'finance:issuer_manage',
-        group: 'setup',
+        prefixes: ['/finance/settings'],
+        label: f.pages.settings,
+        anyOf: ['finance:issuer_manage', 'finance:billing_read', 'finance:cost_rates_read'],
+        views: [
+          {
+            id: 'company',
+            href: '/finance/settings/company',
+            label: f.views.company,
+            permission: 'finance:issuer_manage',
+          },
+          {
+            id: 'prices',
+            href: '/finance/settings/prices',
+            label: f.views.prices,
+            permission: 'finance:billing_read',
+          },
+          {
+            id: 'costRates',
+            href: '/finance/settings/cost-rates',
+            label: f.views.costRates,
+            permission: 'finance:cost_rates_read',
+          },
+          {
+            id: 'economics',
+            href: '/finance/settings/economics',
+            label: f.views.economics,
+            permission: 'finance:cost_rates_read',
+          },
+          {
+            id: 'transportRates',
+            href: '/finance/settings/transport-rates',
+            label: f.views.transportRates,
+            permission: 'finance:cost_rates_read',
+          },
+          {
+            id: 'transportRoutes',
+            href: '/finance/settings/transport-routes',
+            label: f.views.transportRoutes,
+            permission: 'finance:cost_rates_read',
+          },
+        ],
+        aside: true,
       },
     ],
   },
@@ -133,11 +272,13 @@ export const MODULES: readonly NavModule[] = [
     description: w.description,
     pages: [
       {
+        // Zásoby (owner 2026-11-16): one list for the warehouse (inventory:read) and the planning
+        // view (inventory:stock_summary); /warehouse/stock and /warehouse/availability redirect here.
         id: 'overview',
         href: '/warehouse',
         label: w.pages.overview,
         exact: true,
-        permission: 'inventory:read',
+        anyOf: ['inventory:read', 'inventory:stock_summary'],
       },
       {
         id: 'new-receipt',
@@ -150,13 +291,6 @@ export const MODULES: readonly NavModule[] = [
         href: '/warehouse/receipts',
         label: w.pages.receipts,
         permission: 'inventory:read',
-      },
-      { id: 'stock', href: '/warehouse/stock', label: w.pages.stock, permission: 'inventory:read' },
-      {
-        id: 'availability',
-        href: '/warehouse/availability',
-        label: w.pages.availability,
-        permission: 'inventory:stock_summary',
       },
       {
         id: 'movements',
@@ -185,6 +319,7 @@ export const MODULES: readonly NavModule[] = [
       'production:fill',
       'production:label_apply',
       'production:workstations_manage',
+      'returns:receive',
     ],
     label: p.label,
     href: '/production',
@@ -204,6 +339,15 @@ export const MODULES: readonly NavModule[] = [
         group: 'work',
         // The station page admits either mode (issue #11 UI-15).
         anyOf: ['production:label_apply', 'production:fill'],
+      },
+      {
+        // Oběh lahví (owner 2026-11-09): Příjem vratek and Po mytí of the active site in one
+        // place; the former warehouse URLs redirect here (next.config.ts).
+        id: 'cycle',
+        href: '/production/cycle',
+        label: p.pages.cycle,
+        group: 'work',
+        permission: 'returns:receive',
       },
       {
         id: 'crates',
@@ -254,6 +398,8 @@ export const MODULES: readonly NavModule[] = [
   },
   {
     // Hotel master data (doc 028); company-wide.
+    // Zákazníci (owner 2026-12-19, revize-3): the group of today's Hotely. Its link opens the hotel
+    // list directly (no type choice); the pages, URLs (/hotels…) and permissions are unchanged.
     id: 'hotels',
     section: 'operations',
     permissions: ['hotels:read'],
@@ -263,6 +409,13 @@ export const MODULES: readonly NavModule[] = [
     pages: [
       { id: 'list', href: '/hotels', label: h.pages.list, permission: 'hotels:read' },
       { id: 'new', href: '/hotels/new', label: h.pages.new, permission: 'hotels:manage' },
+      // Hotel portal accounts (never internal users) and their grants.
+      {
+        id: 'users',
+        href: '/hotels/users',
+        label: h.pages.users,
+        permission: 'identity:portal_grants_manage',
+      },
     ],
   },
   {
@@ -280,6 +433,13 @@ export const MODULES: readonly NavModule[] = [
         href: '/dispatch/orders/new',
         label: d.pages.new,
         permission: 'orders:manage',
+      },
+      // Pickup orders at the carrier (doc 029 §11).
+      {
+        id: 'pickups',
+        href: '/dispatch/pickups',
+        label: d.pages.pickups,
+        permission: 'shipments:read',
       },
     ],
   },
@@ -319,21 +479,37 @@ export const MODULES: readonly NavModule[] = [
   },
 ];
 
-export type WarehousePageId =
-  'overview' | 'new-receipt' | 'receipts' | 'stock' | 'availability' | 'movements' | 'suppliers';
+export type WarehousePageId = 'overview' | 'new-receipt' | 'receipts' | 'movements' | 'suppliers';
 export type ProductionPageId =
   | 'overview'
   | 'bottles'
   | 'templates'
   | 'station'
+  | 'cycle'
   | 'crates'
   | 'workstations'
   | 'catalog'
   | 'setup';
 export type AdminPageId = 'users' | 'roles' | 'sites' | 'carriers';
-export type HotelsPageId = 'list' | 'new';
-export type DispatchPageId = 'orders' | 'new';
-export type SalesPageId = 'overview' | 'prospects' | 'tasks';
+export type HotelsPageId = 'list' | 'new' | 'users';
+/** Finance (doc 042): one strip of work pages, the settings apart; views inside two pages. */
+export type FinancePageId =
+  'overview' | 'invoices' | 'documents' | 'bank' | 'exports' | 'result' | 'offerQuote' | 'settings';
+export type FinanceViewId =
+  | 'invoices'
+  | 'billing'
+  | 'customers'
+  | 'bank'
+  | 'payments'
+  | 'company'
+  | 'prices'
+  | 'costRates'
+  | 'economics'
+  | 'transportRates'
+  | 'transportRoutes';
+export type DispatchPageId = 'orders' | 'new' | 'pickups';
+export type SalesPageId =
+  'overview' | 'prospects' | 'tasks' | 'calendar' | 'results' | 'commissions';
 
 /**
  * The modules and pages the signed-in user may open, filtered by the permissions the API reports
@@ -352,6 +528,11 @@ export function visibleModules(permissions: ReadonlySet<string> | readonly strin
           (!page.permission || has(page.permission)) && (!page.anyOf || page.anyOf.some(has)),
       )
       .map((page): NavPage => {
+        if (page.views) {
+          // Views the user may open; the page links to the first of them.
+          const views = page.views.filter((v) => has(v.permission));
+          page = { ...page, views, href: views[0]?.href ?? page.href };
+        }
         if (!page.setupWith || page.setupWith.some(has)) return page;
         // Readable, nothing to set up: listed under Evidence, read-only (doc 027 §2–3).
         return { ...page, group: 'records', readOnly: true };

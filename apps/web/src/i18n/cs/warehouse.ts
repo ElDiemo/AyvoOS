@@ -12,6 +12,32 @@ export const warehouseCs = {
     movements: 'Pohyby',
     suppliers: 'Dodavatelé',
   },
+  /** Sklad → Zásoby: one list of items for both views (the warehouse's and the planning one). */
+  inventory: {
+    title: 'Zásoby',
+    subtitle: 'Položky skladu aktivní provozovny. Stav vychází výhradně z knihy skladových pohybů.',
+    summarySubtitle:
+      'Dostupnost pro plánování. Pouze pro čtení – bez šarží, dodavatelů, cen, dokladů a pohybů.',
+    receive: 'Přijmout zboží',
+    item: 'Položka',
+    available: 'K dispozici',
+    reserved: 'Rezervováno',
+    onHand: 'Na skladě',
+    state: {
+      none: 'Nic k dispozici',
+      low: 'Pod minimem',
+      ok: 'V pořádku',
+    },
+    attention: 'Vyžaduje pozornost',
+    noneAvailable: (items: string) => `Nic k dispozici: ${items}.`,
+    belowMinimum: (items: string) => `Pod minimem: ${items}.`,
+    details: 'Podrobnosti',
+    itemMovements: 'Pohyby položky',
+    allReceipts: 'Všechny příjmy',
+    allMovements: 'Všechny pohyby',
+    noMinimum: 'Minimální zásoba není nastavená – stav „Pod minimem“ se u položky nevyhodnocuje.',
+    empty: 'Žádné položky.',
+  },
   overview: {
     title: 'Přehled skladu',
     subtitle: 'Co je na skladě, co vyžaduje pozornost a co se naposledy přijalo a pohnulo.',
@@ -86,6 +112,9 @@ export const warehouseCs = {
       `Položka ${code} z přípravy výroby není mezi skladovými položkami – vyberte ji ručně nebo zkontrolujte recepturu.`,
     backToSetup: 'Zpět na přípravu výroby',
     quantity: 'Množství',
+    rolls: (perRoll: number) => `Počet rolí (po ${perRoll} ks)`,
+    rollsHint:
+      'Pomůcka: množství v kusech se dopočítá (role × kusů v roli). Přijímá se vždy jen množství v kusech – zkontrolujte ho podle dokladu.',
     supplierLot: 'Šarže dodavatele',
     supplierLotHelp: 'Prázdné = systém vytvoří interní šarži pro tuto položku.',
     lot: 'Šarže',
@@ -130,6 +159,20 @@ export const warehouseCs = {
     file: 'Soubor',
     upload: 'Nahrát doklad',
     uploading: 'Nahrávám…',
+  },
+  issue: {
+    title: 'Vydat do spotřeby',
+    help: 'Ruční výdej spotřebního materiálu, např. když se do tiskárny založí nová role ribbonu. Výdej se nedá vrátit ani smazat; zaznamená se s důvodem.',
+    quantity: 'Množství',
+    lot: 'Šarže',
+    chooseLot: '– vyberte šarži –',
+    reason: 'Důvod (povinný)',
+    reasonPlaceholder: 'např. nová role do tiskárny etiket',
+    submit: 'Vydat do spotřeby',
+    submitting: 'Vydávám…',
+    done: (q: string, unit: string, after: string) =>
+      `Vydáno ${q} ${unit}. Na skladě zůstává ${after} ${unit}.`,
+    nothing: 'Na skladě nic není – vydat nelze.',
   },
   stock: {
     title: 'Stav skladu',
@@ -177,6 +220,7 @@ export const warehouseCs = {
       RECEIPT_CORRECTION: 'Oprava příjmu',
       LABEL_APPLICATION: 'Nalepení etikety',
       FILL: 'Plnění',
+      CONSUMPTION_ISSUE: 'Výdej do spotřeby',
     } as Record<string, string>,
     change: 'Změna',
     balance: 'Stav po pohybu',
@@ -195,6 +239,10 @@ export const warehouseCs = {
     created: 'Dodavatel založen.',
   },
   apiErrors: {
+    STOCK_CHANGED:
+      'Stav zásoby se mezitím změnil (jiný výdej nebo příjem). Nic nebylo vydáno – zkontrolujte stav a případně vydejte znovu.',
+    NOT_CONSUMABLE: 'Ručně se vydává jen spotřební materiál.',
+    LOT_REQUIRED: 'Vyberte šarži.',
     SUPPLIER_EXISTS: 'Dodavatel s tímto názvem už existuje.',
     SUPPLIER_INACTIVE: 'Dodavatel neexistuje nebo je archivován.',
     UNSUPPORTED_DOCUMENT: 'Nahrajte doklad ve formátu PDF, JPEG nebo PNG.',

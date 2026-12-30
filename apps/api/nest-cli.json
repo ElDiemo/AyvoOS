@@ -4,6 +4,16 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "tsConfigPath": "tsconfig.build.json",
-    "deleteOutDir": true
+    "deleteOutDir": true,
+    "assets": [
+      {
+        "include": "finance/fonts/*",
+        "outDir": "dist"
+      },
+      {
+        "include": "contracts/fonts/*",
+        "outDir": "dist"
+      }
+    ]
   }
 }

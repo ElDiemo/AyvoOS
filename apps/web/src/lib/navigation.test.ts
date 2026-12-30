@@ -7,7 +7,7 @@ const where = (path: string) => {
 };
 
 describe('AYVO OS navigation (doc 019)', () => {
-  it('has the operational modules Sklad, Výroba, Hotely and Expedice, plus the administration', () => {
+  it('has the operational modules Sklad, Výroba, Zákazníci and Expedice, plus the administration', () => {
     const all = MODULES.flatMap((m) => [
       ...m.permissions,
       ...m.pages.flatMap((p) => p.permission ?? []),
@@ -16,7 +16,7 @@ describe('AYVO OS navigation (doc 019)', () => {
       visibleModules(all)
         .filter((m) => m.section === 'operations')
         .map((m) => m.label),
-    ).toEqual(['Sklad', 'Výroba', 'Hotely', 'Expedice']);
+    ).toEqual(['Sklad', 'Výroba', 'Zákazníci', 'Expedice']);
     expect(
       visibleModules(all)
         .filter((m) => m.section === 'administration')
@@ -37,9 +37,36 @@ describe('AYVO OS navigation (doc 019)', () => {
         ?.pages.map((p) => p.id);
     expect(pages(['hotels:read'], 'hotels')).toEqual(['list']);
     expect(pages(['hotels:read', 'hotels:manage'], 'hotels')).toEqual(['list', 'new']);
+    // Hotel portal accounts: only for the grant administrators.
+    expect(pages(['hotels:read', 'identity:portal_grants_manage'], 'hotels')).toEqual([
+      'list',
+      'users',
+    ]);
     expect(pages(['orders:read', 'orders:pick'], 'dispatch')).toEqual(['orders']);
     expect(pages(['orders:read', 'orders:manage'], 'dispatch')).toEqual(['orders', 'new']);
     expect(ids(['orders:pick'])).not.toContain('dispatch'); // picking needs the order view too
+  });
+
+  it('Zákazníci opens the hotel list directly; Hotely, Nový hotel and Účty portálu inside', () => {
+    const all = ['hotels:read', 'hotels:manage', 'identity:portal_grants_manage'];
+    const m = visibleModules(all).find((x) => x.id === 'hotels')!;
+    expect(m.label).toBe('Zákazníci');
+    expect(m.href).toBe('/hotels');
+    expect(m.permissions).toEqual(['hotels:read']);
+    expect(m.pages.map((p) => [p.label, p.href, p.permission])).toEqual([
+      ['Hotely', '/hotels', 'hotels:read'],
+      ['Nový hotel', '/hotels/new', 'hotels:manage'],
+      ['Účty portálu', '/hotels/users', 'identity:portal_grants_manage'],
+    ]);
+    // The original URLs, details and tabs keep their place under the group.
+    expect(where('/hotels')).toBe('hotels/list');
+    expect(where('/hotels/HT-000001')).toBe('hotels/list');
+    expect(where('/hotels/HT-000001/plan')).toBe('hotels/list');
+    expect(where('/hotels/new')).toBe('hotels/new');
+    expect(where('/hotels/users')).toBe('hotels/users');
+    expect(where('/hotels/users/00000000-0000-0000-0000-000000000001')).toBe('hotels/users');
+    // No permission, no group (never an empty item).
+    expect(visibleModules(['inventory:read']).map((x) => x.id)).not.toContain('hotels');
   });
 
   it('administration pages follow their own permissions', () => {
@@ -67,7 +94,7 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(visibleModules(['identity:users_read']).map((m) => m.id)).toEqual(['admin']);
   });
 
-  it('SALES sees only Obchod with its three pages (doc 034)', () => {
+  it('SALES sees only Obchod with its pages (doc 034), the calendar included', () => {
     const modules = visibleModules(['sales:work']);
     expect(modules.map((m) => m.id)).toEqual(['sales']);
     expect(modules[0]!.section).toBe('sales');
@@ -75,44 +102,41 @@ describe('AYVO OS navigation (doc 019)', () => {
       '/sales',
       '/sales/prospects',
       '/sales/tasks',
+      '/sales/calendar',
+      '/sales/commissions',
     ]);
+    expect(locate('/sales/calendar').page?.id).toBe('calendar');
+    expect(locate('/sales/commissions').page?.id).toBe('commissions');
     expect(locate('/sales/prospects/AKV-000001').page?.id).toBe('prospects');
     expect(locate('/sales').page?.id).toBe('overview');
   });
 
-  it('a planning role sees only the availability page of the warehouse; the module link opens it', () => {
+  it('a planning role sees only Zásoby of the warehouse (the same tab as the warehouse); the module link opens it', () => {
     const [warehouse, ...rest] = visibleModules(['inventory:stock_summary']);
     expect(rest).toEqual([]);
     expect(warehouse!.id).toBe('warehouse');
-    expect(warehouse!.pages.map((p) => p.id)).toEqual(['availability']);
-    expect(warehouse!.href).toBe('/warehouse/availability');
-    // Full warehouse readers keep the overview as the module link and do not get the summary tab.
+    expect(warehouse!.pages.map((p) => p.id)).toEqual(['overview']);
+    expect(warehouse!.href).toBe('/warehouse');
+    // Full warehouse readers: the same Zásoby tab first, then the rest as before.
     const full = visibleModules(['inventory:read'])[0]!;
     expect(full.href).toBe('/warehouse');
-    expect(full.pages.map((p) => p.id)).toEqual([
-      'overview',
-      'receipts',
-      'stock',
-      'movements',
-      'suppliers',
-    ]);
+    expect(full.pages.map((p) => p.id)).toEqual(['overview', 'receipts', 'movements', 'suppliers']);
   });
 
   it('keeps label application out of the warehouse and inside production', () => {
     const warehouse = MODULES.find((m) => m.id === 'warehouse')!;
     const production = MODULES.find((m) => m.id === 'production')!;
     expect(warehouse.pages.map((p) => p.label)).toEqual([
-      'Přehled skladu',
+      'Zásoby',
       'Příjem zboží',
       'Příjmy',
-      'Stav skladu',
-      'Dostupnost',
       'Pohyby',
       'Dodavatelé',
     ]);
     expect(production.pages.map((p) => p.label)).toEqual([
       'Přehled výroby',
       'Pracovat na pracovišti',
+      'Oběh lahví',
       'Bedny',
       'Lahve',
       'Připravit výrobu',
@@ -199,8 +223,9 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(where('/warehouse/receipts')).toBe('warehouse/receipts');
     expect(where('/warehouse/receipts/GR-000001')).toBe('warehouse/receipts');
     expect(where('/warehouse/receipts/new')).toBe('warehouse/new-receipt');
-    expect(where('/warehouse/stock')).toBe('warehouse/stock');
-    expect(where('/warehouse/availability')).toBe('warehouse/availability');
+    // Former pages (redirects to Zásoby since 2026-11-16) are no tab of their own.
+    expect(where('/warehouse/stock')).toBeNull();
+    expect(where('/warehouse/availability')).toBeNull();
     expect(where('/production')).toBe('production/overview');
     // Bottles, series and templates keep their URLs but belong to Production.
     expect(where('/bottles')).toBe('production/bottles');
@@ -214,5 +239,110 @@ describe('AYVO OS navigation (doc 019)', () => {
     expect(where('/admin/users/x')).toBe('admin/users');
     expect(where('/admin/roles/new')).toBe('admin/roles');
     expect(where('/admin/sites/x')).toBe('admin/sites');
+    // Oběh lahví (owner 2026-11-09): the hub, Příjem vratek with its receipts, and Po mytí.
+    expect(where('/production/cycle')).toBe('production/cycle');
+    expect(where('/production/cycle/returns')).toBe('production/cycle');
+    expect(where('/production/cycle/returns/VR-000001')).toBe('production/cycle');
+    expect(where('/production/cycle/after-wash')).toBe('production/cycle');
+    // The former warehouse URLs are redirects (next.config.ts), never warehouse pages.
+    expect(where('/warehouse/returns')).toBeNull();
+    expect(where('/warehouse/after-wash')).toBeNull();
+  });
+
+  it('Oběh lahví is Výroba → Práce with returns:receive only; the warehouse no longer lists it', () => {
+    // An account with returns:receive alone: Výroba with just Oběh lahví, opened on it; no Sklad.
+    const modules = visibleModules(['returns:receive']);
+    expect(modules.map((m) => m.id)).toEqual(['production']);
+    expect(production(['returns:receive'])).toEqual(['cycle:work']);
+    expect(modules[0]!.href).toBe('/production/cycle');
+    // Next to the station for those who may work there; never for the station alone.
+    expect(production(['returns:receive', 'production:fill'])).toEqual([
+      'station:work',
+      'cycle:work',
+    ]);
+    expect(production(['production:fill', 'production:label_apply'])).toEqual(['station:work']);
+    for (const perms of [['inventory:read'], ['inventory:read', 'returns:receive']]) {
+      expect(
+        visibleModules(perms)
+          .find((m) => m.id === 'warehouse')!
+          .pages.map((p) => p.id),
+      ).not.toEqual(expect.arrayContaining(['returns']));
+    }
+  });
+
+  it('Finance (doc 042): five work pages, views by permission, the settings apart; every former URL kept', () => {
+    const finance = (...perms: string[]) => visibleModules(perms).find((m) => m.id === 'finance');
+    const all = finance(
+      'finance:documents_read',
+      'finance:billing_read',
+      'finance:invoices_read',
+      'finance:bank_read',
+      'finance:issuer_manage',
+    )!;
+    expect(all.pages.map((p) => [p.id, p.href, p.label, !!p.aside])).toEqual([
+      ['overview', '/finance', 'Přehled', false],
+      ['invoices', '/finance/invoices', 'Faktury hotelům', false],
+      ['documents', '/finance/documents', 'Přijaté doklady', false],
+      ['bank', '/finance/bank', 'Banka a platby', false],
+      ['exports', '/finance/exports', 'Pro účetní', false],
+      ['settings', '/finance/settings/company', 'Nastavení Financí', true],
+    ]);
+    expect(all.pages.find((p) => p.id === 'invoices')!.views!.map((v) => v.label)).toEqual([
+      'Faktury',
+      'Fakturační podmínky',
+      'Plátci',
+    ]);
+    expect(all.pages.find((p) => p.id === 'bank')!.views!.map((v) => v.label)).toEqual([
+      'Pohyby z banky',
+      'Platby a přiřazení',
+    ]);
+    // One strip, no sections (no page is grouped); the module opens on the overview.
+    expect(all.pages.some((p) => p.group)).toBe(false);
+    expect(all.href).toBe('/finance');
+    // A page with views links to the first view the user may open, and lists only those.
+    const billingOnly = finance('finance:billing_read')!;
+    expect(billingOnly.pages.map((p) => [p.id, p.href])).toEqual([
+      ['overview', '/finance'],
+      ['invoices', '/finance/billing'],
+      ['settings', '/finance/settings/prices'],
+    ]);
+    expect(billingOnly.pages[1]!.views!.map((v) => v.id)).toEqual(['billing', 'customers']);
+    expect(billingOnly.pages[2]!.views!.map((v) => v.id)).toEqual(['prices']);
+    const invoicesOnly = finance('finance:invoices_read')!;
+    expect(invoicesOnly.pages.map((p) => [p.id, p.href])).toEqual([
+      ['overview', '/finance'],
+      ['invoices', '/finance/invoices'],
+      ['bank', '/finance/payments'],
+    ]);
+    expect(finance('finance:bank_read')!.pages.map((p) => [p.id, p.href])).toEqual([
+      ['overview', '/finance'],
+      ['bank', '/finance/bank'],
+    ]);
+    expect(finance('finance:issuer_manage')!.pages.map((p) => p.id)).toEqual([
+      'overview',
+      'settings',
+    ]);
+    expect(finance('sales:work')).toBeUndefined();
+    // Every former URL belongs to its main page (details included).
+    for (const [url, id] of [
+      ['/finance', 'overview'],
+      ['/finance/invoices', 'invoices'],
+      ['/finance/invoices/new', 'invoices'],
+      ['/finance/invoices/T2026-00001', 'invoices'],
+      ['/finance/billing', 'invoices'],
+      ['/finance/billing/agreements/BA-000001', 'invoices'],
+      ['/finance/billing/customers/BC-000001', 'invoices'],
+      ['/finance/documents', 'documents'],
+      ['/finance/documents/new', 'documents'],
+      ['/finance/documents/take-over', 'documents'],
+      ['/finance/documents/FD-000001', 'documents'],
+      ['/finance/bank', 'bank'],
+      ['/finance/payments', 'bank'],
+      ['/finance/exports', 'exports'],
+      ['/finance/exports/AE-000001', 'exports'],
+      ['/finance/settings/company', 'settings'],
+    ] as const) {
+      expect([url, locate(url).page?.id]).toEqual([url, id]);
+    }
   });
 });

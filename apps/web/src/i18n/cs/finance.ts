@@ -1,5 +1,10 @@
 /** Czech strings of Finance (doc 039): received documents. */
 export const financeCs = {
+  versionMismatch: {
+    title: 'Finance jsou ve starší verzi než web',
+    text: 'Tato část Financí je během přechodu mezi verzemi uzavřená. Data se nezměnila a opakování nepomůže. Hotely, objednávky a logistika fungují dál.',
+    action: 'Správce dokončí přechod: povýší Finance, nebo při návratu vrátí i Finance.',
+  },
   unavailable: {
     title: 'Finance jsou dočasně nedostupné',
     text: 'Ostatní části AYVO OS fungují. Zkuste to prosím za chvíli znovu.',
@@ -49,6 +54,9 @@ export const financeCs = {
     note: (list: string) => `Pro export pro účetní chybí: ${list}.`,
   },
   list: {
+    upload: 'Nahrát doklad',
+    takeOver: 'Převzít ze skladu',
+    back: 'Doklady',
     search: 'Hledat',
     searchPlaceholder: 'číslo, dodavatel, popis, FD-…',
     any: 'Vše',
@@ -58,6 +66,8 @@ export const financeCs = {
     reset: 'Zrušit filtry',
     month: 'Předávací měsíc',
     onlyIncomplete: 'Jen k doplnění',
+    moreFilters: 'Další filtry (stav, měsíc předání, období)',
+    moreFiltersActive: 'Další filtry jsou zapnuté',
     empty: 'Zatím žádné přijaté doklady.',
     emptyFiltered: 'Filtru neodpovídá žádný doklad.',
     total: (n: number) => `${n} ${n === 1 ? 'doklad' : n >= 2 && n <= 4 ? 'doklady' : 'dokladů'}`,
@@ -70,8 +80,10 @@ export const financeCs = {
     file: 'Originál (PDF)',
     submit: 'Přijmout doklad',
     busy: 'Nahrávám…',
-    noSupplier:
-      'Dodavatel chybí? Založte ho v Sklad → Dodavatelé (stejný seznam dodavatelů pro celou firmu).',
+    noSupplier: 'Dodavatel chybí? Seznam dodavatelů je jeden pro celou firmu.',
+    openSuppliers: 'Otevřít Dodavatele v nové záložce',
+    refreshSuppliers: 'Načíst dodavatele znovu',
+    askForSupplier: 'Založí ho kolega s přístupem do Skladu. Naskladnění není potřeba.',
     amountHelp: 'Jak je uvedeno na dokladu, tečka jako desetinná čárka (např. 25000.00).',
     chooseSupplier: 'Vyberte dodavatele',
     monthHelp: 'Do exportu kterého měsíce doklad patří (rozhodnutí pro účetní, ne daňové datum).',
@@ -107,7 +119,7 @@ export const financeCs = {
   exports: {
     title: 'Export pro účetní',
     subtitle:
-      'Balíček dokladů jednoho předávacího měsíce: ZIP s přehledem manifest.csv a nezměněnými originály. Vytvoření, stažení a předání účetní jsou samostatné záznamy; nic z toho neznamená zaúčtování.',
+      'Balíček přijatých dokladů jednoho předávacího měsíce: ZIP s přehledem manifest.csv a nezměněnými originály. Vydané faktury v něm nejsou a testovací faktury se do předání nepřidávají. Vytvoření, stažení a předání účetní jsou samostatné záznamy; nic z toho neznamená zaúčtování.',
     create: 'Nový export',
     month: 'Předávací měsíc',
     lastMonth: 'Minulý měsíc',
@@ -177,13 +189,400 @@ export const financeCs = {
     stale: 'Doklad mezitím změnil někdo jiný. Stránka se načte znovu.',
   },
   /** Bankovní pohyby (N3B-1, doc 041): read from RB Premium API, read only. */
-  bank: {
-    title: 'Bankovní pohyby',
+  overview: {
+    title: 'Přehled Financí',
     subtitle:
-      'Pohyby firemních účtů načtené z Raiffeisenbank (Premium API, jen čtení — nic se do banky neodesílá). Párování s vydanými fakturami přibude s fakturami; nespárovaná platba není pohledávka po splatnosti.',
+      'Co čeká na úhradu, co je potřeba doplnit a kde pokračovat. Počty počítá server ze skutečných záznamů.',
+    unavailable: 'Teď nedostupné – zkuste stránku načíst znovu.',
+    testInvoices:
+      'Faktury hotelům jsou zatím jen testovací (řada T) – ostré vystavení není schválené a nic se neodesílá.',
+    invoices: 'Faktury hotelům',
+    open: (currency: string) => `K úhradě (${currency})`,
+    overdue: (currency: string) => `Po splatnosti (${currency})`,
+    openNone: 'K úhradě',
+    count: (n: number) => `${n} ${n === 1 ? 'faktura' : n >= 2 && n <= 4 ? 'faktury' : 'faktur'}`,
+    remaining: (amount: string) => `zbývá ${amount}`,
+    toInvoices: 'Faktury',
+    payments: 'Platby',
+    toReview: 'K posouzení (nepřiřazeno)',
+    changedAtBank: 'Změněno bankou po zaznamenání',
+    toPayments: 'Platby a přiřazení',
+    documents: 'Přijaté doklady',
+    incomplete: 'K doplnění',
+    toDocuments: 'Přijaté doklady',
+    bank: 'Banka',
+    bankNotConnected: 'Banka není připojena.',
+    bankLast: (account: string, day: string) => `${account}: naposledy načteno ${day}`,
+    bankNever: (account: string) => `${account}: zatím nenačteno`,
+    toBank: 'Pohyby z banky',
+    nextSteps: 'Další kroky',
+    nextStepsHelp:
+      'Pořadí, ve kterém se fakturace nastavuje. Nic se nezakládá samo a nic z toho neblokuje ostatní práci.',
+    done: 'hotovo',
+    todo: 'zbývá',
+    steps: {
+      issuer: 'Naše firma a výchozí účet',
+      customer: 'Odběratel (firma, které se fakturuje)',
+      agreement: 'Fakturační podmínky hotelu',
+      invoice: 'Náhled a testovací faktura',
+    },
+    stepLinks: {
+      issuer: 'Nastavení Financí',
+      customer: 'Založit odběratele',
+      agreement: 'Založit fakturační podmínky',
+      invoice: 'Otevřít náhled',
+    },
+  },
+  invoices: {
+    title: 'Faktury',
+    subtitle:
+      'Faktury hotelům podle smluv (pokoje × cena za měsíc). Zatím jen TESTOVACÍ faktury mimo produkci – ostré vystavení není schváleno a nic se neodesílá.',
+    testOnly:
+      'Testovací režim: faktury mají řadu T, vodoznak „TESTOVACÍ DOKLAD — NEPLATNÝ“ a neposílají se automaticky; odeslání je vždy ruční akce níže. DPH a účetní pravidla zatím nejsou schválena.',
+    create: 'Vystavit testovací fakturu',
+    empty: 'Zatím žádné faktury.',
+    ofAgreement: 'Faktury této smlouvy',
+    ofHotel: 'Zobrazeny jsou faktury jednoho hotelu.',
+    allOfCompany: 'Zobrazit všechny faktury',
+    /** The active filter from the Finance overview's tiles (state + currency). */
+    filtered: (state: 'open' | 'overdue' | undefined, currency: string | undefined) =>
+      `Filtr: ${state === 'overdue' ? 'po splatnosti' : state === 'open' ? 'k úhradě' : 'všechny stavy'}${
+        currency ? ` v měně ${currency}` : ''
+      }.`,
+    filteredEmpty: 'Tomuto filtru neodpovídá žádná faktura.',
+    noneOfAgreement: 'Na tuto smlouvu zatím nebyla vystavena žádná faktura.',
+    emptyToBilling: 'Faktura vzniká z fakturačních podmínek hotelu – Fakturační podmínky',
+    emptyFromAgreements:
+      'Faktura vzniká z fakturačních podmínek hotelu; spravuje je kolega s přístupem k fakturačním podmínkám a cenám.',
+    number: 'Číslo',
+    customer: 'Odběratel',
+    period: 'Období',
+    hotels: 'Hotely',
+    total: 'Celkem',
+    issuedOn: 'Vystaveno',
+    dueOn: 'Splatnost',
+    variableSymbol: 'Variabilní symbol',
+    status: { VALID: 'Platná', CANCELLED: 'Zrušená' } as Record<string, string>,
+    back: 'Faktury',
+    run: {
+      title: 'Měsíční běh testovacích faktur',
+      subtitle:
+        'Období a datum vystavení zadejte ručně, nebo je spočítejte podle nastavení měsíčního běhu. Smlouvy vždy zkontrolujete a potvrdíte; každá vybraná smlouva = samostatná testovací faktura. Nic se nevystaví samo.',
+      open: 'Měsíční běh',
+      month: 'Fakturované období',
+      load: 'Načíst smlouvy',
+      issuedOn: 'Datum vystavení',
+      needDate: 'Zadejte datum vystavení. Bez něj se nic nevystaví.',
+      empty: 'V tomto období nejsou žádné smlouvy.',
+      noAmount: 'Částku nelze určit.',
+      notIssuable: 'V produkci se testovací faktury nevystavují; ostré vystavení není schválené.',
+      chooseReady: (n: number) => `Vybrat všechny připravené (${n})`,
+      submit: (n: number) => `Vystavit testovací faktury (${n})`,
+      running: 'Vystavuji…',
+      total: (amount: string) => `Celkem ${amount}`,
+      done: (n: number) => `Vystaveno testovacích faktur: ${n}`,
+      termsDays: (n: number) => `splatnost ${n} dní`,
+      line: (rooms: number, price: string, source: string, amount: string) =>
+        `${rooms} pokojů × ${price} (${source}) = ${amount}`,
+      priceSource: { OWN: 'vlastní cena', DEFAULT: 'dle ceníku', MISSING: 'chybí' } as Record<
+        string,
+        string
+      >,
+      state: {
+        READY: 'Připraveno',
+        ALREADY_INVOICED: 'Už vystaveno',
+        BLOCKED: 'Nelze vystavit',
+        NOT_IN_EFFECT: 'Mimo platnost smlouvy',
+      },
+      blockers: {
+        PRICE_MISSING: 'chybí cena',
+        PARTIAL_PERIOD_RULE_MISSING: 'smlouva pokrývá jen část měsíce (pravidlo není schválené)',
+        NO_EFFECTIVE_VERSION: 'podmínky začínají později',
+        CUSTOMER_LANGUAGE_MISSING: 'odběratel nemá vybraný jazyk dokumentů',
+        ZERO_AMOUNT: 'nulová částka',
+      } as Record<string, string>,
+    },
+    runSettings: {
+      title: 'Nastavení měsíčního běhu',
+      help: 'Den vystavení a měsíc, za který faktura účtuje, podle druhu smlouvy. Splatnost je vždy ze smlouvy. Bez nastavení se běh podle nastavení neplánuje – nic se nedoplňuje samo.',
+      none: 'Zatím nenastaveno.',
+      current: (day: number, advance: string, arrears: string) =>
+        `Vystavení ${day}. dne v měsíci · smlouvy předem: ${advance} · smlouvy zpětně: ${arrears} · splatnost ze smlouvy`,
+      revision: (n: number) => `verze ${n}`,
+      history: 'Dřívější verze',
+      issueDay: 'Den vystavení (1–28)',
+      advance: 'Smlouvy předem účtují',
+      arrears: 'Smlouvy zpětně účtují',
+      billedMonth: {
+        ISSUE_MONTH: 'měsíc vystavení',
+        NEXT_MONTH: 'následující měsíc',
+        PREVIOUS_MONTH: 'předchozí měsíc',
+      } as Record<string, string>,
+      reason: 'Důvod změny (povinný)',
+      save: 'Uložit novou verzi',
+      concurrent: 'Nastavení mezitím změnil někdo jiný. Načtěte stránku znovu.',
+      planTitle: 'Běh podle nastavení',
+      issueMonth: 'Měsíc vystavení',
+      plan: 'Spočítat',
+      missing:
+        'Nastavení měsíčního běhu chybí – nejdřív ho uložte. Do té doby zadejte období a datum ručně níže.',
+      timing: { ADVANCE: 'Smlouvy předem', ARREARS: 'Smlouvy zpětně' } as Record<string, string>,
+      group: (timing: string, month: string, issuedOn: string) =>
+        `${timing}: období ${month}, vystavení ${issuedOn} → otevřít běh`,
+      stale:
+        'Odkaz je z plánu podle starší verze nastavení – nic se nepředvyplnilo. Spočítejte běh znovu podle aktuálního nastavení.',
+      planned: (timing: string) =>
+        `Předvyplněno podle nastavení: ${timing}. Načtěte smlouvy, zkontrolujte je a potvrďte; nic se nevystaví samo.`,
+    },
+    delivery: {
+      title: 'Odeslání e-mailem',
+      mode: {
+        SIMULATION:
+          'Zkušební odeslání: nic neopustí systém. Žádný e-mail nikomu nepřijde, ověřuje se jen průběh.',
+        RELAY:
+          'Skutečný testovací e-mail přes poštovní server, jen na povolenou adresu. Doklad je označený jako testovací.',
+      } as Record<string, string>,
+      /** What this attempt's result means, by the mode stored on it, never by today's. */
+      stateOf(mode: string, state: string): string {
+        return mode === 'SIMULATION' && state === 'SENT'
+          ? 'Přijato simulací (žádný e-mail neodešel)'
+          : (financeCs.invoices.delivery.state[state] ?? state);
+      },
+      attemptMode: {
+        SIMULATION: 'Pokus v simulaci',
+        RELAY: 'Pokus přes poštovní server',
+      } as Record<string, string>,
+      none: 'Faktura zatím nebyla odeslána.',
+      send: 'Odeslat fakturu',
+      willSend: (recipient: string, sender: string) => `Komu: ${recipient} · Od: ${sender}`,
+      requested: (at: string, by: string) => `${at}, ${by}`,
+      retry: 'Odeslat znovu',
+      retryReason: 'Důvod opakování (povinný)',
+      retryReasonShown: 'Důvod opakování',
+      duplicateWarning:
+        'Rozumím, že odběratel může fakturu dostat dvakrát: u předchozího pokusu nemusí být jasné, zda zpráva odešla.',
+      sentHelp: 'Přijetí poštovním serverem neznamená potvrzené doručení do schránky odběratele.',
+      uncertainHelp:
+        'Výsledek není znám: zpráva mohla odejít. Systém ji sám znovu neodešle; rozhodněte, zda ji odeslat ručně.',
+      state: {
+        QUEUED: 'Čeká na odeslání',
+        SENDING: 'Odesílá se',
+        SENT: 'Přijato poštovním serverem (doručení do schránky nepotvrzeno)',
+        FAILED: 'Neodesláno',
+        UNCERTAIN: 'Výsledek nejistý',
+      } as Record<string, string>,
+      codes: {
+        PROCESS_INTERRUPTED: 'Odesílání se přerušilo.',
+        CONNECTION_LOST: 'Spojení s poštovním serverem se přerušilo.',
+        RELAY_UNREACHABLE: 'Poštovní server není dostupný.',
+        RECIPIENT_REFUSED: 'Poštovní server adresu odmítl.',
+        INVOICE_CANCELLED: 'Faktura byla mezitím zrušena.',
+        PDF_UNAVAILABLE: 'Uložené PDF se nepodařilo načíst.',
+        PDF_TOO_LARGE: 'Uložené PDF je příliš velké.',
+        PDF_HASH_MISMATCH: 'Uložené PDF neodpovídá otisku z vystavení, nic se neodeslalo.',
+        PRODUCTION: 'Testovací faktury se z produkce neodesílají.',
+        RECIPIENT_NOT_ALLOWED: 'Adresa už není mezi povolenými příjemci, nic se neodeslalo.',
+        TRANSPORT_CHANGED:
+          'Způsob odesílání se od požadavku změnil, nic se neodeslalo. Další pokus je ruční.',
+      } as Record<string, string>,
+      blockers: {
+        DELIVERY_DISABLED: 'Odesílání faktur tu není zapnuté.',
+        INVOICE_CANCELLED: 'Zrušená faktura se neodesílá.',
+        LANGUAGE_MISSING: 'Starší doklad nemá uložený jazyk e-mailu, proto se neodesílá.',
+        PRODUCTION: 'Testovací faktury se z produkce neodesílají.',
+      } as Record<string, string>,
+      errors: {
+        MODE_CHANGED: 'Způsob odesílání se změnil – načtěte stránku znovu. Nic se neodeslalo.',
+        RECIPIENT_CHANGED:
+          'Adresa odběratele se změnila. Načtěte stránku znovu, nic se neodeslalo.',
+        RECIPIENT_NOT_ALLOWED: 'Na tuto adresu se testovací faktura odeslat nesmí.',
+        DELIVERY_EXISTS: 'Faktura už má záznam o odeslání.',
+        DELIVERY_NOT_RETRYABLE: 'Opakovat lze jen poslední neúspěšný nebo nejistý pokus.',
+      } as Record<string, string>,
+    },
+    newTitle: 'Testovací faktura',
+    technical: 'Technické údaje',
+    language: 'Jazyk dokladu',
+    languages: { cs: 'čeština', en: 'angličtina', de: 'němčina' } as Record<string, string>,
+    languageLegacy: 'starší testovací doklad bez uloženého jazyka',
+    newSubtitle:
+      'Vyberte měsíc a smlouvy jednoho odběratele: jedna smlouva = samostatná faktura, více smluv téhož odběratele = souhrnná faktura s řádkem za každý hotel.',
+    month: 'Fakturovaný měsíc',
+    load: 'Načíst smlouvy',
+    noAgreements: 'Pro tento měsíc nejsou žádné smlouvy v platnosti.',
+    toAgreements: 'Fakturační podmínky →',
+    notInvoiceable: 'Nelze fakturovat',
+    gaps: {
+      PRICE_MISSING: 'chybí cena',
+      PARTIAL_PERIOD_RULE_MISSING: 'smlouva pokrývá jen část měsíce (pravidlo není schválené)',
+      NO_EFFECTIVE_VERSION: 'podmínky začínají později',
+      CUSTOMER_LANGUAGE_MISSING: 'odběratel nemá vybraný jazyk dokumentů',
+    } as Record<string, string>,
+    line: (rooms: number, price: string, amount: string) =>
+      `${rooms} pokojů × ${price} = ${amount}`,
+    selected: (n: number, total: string) => `Vybráno ${n} – celkem ${total}`,
+    submit: 'Vystavit testovací fakturu',
+    submitting: 'Vystavuji…',
+    lines: 'Řádky',
+    agreement: 'Smlouva',
+    rooms: 'Pokoje',
+    unitPrice: 'Cena za pokoj a měsíc',
+    amount: 'Částka',
+    payment: 'Platební údaje (QR Platba v PDF)',
+    account: 'Účet',
+    iban: 'IBAN',
+    pdf: 'Stáhnout PDF',
+    pdfHash: 'Otisk PDF (SHA-256)',
+    issuedBy: (at: string, by: string) => `Vystavil(a) ${by}, ${at}.`,
+    cancel: 'Zrušit testovací fakturu',
+    cancelReason: 'Důvod zrušení (povinný)',
+    cancelHelp:
+      'Faktura se nemění ani nemaže – zrušení se zaznamená s důvodem. Měsíc smlouvy pak lze vyfakturovat znovu.',
+    cancelled: (reason: string, by: string, at: string) => `Zrušena: ${reason} (${by}, ${at}).`,
+    paymentState: {
+      UNPAID: 'Neuhrazeno',
+      PARTIALLY_PAID: 'Částečně uhrazeno',
+      PAID: 'Uhrazeno',
+    } as Record<string, string>,
+    overdue: 'po splatnosti',
+    paid: 'zaplaceno',
+    remaining: 'zbývá',
+    allocationsTitle: 'Platby',
+    noAllocations: 'Zatím žádná přiřazená platba.',
+    errors: {
+      TEST_INVOICES_DISABLED: 'V produkci testovací faktury nevznikají.',
+      TERMS_INCOMPLETE: 'Smlouva nemá pro tento měsíc úplné podmínky – nic se nedopočítává.',
+      CUSTOMERS_DIFFER: 'Jedna faktura má jen jednoho odběratele.',
+      CURRENCIES_DIFFER: 'Jedna faktura má jednu měnu.',
+      PAYMENT_TERMS_DIFFER: 'Vybrané smlouvy mají různou splatnost.',
+      ISSUER_NOT_READY:
+        'Chybí údaje naší firmy nebo výchozí účet pro tuto měnu (Nastavení Financí).',
+      ALREADY_INVOICED: 'Některá smlouva už má na tento měsíc platnou testovací fakturu.',
+      TERMS_CHANGED:
+        'Podmínky se od načtení změnily. Níže jsou aktuální částky – zkontrolujte je a vystavte znovu. Nic se nevystavilo.',
+      ALREADY_CANCELLED: 'Faktura už je zrušená.',
+      INVOICE_NOT_CONSISTENT:
+        'Faktura by nesouhlasila (částky nebo platební údaje) – nic se nevystavilo.',
+      INVOICE_HAS_PAYMENTS: 'Faktura má přiřazené platby – zrušit ji nelze.',
+    } as Record<string, string>,
+  },
+  payments: {
+    filters: {
+      ALL: 'Všechny',
+      REVIEW: 'K posouzení',
+      CHANGED: 'Změněno bankou',
+      ALLOCATED: 'Přiřazené',
+    } as Record<string, string>,
+    searchLabel: 'Hledat',
+    legacyFinance:
+      'Finance běží ve starší verzi: zobrazuje se celý seznam jen ke čtení, bez filtrů, hledání a detailu plateb.',
+    searchHint: 'Kód, variabilní symbol, protistrana nebo přesná částka',
+    search: 'Hledat',
+    found: (total: number, from: number, to: number) =>
+      total === 0 ? 'Nic nenalezeno.' : `Zobrazeno ${from}–${to} z ${total}.`,
+    previous: 'Předchozí',
+    next: 'Další',
+    back: 'Platby',
+    detailFacts: {
+      amount: 'Částka',
+      bookedOn: 'Zaúčtováno',
+      variableSymbol: 'Variabilní symbol',
+      counterparty: 'Protistrana',
+      account: 'Účet protistrany',
+      message: 'Zpráva',
+      source: 'Zdroj',
+      reference: 'Reference',
+      recorded: 'Zaznamenáno',
+    },
+    allocationsTitle: 'Přiřazení',
+    noAllocations: 'Zatím bez přiřazení.',
+    allocateTitle: 'Přiřadit k faktuře',
+    openLimited: 'Zobrazeno jen 50 nejnovějších faktur, zadejte číslo faktury.',
+    invoiceSearch: 'Číslo faktury',
+    noOpen: 'Žádná otevřená faktura v této měně.',
+    title: 'Platby a přiřazení',
+    subtitle:
+      'Úhrady hotelových faktur a jejich přiřazení. Automaticky se přiřadí jen přesný variabilní symbol jedné otevřené faktury. Ostatní příjmy zůstávají jen v Pohybech z banky – úkolem nejsou, a když hotel uvedl chybný VS, přiřadíte pohyb k faktuře tam. Nic se neodesílá do banky.',
+    fromBank:
+      'Platby vznikají z přijatých pohybů, které aplikace už načetla z banky – ty jsou v záložce',
+    simulationNote:
+      'Mimo produkci lze načíst simulovaný výpis. Každá reference se zaznamená jen jednou – opakované načtení téhož výpisu nic nezapočte dvakrát.',
+    simulateTitle: 'DEV simulace: simulovaný výpis (jen mimo produkci)',
+    reference: 'Reference',
+    amount: 'Částka (CZK)',
+    variableSymbol: 'VS',
+    message: 'Zpráva',
+    addRow: 'Přidat řádek',
+    simulate: 'Načíst simulovaný výpis',
+    importBank: 'Načíst platby z bankovních pohybů',
+    importHelp:
+      'Zaznamená přijaté pohyby, které už aplikace načetla z banky a jejichž variabilní symbol patří faktuře. Ostatní příjmy zůstanou jen v Pohybech z banky, bez úkolu. Banku nevolá.',
+    loaded: (created: number, already: number, matched: number, review: number) =>
+      `Nově zaznamenáno ${created}, už dříve načteno ${already} (nezapočteno znovu). Spárováno ${matched}, k posouzení ${review}.`,
+    otherIncome: (n: number, recorded: boolean) =>
+      recorded
+        ? `Bez faktury podle VS ${n} – zaznamenáno, k posouzení není.`
+        : `Jiné příjmy ${n} – nezaznamenány, zůstávají v Pohybech z banky.`,
+    changedAtBank: (n: number) =>
+      `Banka od zaznamenání změnila ${n} pohyb(y) – nic se nepřepsalo, zkontrolujte je.`,
+    bankChanged:
+      'Banka tento pohyb po zaznamenání změnila. Zaznamenaná platba ani přiřazení se nepřepsaly – zkontrolujte ji (postup zatím není rozhodnut).',
+    empty: 'Zatím žádné platby.',
+    source: { BANK: 'banka', SIMULATION: 'simulace' } as Record<string, string>,
+    state: {
+      UNALLOCATED: 'nepřiřazeno',
+      PARTIALLY_ALLOCATED: 'částečně přiřazeno',
+      ALLOCATED: 'přiřazeno',
+    } as Record<string, string>,
+    result: {
+      MATCHED: 'spárováno podle VS',
+      PARTIAL_OVERPAYMENT: 'spárováno, zbytek je přeplatek',
+      NO_VARIABLE_SYMBOL: 'bez variabilního symbolu',
+      UNKNOWN_VARIABLE_SYMBOL: 'variabilní symbol nepatří žádné faktuře',
+      CURRENCY_MISMATCH: 'k posouzení: jiná měna než faktura',
+      ENVIRONMENT_MISMATCH: 'ostrá platba k testovací faktuře',
+      INVOICE_CANCELLED: 'k posouzení: faktura je zrušená',
+      INVOICE_ALREADY_PAID: 'k posouzení: faktura už je uhrazená',
+      PAID_BEFORE_ISSUE: 'k posouzení: přijato před vystavením faktury',
+    } as Record<string, string>,
+    unallocated: (amount: string) => `Nepřiřazeno ${amount}`,
+    resolved: (why: string) => `vyřešeno ručně (původně: ${why.replace(/^k posouzení: /, '')})`,
+    suggestions: 'Návrh (stejná částka jako zbývá na faktuře) – nikdy se nepřiřadí sám:',
+    allocate: 'Přiřadit k faktuře',
+    invoice: 'Faktura',
+    reason: 'Důvod (povinný)',
+    allocated: (invoice: string, amount: string, how: string) => `${invoice}: ${amount} (${how})`,
+    kind: { AUTO: 'automaticky', MANUAL: 'ručně' } as Record<string, string>,
+    errors: {
+      SIMULATION_DISABLED: 'V produkci se platby nesimulují.',
+      EXCEEDS_PAYMENT: 'Přiřazení přesahuje nepřiřazenou část platby.',
+      EXCEEDS_INVOICE: 'Přiřazení přesahuje zbývající částku faktury.',
+      INVOICE_NOT_FOUND: 'Faktura neexistuje.',
+      INVOICE_CANCELLED: 'Zrušená faktura platbu nepřijímá.',
+      CURRENCY_MISMATCH: 'Platba je v jiné měně než faktura.',
+      ENVIRONMENT_MISMATCH: 'Ostrou platbu nelze přiřadit testovací faktuře.',
+      IMPORT_FIRST:
+        'Pohyb nese variabilní symbol faktury: nejdřív v Platbách a přiřazení načtěte platby z bankovních pohybů.',
+    } as Record<string, string>,
+  },
+  bankAllocate: {
+    title: 'Přiřadit pohyb k faktuře',
+    subtitle:
+      'Pro hotel, který zaplatil s chybným variabilním symbolem. Pohyb se zaznamená jako platba a přiřadí k faktuře v jednom kroku – jen když přiřazení projde všemi kontrolami; jinak se nezaznamená nic.',
+    back: 'Pohyby z banky',
+  },
+  bank: {
+    title: 'Pohyby z banky',
+    subtitle:
+      'Pohyby firemních účtů načtené z Raiffeisenbank (Premium API, jen čtení — nic se do banky neodesílá). Tlačítko Načíst nové pohyby čte banku; nic dalšího nedělá.',
+    toPayments:
+      'Úhrady faktur se zaznamenávají v záložce Platby a přiřazení. Ostatní příjmy úkolem nejsou; hotel s chybným variabilním symbolem dohledáte tady a přiřadíte ho k faktuře.',
+    allocate: 'Přiřadit k faktuře',
+    toPaymentsLink: 'Platby a přiřazení',
     connection: 'Propojení s bankou',
-    notConfigured:
-      'Propojení s bankou není v této instalaci nastaveno. Nastavuje ho správce serveru (certifikát a údaje nikdy nepatří do aplikace ani do chatu).',
+    notConfigured: 'Banka zatím není připojena.',
+    notConfiguredHelp:
+      'Pohyby se tu zobrazí, až správce serveru připojí firemní účet. Přístup k bance se v aplikaci nenastavuje.',
     environment: {
       PRODUCTION: 'Ostré propojení',
       SANDBOX: 'Testovací prostředí banky (sandbox) — nejde o skutečné pohyby',
@@ -235,8 +634,11 @@ export const financeCs = {
       from: 'Od',
       to: 'Do',
       filter: 'Filtrovat',
+      filterOpen: 'Filtrovat pohyby (účet, směr, období)',
+      filterActive: 'Filtr je zapnutý – upravit',
       reset: 'Zrušit filtry',
-      empty: 'Zatím žádné pohyby. Načtěte je z banky.',
+      empty: 'Zatím žádné načtené pohyby.',
+      emptySync: 'Zatím žádné načtené pohyby. Načtěte je tlačítkem Načíst nové pohyby.',
       emptyFiltered: 'Filtrům neodpovídá žádný pohyb.',
       previous: '← Předchozí',
       next: 'Další →',
@@ -248,9 +650,7 @@ export const financeCs = {
       counterparty: 'Protistrana',
       symbols: 'VS / KS / SS',
       message: 'Zpráva',
-      processing: 'Zpracování',
     },
-    processing: { NOT_PAIRED: 'Nespárováno' },
     changed: 'Banka údaje později upravila (historie se uchovává).',
     vs: 'VS',
   },

@@ -194,9 +194,70 @@ e-mail, verified in WorkOS> --name "<name>"` — the existing one-time mechanism
 - Any failure stops at that step and reports it, the dump, whether migrations ran and the previous
   release. Nothing is undone silently, and **a database is never restored automatically** — an
   older backup is never written over newer data without the owner deciding (doc 035 §4).
+- **A revision is built once** (PROD 2026-11-16). A second `--release` of the same commit (for
+  example to apply a changed `prod.env`) reuses the images recorded in `state/images/<release>`
+  instead of building again. Every build moves the tag to a new image ID, and the containerd image
+  store then forgets the previous ID even while containers still run it.
+  - **Before anything changes**, `--check` and `--release` decide the same way (`preflight_images`;
+    `--check` prints `images: reuse|build`):
+    - all three tags name their recorded IDs → reuse;
+    - no tag of the release exists → build (the first build, or a release whose images were removed).
+      Absence is decided only by one successful, exact listing; a Docker error is a stop that leaves
+      `state/images` and the images untouched;
+    - otherwise stop: a moved tag, only some tags, or tags without a record.
+  - `--rollback` first requires the release's record and api/web tags naming its IDs; only then is
+    the portal held and a service touched.
+  - api and web are always recreated (`--force-recreate`), because Compose compares only the
+    platform manifest. After the start they must run exactly the tagged and recorded IDs, otherwise
+    the deployment fails.
+- **After an interrupted build** (tags without a record), check that no container uses them: no line
+  of `docker ps -a --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} {{.Image}}'` may
+  name an ID of `docker image inspect --format '{{.Id}}' ayvo-prod/{api,api-migrate,web}:<release>`.
+  Then remove only those tags (`docker image rm ayvo-prod/<image>:<release>`) and run
+  `--check --release` again; it must say `images: build`. If a container uses one of them, stop and
+  ask; never remove it.
 - `--rollback <12-character release>` starts the images of an earlier release again without
   building or migrating. Safe only when that code works with the current schema (migrations are
   additive by policy; check the release notes). Otherwise: fix forward, or a deliberate restore.
+- **The first-write guard of the bottle-cycle chain** (doc 070 §5; R3-a, R3-b, R1.1 =
+  migrations `20261119090000` … `090500`). After the chain's first write, a release before it answers
+  500 on every receipt with a `BOTTLES` line. So `--rollback` decides from the database, after the
+  image and Compose checks and before the portal hold or any start, under the deploy lock. The
+  migration history (`_prisma_migrations`) is read first, for every target:
+  - **Partly applied** (some finished, one unfinished or only rolled back), or the history is not
+    readable: **stop before any change**, whatever the target. The owner decides.
+  - **None of the six migrations ever started:** no limit for a target without the chain (as before
+    it). A target whose export has the chain's migrations was made for a schema this database does
+    not have: stop before any change.
+  - **All six finished and the target's export has them:** no limit, because it reads that data
+    (no detector, no pause).
+  - **All six finished and the target is older than the chain:** the guard needs the checkout's
+    `scripts/sql/bottle-cycle-first-write-detector.sql`, exactly sha256 `c246e066…f5d9d601`. A
+    missing or changed file stops before any change. Then:
+    1. `state/current-release` must name the running release, and api/web must run its recorded
+       image IDs.
+    2. api and web are **stopped** (`compose stop`), and the detector is read in
+       `BEGIN READ ONLY … ROLLBACK` with `ON_ERROR_STOP`.
+    3. Only the exact answer `0|0|0|0|0|0|0|` allows the rollback. api/web stay stopped until the
+       rollback starts them.
+    4. Anything else is a **STOP**: a value, `first_new_write_at`, an empty, extra or malformed answer,
+       an SQL error, or a failed stop. The very same containers start again (`compose start`, no
+       recreation, the same image IDs checked), and nothing is rolled back or recorded. The portal and
+       Finance are not touched. Then: fix forward, or a deliberate restore (doc 035 §4).
+  - There is no override.
+  - **The interruption it causes:** api/web are down from the stop until the rollback's start is
+    verified, or on a STOP until they are healthy again. The portal and Finance answer 503 for that
+    time.
+  - **If the run fails or is interrupted during that pause** (a failed start, a signal, a lost
+    session — a signal ends the run as a failure from the pause on), the exit message names each
+    container's image and whether it runs:
+    - **both still the paused containers, stopped:** nothing was rolled back. Start the same ones:
+      `docker start ayvo-prod-api-1 ayvo-prod-web-1`.
+    - **otherwise** (the rollback's start replaced one, one is missing, the state is unclear): start
+      nothing by hand. Inspect the containers, then either finish the rollback (`--rollback <target>`
+      again) or return to the recorded images of the running release (`--rollback <running>`).
+  - `--check --release` prints the same state read only, without pausing anything, and never fails
+    on it.
 
 ## 8. Start conditions of the whole application (none bypassed)
 
@@ -230,7 +291,7 @@ The same topology as on DEV, approved there: its own container from the **same**
 release built (never built again), its own DB roles and schema `finance`, its own S3 identity, the
 core reached only through `/api/internal/v1/finance/*` (service token + forwarded session), which
 the edge aborts. Finance is installed and replaced only by `scripts/deploy-prod.sh --finance`; the
-OS deployment never starts, stops or rebuilds it. No bank connection (doc 041) is part of this.
+OS deployment never starts, stops or rebuilds it. The bank connection (doc 041) is optional, §10a.
 
 **Prerequisites (owner, on AyvoOS-PROD):**
 
@@ -295,3 +356,116 @@ dočasně nedostupné". Finance data stay (schema `finance` in the same database
 
 **Backups:** the database dumps (doc 035) include schema `finance`; its files are in the
 production bucket under the prefixes above (versioned bucket, ADR 0032).
+
+### 10a. Optional: bank transactions from RB Premium API (doc 041)
+
+Off unless the owner switches it on; off, Finance runs exactly as without this section (the page
+says "Banka zatím není připojena", nothing is mounted, no variable is set). Reading only — the
+application has no payment, batch or statement call.
+
+**Switch on (owner, then `--finance`):**
+
+1. The owner stores three files in `/opt/ayvo/secrets/rb-premium/` (procedure without showing any
+   value: the owner's RB configuration handoff, §3): `client-id`, `certificate.p12`,
+   `p12-passphrase`. Directory `0500`, files `0400`, all owned by uid 1000 (the Finance process);
+   nothing else in the directory. These production files never on DEV, never in Git, an env file, a log or a chat.
+2. `prod.env`: `RB_PREMIUM_ACCOUNTS=<number>:CZK` — which accounts are read (not a secret).
+3. `sudo scripts/deploy-prod.sh --finance --release <the commit the OS runs>`.
+
+**What the script does:** the preflight checks the accounts' format and the files' kind, owner,
+mode and that exactly those three exist — never their contents. `compose.rb-premium.yml` is then
+added for Finance alone: `RB_PREMIUM_ENVIRONMENT=production`, the three file paths, the accounts,
+and the directory mounted **read-only** at `/run/secrets/rb-premium`. The verification checks
+inside the Finance container that it has the production connection, that its process can read
+the three files and cannot write there; it sends **no request to the bank**. Without
+`RB_PREMIUM_ACCOUNTS` it checks that Finance has no bank connection and no mount. Network:
+outgoing HTTPS to the bank's fixed host only (host guard / firewall, Codex).
+
+**First live read:** only with the owner, on their explicit instruction, by "Načíst nové pohyby"
+in Finance → Bankovní pohyby (89 days back), compared with the internet banking. Transactions are
+never paired with anything until issued invoices exist.
+
+**Switch off:** remove `RB_PREMIUM_ACCOUNTS` from `prod.env` and run `--finance` again with the
+release the OS runs: Finance is recreated without the variables and the mount; read transactions
+and sync runs stay, the files stay where they are (removed only on the owner's instruction).
+
+**The same path on DEV, with the bank simulation (no bank, no production material):** the
+configuration, the file mount and the procedure above are rehearsed on DEV before production —
+only the counterpart differs. Nothing of this path exists on PROD alone.
+
+1. `scripts/dev-rb-simulation-certs.sh` (on DEV, as uid 1000) creates test certificates that have
+   nothing to do with the bank: a throw-away CA (its key discarded), the server certificate of
+   `rb-simulation`, a client certificate with a random passphrase and a random client ID — in
+   `/opt/ayvo/secrets/rb-premium/` (the same three files **plus** `simulation-ca.crt`) and
+   `/opt/ayvo/secrets/rb-simulation/` (the simulation's own). It refuses a host with `prod.env`
+   and never replaces an existing set.
+2. `dev-preview.env`: `RB_PREMIUM_ACCOUNTS=<synthetic number>:CZK`.
+3. `scripts/deploy-finance-dev.sh` — the same file checks as production
+   (`scripts/lib/rb-premium-files.sh`: kind, owner uid 1000, `0500` / `0400`, exactly these files),
+   `deploy/dev/compose.rb-premium.yml` added: the same read-only mount and variables for Finance with
+   `RB_PREMIUM_ENVIRONMENT=simulation` and `RB_PREMIUM_SIMULATION_CA_FILE`, and the `rb-simulation`
+   container (same image, its own entry point, read-only, no published port) on an internal network
+   shared with Finance alone. The verification runs the same in-container check as production and
+   one mTLS read of the simulation.
+
+`simulation` is refused with APP_ENV=production; its URL (`https://rb-simulation:8443/…`) is fixed
+in code; the simulation's CA is required with it and refused with the bank, so production trusts
+only the system CAs. TLS is verified in full (certificate chain and the name `rb-simulation`); a
+foreign CA or client certificate is refused (tests: `apps/api/test/dev-rb-simulation.e2e.test.ts`).
+The simulation answers synthetic incoming payments only; read transactions are stored as `TEST`.
+
+## 11. The website's enquiry intake (ADR 0054)
+
+The `enquiry` container (`deploy/prod/compose.marketing.yml`, Compose profile `enquiry`) receives the
+form of the marketing site: `POST /enquiry` and `GET /enquiry/token` on the apex only, through
+qr-edge (`deploy/prod/sites/marketing.caddy`: 16 KB body cap, no cookie or credential forwarded). It
+is started, replaced and stopped **only** by `scripts/deploy-prod.sh --enquiry*`; an OS or marketing
+deployment never touches it. Until it runs, both routes answer `503 {"status":"unavailable"}` and the
+form offers e-mail. It needs `MARKETING_DOMAIN` and an OS release that contains the service.
+
+**Configuration.** `ENQUIRY_ENV=production` (no `[DEV]` subjects, `simulation` refused),
+`ENQUIRY_MAIL=google-relay` (`smtp-relay.gmail.com:587`, STARTTLS, PROD's IPv4 on the relay's
+allowlist — doc 038 §3), recipient `hello@ayvo.co`, origin `https://<MARKETING_DOMAIN>`, EHLO
+`<MARKETING_DOMAIN>`. Sender: `ENQUIRY_MAIL_FROM` in `prod.env` when set, otherwise the approved
+`AUTH_MAIL_FROM` of `prod-auth.env` (the relay admits only registered users of AYVO's domains).
+No secret is involved.
+
+**Release (owner, after merge).** On DEV `scripts/deploy-enquiry-dev.sh` builds, verifies and saves
+the tested image (`/opt/ayvo/artifacts/enquiry/enquiry-<tag>.tar.gz`) and prints its image ID and
+archive SHA-256. On PROD:
+
+```bash
+sudo scripts/deploy-prod.sh --enquiry --image-archive <file> \
+  --expect-image sha256:<id> --expect-archive sha256:<archive sha256>
+sudo bash deploy/prod/host/enquiry-check/install.sh     # once: the check timer
+```
+
+The archive is checked before loading (its SHA-256, exactly one image with one DEV enquiry tag, the
+expected ID), the image's revision must be on `origin/main`, only `enquiry` is replaced, and it must
+become healthy with the production settings. Then the intake is verified over valid HTTPS without
+storing anything and without e-mail: a token is issued, an incomplete enquiry is refused (400), one
+from another origin too (403), `PUT /enquiry` (405), `POST` on `www` (405), and `/healthz` is not
+reachable from the internet. A failure restores the previous image; without one the intake is
+stopped (the form offers e-mail). Records: `state/enquiry.log`.
+
+**Monitoring.** `ayvo-prod-enquiry-check.timer` (every 10 minutes) fails visibly — `systemctl
+--failed`, `journalctl -u ayvo-prod-enquiry-check -p err` — when the intake should run but is down or
+unhealthy, or reports a delivery problem: a notification that failed in the last 24 h, more than 20
+waiting, or one waiting over an hour. It prints counts only and sends nothing anywhere (as the backup
+check, doc 035 §5). `scripts/deploy-prod.sh --enquiry-status` shows the health and the last records.
+The container's own log (`docker logs ayvo-prod-enquiry-1`, 3 × 10 MB) holds events without
+personal data (`received`, `notify`, `confirm`, `ENQUIRY_ALERT`).
+
+**A notification that failed.** The enquiry is still in the spool (30 days after it finished). A
+person reads it there and forwards it by hand — it contains personal data, so never into a ticket,
+chat or log:
+
+```bash
+sudo docker exec ayvo-prod-enquiry-1 sh -c 'grep -l "\"state\":\"failed\"" /spool/*.json'
+sudo docker exec ayvo-prod-enquiry-1 cat /spool/<ENQ-…>.json
+```
+
+**Rollback and stop.** `--enquiry-rollback <revision12>-<image12>` (from `enquiry.log`, the same
+checks); `--enquiry-stop` stops only the intake (record `STOPPED`, the check then stays quiet). The
+spool volume `enquiry-spool` is never removed: waiting enquiries are delivered when an intake runs
+again. Removing the routes is an OS rollback to a release without them.
