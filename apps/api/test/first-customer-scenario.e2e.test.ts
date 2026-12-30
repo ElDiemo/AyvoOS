@@ -1,8 +1,13 @@
-import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import type { EffectiveTermsPage, IssuerSettings } from '@ayvo/types';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testCarrierControl } from '../src/carriers/test-carrier.js';
+import { setupFinanceDatabase } from '../src/finance/db-setup.js';
+import { PrismaClient } from '../src/generated/prisma/client.js';
 import { SupplyPlansService } from '../src/orders/supply-plans.service.js';
 import { esgFigures } from '../src/portal/esg-read-model.js';
 import { createFinanceTestApp, type FinanceTestApp } from './support/finance-app.js';
@@ -30,7 +35,13 @@ import {
   shipCrates,
   type ShippedOrder,
 } from './support/return-fixtures.js';
-import { hasDatabase } from './support/test-app.js';
+import { adminDatabaseUrl, hasDatabase } from './support/test-app.js';
+
+const apiRoot = resolve(import.meta.dirname, '..');
+const withDb = (url: string, db: string) =>
+  Object.assign(new URL(url), { pathname: `/${db}` }).toString();
+const withRole = (url: string, role: string, password: string) =>
+  Object.assign(new URL(url), { username: role, password }).toString();
 
 /**
  * The first-customer scenario (launch prerequisite, docs/backlog.md): one synthetic hotel through
@@ -38,11 +49,14 @@ import { hasDatabase } from './support/test-app.js';
  * contract draft → hotel linked to it → Finance payer and billing agreement → active supply plan
  * → the plan's order → production (labelled, filled, Hotovo) → dispatch and delivery (FAKE test
  * carrier) → return identified (R1) → washed (R2) → placed and refilled (R3) → delivered again →
- * a TEST invoice issued through the issuing route → the hotel's ESG figures from the read model.
- * The hotel portal screens on top of these figures and invoices are walked by portal-web-walk.
+ * a TEST invoice issued through the issuing route → the hotel's ESG figures from the portal's read
+ * model (whole-history window; the grant-derived window of ADR 0048 and the portal screens are
+ * covered by the portal tests). Finance runs on a database of its own (created, migrated, dropped
+ * here): the issuer is one per installation and other test files set it up themselves.
  * Synthetic data only; one step = one assertion block, so a failure names the broken link.
  */
-// A release acceptance test (CLAUDE.md Workflow): in CI it must run, never be skipped silently.
+// A release acceptance test (CLAUDE.md Workflow). The test database itself is required by the
+// global setup; this guard also stops an explicit AYVO_SKIP_DB_TESTS skip inside CI.
 if (process.env.CI && !hasDatabase) {
   throw new Error(
     'first-customer scenario: CI has no test database — the acceptance test would be skipped',
@@ -52,13 +66,53 @@ if (process.env.CI && !hasDatabase) {
 describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one hotel', () => {
   let f: FinanceTestApp;
   let factory: Awaited<ReturnType<typeof crateFactory>>;
+  let server: PrismaClient | undefined;
   const tag = randomUUID().slice(0, 6);
+  const suffix = randomBytes(5).toString('hex');
+  const dbName = `ayvo_fin1st_${suffix}`;
+  const roles = {
+    ownerRole: `ayvo_fin1st_${suffix}_owner`,
+    ownerPassword: randomBytes(24).toString('hex'),
+    runtimeRole: `ayvo_fin1st_${suffix}`,
+    runtimePassword: randomBytes(24).toString('hex'),
+    runtimeConnections: 20,
+  };
+  // One instant for every date of the scenario (no drift across a midnight during the run).
+  const today = pragueToday();
+  const shipDay = pragueToday(3);
+  const month = today.slice(0, 7);
   const core = () => request(f.core.app.getHttpServer());
   const B = '/api/admin/finance/billing';
   const I = '/api/admin/finance/issuer';
 
   beforeAll(async () => {
-    f = await createFinanceTestApp({ coreEnv: RETURN_ENV });
+    server = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: withDb(adminDatabaseUrl!, 'postgres') }),
+    });
+    await server.$executeRawUnsafe(`CREATE DATABASE "${dbName}"`);
+    const isoUrl = withDb(adminDatabaseUrl!, dbName);
+    const iso = new PrismaClient({ adapter: new PrismaPg({ connectionString: isoUrl }) });
+    try {
+      await setupFinanceDatabase(iso, roles);
+    } finally {
+      await iso.$disconnect();
+    }
+    execFileSync(
+      resolve(apiRoot, 'node_modules/.bin/prisma'),
+      ['migrate', 'deploy', '--config', 'prisma-finance.config.ts'],
+      {
+        cwd: apiRoot,
+        env: {
+          ...process.env,
+          FINANCE_MIGRATE_DATABASE_URL: `${withRole(isoUrl, roles.ownerRole, roles.ownerPassword)}?schema=finance`,
+        },
+        stdio: 'pipe',
+      },
+    );
+    f = await createFinanceTestApp({
+      coreEnv: RETURN_ENV,
+      finance: { FINANCE_DATABASE_URL: withRole(isoUrl, roles.runtimeRole, roles.runtimePassword) },
+    });
     testCarrierControl.reset();
     testCarrierControl.rules.parcelWeight = 'NOT_USED';
     factory = await crateFactory(f.core, { capacity: 2 });
@@ -66,6 +120,13 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
   afterAll(async () => {
     testCarrierControl.reset();
     await f?.close();
+    if (server) {
+      // Only this file's own temporary database and roles.
+      await server.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
+      for (const role of [roles.runtimeRole, roles.ownerRole])
+        await server.$executeRawUnsafe(`DROP ROLE IF EXISTS "${role}"`);
+      await server.$disconnect();
+    }
   });
 
   /** The plan's order shipped as the warehouse does: crate scanned, labelled, ready, handed over. */
@@ -158,7 +219,7 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
           rooms: 40,
           pricePerRoomMonth: '120.50',
           currency: 'CZK',
-          startOn: '2027-01-01',
+          startOn: `${month}-01`,
           billingTiming: 'ARREARS',
           paymentTermsDays: 14,
           holders: 'NONE',
@@ -191,19 +252,21 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
     // 3. Finance: the payer and the hotel's billing agreement (the contract's rooms and price).
     const p = await payer(f, `Plátce scénáře ${tag}`);
     const a = await agreement(f, p.id, hotelId, {
+      effectiveFrom: month,
+      validFrom: `${month}-01`,
       billedRooms: 40,
       ownPricePerRoomMonth: '120.50',
     });
 
     // 4. The supply plan: one crate of the product, three days from now; its order is generated.
-    const day = Number(pragueToday(3).slice(8, 10));
+    const day = Number(shipDay.slice(8, 10));
     const base = `/api/admin/orders/hotel/${hotel.code}/supply-plan`;
     await core()
       .post(base)
       .send({
         requestId: randomUUID(),
         reason: 'plán podle smlouvy (scénář)',
-        validFrom: pragueToday(),
+        validFrom: today,
         validTo: null,
         rules: [{ productCode: factory.kit.productCode, crates: 1, days: [day] }],
       })
@@ -217,10 +280,14 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
       .expect(200);
     const plan = await f.core.prisma.supplyPlan.findFirstOrThrow({ where: { hotelId } });
     await f.core.app.get(SupplyPlansService).generate(plan.id, new Date());
-    const planned = await f.core.prisma.order.findFirstOrThrow({
+    const generated = await f.core.prisma.order.findMany({
       where: { hotelId, origin: 'SUPPLY_PLAN' },
-      orderBy: { requestedShipDate: 'asc' },
+      include: { lines: true },
     });
+    expect(generated).toHaveLength(1); // exactly the plan's occurrence, one crate on its day
+    const planned = generated[0]!;
+    expect(planned.requestedShipDate.toISOString().slice(0, 10)).toBe(shipDay);
+    expect(planned.lines.map((l) => l.crates)).toEqual([1]);
 
     // 5. Production: a crate labelled, filled and finished (Hotovo).
     const crate = await factory.make();
@@ -238,7 +305,8 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
       await returns.scanBottle(receipt.code, url, 'GOOD').expect(200);
     }
 
-    // 8. Reuse: washed (R2), placed and refilled (R3), and the next delivery.
+    // 8. Reuse: washed (R2), placed and refilled (R3), and the next delivery (a manual order: the
+    //    plan's next occurrence is outside its 14-day horizon).
     await washAndRefill(crate);
     const second = await shipCrates(f.core, hotel.code, factory.kit.productCode, [crate]);
     await pickUp(f.core, second);
@@ -312,7 +380,6 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
         })
         .expect(201);
     }
-    const month = '2026-12';
     const effective = (
       (await f.get(`${B}/agreements/effective?month=${month}`).expect(200))
         .body as EffectiveTermsPage
@@ -346,7 +413,7 @@ describe.skipIf(!hasDatabase)('first-customer scenario: customer to ESG on one h
           window: { from: new Date('2000-01-01'), to: new Date('2100-01-01') },
         },
       ],
-      { from: pragueToday().slice(0, 7), to: pragueToday(3).slice(0, 7) },
+      { from: month, to: shipDay.slice(0, 7) },
     );
     const fig = esg!.figures!;
     expect(fig.delivered.crates).toBe(2); // the plan's delivery and the next one
