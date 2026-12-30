@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# AYVO DEV lifecycle management (doc 075, ADR 0055) — the one supported way to create and remove
+# worktrees, clean test databases, Docker images and build cache, check space and watch the host.
+# Destructive commands are dry runs unless --apply is given. `ayvo-dev --help` lists everything.
+#
+# Runs the package next to this script: ops/dev-lifecycle in a checkout, or the installed copy
+# (/opt/ayvo/lifecycle/current, installed by ops/dev-lifecycle/install.sh from origin/main).
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+pkg="$here/../ops/dev-lifecycle"
+[[ -d $pkg/ayvo_dev ]] || pkg="$here/.."
+[[ -d $pkg/ayvo_dev ]] || { echo "ayvo-dev: package not found next to $here" >&2; exit 2; }
+export PYTHONDONTWRITEBYTECODE=1
+exec python3 -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from ayvo_dev.cli import main; sys.exit(main())' "$pkg" "$@"

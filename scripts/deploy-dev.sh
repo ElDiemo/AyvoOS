@@ -644,6 +644,9 @@ elif [[ $MODE == rollback ]]; then
   export AYVO_IMAGE_TAG="$TAG"
   warn "Rollback runs no migrations. If the newer release migrated the schema, read the rollback notes in docs/013-infrastructure.md first."
 else
+  STEP="check free space (doc 075)"
+  "$REPO_ROOT/scripts/ayvo-dev" space check --need-gib 10 ||
+    die "not enough free space for a build (doc 075: ayvo-dev maintain lists safe cleanups)"
   STEP="build images"
   sha="$(git -C "$REPO_ROOT" rev-parse --short=12 HEAD)"
   dirty=""
@@ -697,5 +700,8 @@ fi
 verify
 
 record "SUCCESS" "mode=$MODE${PORTAL_RELEASE_IMAGE:+ portal_image=$PORTAL_RELEASE_IMAGE portal_image_id=$PORTAL_RELEASE_IMAGE_ID}"
+# Keep this checkout for rollback; only the newest releases of the unit stay kept (doc 075).
+AYVO_DEV_ACTOR=deploy "$REPO_ROOT/scripts/ayvo-dev" wt deployed --unit core "$REPO_ROOT" >/dev/null ||
+  warn "ayvo-dev could not record this deployment checkout (doc 075): record it by hand"
 log "DEV preview deployed: https://${CFG[DEV_DOMAIN]} (tag $TAG)"
 compose ps

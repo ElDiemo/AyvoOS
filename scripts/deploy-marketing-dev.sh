@@ -149,6 +149,9 @@ if [[ $MODE == rollback ]]; then
   [[ $(docker image inspect --format '{{.Id}}' "$IMAGE:$TAG" 2>/dev/null) == "$image" ]] ||
     die "image $IMAGE:$TAG is gone or is not the recorded $image"
 else
+  STEP="check free space (doc 075)"
+  "$REPO_ROOT/scripts/ayvo-dev" space check --need-gib 10 ||
+    die "not enough free space for a build (doc 075: ayvo-dev maintain lists safe cleanups)"
   STEP="build the marketing image"
   [[ -z "$(git -C "$REPO_ROOT" status --porcelain)" ]] || die "the working tree is not clean"
   revision="$(git -C "$REPO_ROOT" rev-parse HEAD)"
@@ -168,6 +171,9 @@ start_marketing "$TAG" "$image" "$expected" "$previous"
 verify
 printf '%s SUCCESS tag=%s image=%s digest=%s git=%s mode=%s\n' "$(date -u +%FT%TZ)" "$TAG" "$image" \
   "$expected" "$(git -C "$REPO_ROOT" rev-parse HEAD)" "$MODE" >>"$DEPLOY_LOG"
+# Keep this checkout for rollback; only the newest releases of the unit stay kept (doc 075).
+AYVO_DEV_ACTOR=deploy "$REPO_ROOT/scripts/ayvo-dev" wt deployed --unit marketing "$REPO_ROOT" >/dev/null ||
+  log "warning: ayvo-dev could not record this deployment checkout (doc 075): record it by hand"
 
 if [[ $MODE == deploy ]]; then
   STEP="save the tested image for PROD"

@@ -1,0 +1,9 @@
+{
+  "name": "@ayvo/dev-lifecycle",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AYVO DEV lifecycle management (doc 075, ADR 0055): worktrees, test databases, Docker retention, disk checks and monitoring — Python standard library only",
+  "scripts": {
+    "test": "cd tests && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=..:. python3 -m unittest discover -s . -t ."
+  }
+}

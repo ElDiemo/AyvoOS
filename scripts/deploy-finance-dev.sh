@@ -275,6 +275,9 @@ if [[ $MODE == rollback ]]; then
   docker image inspect "$IMAGE_PREFIX/api:$TAG" >/dev/null 2>&1 || die "image $IMAGE_PREFIX/api:$TAG not found"
   export FINANCE_IMAGE_TAG="$TAG"
 else
+  STEP="check free space (doc 075)"
+  "$REPO_ROOT/scripts/ayvo-dev" space check --need-gib 10 ||
+    die "not enough free space for a build (doc 075: ayvo-dev maintain lists safe cleanups)"
   STEP="build the Finance image"
   TAG="finance-$(git -C "$REPO_ROOT" rev-parse --short=12 HEAD)-$(date -u +%Y%m%dT%H%M%SZ)"
   [[ -z "$(git -C "$REPO_ROOT" status --porcelain)" ]] || die "the working tree is not clean"
@@ -308,4 +311,7 @@ ok "${services[*]} running and healthy"
 
 verify
 record "SUCCESS" "mode=$MODE"
+# Keep this checkout for rollback; only the newest releases of the unit stay kept (doc 075).
+AYVO_DEV_ACTOR=deploy "$REPO_ROOT/scripts/ayvo-dev" wt deployed --unit finance "$REPO_ROOT" >/dev/null ||
+  log "warning: ayvo-dev could not record this deployment checkout (doc 075): record it by hand"
 log "Finance unit deployed on DEV (tag $FINANCE_IMAGE_TAG)"

@@ -25,7 +25,7 @@ import { financeOutageControl } from './e2e-finance-outage.mjs';
 import { createE2eStorage } from './e2e-storage.mjs';
 
 const apiRoot = resolve(import.meta.dirname, '..');
-const envFile = resolve(apiRoot, '../../.env');
+const envFile = process.env.AYVO_ENV_FILE ?? resolve(apiRoot, '../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 // File storage first, before any other stateful step: a fresh unique directory (never a

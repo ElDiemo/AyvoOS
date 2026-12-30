@@ -64,6 +64,8 @@ PPL production for review: [0042 — PPL production connection, chosen explicitl
 
 Website enquiries (accepted for DEV 2026-12-21): [0054 — Server-side delivery of website enquiries](0054-public-enquiry-intake.md).
 
+DEV working environments (accepted 2026-12-30): [0055 — Central DEV lifecycle management](0055-dev-lifecycle-management.md).
+
 ADRs 0003 (Next.js + NestJS stack) and 0009 (Prisma) were confirmed by the
 owner on 2026-10-10 as part of the foundation review. ADRs 0004,
 0005, 0006 and 0008 were updated on 2026-10-10 to reflect the owner's

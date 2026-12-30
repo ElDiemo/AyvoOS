@@ -304,6 +304,12 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
 
 ## Environment
 
+- **DEV working environments follow doc 075 (ADR 0055) — the one standard for Claude, Codex and the
+  scripts.** Worktrees only through `scripts/ayvo-dev wt create … --owner claude --purpose …` and
+  finished with `ayvo-dev wt done --apply`; never `git worktree remove --force`, `rm -rf` of a
+  worktree, `docker system/volume prune` or a forced `DROP DATABASE`; cleanups only through
+  `ayvo-dev` (dry run first). Secrets are never copied into a worktree: the code reads the central
+  file through `AYVO_ENV_FILE`. Builds and deployments run `ayvo-dev space check` first.
 - **This server is DEV only.** No production customer data and no production secrets here, ever.
 - `dev.ayvo.co` is the development preview environment. Production runs on a **separate VPS**
   (AyvoOS-PROD, doc 036). No staging environment yet — `APP_ENV` is `development | test | production`

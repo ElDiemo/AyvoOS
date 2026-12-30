@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# AYVO DEV lifecycle (doc 075): a worktree created with plain `git worktree add` instead of
+# `ayvo-dev wt create` is still recorded (owner unknown, state UNMANAGED) and reported, so no
+# worktree exists without a record. Never blocks git and never fails the checkout.
+prev=${1:-}
+[[ $prev =~ ^0+$ ]] || exit 0            # only a brand-new checkout (git worktree add, clone)
+[[ ${AYVO_DEV_WT:-} == 1 ]] && exit 0     # created by ayvo-dev itself
+top="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+tool=${AYVO_DEV_TOOL:-/opt/ayvo/bin/ayvo-dev}
+[[ -x $tool ]] && "$tool" wt register-hook "$top" || true
+exit 0
