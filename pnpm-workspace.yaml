@@ -14,8 +14,10 @@ allowBuilds:
   prisma: true
   unrs-resolver: true
 
-# Security: patched transitive runtime dependencies within the same major (pnpm audit 2026-12-30)
+# Security (pnpm audit 2026-12-30): only vulnerable versions are lifted, within the same major; a
+# newer version a dependency asks for later is never held back. Remove an entry once nothing
+# resolves the vulnerable range any more (e.g. @nestjs/platform-express pins multer >= 2.5.0).
 overrides:
-  multer: 2.5.0
-  body-parser: 2.4.0
-  qs: 6.16.3
+  'multer@<2.5.0': 2.5.0
+  'body-parser@<2.4.0': 2.4.0
+  'qs@<6.16.1': 6.16.3
