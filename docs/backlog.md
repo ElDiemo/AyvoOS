@@ -6,17 +6,17 @@ This is the one list of open work. Every open pull request is here, with its pri
 - **WIP limit:** at most 3 functional requests in progress (owner 2026-12-28).
 - **Parked requests:** the PR is closed, but the request stays here and its branch stays on GitHub. It is revived with a rebase, new tests and a review when its turn comes.
 
-Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the owner on 2026-12-30.
+Last update: 2026-12-30 (evening). State verified on GitHub: 24 open PRs (this one included); merged on 2026-12-30: #273, #274, #275, #277; closed: #174 and 26 parked or superseded PRs. An open PR is not active work: only the WIP table is in progress.
 
-## Open pull requests (25)
+## Open pull requests (24)
 
 ### In progress: WIP 3
 
-| PR   | Request                                    | Priority | Owner  | Next step                                                                                                                                                                                                                    |
-| ---- | ------------------------------------------ | -------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #273 | Offer calculation: catalogue crate weights | P0       | Claude | **done**: merged 4dee0cbe, DEV core `4dee0cbe9459-20261230T172811Z` + Finance `finance-4dee0cbe9459-20261230T173057Z`; next: save a programme with catalogue links, W1 weights and a pallet tariff on DEV to check real data |
-| #274 | Central DEV lifecycle management (doc 075) | P0       | Claude | **done**: merged bee80c84, installed (crontab); systemd timers after `enable-linger` (sudo)                                                                                                                                  |
-| —    | Infrastructure audit DEV + PROD            | P0       | owner  | delivered; its follow-ups are one deferred task (below)                                                                                                                                                                      |
+| PR           | Request                                                  | Priority | Owner  | Next step                                                                                                                                                                                                       |
+| ------------ | -------------------------------------------------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #276 (draft) | First-customer end-to-end scenario (launch prerequisite) | P0       | Claude | extended per the owner's comment on #169 (two planned deliveries, the signed-in hotel's portal view, isolation); independent review PASS WITH FIXES, fixes committed; CI on the final head → owner GO for merge |
+| this PR      | Engineering principles + backlog sync (owner 2026-12-30) | P1       | Claude | independent review, CI → owner GO                                                                                                                                                                               |
+| —            | #273 real-data check of the offer calculation on DEV     | P0       | owner  | technically verified with labelled synthetic data (isolated DEV DB); a check with real data needs a signed-in user on DEV and the real inputs (W1 weights, carrier pallet tariff, cosmetics rate)               |
 
 ### Waiting for a WIP slot
 
@@ -45,16 +45,15 @@ Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the
 
 ### Blocked: decision of the owner, UOL or a physical test
 
-| PR   | Request                                        | Owner  | Blocked by / next step                               |
-| ---- | ---------------------------------------------- | ------ | ---------------------------------------------------- |
-| #94  | Scheduled RB bank read (off)                   | owner  | no scheduled read on DEV/PROD (owner)                |
-| #114 | Recorded monthly TEST runs + scheduler         | owner  | doc 040 §5 (owner + UOL)                             |
-| #117 | Invoice number series                          | owner  | doc 040 §5                                           |
-| #118 | Default VAT rate                               | owner  | doc 040 §5                                           |
-| #123 | QR presentation profiles (ADR 0044)            | owner  | physical QR test                                     |
-| #159 | Obchod decisions for the owner (doc 060)       | owner  | owner answers                                        |
-| #34  | `verify-dev-acme.sh`: state and account e-mail | Claude | small and applies cleanly: review → merge            |
-| #174 | Runbook: keep the running Caddy checkout       | Claude | close when #274 is merged (replaced by doc 075 §2.7) |
+| PR   | Request                                        | Owner  | Blocked by / next step                    |
+| ---- | ---------------------------------------------- | ------ | ----------------------------------------- |
+| #94  | Scheduled RB bank read (off)                   | owner  | no scheduled read on DEV/PROD (owner)     |
+| #114 | Recorded monthly TEST runs + scheduler         | owner  | doc 040 §5 (owner + UOL)                  |
+| #117 | Invoice number series                          | owner  | doc 040 §5                                |
+| #118 | Default VAT rate                               | owner  | doc 040 §5                                |
+| #123 | QR presentation profiles (ADR 0044)            | owner  | physical QR test                          |
+| #159 | Obchod decisions for the owner (doc 060)       | owner  | owner answers                             |
+| #34  | `verify-dev-acme.sh`: state and account e-mail | Claude | small and applies cleanly: review → merge |
 
 ## Deferred (one future task, owner 2026-12-30)
 
@@ -62,6 +61,7 @@ Last update: 2026-12-30. State verified on GitHub: 25 open PRs, 26 closed by the
 | ------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Repository follow-ups of the infrastructure audit | owner | repository visibility (private) with a GitHub plan or organisation that keeps the `main` ruleset, CI minutes and optimisation, the private `ayvo-internal` repository, permanent encrypted off-server DEV backups (design ready). Not started until the owner opens it.                                                                                         |
 | Activate real cleanup of `ayvo-dev maintain`      | owner | check on **2027-01-13** after 14 days of dry runs. Conditions: the dry-run lines in `/opt/ayvo/state/lifecycle/audit.jsonl` (maintain, docker retain, artifacts clean) name no wrong candidate; no unexplained refused or failed action; no worktree with unique work ever planned. Then owner GO and `install.sh --apply-maintenance` plus `auto_apply: true`. |
+| Minimal operational metrics                       | owner | asked by the owner on 2026-12-30: a few running numbers (disk, backup age, errors, response time) from the existing health check; no new service. Taken up after the launch prerequisites.                                                                                                                                                                      |
 | Potentially confidential content                  | owner | doc 072 figures and PR #195 are treated as potentially confidential; nothing more is published until the owner decides                                                                                                                                                                                                                                          |
 
 ## Launch prerequisites (P0 before the first customer)
@@ -82,6 +82,22 @@ Agents do every technical part that does not wait for anyone; an external depend
 | Durable secondary bottle identity (doc 016 #13)                                                                                                                                                                                                                          | —                                                                                                                                                             | physical test                                   | choose the marking                                                                               | marking validated; until then quarantine of unidentified bottles                                                                         |
 | Rate limits of mutation endpoints (doc 016 #7)                                                                                                                                                                                                                           | implement limits and the failure policy                                                                                                                       | —                                               | —                                                                                                | limits tested (P1 if the first customer starts with few users)                                                                           |
 
+### State on 2026-12-30
+
+| Prerequisite              | Implemented                  | Verified                                                                        | Remaining technical work                                                                     | External dependency | Owner decision                                |
+| ------------------------- | ---------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------- |
+| End-to-end scenario       | test #276 (draft)            | locally green; CI green on the earlier head; independent review PASS WITH FIXES | CI on the final head; after merge, a run on main                                             | —                   | GO for merge                                  |
+| QR physical test          | label settings (ADR 0034)    | no                                                                              | —                                                                                            | printer, labels     | size and error correction                     |
+| Contract                  | draft flow, signed originals | in tests                                                                        | —                                                                                            | lawyer              | approve the template                          |
+| Live invoicing            | TEST invoicing               | in tests (TEST only)                                                            | —                                                                                            | accountant          | invoicing rules (doc 040 §5)                  |
+| Carrier                   | PPL integration              | against the test provider; PPL TEST answers 404                                 | —                                                                                            | PPL account         | manual transport if PPL is late               |
+| PROD backups and restore  | `ops/prod-backup`            | not on PROD                                                                     | runbook, independent review                                                                  | —                   | install and run on PROD; second copy of files |
+| PROD alerting             | `ayvo-dev health` on DEV     | on DEV only                                                                     | PROD variant, review                                                                         | —                   | install on PROD                               |
+| Legal texts and GDPR      | —                            | —                                                                               | list of personal data; export and erasure of a person's data are missing (security pass, P1) | lawyer              | approve                                       |
+| Secrets rotation          | —                            | —                                                                               | write the procedure, rehearse on DEV                                                         | —                   | approve                                       |
+| Secondary bottle identity | —                            | —                                                                               | —                                                                                            | physical test       | choose the marking                            |
+| Rate limits of mutations  | sign-in, passport            | sign-in, passport in tests                                                      | limits for mutation endpoints                                                                | —                   | —                                             |
+
 PROD steps: Codex is not available (owner 2026-12-30). Claude prepares them and an independent review agent checks them; the owner runs what needs PROD access (CLAUDE.md Workflow).
 
 ## Minimal scope for the first customer (key product areas)
@@ -101,7 +117,18 @@ PROD steps: Codex is not available (owner 2026-12-30). Claude prepares them and 
 | `rotate_if_large` does not catch a rename error                       | one health run could end without an alert, only if the state directory loses permissions |
 | A busy refusal of `maintain` (deployment or lock) raises a HIGH alert | rate limited to one mail per 30 min, resolved at the next run; should count as skipped   |
 
+## Merged on 2026-12-30
+
+| PR   | Request                                                     | Result                                                                                        |
+| ---- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| #273 | Offer calculation: catalogue crate weights                  | merged 4dee0cbe; on DEV (core + Finance); real-data check stays in WIP above                  |
+| #274 | Central DEV lifecycle management (doc 075)                  | merged bee80c84; installed (crontab); `maintain` stays a dry run until 2027-01-13             |
+| #275 | Launch prerequisites, doc 016, minimal first-customer scope | merged d9ae747d                                                                               |
+| #277 | Security: in-major updates of runtime dependencies          | merged 25171622 (zod, nodemailer, scoped overrides for body-parser, multer, qs); not deployed |
+
 ## Closed on 2026-12-30 (verified on GitHub)
+
+- #174 (runbook: keep the running Caddy checkout): replaced by doc 075 §2.7 after #274.
 
 The owner closed these through the GitHub CLI. Each PR carries a comment with its reason. Closing does not delete a branch: the work stays on GitHub (`origin/<branch>`).
 
