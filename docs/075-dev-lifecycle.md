@@ -48,9 +48,12 @@ disk to 36 %. This standard keeps it there.
 8. **Test databases belong to their run.**
    - `global-setup` creates `ayvo_test_<random>` and drops it at the end. Its comment names the process and checkout.
    - Leftovers of interrupted runs are removed by `ayvo-dev db clean`.
-9. **Destructive commands are dry runs by default.**
-   - `--apply` acts, after re-checking the state of every target immediately before acting.
-   - Every decision (planned, done, refused, failed) is a line in the append-only audit log.
+9. **Cleanups never overlap a deployment.** While a DEV deployment holds its lock, every destructive `ayvo-dev` command stops without acting; one lifecycle operation runs at a time (global lock). A damaged registry stops the tool instead of being replaced.
+10. **Bypassing is detected, not only discouraged.** The git hook records a raw `git worktree add`; the daily audit records every worktree the hook missed and closes records of vanished ones; monitoring reports unmanaged worktrees until they are recorded.
+11. **Destructive commands are dry runs by default.**
+
+- `--apply` acts, after re-checking the state of every target immediately before acting.
+- Every decision (planned, done, refused, failed) is a line in the append-only audit log.
 
 ## 3. When a worktree may be removed
 
@@ -91,7 +94,7 @@ The branch itself stays: removing a worktree never deletes work.
 
 `docker system df` shows build cache that is really reclaimable. The "Reclaimable" of `docker buildx du` also counts records shared with image layers: their data stays until those images are removed. This is why images go first and the cache after.
 
-## 6. Monitoring (`ayvo-dev health`, cron of user `ayvo`)
+## 6. Monitoring (`ayvo-dev health`, systemd user timers of `ayvo`; cron without lingering)
 
 | Check               | Thresholds                          |
 | ------------------- | ----------------------------------- |
@@ -106,7 +109,7 @@ The branch itself stays: removing a worktree never deletes work.
 
 **Daily (`--report`)** adds pending updates, open PRs idle ≥ 30 days and stale test databases, and always sends a summary.
 
-**Alerts** are sent only when a problem appears, gets worse or is resolved: by e-mail through the configured relay (`alert_to`, `alert_from`, `smtp_host` in `/opt/ayvo/lifecycle/config.json`, outside git), and always into `/opt/ayvo/state/lifecycle/alerts.log`.
+**Alerts** are rate limited (at most one mail per 30 minutes, a new CRITICAL always passes; at most 12 a day; a held-back change goes out with the next mail) and are sent only when a problem appears, gets worse or is resolved: by e-mail through the configured relay (`alert_to`, `alert_from`, `smtp_host` in `/opt/ayvo/lifecycle/config.json`, outside git), and always into `/opt/ayvo/state/lifecycle/alerts.log`.
 
 **At 80 %** `ayvo-dev maintain` runs the safe cleanups: idle artifacts and Docker retention, never worktrees with work, never databases. They are a dry run until the host configuration sets `auto_apply: true` and the cron line has `--apply`.
 

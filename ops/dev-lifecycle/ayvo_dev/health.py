@@ -146,6 +146,35 @@ def send(cfg: Config, subject: str, body: str) -> str:
         return f"mail failed: {e}"
 
 
+MIN_INTERVAL_MIN = 30
+MAX_PER_DAY = 12
+
+
+def _throttled(cfg: Config, problems: dict, new: dict, always: bool) -> bool:
+    """At most one mail per 30 minutes (a new CRITICAL always passes) and 12 per day; a held-back
+    change is not lost: the state keeps it and the next mail lists every current problem."""
+    path = cfg.state_dir / "alert-state.json"
+    st = json.loads(path.read_text()) if path.is_file() else {"sent": []}
+    now = utcnow()
+    sent = [t for t in (parse_iso(x) for x in st.get("sent", [])) if t and (now - t).days < 1]
+    critical = any(v[0] == "CRITICAL" for v in new.values())
+    held = bool((len(sent) >= MAX_PER_DAY and not critical) or (
+        not critical and not always and bool(sent)
+        and (now - max(sent)).total_seconds() < MIN_INTERVAL_MIN * 60))
+    if held:
+        with open(cfg.state_dir / "alerts.log", "a") as fh:
+            fh.write(f"{iso()} HELD BACK (rate limit): {', '.join(f'{k} {v[0]}' for k, v in new.items()) or 'resolved'}\n")
+        st["pending"] = True
+    else:
+        sent.append(now)
+        st["pending"] = False
+    st["sent"] = [iso(t) for t in sent]
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st))
+    os.replace(tmp, path)
+    return held
+
+
 def run_check(cfg: Config, run: Callable[..., Any] = default_runner, slow: bool = False,
               notify: bool = True, always: bool = False) -> tuple[dict[str, Any], dict[str, tuple[str, str]], str]:
     m = collect(cfg, run, slow)
@@ -154,12 +183,15 @@ def run_check(cfg: Config, run: Callable[..., Any] = default_runner, slow: bool 
     prev = json.loads(state_file.read_text()).get("problems", {}) if state_file.is_file() else {}
     new = {k: v for k, v in problems.items() if k not in prev or LEVELS.index(v[0]) > LEVELS.index(prev[k][0])}
     gone = [k for k in prev if k not in problems]
+    ast = cfg.state_dir / "alert-state.json"
+    if not new and not gone and ast.is_file() and json.loads(ast.read_text()).get("pending"):
+        new = dict(problems)  # a change held back by the rate limit goes out with the next window
     tmp = state_file.with_suffix(".tmp")
     cfg.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp.write_text(json.dumps({"metrics": m, "problems": problems}, indent=1, ensure_ascii=False))
     os.replace(tmp, state_file)
     sent = ""
-    if notify and (new or gone or always):
+    if notify and (new or gone or always) and not _throttled(cfg, problems, new, always):
         worst = max((v[0] for v in problems.values()), key=LEVELS.index, default="OK")
         subject = f"[AYVO DEV] {worst}: " + (", ".join(f"{k} {v[0]}" for k, v in new.items()) or
                                              ("resolved: " + ", ".join(gone) if gone else "daily report"))

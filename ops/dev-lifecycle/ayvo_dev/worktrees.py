@@ -434,7 +434,7 @@ def clean_artifacts(cfg: Config, host: Host, apply: bool) -> list[tuple[str, lis
             rec = recs.get(f["path"])
             if not f["exists"] or f["is_main"] or f["processes"] or f["mounted"]:
                 continue
-            if (rec or {}).get("state") == "DEPLOY_KEEP":
+            if (rec or {}).get("state") in ("DEPLOY_KEEP", "ACTIVE") or f.get("locked"):
                 continue
             t = last_activity(f, rec)
             if t is None or utcnow() - t < dt.timedelta(days=cfg.artifact_min_age_days):

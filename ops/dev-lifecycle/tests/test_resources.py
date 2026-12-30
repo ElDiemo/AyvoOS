@@ -87,7 +87,39 @@ class SpaceAndHealth(GitCase):
             health.run_check(self.cfg)
         self.assertEqual(len(sent), 1)
         self.assertIn("disk HIGH", sent[0])
+        # 30 minutes later (the rate-limit window has passed)
+        import json as _j
+        (self.cfg.state_dir / "alert-state.json").write_text(_j.dumps({"sent": [iso(utcnow() - dt.timedelta(hours=1))]}))
         with mock.patch.object(health, "collect", side_effect=lambda *a, **k: self.metrics(40)), \
              mock.patch.object(health, "send", side_effect=lambda cfg, s, b: sent.append(s) or "sent"):
             health.run_check(self.cfg)
         self.assertIn("resolved", sent[-1])
+
+
+class MailRateLimit(GitCase):
+    def test_flapping_problems_do_not_flood_the_mailbox(self):
+        sent = []
+        metrics = iter([85, 40, 85, 40, 85])
+        def m(*a, **k):
+            d = next(metrics)
+            return {"disk_pct": d, "inodes_pct": 10, "swap_pct": 0, "mem_avail_pct": 50, "load_per_cpu": 0.2,
+                    "containers_bad": [], "worktrees_unmanaged": 0, "reboot_required_since": None}
+        with mock.patch.object(health, "collect", side_effect=m), \
+             mock.patch.object(health, "send", side_effect=lambda cfg, s, b: sent.append(s) or "sent"):
+            for _ in range(5):
+                health.run_check(self.cfg)
+        self.assertEqual(len(sent), 1)  # one mail, the rest held back within 30 minutes
+        self.assertIn("HELD BACK", (self.cfg.state_dir / "alerts.log").read_text())
+
+    def test_a_new_critical_problem_is_never_held_back(self):
+        sent = []
+        seq = iter([75, 95])
+        def m(*a, **k):
+            return {"disk_pct": next(seq), "inodes_pct": 10, "swap_pct": 0, "mem_avail_pct": 50, "load_per_cpu": 0.2,
+                    "containers_bad": [], "worktrees_unmanaged": 0, "reboot_required_since": None}
+        with mock.patch.object(health, "collect", side_effect=m), \
+             mock.patch.object(health, "send", side_effect=lambda cfg, s, b: sent.append(s) or "sent"):
+            health.run_check(self.cfg)
+            health.run_check(self.cfg)
+        self.assertEqual(len(sent), 2)
+        self.assertIn("CRITICAL", sent[1])

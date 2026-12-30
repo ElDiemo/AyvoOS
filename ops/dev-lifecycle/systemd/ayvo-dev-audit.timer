@@ -1,0 +1,10 @@
+[Unit]
+Description=AYVO DEV lifecycle timer: wt audit (doc 075)
+
+[Timer]
+OnCalendar=*-*-* 06:41:00
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

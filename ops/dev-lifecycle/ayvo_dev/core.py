@@ -137,6 +137,8 @@ def global_lock(cfg: Config, wait: bool = False) -> Iterator[None]:
             fcntl.flock(fd, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
         except BlockingIOError:
             raise Busy("another ayvo-dev operation is running (lock held): nothing done")
+        if deployment_running(cfg):
+            raise Busy("a DEV deployment is running (its lock is held): nothing done, try later")
         yield
     finally:
         os.close(fd)
@@ -153,7 +155,15 @@ class Registry:
     def read(self) -> dict[str, dict[str, Any]]:
         if not self.path.is_file():
             return {}
-        return json.loads(self.path.read_text()).get("worktrees", {})
+        try:
+            return json.loads(self.path.read_text()).get("worktrees", {})
+        except ValueError:
+            # Never silently start over: keep the damaged file and stop (a person looks at it).
+            keep = self.path.with_name(f"registry.corrupt-{utcnow():%Y%m%dT%H%M%SZ}.json")
+            if not keep.exists():
+                keep.write_bytes(self.path.read_bytes())
+            raise LifecycleError(f"the registry {self.path} is not valid JSON (copy kept in {keep}): "
+                                 "nothing done; restore it from the copy or the audit log")
 
     @contextlib.contextmanager
     def edit(self) -> Iterator[dict[str, dict[str, Any]]]:
@@ -173,6 +183,22 @@ class Registry:
 SLUG = re.compile(r"^[a-z0-9][a-z0-9.-]{1,60}$")
 OWNERS = ("claude", "codex", "deploy", "night-shift", "owner", "unknown")
 STATES = ("ACTIVE", "RECORDED", "DONE", "DEPLOY_KEEP", "UNMANAGED", "REMOVED")
+
+
+def deployment_running(cfg: Config) -> bool:
+    """True while a DEV deployment holds its lock (deploy-*-dev.sh): cleanups wait for it."""
+    path = cfg.deploy_log_dir / ".deploy-dev-preview.lock"
+    if not path.exists():
+        return False
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(fd)
 
 
 def gib(n_bytes: float) -> str:

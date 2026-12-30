@@ -206,3 +206,39 @@ class SourceRules(GitCase):
         import re
         self.assertIsNone(re.search(r"['\"]DROP DATABASE[^'\"]*FORCE", src, re.I))
         self.assertNotIn('"rmi", "-f"', src)
+
+
+class NewGuards(GitCase):
+    def test_cleanup_waits_while_a_deployment_holds_its_lock(self):
+        import fcntl
+        self.worktree("during-deploy")
+        lock = self.cfg.deploy_log_dir / ".deploy-dev-preview.lock"
+        fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            with self.assertRaises(Busy):
+                W.clean(self.cfg, self.host, apply=True)
+        finally:
+            os.close(fd)
+        self.assertEqual(W.clean(self.cfg, self.host, apply=True)["removed"], ["AyvoOS-during-deploy"])
+
+    def test_artifacts_of_an_active_or_locked_worktree_are_kept(self):
+        a = W.create(self.cfg, self.host, "busy-a", "claude", "x", branch=None, base="origin/main", pr=None, need_gib=0)
+        (a / "node_modules").mkdir()
+        b = self.worktree("locked-b")
+        (b / "node_modules").mkdir()
+        W.lock(self.cfg, self.host, str(b), "work")
+        with Registry(self.cfg).edit() as d:  # both idle for a long time
+            d[str(a)]["last_activity"] = d[str(a)]["created_at"] = "2026-01-01T00:00:00Z"
+            d[str(b)]["last_activity"] = "2026-01-01T00:00:00Z"
+        W.clean_artifacts(self.cfg, self.host, apply=True)
+        self.assertTrue((a / "node_modules").exists())
+        self.assertTrue((b / "node_modules").exists())
+
+    def test_a_damaged_registry_is_never_silently_replaced(self):
+        self.cfg.state_dir.mkdir(parents=True, exist_ok=True)
+        (self.cfg.state_dir / "registry.json").write_text("{broken")
+        with self.assertRaises(LifecycleError):
+            Registry(self.cfg).read()
+        self.assertEqual((self.cfg.state_dir / "registry.json").read_text(), "{broken")
+        self.assertTrue(list(self.cfg.state_dir.glob("registry.corrupt-*.json")))
