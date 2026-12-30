@@ -206,6 +206,43 @@ changing behaviour — especially 002 (principles), 003 (domain model) and the A
   authorizes (doc 020 §14). Do not add other domain models (FillBatch, Hotel, Delivery, Billing,
   ESG, purchase orders, commissions) until the owner approves the corresponding docs.
 
+## Engineering principles (owner, 2026-12-30 — binding for every agent and model)
+
+These add to the hard rules above (modular monolith, PostgreSQL as source of truth, append-only
+history, transactions, invariants in the database, approved domain models); they do not repeat them.
+
+- **Technology continuity:** the stack below is the long-term base. Evolve it: backward-compatible
+  changes, regular in-major updates (`pnpm audit`, the 7-day release-age policy). A new library,
+  framework or service needs a stated benefit and the owner's approval; a major technology change
+  needs an ADR with impact and a migration path. Track support and end of life of what we use.
+- **One owner per fact:** every domain has one authoritative source; other domains read it through
+  its exported service or contract (`packages/types`), never its tables. Business rules,
+  calculations and validations live once (shared in `packages/types` or the owning module), not
+  copied per app. No circular or undeclared cross-domain access; Finance's import boundary is enforced by
+  ESLint (`apps/api/eslint.config.js`, ADR 0039), with one known runtime exception named there.
+- **Reproducible history:** a change of catalogue, price, recipe, rate, exchange rate or
+  methodology never changes an approved or realised result. Store the versions of inputs (or a
+  snapshot) of real offers, contracts, orders, invoices and ESG reports. Keep simulation, draft,
+  approved and realised apart (labels and data). Audit history follows the retention and GDPR rules once defined (doc 002).
+- **Expansion-ready, not pre-built:** design so that more countries, languages, currencies, tax
+  regimes, customer segments and groups, facilities, sites and warehouses, suppliers, carriers,
+  catalogues, tariffs and billing units can be added later — without building them now. No new
+  hard-coded country, currency, time zone or language where a data value fits.
+- **Measured performance:** watch the effect on queries, CPU, RAM, disk and latency; no unbounded
+  loads or repeated work; long operations are resumable and safe to retry; optimise only on
+  measurement; keep busy parts scalable on their own without a rewrite.
+- **One product:** one design system, components, terminology and navigation (`packages/ui`,
+  `src/i18n`); shared elements are reused; accessibility, responsiveness, localisation and clear
+  error, empty and loading states; no retyping of data between modules.
+- **Impact check before finishing a relevant change**, scaled to its weight: module
+  responsibilities, security and permissions, data integrity and history, backward compatibility,
+  performance and extensibility, existing features, tests, documentation and running costs — done
+  through the existing review and CI.
+- **What enforces what:** technically enforced — the Finance import boundary (ESLint), route
+  declarations (`test/identity.e2e.test.ts`), the role matrix, lint / typecheck / format / tests in
+  CI, `minimumReleaseAge` and `allowBuilds` (pnpm); everything else in this section is checked in
+  review.
+
 ## Confirmed domain decisions (owner, 2026-10-10)
 
 - **Crates (owner 2026-10-11, ADR 0021 — supersedes the 20-bottle crate of ADR 0004):** capacity
@@ -407,12 +444,13 @@ Tailwind 4 · Vitest · Playwright.
 
 ## Workflow (owner, 2026-10-25)
 
-- Roles: the owner requests and approves; Claude implements, fixes and prepares PRs; ChatGPT (in a
-  normal chat) is the independent architect/reviewer; Codex technically performs PROD, DNS and
-  cutovers — only after the owner's explicit approval, from a deployment plan with checks and a
-  rollback prepared by Claude. No automatic production deployment. While Codex is not available (owner 2026-12-30), Claude prepares
-  such steps, an independent review agent (a separate Claude agent with its own context) checks them, and
-  the owner runs what needs PROD access.
+- Roles (updated by the owner 2026-12-30): the owner requests, approves and runs what needs PROD
+  access; Claude implements, fixes and prepares PRs, and merges or deploys to DEV only after the
+  owner's explicit GO for that PR; the independent review is a separate Claude agent with its own
+  context (never the implementing session), and ChatGPT or Codex review in addition only when the
+  owner asks. PROD, DNS and cutovers: only after the owner's explicit approval, from a deployment
+  plan with checks and a rollback prepared by Claude and checked by the independent review. No
+  automatic production deployment.
 - Larger changes start with a short technical plan; architectural decisions wait for the owner.
 - PRs are logically whole and reviewable (target ~1 500 diff lines, not a hard limit).
 - After implementing: lint, typecheck, tests, build, format (+ e2e/Docker tests where relevant).
@@ -420,8 +458,8 @@ Tailwind 4 · Vitest · Playwright.
   architecture decisions, results of the checks actually run (commit SHA, CI run), risks, open
   questions, the relevant real diff or PR link. Never secrets, env values or personal data; never
   the whole repository.
-- The ChatGPT review works from the package it is given; it is not a complete check of the
-  repository.
+- An independent review works from the package and diff it is given; it is not a complete check
+  of the repository.
 - Review findings are fixed in separate commits with a short explanation.
 - Release acceptance: the first-customer scenario (`apps/api/test/first-customer-scenario.e2e.test.ts`,
   run by CI's `test` job and never skipped there) must be green on the released commit, next to the
