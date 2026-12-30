@@ -13,3 +13,9 @@ allowBuilds:
   '@swc/core': true
   prisma: true
   unrs-resolver: true
+
+# Security: patched transitive runtime dependencies within the same major (pnpm audit 2026-12-30)
+overrides:
+  multer: 2.5.0
+  body-parser: 2.4.0
+  qs: 6.16.3
