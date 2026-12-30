@@ -130,8 +130,14 @@ def send(cfg: Config, subject: str, body: str) -> str:
     msg["Subject"], msg["From"], msg["To"] = subject, cfg.alert_from, cfg.alert_to
     msg.set_content(body)
     try:
-        with smtplib.SMTP(cfg.smtp_host, cfg.smtp_port, timeout=20) as s:
-            s.starttls(context=ssl.create_default_context())
+        # Like the API's relay use: IPv4 socket (the relay allowlists IPv4), STARTTLS with a
+        # verified certificate, no credentials.
+        ehlo = cfg.extra.get("smtp_ehlo") or "localhost"
+        with smtplib.SMTP(cfg.smtp_host, cfg.smtp_port, local_hostname=ehlo, timeout=20,
+                          source_address=("0.0.0.0", 0)) as s:
+            ctx = ssl.create_default_context()
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            s.starttls(context=ctx)
             s.send_message(msg)
         return "sent"
     except (OSError, smtplib.SMTPException) as e:
