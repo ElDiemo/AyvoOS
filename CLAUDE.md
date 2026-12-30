@@ -406,7 +406,9 @@ Tailwind 4 · Vitest · Playwright.
 - Roles: the owner requests and approves; Claude implements, fixes and prepares PRs; ChatGPT (in a
   normal chat) is the independent architect/reviewer; Codex technically performs PROD, DNS and
   cutovers — only after the owner's explicit approval, from a deployment plan with checks and a
-  rollback prepared by Claude. No automatic production deployment.
+  rollback prepared by Claude. No automatic production deployment. While Codex is not available (owner 2026-12-30), Claude prepares
+  such steps, an independent review agent (a separate Claude agent with its own context) checks them, and
+  the owner runs what needs PROD access.
 - Larger changes start with a short technical plan; architectural decisions wait for the owner.
 - PRs are logically whole and reviewable (target ~1 500 diff lines, not a hard limit).
 - After implementing: lint, typecheck, tests, build, format (+ e2e/Docker tests where relevant).
