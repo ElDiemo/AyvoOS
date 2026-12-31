@@ -45,7 +45,10 @@ WITH r3a AS (
    '80ccec4daa4f390cc823d898b4ade69af11fcb3eb2fe8cd0515f95f5bf685793', 'INDEPENDENT'),
   -- Finance cost rates (#245, ADR 0050): two permissions in the catalogue only, no bottle table.
   ('20261212100000_finance_cost_rates_permissions',
-   '3e5b229a0f5453a57026ab1a8e3f153ec36aa8b144f56cd2d87d2f31b49213ca', 'INDEPENDENT')
+   '3e5b229a0f5453a57026ab1a8e3f153ec36aa8b144f56cd2d87d2f31b49213ca', 'INDEPENDENT'),
+  -- ESG ledger (#265): uses pre-R3-a event and component IDs, no circulation dependencies.
+  ('20261222153000_esg_ledger',
+   'a45f43d4fe6fe014eae07d014af4737828cf4c11a5bf3451aac0141b0a200ef5', 'INDEPENDENT')
 ), later AS (
   SELECT m.migration_name,
          CASE
