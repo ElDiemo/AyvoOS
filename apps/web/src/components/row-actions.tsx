@@ -24,6 +24,7 @@ export function RowActions({
   busy = false,
   testId,
   triggerRef,
+  compact = false,
 }: {
   /** The record's name, for the accessible label ("Přidat akci pro …"). */
   record: string;
@@ -33,6 +34,8 @@ export function RowActions({
   testId: string;
   /** The trigger, so a dialog opened from the menu can give the focus back after it closes. */
   triggerRef?: React.RefObject<HTMLButtonElement | null>;
+  /** "Akce ▾" instead of "+ Přidat akci" (Zákazníci only); the same menu and accessible name. */
+  compact?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -86,8 +89,23 @@ export function RowActions({
         onClick={toggle}
         data-testid={`${testId}-open`}
       >
-        <span aria-hidden="true">+</span>
-        {busy ? t.loading : t.add}
+        {compact ? (
+          <>
+            {busy ? t.loading : t.compact}
+            <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-4">
+              <path
+                fillRule="evenodd"
+                d="M5.2 7.7a.75.75 0 0 1 1.06.04L10 11.6l3.74-3.86a.75.75 0 1 1 1.08 1.04l-4.28 4.42a.75.75 0 0 1-1.08 0L5.18 8.78a.75.75 0 0 1 .03-1.07Z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </>
+        ) : (
+          <>
+            <span aria-hidden="true">+</span>
+            {busy ? t.loading : t.add}
+          </>
+        )}
       </button>
       {open && (
         <div

@@ -115,6 +115,7 @@ export const siteDependencySchema = z.object({
     'WAREHOUSES',
     'LAST_ACTIVE_SITE',
     'HOTELS_SERVED',
+    'FACILITIES_SERVED',
     'ORDERS_NOT_CLOSED',
     'PARCELS_IN_TRANSIT',
   ]),

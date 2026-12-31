@@ -6,7 +6,7 @@ import {
 } from '@ayvo/types';
 import Link from 'next/link';
 import { z } from 'zod';
-import { payerNames } from '@/app/(admin)/hotels/users/payers';
+import { payerNames } from '@/app/(admin)/hotels/(hotel)/users/payers';
 import { Card, Notice } from '@/components/ui';
 import { formatDateTimeCs } from '@/i18n/cs/format';
 import { hotelUsersCs as t } from '@/i18n/cs/hotel-users';

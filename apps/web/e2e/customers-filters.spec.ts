@@ -103,8 +103,11 @@ test('search, type, country, city and site combine; empty result and reset', asy
   const total = await rows(page).count();
   await expect(count).toHaveText(`Zobrazeno ${total} z ${total}`);
   await expect(page.getByRole('button', { name: 'Zrušit filtry' })).toHaveCount(0);
-  // Only type Hotel is available: no type select (and no hidden active type filter).
-  await expect(f(page, 'type')).toHaveCount(0);
+  // The type select only with more than one type: Hotel alone has none. Facility types of
+  // another spec (active, or inactive but kept by their facilities) add a choice.
+  const types = await json<unknown[]>(await page.request.get('/api/admin/facility-types/active'));
+  const facilities = await json<unknown[]>(await page.request.get('/api/admin/facilities'));
+  await expect(f(page, 'type')).toHaveCount(types.length + facilities.length > 0 ? 1 : 0);
 
   // Any case, no diacritics; by code too.
   await f(page, 'q').fill(`ZLUTOUCKY KUN ${tag}`);
@@ -180,7 +183,12 @@ test('keyboard only: search, selects and reset', async ({ page }) => {
   await f(page, 'q').focus();
   await page.keyboard.type(`odra ${tag.toLowerCase()}`);
   await visible(page, ['d']);
-  await page.keyboard.press('Tab'); // country (no type select with one type)
+  // The type select only exists with more than one type (facility types of another spec).
+  if (await f(page, 'type').count()) {
+    await page.keyboard.press('Tab');
+    await expect(f(page, 'type')).toBeFocused();
+  }
+  await page.keyboard.press('Tab'); // country
   await expect(f(page, 'country')).toBeFocused();
   await page.keyboard.press('Tab'); // city
   await page.keyboard.press('Tab'); // site
@@ -213,7 +221,9 @@ test('a link or the tab memory with a city of another country drops the city', a
   await expect(f(page, 'country')).toHaveValue('DE');
   await expect(f(page, 'city')).toHaveValue('');
   await visible(page, ['c']);
-  await expect(page).not.toHaveURL(/city=|type=/);
+  await expect(page).not.toHaveURL(/city=/);
+  // type=HOTEL stays only while there is a type choice (facility types of another spec).
+  if (!(await f(page, 'type').count())) await expect(page).not.toHaveURL(/type=/);
   // The same from the tab's memory (as if saved before the data changed).
   await page.evaluate(
     ({ q, city }) => {
