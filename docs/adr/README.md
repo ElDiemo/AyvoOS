@@ -62,6 +62,8 @@ Core runtime DB role for review: [0041 — The running core connects as its own 
 
 PPL production for review: [0042 — PPL production connection, chosen explicitly per site](0042-ppl-production-connection.md).
 
+Sales commissions (proposed; addendum 2026-11-18 for review): [0046 — Sales commissions: attribution and terms in the core, calculation and statements in Finance](0046-sales-commissions.md). Details: doc 068 (core, implemented as #192/#193) and doc 069 (the Finance closing).
+
 Website enquiries (accepted for DEV 2026-12-21): [0054 — Server-side delivery of website enquiries](0054-public-enquiry-intake.md).
 
 DEV working environments (accepted 2026-12-30): [0057 — Central DEV lifecycle management](0057-dev-lifecycle-management.md).
