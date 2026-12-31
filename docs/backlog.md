@@ -10,12 +10,12 @@ Last update: 2026-12-30 (evening). State verified on GitHub: 23 open PRs (this o
 
 ## Open pull requests (23)
 
-### In progress: WIP 3
+### In progress: WIP 2 of 3
 
-| PR             | Request                                                         | Priority | Owner  | Next step                                                                                                                                                                                         |
-| -------------- | --------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #280 (this PR) | Claude Code guard: hooks and managed deny rules (audit phase 1) | P0       | Claude | independent security review (3 rounds, fixed); after merge the owner installs it with sudo (`ops/claude-guard/INSTALL.md`)                                                                        |
-| —              | #273 real-data check of the offer calculation on DEV            | P0       | owner  | technically verified with labelled synthetic data (isolated DEV DB); a check with real data needs a signed-in user on DEV and the real inputs (W1 weights, carrier pallet tariff, cosmetics rate) |
+| PR             | Request                                                         | Priority | Owner  | Next step                                                                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #280 (this PR) | Claude Code guard: hooks and managed deny rules (audit phase 1) | P0       | Claude | independent security review (3 rounds, fixed); Codex review: installer lifecycle fixed (safe repeat and removal, rollback, explicit commit); after merge the owner installs it with sudo (`ops/claude-guard/INSTALL.md`) |
+| —              | #273 real-data check of the offer calculation on DEV            | P0       | owner  | technically verified with labelled synthetic data (isolated DEV DB); a check with real data needs a signed-in user on DEV and the real inputs (W1 weights, carrier pallet tariff, cosmetics rate)                        |
 
 ### Waiting for a WIP slot
 
