@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# AYVO OS — the only thing the DEV deploy key may run on AyvoOS-PROD (ADR 0056). Installed root-owned
+# as /usr/local/sbin/ayvo-prod-gate and set as the key's forced command in ~ayvo/.ssh/authorized_keys
+# (with `restrict`: no shell, no pty, no forwarding). The key never gets a shell, so it cannot change
+# a release checkout before root runs it. Allowed requests (SSH_ORIGINAL_COMMAND):
+#   release <commit40> <deploy-prod.sh arguments…>  → sudo /usr/local/sbin/ayvo-prod-release …
+#   upload <archive name>                           → stdin to ~ayvo/release/<name> (DEV archive names
+#                                                     only); prints its SHA-256 (deploy-prod.sh checks
+#                                                     the archive's SHA-256 and image ID again)
+#   status                                          → host, time and the last release runner calls
+set -Eeuo pipefail
+die() { echo "ayvo-prod-gate: $*" >&2; exit 1; }
+read -r -a req <<<"${SSH_ORIGINAL_COMMAND:-}"
+(( ${#req[@]} )) || die "no request (release | upload | status)"
+for a in "${req[@]}"; do
+  [[ $a =~ ^[A-Za-z0-9._/:=@+-]+$ ]] || die "argument with characters outside [A-Za-z0-9._/:=@+-] refused"
+done
+case ${req[0]} in
+  release)
+    (( ${#req[@]} >= 3 )) || die "release <commit40> <deploy-prod.sh arguments…>"
+    exec sudo -n /usr/local/sbin/ayvo-prod-release "${req[@]:1}"
+    ;;
+  upload)
+    (( ${#req[@]} == 2 )) || die "upload <archive name>"
+    name=${req[1]}
+    [[ $name =~ ^(marketing|enquiry|portal-web)-[0-9a-f]{12}-[0-9]{8}T[0-9]{6}Z\.tar\.gz$ ]] ||
+      die "only DEV archive names (marketing|enquiry|portal-web)-<revision12>-<time>.tar.gz"
+    dir="$HOME/release"
+    mkdir -p "$dir"
+    umask 022
+    head -c 300000000 >"$dir/$name.partial"
+    mv -- "$dir/$name.partial" "$dir/$name"
+    chmod 0644 "$dir/$name"
+    sha256sum "$dir/$name"
+    ;;
+  status)
+    printf 'host %s, %s\n' "$(hostname)" "$(date -u +%FT%TZ)"
+    tail -n 5 /var/log/ayvo-prod-release.log 2>/dev/null || echo "no release runner calls yet"
+    ;;
+  *) die "unknown request '${req[0]}' (release | upload | status)" ;;
+esac

@@ -1,0 +1,3 @@
+# AYVO OS (ADR 0056): `ayvo` may run exactly this root-owned command without a password — it releases
+# only commits on origin/main through their own scripts/deploy-prod.sh. Nothing else.
+ayvo ALL=(root) NOPASSWD: /usr/local/sbin/ayvo-prod-release
