@@ -395,6 +395,10 @@ Tailwind 4 · Vitest · Playwright.
 - `docker/compose.yml` — dev PostgreSQL + Redis only.
 - `ops/night-shift` — the night-shift controller (doc 024; Python standard library, tests run by
   `pnpm test`). The live copy in `/opt/ayvo/night-shift` changes only by the owner's installation.
+- `ops/claude-guard` — the Claude Code guard (audit phase 1): deterministic `PreToolUse` hooks and
+  deny rules installed root-owned in `/etc/claude-code/managed-settings.json` by the owner
+  (`INSTALL.md`); blocks secret reads, destructive SQL outside test databases, push to `main`,
+  merges outside `ayvo-gh`, unchecked public texts and PROD access from agent sessions.
 - `ops/prod-backup` — production database backups to S3 and their restore check (doc 035; Python
   standard library). Installed and its timers enabled only on AyvoOS-PROD by the owner.
 - `apps/marketing` — the public marketing site ayvo.co (ADR 0040, proposed): static EN/CZ/DE HTML

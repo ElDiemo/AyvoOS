@@ -6,17 +6,16 @@ This is the one list of open work. Every open pull request is here, with its pri
 - **WIP limit:** at most 3 functional requests in progress (owner 2026-12-28).
 - **Parked requests:** the PR is closed, but the request stays here and its branch stays on GitHub. It is revived with a rebase, new tests and a review when its turn comes.
 
-Last update: 2026-12-30 (evening). State verified on GitHub: 23 open PRs (this one included); merged on 2026-12-30: #273, #274, #275, #276, #277, #279; closed: #174 and 26 parked or superseded PRs. An open PR is not active work: only the WIP table is in progress.
+Last update: 2026-12-30 (evening). State verified on GitHub: 23 open PRs (this one included); merged on 2026-12-30: #273, #274, #275, #276, #277, #278, #279; closed: #174 and 26 parked or superseded PRs. An open PR is not active work: only the WIP table is in progress.
 
 ## Open pull requests (23)
 
-### In progress: WIP 3
+### In progress: WIP 2 of 3
 
-| PR      | Request                                                         | Priority | Owner  | Next step                                                                                                                                                                                         |
-| ------- | --------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| this PR | Engineering principles + backlog sync (owner 2026-12-30)        | P1       | Claude | independent review, CI → owner GO                                                                                                                                                                 |
-| next PR | Claude Code guard: hooks and managed deny rules (audit phase 1) | P0       | Claude | independent security review; then the owner installs it with sudo (`ops/claude-guard/INSTALL.md`)                                                                                                 |
-| —       | #273 real-data check of the offer calculation on DEV            | P0       | owner  | technically verified with labelled synthetic data (isolated DEV DB); a check with real data needs a signed-in user on DEV and the real inputs (W1 weights, carrier pallet tariff, cosmetics rate) |
+| PR             | Request                                                         | Priority | Owner  | Next step                                                                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #280 (this PR) | Claude Code guard: hooks and managed deny rules (audit phase 1) | P0       | Claude | independent security review (3 rounds, fixed); Codex review: installer lifecycle fixed (safe repeat and removal, rollback, explicit commit); after merge the owner installs it with sudo (`ops/claude-guard/INSTALL.md`) |
+| —              | #273 real-data check of the offer calculation on DEV            | P0       | owner  | technically verified with labelled synthetic data (isolated DEV DB); a check with real data needs a signed-in user on DEV and the real inputs (W1 weights, carrier pallet tariff, cosmetics rate)                        |
 
 ### Waiting for a WIP slot
 
@@ -125,6 +124,7 @@ PROD steps: Codex is not available (owner 2026-12-30). Claude prepares them and 
 | #274 | Central DEV lifecycle management (doc 075)                                         | merged bee80c84; installed (crontab); `maintain` stays a dry run until 2027-01-13             |
 | #275 | Launch prerequisites, doc 016, minimal first-customer scope                        | merged d9ae747d                                                                               |
 | #276 | First-customer end-to-end scenario (two planned deliveries, signed-in portal view) | merged c8f9041c; CI shows the scenario ran; release acceptance from now on                    |
+| #278 | Engineering principles, Finance ESLint boundary, backlog sync                      | merged 007fa402                                                                               |
 | #279 | Current roles in CLAUDE.md; `AYVO_ENV_FILE` through turbo test tasks               | merged 79b84ae6 (audit phase 0)                                                               |
 | #277 | Security: in-major updates of runtime dependencies                                 | merged 25171622 (zod, nodemailer, scoped overrides for body-parser, multer, qs); not deployed |
 
