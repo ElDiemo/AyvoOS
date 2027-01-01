@@ -45,6 +45,34 @@ const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 const T_DEC = '2026-11-30T23:30:00.000Z';
 const T_NOV = '2026-11-30T22:30:00.000Z';
 const T_DEC_2 = '2026-12-01T10:00:00.000Z';
+/** 'YYYY-MM' of the month before (across a year). */
+const previousMonth = (month: string) => {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+};
+/** The last calendar day of a 'YYYY-MM' month, 'YYYY-MM-DD'. */
+const lastDay = (month: string) => {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+};
+const pragueWall = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Prague',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+/** The UTC instant (ISO) of a Prague wall-clock time on a day, CET or CEST. */
+const pragueAt = (day: string, hhmm: string) => {
+  for (const offset of [1, 2]) {
+    const at = new Date(`${day}T${hhmm}:00.000Z`);
+    at.setUTCHours(at.getUTCHours() - offset);
+    if (pragueWall.format(at) === `${day} ${hhmm}`) return at.toISOString();
+  }
+  throw new Error(`no Prague time ${day} ${hhmm}`);
+};
 const ALL: EsgWindow['window'] = {
   from: new Date('2000-01-01T00:00:00Z'),
   to: new Date('2100-01-01T00:00:00Z'),
@@ -340,35 +368,69 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
     });
   });
 
+  it('month helpers: the month before across a year, the last day, Prague wall-clock times', () => {
+    expect(previousMonth('2027-01')).toBe('2026-12'); // the turn of a year
+    expect(previousMonth('2026-12')).toBe('2026-11'); // an ordinary month
+    expect(previousMonth('2026-03')).toBe('2026-02');
+    expect(lastDay('2026-12')).toBe('2026-12-31');
+    expect(lastDay('2026-11')).toBe('2026-11-30');
+    expect(lastDay('2028-02')).toBe('2028-02-29');
+    // The instants of the original fixed times: CET (+1) in winter, CEST (+2) in summer.
+    expect(pragueAt(lastDay('2026-11'), '23:30')).toBe(T_NOV);
+    expect(pragueAt('2026-12-01', '00:30')).toBe(T_DEC);
+    expect(pragueAt('2026-12-01', '11:00')).toBe(T_DEC_2);
+    expect(pragueAt(lastDay('2026-12'), '23:30')).toBe('2026-12-31T22:30:00.000Z');
+    expect(pragueAt('2026-03-31', '23:30')).toBe('2026-03-31T21:30:00.000Z');
+  });
+
   it('reused bottles: refilled but not delivered counts nothing; a SORTED is no delivery; delivered again in another month', async () => {
     const hotel = await createHotel(t, { name: 'Hotel ESG opakované použití (syntetický)' });
     const w: EsgWindow = { hotelId: hotel.id, name: hotel.name, window: ALL };
     const own = await crateFactory(t, { capacity: 2 });
     const crate = await own.make();
+    // The months follow the real return scan (Europe/Prague), never the calendar the test was
+    // written in: the first fill is delivered at 23:30 on the last day of the month before it.
+    const firstMonth = previousMonth(pragueToday().slice(0, 7));
     const o1 = await shipCrates(t, hotel.code, own.kit.productCode, [crate]);
     await pickUp(t, o1);
-    await deliverAt(o1, T_NOV); // November: the first fill
-    await returnBottles(crate); // SORTED now (December): a completed cycle, not a delivery
+    await deliverAt(o1, pragueAt(lastDay(firstMonth), '23:30')); // the first fill
+    await returnBottles(crate); // SORTED now: a completed cycle, not a delivery
+    const sorted = await t.prisma.bottleEvent.findMany({
+      where: { bottleId: { in: crate.bottleIds }, type: 'SORTED' },
+      select: { occurredAt: true },
+    });
+    expect(sorted).toHaveLength(2);
+    const sortedAt = new Date(Math.min(...sorted.map((e) => e.occurredAt.getTime())));
+    const sortedMonth = pragueToday(sortedAt).slice(0, 7);
+    // Normally the next month; a run across midnight at a month's end may be one more — the
+    // window from the first month to the SORTED month still holds both.
+    expect(sortedMonth > firstMonth).toBe(true);
     await refill(crate, own);
     // Washed, placed and filled again, not delivered yet: no reused delivery anywhere.
-    const before = await fig(w, '2026-11', '2026-12');
+    const before = await fig(w, firstMonth, sortedMonth);
     expect(before.reuse).toMatchObject({ occurrences: 0, firstFill: 2 });
     expect(before.completedCyclesInPeriod).toBe(2);
     expect(before.delivered.occurrences).toBe(2);
-    // Delivered again, in December: the same two physical bottles, two reused occurrences.
+    // The SORTED month alone: the completed cycle is there, the first fill's delivery is not.
+    const sortedOnly = await fig(w, sortedMonth);
+    expect(sortedOnly.completedCyclesInPeriod).toBe(2);
+    expect(sortedOnly.delivered.occurrences).toBe(0);
+    // Delivered again at the SORTED instant — inside the SORTED month and never in the future
+    // (also on the 1st of a month right after midnight): the same two physical bottles, two
+    // reused occurrences.
     const o2 = await shipCrates(t, hotel.code, own.kit.productCode, [crate]);
     await pickUp(t, o2);
-    await deliverAt(o2, T_DEC_2);
-    expect((await fig(w, '2026-12')).reuse).toEqual({
+    await deliverAt(o2, sortedAt.toISOString());
+    expect((await fig(w, sortedMonth)).reuse).toEqual({
       occurrences: 2,
       litres: '0.66',
       litresOccurrences: 2,
       firstFill: 0,
       undocumented: 0,
     });
-    expect((await fig(w, '2026-11')).reuse).toMatchObject({ occurrences: 0, firstFill: 2 });
+    expect((await fig(w, firstMonth)).reuse).toMatchObject({ occurrences: 0, firstFill: 2 });
     // One delivered allocation × bottle: the two months together count each occurrence once.
-    expect((await fig(w, '2026-11', '2026-12')).reuse).toMatchObject({
+    expect((await fig(w, firstMonth, sortedMonth)).reuse).toMatchObject({
       occurrences: 2,
       firstFill: 2,
     });
