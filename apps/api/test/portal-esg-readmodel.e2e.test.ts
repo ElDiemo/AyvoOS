@@ -400,28 +400,32 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
       select: { occurredAt: true },
     });
     expect(sorted).toHaveLength(2);
-    const sortedAt = new Date(Math.min(...sorted.map((e) => e.occurredAt.getTime())));
-    const sortedMonth = pragueToday(sortedAt).slice(0, 7);
-    // Normally the next month; a run across midnight at a month's end may be one more — the
-    // window from the first month to the SORTED month still holds both.
-    expect(sortedMonth > firstMonth).toBe(true);
+    // The two bottles are scanned separately: at a month's end the scans may fall on both sides
+    // of Prague midnight, so the return window runs from the earliest to the latest SORTED month.
+    const sortedMs = sorted.map((e) => e.occurredAt.getTime());
+    const firstSortedMonth = pragueToday(new Date(Math.min(...sortedMs))).slice(0, 7);
+    const lastSortedMonth = pragueToday(new Date(Math.max(...sortedMs))).slice(0, 7);
+    // Normally the next month; a run across midnight at a month's end may be one more.
+    expect(firstSortedMonth > firstMonth).toBe(true);
     await refill(crate, own);
     // Washed, placed and filled again, not delivered yet: no reused delivery anywhere.
-    const before = await fig(w, firstMonth, sortedMonth);
+    const before = await fig(w, firstMonth, lastSortedMonth);
     expect(before.reuse).toMatchObject({ occurrences: 0, firstFill: 2 });
     expect(before.completedCyclesInPeriod).toBe(2);
     expect(before.delivered.occurrences).toBe(2);
-    // The SORTED month alone: the completed cycle is there, the first fill's delivery is not.
-    const sortedOnly = await fig(w, sortedMonth);
-    expect(sortedOnly.completedCyclesInPeriod).toBe(2);
-    expect(sortedOnly.delivered.occurrences).toBe(0);
-    // Delivered again at the SORTED instant — inside the SORTED month and never in the future
-    // (also on the 1st of a month right after midnight): the same two physical bottles, two
-    // reused occurrences.
+    // The return months alone: both completed cycles are there, the first fill's delivery is not.
+    const returns = await fig(w, firstSortedMonth, lastSortedMonth);
+    expect(returns.completedCyclesInPeriod).toBe(2);
+    expect(returns.delivered.occurrences).toBe(0);
+    // Delivered again after the refill and the pick-up, now, in its own month: the same two
+    // physical bottles, two reused occurrences.
     const o2 = await shipCrates(t, hotel.code, own.kit.productCode, [crate]);
     await pickUp(t, o2);
-    await deliverAt(o2, sortedAt.toISOString());
-    expect((await fig(w, sortedMonth)).reuse).toEqual({
+    const secondAt = new Date();
+    const secondMonth = pragueToday(secondAt).slice(0, 7);
+    expect(secondMonth >= lastSortedMonth).toBe(true);
+    await deliverAt(o2, secondAt.toISOString());
+    expect((await fig(w, secondMonth)).reuse).toEqual({
       occurrences: 2,
       litres: '0.66',
       litresOccurrences: 2,
@@ -429,8 +433,9 @@ describe.skipIf(!hasDatabase)('portal ESG read model (draft)', () => {
       undocumented: 0,
     });
     expect((await fig(w, firstMonth)).reuse).toMatchObject({ occurrences: 0, firstFill: 2 });
-    // One delivered allocation × bottle: the two months together count each occurrence once.
-    expect((await fig(w, firstMonth, sortedMonth)).reuse).toMatchObject({
+    // One delivered allocation × bottle: the months together (to the last one) count each
+    // occurrence once.
+    expect((await fig(w, firstMonth, secondMonth)).reuse).toMatchObject({
       occurrences: 2,
       firstFill: 2,
     });
