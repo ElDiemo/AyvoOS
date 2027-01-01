@@ -61,16 +61,16 @@ Then start new Claude Code sessions; running sessions load the settings on resta
 **State and repeat runs.** The root-only record `/var/lib/ayvo-claude-guard` holds:
 
 - whether managed settings existed before the first installation, with an exact copy (owner, mode, times);
-- one metadata file with the hash of the installed managed settings and the commit (replaced in one rename).
+- one metadata file with the hash of the installed managed settings, their owner, group and mode, and the commit (replaced in one rename).
 
-Running `--apply` again repeats or updates the installation. An update keeps the last working program, settings and metadata until the new pair has passed its smoke test. Any failure after the first write restores them; on a first installation it restores the state before it.
+Running `--apply` again repeats or updates the installation; like `--remove`, it refuses without writing anything when the installed settings changed since (content, owner, group or mode). An update keeps the last working program, settings and metadata until the new pair has passed its smoke test. Any failure after the first write restores them; on a first installation it restores the state before it.
 
 **Uninstall** (needs no checkout): `sudo /usr/local/lib/ayvo-claude-guard/install.sh --remove`.
 
 - It restores the managed settings exactly as before the first installation, or deletes them if there were none.
 - It removes the program and the record. Approvals, the denylist and the audit log are kept.
 - Repeating it, or running it where the guard was never installed, changes nothing.
-- It refuses and changes nothing when the installed settings were edited later, the record or the original's copy is missing or damaged, or a leftover of an interrupted run exists.
+- It refuses and changes nothing when the installed settings changed later (content, owner, group or mode — a narrowed mode is never widened again), the record or the original's copy is missing or damaged, or a leftover of an interrupted run exists.
 
 **Manual recovery** (only after a refusal or "ROLLBACK INCOMPLETE"):
 

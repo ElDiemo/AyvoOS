@@ -55,7 +55,8 @@ MANAGED=$MANAGED_DIR/managed-settings.json
 CONF=$T/etc/ayvo/claude-guard
 STATE=$T/opt/ayvo/state/claude-guard
 RECORD=$T/var/lib/ayvo-claude-guard
-META=$RECORD/installed            # line 1: sha256 of the installed managed settings, line 2: commit
+META=$RECORD/installed            # line 1: sha256 of the installed managed settings, line 2: commit,
+                                  # line 3: their mode, owner and group ("640 0 0")
 
 die() { echo "$*" >&2; exit 1; }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
@@ -75,6 +76,7 @@ copy_atomic() {  # exact copy (content, owner, mode, times) that replaces $2 in 
   mv -f "$2.guard-tmp" "$2"
 }
 meta() { sed -n "${1}p" "$META" 2>/dev/null || true; }
+perms() { stat -c '%a %u %g' "$1"; }
 
 # --- the installation's current state (sets KIND=none|installed|ambiguous, WHY, MANAGED_IS) -----
 inspect() {
@@ -100,11 +102,14 @@ inspect() {
       fi ;;
     *) WHY+=("the record does not say whether managed settings existed before ($RECORD/original)") ;;
   esac
-  [[ "$(meta 1)" =~ ^[0-9a-f]{64}$ && "$(meta 2)" =~ ^[0-9a-f]{40}$ ]] || WHY+=("the record's metadata ($META) are missing or damaged")
+  [[ "$(meta 1)" =~ ^[0-9a-f]{64}$ && "$(meta 2)" =~ ^[0-9a-f]{40}$ && "$(meta 3)" =~ ^[0-7]{3,4}\ [0-9]+\ [0-9]+$ ]] || WHY+=("the record's metadata ($META) are missing or damaged")
   if [[ -f $MANAGED && ! -L $MANAGED ]]; then
     local now; now="$(sha "$MANAGED")"
-    if [[ $now == "$(meta 1)" ]]; then MANAGED_IS=installed
-    elif [[ $orig == present && $now == "$(cat "$RECORD/original.sha256" 2>/dev/null)" ]]; then MANAGED_IS=original
+    # Content and owner, group and mode must all be as recorded: a narrower mode set by an
+    # administrator after the installation must never be widened again by an update or removal.
+    if [[ $now == "$(meta 1)" && "$(perms "$MANAGED")" == "$(meta 3)" ]]; then MANAGED_IS=installed
+    elif [[ $orig == present && $now == "$(cat "$RECORD/original.sha256" 2>/dev/null)" \
+            && "$(perms "$MANAGED")" == "$(perms "$RECORD/original.json")" ]]; then MANAGED_IS=original
     fi
   elif [[ ! -e $MANAGED && $orig == absent ]]; then MANAGED_IS=original
   fi
@@ -112,7 +117,7 @@ inspect() {
 }
 explain() { local w; echo "$1" >&2; for w in "${WHY[@]}"; do echo "  - $w" >&2; done; }
 changed_by_other() {
-  WHY=("$MANAGED changed since the installation (another administrator's edit?)")
+  WHY=("$MANAGED changed since the installation: content, owner, group or mode (another administrator's edit?)")
   explain "refused — nothing changed. Restore the installed file or reconcile by hand (INSTALL.md):"
   exit 1
 }
@@ -340,7 +345,7 @@ fi
 
 # Commit the new pair: the metadata change in one rename (the previous stay valid until then),
 # then drop the previous program and settings.
-printf '%s\n%s\n' "$TARGET_SHA" "$COMMIT" > "$META.guard-tmp"
+printf '%s\n%s\n%s\n' "$TARGET_SHA" "$COMMIT" "$(perms "$MANAGED")" > "$META.guard-tmp"
 point metadata
 mv -f "$META.guard-tmp" "$META"
 CHANGED=0

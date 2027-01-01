@@ -117,8 +117,10 @@ class Lifecycle(unittest.TestCase):
             self.assertIn("Bash(rm -rf /*)", s["permissions"]["deny"])
             self.assertEqual(s["permissions"]["defaultMode"], "default")
             self.assertEqual(s["env"], {"X": "1"})
-        sha, installed_commit = (self.record / "installed").read_text().split()
+        sha, installed_commit, perms = (self.record / "installed").read_text().split("\n", 2)
         self.assertEqual(installed_commit, commit)
+        st = self.managed.stat()
+        self.assertEqual(perms.strip(), "%o %d %d" % (st.st_mode & 0o7777, st.st_uid, st.st_gid))
         self.assertEqual(sha, hashlib.sha256(self.managed.read_bytes()).hexdigest())
         self.assertEqual(oct(self.record.stat().st_mode & 0o777), "0o700")
         self.assertEqual(oct((self.dest / "guard.py").stat().st_mode & 0o777), "0o755")
@@ -284,6 +286,25 @@ class Lifecycle(unittest.TestCase):
         r = self.refused("--remove")
         self.assertIn("changed since the installation", r.stderr)
         self.refused("--apply", self.v1)
+
+    def test_later_mode_change_refuses_update_and_removal(self):
+        for with_admin in (False, True):
+            with self.subTest(with_admin=with_admin):
+                shutil.rmtree(self.root)
+                self.root.mkdir()
+                if with_admin:
+                    self.admin_original(mode=0o644, dir_mode=0o755)
+                self.ok("--apply", self.v1)
+                self.assertEqual("%o" % (self.managed.stat().st_mode & 0o7777), "644")
+                os.chmod(self.managed, 0o640)  # narrowed by an administrator, content unchanged
+                r = self.refused("--apply", self.v1)
+                self.assertIn("owner, group or mode", r.stderr)
+                r = self.refused("--remove")
+                self.assertIn("owner, group or mode", r.stderr)
+                self.assertEqual("%o" % (self.managed.stat().st_mode & 0o7777), "640")
+                os.chmod(self.managed, 0o644)  # back as installed: both work again
+                self.ok("--apply", self.v1)
+                self.ok("--remove")
 
     def test_old_pre_guard_backup_or_unrecorded_install_is_ambiguous(self):
         self.admin_original()
